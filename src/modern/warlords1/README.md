@@ -19,6 +19,8 @@ The retail 2.10 and demo 1.02 implementations preserve the edition differences f
 | `w1_allocate_army_slot` and `w1_release_army_slot` | Allocate the earliest free slot in the 2,000-record army pool; a released army reduces its owner's upkeep and becomes available again. |
 | `w1_move_attacking_stack` | Moves a selected army or stack onto the attacked tile, charges movement points and scrolls or recenters the viewport. |
 | `w1_rebuild_army_occupancy` | Rebuilds the occupancy bit on all 17,004 map tiles from the live army records. |
+| `w1_find_army` | Counts armies on a tile, lists up to eight in descending slot order and returns the first. The donated W3 routine serves the same purpose. Both W1 editions compare the selected army's display priority with itself. |
+| `w1_refresh_tile_occupancy`, `w1_refresh_army_tile_occupancy`, `w1_mark_army_tile_occupied` | Maintain one tile's occupancy. The refresh routines clear the bit if the tile is empty and return the lowest matching slot's byte offset in both DOS register words. A match at slot zero returns zero while preserving the occupied bit. |
 | `w1_build_object_list` | Lists items carried by a particular army, items on a tile, all items or all named sites. Keeps the 50-entry ID list and its parallel display-name pointers in sync. |
 | `w1_drop_fallen_hero_items` | Clears a dead hero's registration and places all carried items on the specified tile. The AI can then select the dropped items. |
 | `w1_hero_strength_item_bonus` | Totals signed strength bonuses from each effect-1 item a hero carries. Retail calls this routine during battle preparation. The demo calculates the individual hero bonus inside its battle setup. |
@@ -30,6 +32,8 @@ The city search skips distance calculations for geographically ineligible candid
 The player and AI attack handlers reach the stack movement, battle and occupancy routines. On the retail disc these handlers start at `2289:0004` and `2289:119e`. Their demo counterparts start at `1000:d6b0` and `1000:e79b`. The aftermath handler releases fallen units at retail `2289:09c0` and demo `1000:dff3`. Each 24-byte army record retains the bytes that allocation and release leave untouched. The occupancy routine clears tiles in contiguous memory order. Each clearance updates a different word, and all tile clearing finishes before any army sets a bit. [Army source](army.c) · [Name and verification map](name-map.tsv)
 
 ## Checking the compiled results
+
+The stack-search comparison covers variable priorities, empty tiles, slot zero and crowds larger than eight. Each edition passed 384 original stack searches and occupancy updates, with 960 comparisons of return values, pointers, counts and affected map and army memory. Use `tests/compare_army_search.py` with the same arguments as the gameplay script below. [Comparison](tests/compare_army_search.py) · [Donated Warlords III findArmy](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/blob/3752fc74c82e56526333277f5e3837ada87b5bf2/src/versions/0.10b/War3/army.cpp#L175)
 
 The standard CTest runs 23 captured cases without game files. Each row holds four coordinates and an initial RNG state, followed by the movement answers, signed absolute value, RNG return, updated state and state after seeding. The original DOS executables produced the same rows. [Fixture](tests/dos-cases.tsv)
 

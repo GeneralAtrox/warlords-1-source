@@ -26,6 +26,14 @@ typedef struct {
 } W1Selection;
 
 W1Army *w1_allocate_army_slot(W1Army armies[W1_ARMY_SLOTS], int16_t *high_water, int8_t owner);
+const W1Army *w1_find_army(const W1Army *armies, int16_t high_water, int16_t x, int16_t y,
+                           const W1Army *group[8], int16_t *count);
+/* These returns preserve the literal DOS DX:AX words, including slot zero. */
+uint32_t w1_refresh_tile_occupancy(uint16_t *tiles, const W1Army *armies, int16_t high_water,
+                                   int16_t x, int16_t y);
+uint32_t w1_refresh_army_tile_occupancy(uint16_t *tiles, const W1Army *armies,
+                                        int16_t high_water, const W1Army *army);
+int16_t w1_mark_army_tile_occupied(uint16_t *tiles, const W1Army *army);
 int16_t w1_release_army_slot(W1Army *army, int16_t upkeep[8]);
 int16_t w1_rebuild_army_occupancy(uint16_t *tiles, const W1Army *armies, int16_t high_water);
 int16_t w1_move_attacking_stack(W1Selection *selection, W1Viewport *view, int16_t x, int16_t y,

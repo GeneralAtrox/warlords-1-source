@@ -52,6 +52,8 @@ selected:
     je invoke
     cmp di, 8
     je invoke
+    cmp di, 9
+    je invoke
     cmp di, 4
     jne failed
     mov es:[si], cx
@@ -99,6 +101,8 @@ invoke:
     ; a relocated word in DGROUP. The final input word gives its byte index.
     cmp word ptr cs:[cmd], 7
     jb check_dgroup_arg
+    cmp word ptr cs:[cmd], 9
+    je push_argument
     sub si, 2
     mov di, [si+args]
     mov bx, [di+args]
@@ -133,10 +137,14 @@ returned:
     mov dx, result
     mov cx, 2
     cmp word ptr [cmd], 8
-    je emit_pointer
+    jb check_pointer
+    mov ax, [return_seg]
+    mov [result+2], ax
+    mov cx, 4
+    jmp send
+check_pointer:
     cmp word ptr [cmd], 6
     jne send
-emit_pointer:
     ; AX=offset and DX=segment on return from a far-pointer function.
     mov si, word ptr [return_seg]
     xor ax, ax

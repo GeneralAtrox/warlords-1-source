@@ -43,6 +43,19 @@ int main(void)
     for (int i = 0; i < tile_count - 1; ++i) CHECK(arena.tiles[i] == 0xa001);
     CHECK(arena.tiles[tile_count - 1] == 0xa801);
 
+    const W1Army *stack[8];
+    int16_t found;
+    CHECK(w1_find_army(units, 3, 108, 155, stack, &found) == &units[1]);
+    CHECK(found == 2 && stack[1] == &units[0] && stack[2] == NULL);
+    CHECK(w1_refresh_tile_occupancy(arena.tiles, units, 3, 108, 155) == 0);
+    CHECK(arena.tiles[tile_count - 1] == 0xa801);
+    units[0].x = 0;
+    CHECK(w1_refresh_army_tile_occupancy(arena.tiles, units, 3, &units[1]) == UINT32_C(0x00180018));
+    CHECK(w1_refresh_tile_occupancy(arena.tiles, units, 0, 108, 155) == 0);
+    CHECK(arena.tiles[tile_count - 1] == 0xa001);
+    CHECK(w1_mark_army_tile_occupied(arena.tiles, &units[1]) == 1);
+    CHECK(arena.tiles[tile_count - 1] == 0xa801);
+
     selection.leader = &units[0];
     units[0].moves = 1;
     CHECK(w1_move_attacking_stack(&selection, &view, 52, 52, 50, 50) == 1);

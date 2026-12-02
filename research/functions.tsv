@@ -335,10 +335,10 @@ warlords1	demo-1.02	1fb6:48de	FUN_1fb6_48de				774
 warlords1	demo-1.02	1fb6:4be8	FUN_1fb6_4be8			w1_nearest_ai_target_city	185
 warlords1	demo-1.02	1fb6:4ca4	FUN_1fb6_4ca4				1335
 warlords1	demo-1.02	1fb6:51de	FUN_1fb6_51de				89
-warlords1	demo-1.02	1fb6:5238	FUN_1fb6_5238				250
-warlords1	demo-1.02	1fb6:5332	FUN_1fb6_5332				160
-warlords1	demo-1.02	1fb6:53d2	FUN_1fb6_53d2				176
-warlords1	demo-1.02	1fb6:5482	FUN_1fb6_5482				42
+warlords1	demo-1.02	1fb6:5238	FUN_1fb6_5238			w1_find_army	250
+warlords1	demo-1.02	1fb6:5332	FUN_1fb6_5332			w1_refresh_tile_occupancy	160
+warlords1	demo-1.02	1fb6:53d2	FUN_1fb6_53d2			w1_refresh_army_tile_occupancy	176
+warlords1	demo-1.02	1fb6:5482	FUN_1fb6_5482			w1_mark_army_tile_occupied	42
 warlords1	demo-1.02	1fb6:54ac	FUN_1fb6_54ac			w1_allocate_army_slot	155
 warlords1	demo-1.02	1fb6:5548	FUN_1fb6_5548			w1_release_army_slot	82
 warlords1	demo-1.02	1fb6:559a	FUN_1fb6_559a				581
@@ -1238,10 +1238,10 @@ warlords1	retail-2.10	29b2:129e	FUN_29b2_129e				482
 warlords1	retail-2.10	29b2:1484	FUN_29b2_1484				98
 warlords1	retail-2.10	29b2:14e8	FUN_29b2_14e8				125
 warlords1	retail-2.10	29b2:1566	FUN_29b2_1566				667
-warlords1	retail-2.10	2b32:0008	FUN_2b32_0008				250
-warlords1	retail-2.10	2b32:0102	FUN_2b32_0102				160
-warlords1	retail-2.10	2b32:01a2	FUN_2b32_01a2				176
-warlords1	retail-2.10	2b32:0252	FUN_2b32_0252				42
+warlords1	retail-2.10	2b32:0008	FUN_2b32_0008			w1_find_army	250
+warlords1	retail-2.10	2b32:0102	FUN_2b32_0102			w1_refresh_tile_occupancy	160
+warlords1	retail-2.10	2b32:01a2	FUN_2b32_01a2			w1_refresh_army_tile_occupancy	176
+warlords1	retail-2.10	2b32:0252	FUN_2b32_0252			w1_mark_army_tile_occupied	42
 warlords1	retail-2.10	2b32:027c	FUN_2b32_027c			w1_allocate_army_slot	155
 warlords1	retail-2.10	2b32:0318	FUN_2b32_0318			w1_release_army_slot	82
 warlords1	retail-2.10	2b32:036a	FUN_2b32_036a				706

@@ -15,6 +15,20 @@ DS = 0xffff
 I, U, B = ct.c_int16, ct.c_uint32, ct.c_uint8
 word = struct.Struct("<H")
 
+class FarPointerBlock:
+    """Translate expected pool-relative offsets using DOS's relocated segment word."""
+    def __init__(self, offsets):
+        self.offsets = offsets
+
+    def __len__(self):
+        return 2 + 4 * len(self.offsets)
+
+    def resolve(self, observed):
+        if len(observed) < 2 or observed[:2] == b"\0\0":
+            raise ValueError("Missing relocated DOS pool segment")
+        pointers = (bytes(4) if off is None else words([off]) + observed[:2] for off in self.offsets)
+        return observed[:2] + b"".join(pointers)
+
 
 class City(ct.Structure):
     _fields_ = [("x", I), ("y", I), ("owner", B)]
@@ -70,6 +84,11 @@ class Trace:
         self.command(3, *address, len(args) * 2, words(args))
         self.checks.append((f"{self.group} return {address}", words([result])))
 
+    def expect_pool_pointers(self, address, segment_word, offsets):
+        self.command(2, DS, segment_word, 2)
+        self.command(2, DS, address, len(offsets) * 4)
+        self.checks.append((self.group + " pool pointers", FarPointerBlock(offsets)))
+
     def execute(self, dosbox, research, edition):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
@@ -85,6 +104,8 @@ class Trace:
             offset = 0
             for case, expected in self.checks:
                 got = output[offset:offset + len(expected)]
+                if isinstance(expected, FarPointerBlock):
+                    expected = expected.resolve(got)
                 if got != expected:
                     first = next((i for i, (a, b) in enumerate(zip(got, expected)) if a != b), len(got))
                     raise ValueError(f"{edition} {case} at +{first:#x}, output byte {offset + first}: "

@@ -7,6 +7,50 @@ static int16_t subtract_word(int16_t lhs, int rhs)
     return (int16_t)(value <= INT16_MAX ? (int32_t)value : (int32_t)value - 65536);
 }
 
+const W1Army *w1_find_army(const W1Army *armies, int16_t high_water, int16_t x, int16_t y,
+                           const W1Army *group[8], int16_t *count)
+{
+    *count = 0;
+    for (int i = 0; i < 8; ++i) group[i] = NULL;
+    for (int i = high_water - 1; i >= 0; --i) {
+        if (armies[i].x == x && armies[i].y == y) {
+            if (*count < 8) group[*count] = &armies[i];
+            ++*count;
+        }
+    }
+    /* DOS rereads the selected army's priority and compares it to the copy
+     * taken when that same army was selected. No later match can replace it. */
+    return group[0];
+}
+
+uint32_t w1_refresh_tile_occupancy(uint16_t *tiles, const W1Army *armies, int16_t high_water,
+                                   int16_t x, int16_t y)
+{
+    /* The descending DOS scan replaces its result on every match. */
+    for (int i = 0; i < high_water; ++i) {
+        if (armies[i].x == x && armies[i].y == y) {
+            /* The original copies the offset into both the segment and offset
+             * registers. Slot zero returns zero even when there is an army. */
+            uint32_t offset = (uint32_t)i * sizeof(W1Army);
+            return (offset << 16) | offset;
+        }
+    }
+    tiles[y * W1_MAP_WIDTH + x] &= (uint16_t)~0x0800u;
+    return 0;
+}
+
+uint32_t w1_refresh_army_tile_occupancy(uint16_t *tiles, const W1Army *armies,
+                                        int16_t high_water, const W1Army *army)
+{
+    return w1_refresh_tile_occupancy(tiles, armies, high_water, army->x, army->y);
+}
+
+int16_t w1_mark_army_tile_occupied(uint16_t *tiles, const W1Army *army)
+{
+    tiles[army->y * W1_MAP_WIDTH + army->x] |= 0x0800u;
+    return 1;
+}
+
 W1Army *w1_allocate_army_slot(W1Army armies[W1_ARMY_SLOTS], int16_t *high_water, int8_t owner)
 {
     for (int i = 0; i < W1_ARMY_SLOTS; ++i) {
