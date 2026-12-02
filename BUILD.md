@@ -1,6 +1,6 @@
 # Building Warlords I
 
-From the repository root, use CMake 3.22 or newer and a C99 compiler. The default targets build the gameplay library, the Illuria new-game program and the asset-free tests.
+From the repository root, use CMake 3.22 or newer and a C99 compiler. The default targets build the gameplay library, the Illuria new-game program and the asset-free tests. Windows and 16-bit DOS also build the graphical board.
 
 ```powershell
 cmake -S . -B build/native
@@ -32,6 +32,20 @@ cmake -S . -B build/dos16 -G Ninja --toolchain cmake/dos16.cmake
 cmake --build build/dos16
 ctest --test-dir build/dos16 --output-on-failure
 ```
+
+## Recruit a hero and open the board
+
+The first-turn option opens the chosen side's hero offer. Side numbers run from 0 to 7. Use `human` to enter a name or `computer` to use the game's choice. The name at the end of this example is optional. Use a fresh output filename for each run.
+
+```powershell
+$bin = 'build/native/src/modern/warlords1/Release'
+& "$bin/w1new.exe" build/SCENARIO.DAT "$game/ILLURIA.MAP" 42 build/HERO.SAV --first-turn 0 human Rolf
+& "$bin/warlords.exe" build/SCENARIO.DAT "$game/PICTS" build/HERO.SAV
+```
+
+For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM` and `ARMIES.LBM`. Both programs use the same edition's scenario tables. Regenerate older table files to include the hero names and VGA colors.
+
+The board opens local saves, including first-turn saves from the example. Arrow keys pan, Home centers on the active side's capital, and Escape exits. On Windows, clicking the strategic map also centers the view. The current graphical entry supports map navigation. Army orders and ending a turn are still under reconstruction. The DOS program takes the same arguments using DOS paths.
 
 ## Comparing with the original games
 

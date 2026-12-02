@@ -1,10 +1,41 @@
 #include "scenario.h"
 #include "terrain_view.h"
 #include "board_overlays.h"
+#include "palette.h"
 #include <stdlib.h>
 #include <string.h>
 
 static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
+
+static void record_color(void *context, unsigned index, W1VgaColor color)
+{
+    W1VgaColor *registers = context;
+    registers[index] = color;
+}
+
+static int palette_test(void)
+{
+    W1PaletteTables original = {0}, loaded;
+    W1VgaColor registers[24] = {{0}};
+    FILE *file = tmpfile();
+    int good;
+    if (!file)
+        return 0;
+    original.colors[2][8].red = 33;
+    original.colors[2][7].blue = 61;
+    fwrite("W1VIDEO1", 1, 8, file);
+    fwrite(&original, sizeof(original), 1, file);
+    rewind(file);
+    good = w1_read_palette_tables(file, &loaded);
+    fclose(file);
+    if (!good)
+        return 0;
+    w1_apply_game_palette(&loaded, 2, 0, record_color, registers);
+    if (registers[16].red || registers[7].blue)
+        return 0;
+    w1_apply_game_palette(&loaded, 2, 1, record_color, registers);
+    return registers[16].red == 33 && registers[7].blue == 61 && registers[8].red == 0;
+}
 
 static int overlay_test(W1Picture *sheet, W1Picture *view)
 {
@@ -135,5 +166,5 @@ int main(int argc, char **argv)
 {
     if (argc == 4 || argc == 7)
         return compare_original(argc, argv) ? 0 : 1;
-    return argc == 1 && synthetic_test() ? 0 : 1;
+    return argc == 1 && synthetic_test() && palette_test() ? 0 : 1;
 }

@@ -1,5 +1,7 @@
 # Warlords I DOS core
 
+Graphics use the four palettes extracted from the user's original executable. The sixteen active colors matched the DOS video BIOS after each of seven palette changes in both editions, including the EGA path that keeps the previous colors. [Palette source](palette.c) · [Hardware register comparison](tests/compare_palette.py)
+
 The board's next two drawing passes place ground items and armies onto the terrain. Armies sharing a tile display their highest-priority unit unless the selected army takes precedence. A second row of flags appears when a stack exceeds four units. In 162 comparisons, the reconstructed draws matched all four original pixel planes using the retail VGA and EGA army sheets and the demo sheet. [Board overlays](board_overlays.c) · [Original graphics comparisons](tests/compare_board_overlays.py)
 
 The terrain renderer draws the original 9 by 8 tile viewport from the retail PCK or demo ILBM scenery. Both the Windows and 16-bit C builds reproduced every pixel plane of the 19 retail pictures and nine demo pictures. Twenty-four viewport comparisons also matched the original DOS graphics callbacks, including all four map edges and all 128 terrain IDs. These checks cover the ground before overlays. The demo ILBM adapter reproduces picture pixels for the shipped files. Palette changes and the general IFF parser at `2fac:290a` have separate behavior, so that entry is still open in the function map. [Terrain renderer](terrain_view.c) · [DOS comparison](tests/compare_terrain_view.py)
@@ -95,3 +97,18 @@ Hero site and item orders now run through the same dispatcher as city orders. He
 Each edition matched 5,248 return and state comparisons from 416 original calls, including 80 complete site/item orders. The tests cover all nine site types, a ten-attempt failure to place an ally, an ally placed across a map-row boundary and a blocked item journey. For the first summoned ally, DOS passes a word left on the caller's stack into city selection. Eight tests per edition seeded this word before entering the original search and compared its effect on two equally ranked cities. The native caller can provide the previous city with `initial_ally_city`; -1 means no previous city. The recovered code operates on the map and army pool. If a placement would address memory outside both ends of the map or the entire army pool is occupied, the C code avoids an out-of-storage access. [DOS comparison](tests/compare_site_orders.py)
 
 The search names describe observed Warlords I behavior. The donated Warlords III AI also sends a hero to explore a ruin. Its source corroborates the gameplay interpretation. [Warlords III ruin exploration](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/blob/3752fc74c82e56526333277f5e3837ada87b5bf2/src/versions/0.10b/War3/airuin.cpp#L325)
+
+## Start a side and recruit its hero
+
+Re-import the local scenario with `tools/prepare_scenario.py` to include the original edition's hero names and recruitment tables. Use an unused output filename. The four-argument form of `w1new` still creates a save before the first side starts.
+
+```powershell
+w1new SCENARIO.DAT ILLURIA.MAP 71 HERO.SAV --first-turn 2 human
+w1new SCENARIO.DAT ILLURIA.MAP 71 CPU.SAV --first-turn 2 computer
+```
+
+Sides are numbered 0 through 7. A human starting hero is free. Press Enter to keep the suggested name, type a name, or supply it after `human` on the command line. The saved turn includes the opening treasury settlement and the actual hero army at its city. Computer mode saves immediately after recruitment, before production and strategic orders. In later turns the recovered input handler supports declining a paid hero, accepting and naming one, or recruiting companions when a hero is already present. [Hero recruitment](hero_recruitment.c) | [Asset-free regression](tests/hero_recruitment_test.c)
+
+Across all eight sides in each edition, the Windows and 16-bit DOS builds produced 16 complete saves that matched their original game's saves byte for byte. A separate comparison exercised 376 cases per edition, including the original input events, all four city corners, full garrisons, the name list and the initial human and computer turn callers. Retail matched 8,962 return and state checks. The demo matched 8,210. The DOS fixtures bypass the display and mouse routines. Computer comparisons stop at the end of recruitment. [Recruitment comparisons](tests/compare_recruitment.py) | [Whole-save comparisons](tests/compare_first_turn_saves.py)
+
+The original demo's random roll can very rarely request one more owned city than exists. Its search then runs beyond the city table. The C version declines the out-of-range offer. The Warlords III new-hero event confirms the gameplay terminology; the names in this module are descriptive and each DOS address and verification method is in the name map. [Function evidence](name-map.tsv) | [Warlords III new-hero event](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/blob/3752fc74c82e56526333277f5e3837ada87b5bf2/src/versions/0.10b/War3/Newhero.cpp#L107)

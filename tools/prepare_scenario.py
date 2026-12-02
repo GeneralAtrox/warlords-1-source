@@ -69,6 +69,38 @@ def extract(source, deark=None):
         for length, retail, demo in ((52, 0x9392, 0x8858), (41, 0x9388, 0x884e)):
             segment = struct.unpack_from("<H", image, ds + (demo if edition else retail))[0]
             result.extend(image[16 * segment:16 * segment + length])
+        # Append the hero tables so existing scenario-only readers stay compatible.
+        result.extend(b"W1HERO1\0")
+        def padded_string(offset, width):
+            text = image[ds + offset:ds + offset + width].split(b"\0", 1)[0]
+            if len(text) == width:
+                raise ValueError("Unterminated hero text record")
+            return text.ljust(width, b"\0")
+        names = 0x20ca if edition else 0x2a1c
+        for i in range(64):
+            if edition and i == 63:
+                result.extend(bytes(16))
+            else:
+                ptr = struct.unpack_from("<H", image, ds + names + 2*i)[0]
+                result.extend(padded_string(ptr, 16))
+        for i in range(11):
+            if edition:
+                result.extend(bytes(6))
+            else:
+                ptr = struct.unpack_from("<H", image, ds + 0x2a06 + 2*i)[0]
+                result.extend(padded_string(ptr, 6))
+        result.extend(padded_string(0x5a1b, 18) if edition else bytes(18))
+        for size, offset in ((32, 0x3842 if edition else 0x4376), (16, 0x5a72 if edition else 0x6608)):
+            result.extend(image[ds + offset:ds + offset + size])
+        segment = struct.unpack_from("<H", image, ds + (0x8864 if edition else 0x939e))[0]
+        result.extend(image[16 * segment:16 * segment + 6*24])
+        # Four VGA palettes. The DOS code stores each color channel in its
+        # own array of words and passes the low byte to the video BIOS.
+        palette = ds + (0x7b8 if edition else 0x940)
+        result.extend(b"W1VIDEO1")
+        for i in range(64):
+            for channel in range(3):
+                result.append(image[palette + 2 * i + 128 * channel])
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 
