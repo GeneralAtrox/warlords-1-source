@@ -1,0 +1,75 @@
+#include "inventory.h"
+#include <stddef.h>
+
+int16_t w1_build_object_list(W1Inventory *world, int16_t query, int16_t x, int16_t y,
+                             const W1Army *armies, int16_t high_water, const W1Army *carrier)
+{
+    W1ObjectList *list = &world->list;
+    list->count = 0;
+    if (query == W1_CLEAR_OBJECT_LIST) {
+        for (int i = 0; i < W1_OBJECT_LIST_CAPACITY; ++i) {
+            list->ids[i] = 0;
+            list->names[i] = NULL;
+        }
+        return 1;
+    }
+    if (query == W1_ALL_SITES) {
+        for (int i = 0; i < W1_RUIN_COUNT; ++i) {
+            list->ids[i] = (int16_t)i;
+            list->names[i] = world->sites[i].name;
+        }
+        list->count = W1_RUIN_COUNT;
+        return 1;
+    }
+    if (query != W1_CARRIED_ITEMS && query != W1_GROUND_ITEMS && query != W1_ALL_ITEMS)
+        return 1;
+
+    int16_t slot = -1;
+    if (query == W1_CARRIED_ITEMS) {
+        for (int i = high_water - 1; i >= 0; --i) {
+            if (&armies[i] == carrier) {
+                slot = (int16_t)i;
+                break;
+            }
+        }
+    }
+    for (int i = 0; i < W1_MAGIC_ITEMS; ++i) {
+        const W1ItemRecord *item = &world->items[i];
+        if (query == W1_CARRIED_ITEMS && (item->location != W1_ITEM_CARRIED || item->carrier_slot != slot))
+            continue;
+        if (query == W1_GROUND_ITEMS && (item->location != W1_ITEM_ON_GROUND || item->x != x || item->y != y))
+            continue;
+        list->ids[list->count] = (int16_t)i;
+        list->names[list->count++] = item->name;
+    }
+    return 1;
+}
+
+int16_t w1_drop_fallen_hero_items(W1Inventory *world, const W1Army *armies, int16_t high_water,
+                                  const W1Army *hero, int16_t x, int16_t y)
+{
+    world->hero_active[hero->serial] = 0;
+    world->hero_count = world->hero_count == INT16_MIN ? INT16_MAX : (int16_t)(world->hero_count - 1);
+    w1_build_object_list(world, W1_CARRIED_ITEMS, 0, 0, armies, high_water, hero);
+    for (int i = 0; i < world->list.count; ++i) {
+        W1ItemRecord *item = &world->items[world->list.ids[i]];
+        item->location = W1_ITEM_ON_GROUND;
+        item->carrier_slot = 0;
+        item->x = x;
+        item->y = y;
+    }
+    return 1;
+}
+
+int16_t w1_hero_strength_item_bonus(W1Inventory *world, const W1Army *armies,
+                                    int16_t high_water, const W1Army *hero)
+{
+    int16_t bonus = 0;
+    w1_build_object_list(world, W1_CARRIED_ITEMS, 0, 0, armies, high_water, hero);
+    for (int i = 0; i < world->list.count; ++i) {
+        const W1ItemRecord *item = &world->items[world->list.ids[i]];
+        if (item->effect == 1)
+            bonus += item->value;
+    }
+    return bonus;
+}

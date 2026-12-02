@@ -48,6 +48,10 @@ selected:
     je invoke
     cmp di, 6
     je invoke
+    cmp di, 7
+    je invoke
+    cmp di, 8
+    je invoke
     cmp di, 4
     jne failed
     mov es:[si], cx
@@ -91,6 +95,18 @@ invoke:
     cmp ax, cx
     jne failed
     mov si, cx
+    ; For far pointers into the army pool the argument's segment comes from
+    ; a relocated word in DGROUP. The final input word gives its byte index.
+    cmp word ptr cs:[cmd], 7
+    jb check_dgroup_arg
+    sub si, 2
+    mov di, [si+args]
+    mov bx, [di+args]
+    mov es, word ptr cs:[game_ds]
+    mov ax, es:[bx]
+    mov [di+args], ax
+    jmp push_argument
+check_dgroup_arg:
     cmp word ptr cs:[cmd], 5
     jne push_argument
     mov ax, word ptr cs:[game_ds]
@@ -116,8 +132,11 @@ returned:
     pop ds
     mov dx, result
     mov cx, 2
+    cmp word ptr [cmd], 8
+    je emit_pointer
     cmp word ptr [cmd], 6
     jne send
+emit_pointer:
     ; AX=offset and DX=segment on return from a far-pointer function.
     mov si, word ptr [return_seg]
     xor ax, ax

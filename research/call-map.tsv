@@ -1,5 +1,7 @@
 family	edition	caller	caller_entry	site	callee	callee_entry	evidence
 warlords1	demo-1.02	w1_dice	1000:9f58	1000:9f94	w1_ms_rand	2fac:7cce	Ghidra call site
+warlords1	demo-1.02	w1_drop_fallen_hero_items	1000:e982	1000:e9b1	w1_build_object_list	1fb6:781c	Ghidra call site
+warlords1	demo-1.02	w1_find_city_expansion_targets	1fb6:459c	1fb6:45b9	w1_list_city_neighbors	1fb6:4540	Ghidra call site
 warlords1	demo-1.02	w1_initialize_ai_hostility	1fb6:1db0	1fb6:1e08	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_initialize_ai_hostility	1fb6:1db0	1fb6:1e34	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_initialize_ai_hostility	1fb6:1db0	1fb6:1e50	w1_dice	1000:9f58	Ghidra call site
@@ -14,6 +16,9 @@ warlords1	demo-1.02	w1_select_ai_ruin	1000:c3a9	1000:c484	w1_lords_distance	1fb6
 warlords1	demo-1.02	w1_select_ai_ruin	1000:c3a9	1000:c4a0	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_select_ai_ruin	1000:c3a9	1000:c55c	w1_lords_distance	1fb6:d5a5	Ghidra call site
 warlords1	retail-2.10	w1_dice	1b90:0026	1b90:0062	w1_ms_rand	39e5:2c92	Ghidra call site
+warlords1	retail-2.10	w1_drop_fallen_hero_items	2289:139e	2289:13cd	w1_build_object_list	2e03:0000	Ghidra call site
+warlords1	retail-2.10	w1_find_city_expansion_targets	29b2:0068	29b2:0085	w1_list_city_neighbors	29b2:000c	Ghidra call site
+warlords1	retail-2.10	w1_hero_strength_item_bonus	23cd:0bdc	23cd:0bf7	w1_build_object_list	2e03:0000	Ghidra call site
 warlords1	retail-2.10	w1_initialize_ai_hostility	274c:0088	274c:00e2	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_initialize_ai_hostility	274c:0088	274c:0107	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_initialize_ai_hostility	274c:0088	274c:0137	w1_dice	1b90:0026	Ghidra call site

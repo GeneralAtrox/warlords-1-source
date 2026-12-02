@@ -1,5 +1,7 @@
 # Warlords I DOS core
 
+The city AI follows the scenario's six links per city. When it expands, it collects neutral cities and selects the last undefended enemy city in the list. The tests check duplicates, occupied city tiles and the unused part of the result buffer against both originals. The demo weighs enemy distance and difficulty when assessing a threat. Retail instead checks for a human opponent or an army already targeting the city. [City source](cities.c) · [Original comparison](tests/compare_cities.py)
+
 The [exploration module](exploration.c) reconstructs the hero AI's selection of ruins and dropped magic items in both editions. Ruin selection uses the player's six-site preference table, skips used Seer and Oracle sites, and consumes a die roll for every candidate surviving the map and site filters. Item selection ranks distance against signed item value. Failed ruin searches set distance to 10,000. Failed item searches preserve both output words. Compare the native probe with DOSBox using the same `--research` and `--dosbox` arguments described below and `--library PATH_TO_warlords1_gameplay_probe`. [Exploration comparison](tests/compare_exploration.py) · [Optimization proofs](../../../research/optimizations.md)
 
 The retail 2.10 and demo 1.02 implementations preserve the edition differences found in the DOS executables. The [name map](name-map.tsv) records the evidence and the segmented Ghidra address of each reconstructed routine. The original-label column gives the local disassembly label.
@@ -17,6 +19,9 @@ The retail 2.10 and demo 1.02 implementations preserve the edition differences f
 | `w1_allocate_army_slot` and `w1_release_army_slot` | Allocate the earliest free slot in the 2,000-record army pool; a released army reduces its owner's upkeep and becomes available again. |
 | `w1_move_attacking_stack` | Moves a selected army or stack onto the attacked tile, charges movement points and scrolls or recenters the viewport. |
 | `w1_rebuild_army_occupancy` | Rebuilds the occupancy bit on all 17,004 map tiles from the live army records. |
+| `w1_build_object_list` | Lists items carried by a particular army, items on a tile, all items or all named sites. Keeps the 50-entry ID list and its parallel display-name pointers in sync. |
+| `w1_drop_fallen_hero_items` | Clears a dead hero's registration and places all carried items on the specified tile. The AI can then select the dropped items. |
+| `w1_hero_strength_item_bonus` | Totals signed strength bonuses from each effect-1 item a hero carries. Retail calls this routine during battle preparation. The demo calculates the individual hero bonus inside its battle setup. |
 
 The geometry names come from matching the order of operations, branches and distinctive return values to the donated code. Warlords III's `xDice` also takes a count, side count and bonus, but clamps rolls to the number of sides. Warlords I's two editions retain their own arithmetic. [Donated Warlords III movement code](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/blob/3752fc74c82e56526333277f5e3837ada87b5bf2/src/versions/0.10b/War3/newmv.cpp) · [Donated Warlords III dice routine](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/blob/3752fc74c82e56526333277f5e3837ada87b5bf2/src/versions/0.10b/Sage4.1/sage4.cpp#L308)
 
@@ -46,3 +51,5 @@ python src/modern/warlords1/tests/compare_gameplay.py "<path to warlords1_gamepl
 ```
 
 Run `tests/compare_armies.py` in place of `tests/compare_gameplay.py` with the same arguments to replay army management. Each edition passed 320 cases and 2,400 memory and return comparisons. These cover full army pools, complete map occupancy, signed upkeep, duplicate selection slots, viewport scrolling and edges, and exhausted pools. The standard army CTest also runs without the original executable. [Comparison script](tests/compare_armies.py) · [Asset-free test](tests/army_test.c)
+
+The inventory comparison uses the same arguments. For each edition it replays 160 object-list requests and 80 hero deaths. Retail also passed 128 calls to the separate hero strength-bonus routine. Checks include all stored names and IDs, the hero registration flags, and every item record, including carried items belonging to another hero. The donated Warlords III army code also clears a hero registration and drops equipment on death. Warlords I attaches each carried item to an army slot and always uses the supplied drop coordinates. [Inventory comparison](tests/compare_inventory.py) · [Asset-free test](tests/inventory_test.c) · [Warlords III hero death](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/blob/3752fc74c82e56526333277f5e3837ada87b5bf2/src/versions/0.10b/War3/army.cpp#L135)
