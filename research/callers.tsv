@@ -59,6 +59,7 @@ warlords1	demo-1.02	1000:f8c8	FUN_1000_f8c8	1000:fb5a	1fb6:1fa6	w1_rebuild_army_
 warlords1	demo-1.02	1fb6:000c	FUN_1fb6_000c	1fb6:00a8	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1fb6:000c	FUN_1fb6_000c	1fb6:01f3	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2	1fb6:03e4	1000:9f58	w1_dice	Ghidra call site
+warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2	1fb6:042a	1fb6:4be8	w1_nearest_ai_target_city	Original DOS near CALL e8 bb 47; exported target 1000:4748
 warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2	1fb6:04a1	1fb6:0b26	w1_demo_assess_city_threat	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2	1fb6:06a6	1fb6:4444	w1_demo_garrison_strength	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2	1fb6:06cc	1000:9f58	w1_dice	Ghidra call site
@@ -78,11 +79,7 @@ warlords1	demo-1.02	1fb6:0bee	FUN_1fb6_0bee	1fb6:14c3	1fb6:d5a5	w1_lords_distanc
 warlords1	demo-1.02	1fb6:0bee	FUN_1fb6_0bee	1fb6:14d6	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1fb6:0bee	FUN_1fb6_0bee	1fb6:15e9	1fb6:d5a5	w1_lords_distance	Ghidra call site
 warlords1	demo-1.02	1fb6:1d28	FUN_1fb6_1d28	1fb6:1d3a	1fb6:1fa6	w1_rebuild_army_occupancy	Ghidra call site
-warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052	1fb6:21a3	1fb6:5238	w1_find_army	Ghidra call site
-warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052	1fb6:2240	1fb6:5238	w1_find_army	Ghidra call site
-warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052	1fb6:225a	1fb6:5238	w1_find_army	Ghidra call site
-warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052	1fb6:2280	1fb6:5238	w1_find_army	Ghidra call site
-warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052	1fb6:22a4	1fb6:5238	w1_find_army	Ghidra call site
+warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	1fb6:204b	1fb6:2052	w1_advance_city_production	Ghidra call site
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8	1fb6:237e	1fb6:5238	w1_find_army	Ghidra call site
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8	1fb6:23c3	1fb6:5548	w1_release_army_slot	Ghidra call site
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8	1fb6:2589	1fb6:5482	w1_mark_army_tile_occupied	Ghidra call site
@@ -133,9 +130,10 @@ warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680	1fb6:76d1	1000:9f58	w1_dice	Ghidra c
 warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680	1fb6:774e	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680	1fb6:77c1	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c	1fb6:944e	1fb6:5238	w1_find_army	Ghidra call site
+warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c	1fb6:94db	1fb6:983a	w1_produce_city_unit	Ghidra call site
+warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c	1fb6:95bb	1fb6:983a	w1_produce_city_unit	Ghidra call site
 warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c	1fb6:96bd	1fb6:5238	w1_find_army	Ghidra call site
-warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a	1fb6:988a	1fb6:54ac	w1_allocate_army_slot	Ghidra call site
-warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a	1fb6:997f	1fb6:5482	w1_mark_army_tile_occupied	Ghidra call site
+warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c	1fb6:9716	1fb6:983a	w1_produce_city_unit	Ghidra call site
 warlords1	demo-1.02	1fb6:9dc0	FUN_1fb6_9dc0	1fb6:9f18	1fb6:781c	w1_build_object_list	Ghidra call site
 warlords1	demo-1.02	1fb6:9dc0	FUN_1fb6_9dc0	1fb6:9fc8	1fb6:781c	w1_build_object_list	Ghidra call site
 warlords1	demo-1.02	1fb6:9dc0	FUN_1fb6_9dc0	1fb6:a0a7	1000:9f58	w1_dice	Ghidra call site
@@ -199,7 +197,9 @@ warlords1	retail-2.10	1d88:000c	FUN_1d88_000c	1d88:020f	1b90:0026	w1_dice	Ghidra
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:0492	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:0597	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:05d8	2e03:0000	w1_build_object_list	Ghidra call site
+warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:06ea	1d88:1c60	w1_assign_hero_errand	Ghidra call site
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:0730	1d88:12d6	w1_select_ai_ruin	Ghidra call site
+warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:07a5	1d88:1f5a	w1_assign_warlord_strike	Ghidra call site
 warlords1	retail-2.10	1d88:0868	FUN_1d88_0868	1d88:0900	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	1d88:0868	FUN_1d88_0868	1d88:09ae	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0ca8	3257:1b8f	w1_lords_distance	Ghidra call site
@@ -207,6 +207,7 @@ warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0d42	2e03:0000	w1_build_objec
 warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0d84	1d88:152d	w1_select_ai_item	Ghidra call site
 warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0dd7	1d88:12d6	w1_select_ai_ruin	Ghidra call site
 warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0e25	1b90:0026	w1_dice	Ghidra call site
+warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0e8d	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46	1d88:0f65	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	1d88:119a	FUN_1d88_119a	1d88:124a	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1d88:1803	FUN_1d88_1803	1d88:1917	2289:139e	w1_drop_fallen_hero_items	Ghidra call site
@@ -218,9 +219,6 @@ warlords1	retail-2.10	1d88:1803	FUN_1d88_1803	1d88:1a99	1b90:0026	w1_dice	Ghidra
 warlords1	retail-2.10	1d88:1803	FUN_1d88_1803	1d88:1ac7	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1d88:1803	FUN_1d88_1803	1d88:1b0b	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1d88:1803	FUN_1d88_1803	1d88:1b31	1b90:0026	w1_dice	Ghidra call site
-warlords1	retail-2.10	1d88:1c60	FUN_1d88_1c60	1d88:1e49	1d88:12d6	w1_select_ai_ruin	Ghidra call site
-warlords1	retail-2.10	1d88:1c60	FUN_1d88_1c60	1d88:1eb3	1d88:152d	w1_select_ai_item	Ghidra call site
-warlords1	retail-2.10	1d88:1f5a	FUN_1d88_1f5a	1d88:2111	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	200c:0dda	FUN_200c_0dda	200c:0e20	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	200c:0f1a	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	200c:1492	FUN_200c_1492	200c:1607	3257:1b8f	w1_lords_distance	Ghidra call site
@@ -261,6 +259,8 @@ warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:05da	1b90:0026	w1_dice	Ghidra
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0620	29b2:0500	w1_nearest_ai_target_city	Ghidra call site
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0696	24ef:1198	w1_assess_city_threat	Ghidra call site
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0819	2b32:0318	w1_release_army_slot	Ghidra call site
+warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0a1f	27ed:19d8	w1_city_region_strength	Ghidra call site
+warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0a36	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0a5f	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0a87	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e	24ef:0fcb	3257:1b8f	w1_lords_distance	Ghidra call site
@@ -279,15 +279,13 @@ warlords1	retail-2.10	24ef:181e	FUN_24ef_181e	24ef:195e	3257:1b8f	w1_lords_dista
 warlords1	retail-2.10	24ef:1a46	FUN_24ef_1a46	24ef:1b0c	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1c0d	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1c58	3257:1b8f	w1_lords_distance	Ghidra call site
+warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1c6e	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1c9d	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1dae	3257:1b8f	w1_lords_distance	Ghidra call site
+warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1dc2	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68	24ef:1e2d	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	274c:0000	FUN_274c_0000	274c:0012	274c:0274	w1_rebuild_army_occupancy	Ghidra call site
-warlords1	retail-2.10	277d:0010	FUN_277d_0010	277d:015f	2b32:0008	w1_find_army	Ghidra call site
-warlords1	retail-2.10	277d:0010	FUN_277d_0010	277d:01fc	2b32:0008	w1_find_army	Ghidra call site
-warlords1	retail-2.10	277d:0010	FUN_277d_0010	277d:0216	2b32:0008	w1_find_army	Ghidra call site
-warlords1	retail-2.10	277d:0010	FUN_277d_0010	277d:023c	2b32:0008	w1_find_army	Ghidra call site
-warlords1	retail-2.10	277d:0010	FUN_277d_0010	277d:0260	2b32:0008	w1_find_army	Ghidra call site
+warlords1	retail-2.10	274c:0318	FUN_274c_0318	274c:0319	277d:0010	w1_advance_city_production	Ghidra call site
 warlords1	retail-2.10	277d:0286	FUN_277d_0286	277d:033a	2b32:0008	w1_find_army	Ghidra call site
 warlords1	retail-2.10	277d:0286	FUN_277d_0286	277d:037f	2b32:0318	w1_release_army_slot	Ghidra call site
 warlords1	retail-2.10	277d:0286	FUN_277d_0286	277d:0545	2b32:0252	w1_mark_army_tile_occupied	Ghidra call site
@@ -304,22 +302,27 @@ warlords1	retail-2.10	27ed:0eec	FUN_27ed_0eec	27ed:1179	2b32:0318	w1_release_arm
 warlords1	retail-2.10	27ed:11c8	FUN_27ed_11c8	27ed:13f7	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	27ed:144c	FUN_27ed_144c	27ed:14ff	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	27ed:144c	FUN_27ed_144c	27ed:15fa	3257:1b8f	w1_lords_distance	Ghidra call site
+warlords1	retail-2.10	27ed:144c	FUN_27ed_144c	27ed:161f	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	27ed:1770	FUN_27ed_1770	27ed:17ad	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	27ed:1770	FUN_27ed_1770	27ed:194d	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	27ed:1770	FUN_27ed_1770	27ed:199e	29b2:000c	w1_list_city_neighbors	Ghidra call site
-warlords1	retail-2.10	27ed:1a36	FUN_27ed_1a36	27ed:1ba2	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	29b2:0350	FUN_29b2_0350	29b2:0394	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	29b2:0350	FUN_29b2_0350	29b2:0475	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	29b2:05a8	FUN_29b2_05a8	29b2:05d3	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	29b2:0b8e	FUN_29b2_0b8e	29b2:0c38	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	29b2:0cd6	FUN_29b2_0cd6	29b2:0e66	1b90:0026	w1_dice	Ghidra call site
+warlords1	retail-2.10	29b2:0f04	FUN_29b2_0f04	29b2:0f87	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	29b2:0f04	FUN_29b2_0f04	29b2:0fb7	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	29b2:10f4	FUN_29b2_10f4	29b2:11e1	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	29b2:129e	FUN_29b2_129e	29b2:12f2	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:164e	3257:1b8f	w1_lords_distance	Ghidra call site
+warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:166c	27ed:1a36	w1_region_army_strength	Ghidra call site
+warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:1682	27ed:19d8	w1_city_region_strength	Ghidra call site
+warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:169f	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:16d2	29b2:000c	w1_list_city_neighbors	Ghidra call site
 warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:1769	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:1786	3257:1b8f	w1_lords_distance	Ghidra call site
+warlords1	retail-2.10	29b2:1566	FUN_29b2_1566	29b2:179a	27ed:19d8	w1_city_region_strength	Ghidra call site
 warlords1	retail-2.10	2b32:08a8	FUN_2b32_08a8	2b32:08c5	2b32:0318	w1_release_army_slot	Ghidra call site
 warlords1	retail-2.10	2b32:08a8	FUN_2b32_08a8	2b32:08ec	2b32:0318	w1_release_army_slot	Ghidra call site
 warlords1	retail-2.10	2b32:09c2	FUN_2b32_09c2	2b32:0ca7	23cd:0bdc	w1_hero_strength_item_bonus	Ghidra call site
@@ -333,6 +336,7 @@ warlords1	retail-2.10	2cad:030e	FUN_2cad_030e	2cad:035e	1b90:0026	w1_dice	Ghidra
 warlords1	retail-2.10	2cad:030e	FUN_2cad_030e	2cad:037c	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	2cad:030e	FUN_2cad_030e	2cad:0393	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	2cad:030e	FUN_2cad_030e	2cad:040a	2b32:0252	w1_mark_army_tile_occupied	Ghidra call site
+warlords1	retail-2.10	2cad:030e	FUN_2cad_030e	2cad:042a	1d88:1c60	w1_assign_hero_errand	Ghidra call site
 warlords1	retail-2.10	2cad:0438	FUN_2cad_0438	2cad:04f2	2b32:0008	w1_find_army	Ghidra call site
 warlords1	retail-2.10	2cad:0438	FUN_2cad_0438	2cad:0579	2b32:0008	w1_find_army	Ghidra call site
 warlords1	retail-2.10	2cad:0438	FUN_2cad_0438	2cad:05c0	2b32:027c	w1_allocate_army_slot	Ghidra call site
@@ -344,9 +348,10 @@ warlords1	retail-2.10	2de9:0004	FUN_2de9_0004	2de9:0055	1b90:0026	w1_dice	Ghidra
 warlords1	retail-2.10	2de9:0004	FUN_2de9_0004	2de9:00d2	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	2de9:0004	FUN_2de9_0004	2de9:0145	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8	2f0e:0c08	2b32:0008	w1_find_army	Ghidra call site
+warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8	2f0e:0c7d	2f0e:1010	w1_produce_city_unit	Original DOS near CALL e8 90 03; exported target 200c:0030
+warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8	2f0e:0d5d	2f0e:1010	w1_produce_city_unit	Original DOS near CALL e8 b0 02; exported target 200c:0030
 warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8	2f0e:0e5d	2b32:0008	w1_find_army	Ghidra call site
-warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010	2f0e:105e	2b32:027c	w1_allocate_army_slot	Ghidra call site
-warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010	2f0e:1153	2b32:0252	w1_mark_army_tile_occupied	Ghidra call site
+warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8	2f0e:0eb8	2f0e:1010	w1_produce_city_unit	Original DOS near CALL e8 55 01; exported target 200c:0030
 warlords1	retail-2.10	307e:000c	FUN_307e_000c	307e:0162	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	307e:000c	FUN_307e_000c	307e:0212	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	307e:000c	FUN_307e_000c	307e:02f3	1b90:0026	w1_dice	Ghidra call site

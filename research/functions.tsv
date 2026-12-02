@@ -308,7 +308,7 @@ warlords1	demo-1.02	1fb6:1eac	FUN_1fb6_1eac				110
 warlords1	demo-1.02	1fb6:1f1c	FUN_1fb6_1f1c				137
 warlords1	demo-1.02	1fb6:1fa6	FUN_1fb6_1fa6			w1_rebuild_army_occupancy	163
 warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a				8
-warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052				620
+warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052			w1_advance_city_production	620
 warlords1	demo-1.02	1fb6:22c4	FUN_1fb6_22c4				4
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8				734
 warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac				165
@@ -402,7 +402,7 @@ warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c				1097
 warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a				25
 warlords1	demo-1.02	1fb6:9784	FUN_1fb6_9784				139
 warlords1	demo-1.02	1fb6:9810	FUN_1fb6_9810				42
-warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a				386
+warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a			w1_produce_city_unit	386
 warlords1	demo-1.02	1fb6:99c0	FUN_1fb6_99c0				77
 warlords1	demo-1.02	1fb6:9a0e	FUN_1fb6_9a0e				251
 warlords1	demo-1.02	1fb6:9b0c	FUN_1fb6_9b0c				29
@@ -1119,8 +1119,8 @@ warlords1	retail-2.10	1d88:152d	FUN_1d88_152d			w1_select_ai_item	321
 warlords1	retail-2.10	1d88:166e	FUN_1d88_166e				227
 warlords1	retail-2.10	1d88:1751	FUN_1d88_1751				178
 warlords1	retail-2.10	1d88:1803	FUN_1d88_1803				1114
-warlords1	retail-2.10	1d88:1c60	FUN_1d88_1c60				762
-warlords1	retail-2.10	1d88:1f5a	FUN_1d88_1f5a				741
+warlords1	retail-2.10	1d88:1c60	FUN_1d88_1c60			w1_assign_hero_errand	762
+warlords1	retail-2.10	1d88:1f5a	FUN_1d88_1f5a			w1_assign_warlord_strike	741
 warlords1	retail-2.10	1fac:0064	FUN_1fac_0064				36
 warlords1	retail-2.10	1fac:0088	FUN_1fac_0088				34
 warlords1	retail-2.10	1fac:00aa	FUN_1fac_00aa				76
@@ -1202,7 +1202,7 @@ warlords1	retail-2.10	274c:017a	FUN_274c_017a				110
 warlords1	retail-2.10	274c:01ea	FUN_274c_01ea				137
 warlords1	retail-2.10	274c:0274	FUN_274c_0274			w1_rebuild_army_occupancy	163
 warlords1	retail-2.10	274c:0318	FUN_274c_0318				8
-warlords1	retail-2.10	277d:0010	FUN_277d_0010				620
+warlords1	retail-2.10	277d:0010	FUN_277d_0010			w1_advance_city_production	620
 warlords1	retail-2.10	277d:0282	FUN_277d_0282				4
 warlords1	retail-2.10	277d:0286	FUN_277d_0286				734
 warlords1	retail-2.10	277d:056a	FUN_277d_056a				165
@@ -1219,8 +1219,8 @@ warlords1	retail-2.10	27ed:1438	FUN_27ed_1438				19
 warlords1	retail-2.10	27ed:144c	FUN_27ed_144c				719
 warlords1	retail-2.10	27ed:1720	FUN_27ed_1720			w1_is_city_razed	80
 warlords1	retail-2.10	27ed:1770	FUN_27ed_1770				613
-warlords1	retail-2.10	27ed:19d8	FUN_27ed_19d8				94
-warlords1	retail-2.10	27ed:1a36	FUN_27ed_1a36				549
+warlords1	retail-2.10	27ed:19d8	FUN_27ed_19d8			w1_city_region_strength	94
+warlords1	retail-2.10	27ed:1a36	FUN_27ed_1a36			w1_region_army_strength	549
 warlords1	retail-2.10	29b2:000c	FUN_29b2_000c			w1_list_city_neighbors	90
 warlords1	retail-2.10	29b2:0068	FUN_29b2_0068			w1_find_city_expansion_targets	330
 warlords1	retail-2.10	29b2:01b4	FUN_29b2_01b4				193
@@ -1309,7 +1309,7 @@ warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8				1070
 warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c				25
 warlords1	retail-2.10	2f0e:0f26	FUN_2f0e_0f26				190
 warlords1	retail-2.10	2f0e:0fe6	FUN_2f0e_0fe6				42
-warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010				385
+warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010			w1_produce_city_unit	385
 warlords1	retail-2.10	2f0e:1196	FUN_2f0e_1196				77
 warlords1	retail-2.10	2f0e:11e4	FUN_2f0e_11e4				361
 warlords1	retail-2.10	3043:0000	FUN_3043_0000				152

@@ -1449,10 +1449,10 @@ warlords1	demo-1.02	1000:f8c8	1000:fb5a	1fb6:1fa6	Ghidra call site
 warlords1	demo-1.02	1fb6:000c	1fb6:00a8	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1fb6:000c	1fb6:01f3	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1fb6:000c	1fb6:0278	2fac:75f0	Ghidra call site
-warlords1	demo-1.02	1fb6:000c	1fb6:028a	1000:4d3e	Ghidra call site
+warlords1	demo-1.02	1fb6:000c	1fb6:028a	1fb6:51de	Original DOS near CALL e8 51 4f; exported target 1000:4d3e
 warlords1	demo-1.02	1fb6:02a2	1fb6:03e4	1000:9f58	Ghidra call site
-warlords1	demo-1.02	1fb6:02a2	1fb6:0407	1000:443e	Ghidra call site
-warlords1	demo-1.02	1fb6:02a2	1fb6:042a	1000:4748	Ghidra call site
+warlords1	demo-1.02	1fb6:02a2	1fb6:0407	1fb6:48de	Original DOS near CALL e8 d4 44; exported target 1000:443e
+warlords1	demo-1.02	1fb6:02a2	1fb6:042a	1fb6:4be8	Original DOS near CALL e8 bb 47; exported target 1000:4748
 warlords1	demo-1.02	1fb6:02a2	1fb6:04a1	1fb6:0b26	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	1fb6:04ff	2fac:0490	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	1fb6:0507	2fac:0490	Ghidra call site
@@ -1461,7 +1461,7 @@ warlords1	demo-1.02	1fb6:02a2	1fb6:06cc	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	1fb6:0963	2fac:0490	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	1fb6:0afe	1fb6:5548	Ghidra call site
 warlords1	demo-1.02	1fb6:02a2	1fb6:0b23	2fac:0490	Ghidra call site
-warlords1	demo-1.02	1fb6:0bee	1fb6:0c01	2fac:00ac	Ghidra call site
+warlords1	demo-1.02	1fb6:0bee	1fb6:0c01	1fb6:000c	Original DOS near CALL e8 08 f4; exported target 2fac:00ac
 warlords1	demo-1.02	1fb6:0bee	1fb6:0c84	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1fb6:0bee	1fb6:0d98	1fb6:d5a5	Ghidra call site
 warlords1	demo-1.02	1fb6:0bee	1fb6:0e12	1fb6:47ac	Ghidra call site
@@ -1596,8 +1596,8 @@ warlords1	demo-1.02	1fb6:2748	1fb6:2876	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2903	1000:bd20	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2909	1fb6:3206	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2944	1fb6:2e0a	Ghidra call site
-warlords1	demo-1.02	1fb6:2748	1fb6:2a5e	2fac:0342	Ghidra call site
-warlords1	demo-1.02	1fb6:2748	1fb6:2b50	2fac:00ac	Ghidra call site
+warlords1	demo-1.02	1fb6:2748	1fb6:2a5e	1fb6:02a2	Original DOS near CALL e8 41 d8; exported target 2fac:0342
+warlords1	demo-1.02	1fb6:2748	1fb6:2b50	1fb6:000c	Original DOS near CALL e8 b9 d4; exported target 2fac:00ac
 warlords1	demo-1.02	1fb6:2748	1fb6:2b6b	1fb6:0bee	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2b89	1fb6:0bee	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2b9e	1fb6:3692	Ghidra call site
@@ -1609,7 +1609,7 @@ warlords1	demo-1.02	1fb6:2748	1fb6:2cc1	1fb6:3206	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2cf4	1fb6:47ac	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2dd2	1fb6:46e8	Ghidra call site
 warlords1	demo-1.02	1fb6:2e0a	1fb6:2e39	1fb6:459c	Ghidra call site
-warlords1	demo-1.02	1fb6:2e0a	1fb6:2fc1	2fac:0342	Ghidra call site
+warlords1	demo-1.02	1fb6:2e0a	1fb6:2fc1	1fb6:02a2	Original DOS near CALL e8 de d2; exported target 2fac:0342
 warlords1	demo-1.02	1fb6:2e0a	1fb6:30cf	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1fb6:3206	1fb6:33df	1fb6:3d04	Ghidra call site
 warlords1	demo-1.02	1fb6:3206	1fb6:3496	1fb6:3a40	Ghidra call site
@@ -2570,8 +2570,8 @@ warlords1	demo-1.02	2fac:00e1	2fac:00f5		Ghidra call site
 warlords1	demo-1.02	2fac:00fa	2fac:010c		Ghidra call site
 warlords1	demo-1.02	2fac:03e2	2fac:0432	2fac:0868	Ghidra call site
 warlords1	demo-1.02	2fac:03e2	2fac:0432	2fac:0aec	Ghidra call site
-warlords1	demo-1.02	2fac:03e2	2fac:045f	1fb6:197e	Ghidra call site
-warlords1	demo-1.02	2fac:0490	2fac:0491	1fb6:1a0e	Ghidra call site
+warlords1	demo-1.02	2fac:03e2	2fac:045f	2fac:1a1e	Original DOS near CALL e8 bc 15; exported target 1fb6:197e
+warlords1	demo-1.02	2fac:0490	2fac:0491	2fac:1aae	Original DOS near CALL e8 1a 16; exported target 1fb6:1a0e
 warlords1	demo-1.02	2fac:0868	2fac:0891	2fac:1a1e	Ghidra call site
 warlords1	demo-1.02	2fac:0868	2fac:08c3	2fac:1aae	Ghidra call site
 warlords1	demo-1.02	2fac:0aec	2fac:0b15	2fac:1a1e	Ghidra call site
@@ -5516,10 +5516,10 @@ warlords1	retail-2.10	2f0e:041e	2f0e:057d	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:041e	2f0e:0591	1b90:00b6	Ghidra call site
 warlords1	retail-2.10	2f0e:041e	2f0e:059a	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:041e	2f0e:05a2	16c7:01ec	Ghidra call site
-warlords1	retail-2.10	2f0e:041e	2f0e:05ec	200c:01b6	Ghidra call site
+warlords1	retail-2.10	2f0e:041e	2f0e:05ec	2f0e:1196	Original DOS near CALL e8 a7 0b; exported target 200c:01b6
 warlords1	retail-2.10	2f0e:041e	2f0e:0608	3587:0138	Ghidra call site
 warlords1	retail-2.10	2f0e:041e	2f0e:0633	1c65:0022	Ghidra call site
-warlords1	retail-2.10	2f0e:041e	2f0e:065a	200c:01b6	Ghidra call site
+warlords1	retail-2.10	2f0e:041e	2f0e:065a	2f0e:1196	Original DOS near CALL e8 39 0b; exported target 200c:01b6
 warlords1	retail-2.10	2f0e:066a	2f0e:0713	3435:0020	Ghidra call site
 warlords1	retail-2.10	2f0e:066a	2f0e:071c	34ef:023a	Ghidra call site
 warlords1	retail-2.10	2f0e:066a	2f0e:076a	3435:0020	Ghidra call site
@@ -5549,12 +5549,12 @@ warlords1	retail-2.10	2f0e:0ad8	2f0e:0bce	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0bd6	16c7:01ec	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0c08	2b32:0008	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0c48	39e5:24c2	Ghidra call site
-warlords1	retail-2.10	2f0e:0ad8	2f0e:0c7d	200c:0030	Ghidra call site
+warlords1	retail-2.10	2f0e:0ad8	2f0e:0c7d	2f0e:1010	Original DOS near CALL e8 90 03; exported target 200c:0030
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0c9c	2b32:0632	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0d17	39e5:24c2	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0d27	1312:2016	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0d33	16c7:0150	Ghidra call site
-warlords1	retail-2.10	2f0e:0ad8	2f0e:0d5d	200c:0030	Ghidra call site
+warlords1	retail-2.10	2f0e:0ad8	2f0e:0d5d	2f0e:1010	Original DOS near CALL e8 b0 02; exported target 200c:0030
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0d7c	2b32:0632	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0def	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0e00	2e41:032c	Ghidra call site
@@ -5563,8 +5563,8 @@ warlords1	retail-2.10	2f0e:0ad8	2f0e:0e1d	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0e25	16c7:01ec	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0e5d	2b32:0008	Ghidra call site
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0e9a	39e5:24c2	Ghidra call site
-warlords1	retail-2.10	2f0e:0ad8	2f0e:0ea3	1fe3:0296	Ghidra call site
-warlords1	retail-2.10	2f0e:0ad8	2f0e:0eb8	200c:0030	Ghidra call site
+warlords1	retail-2.10	2f0e:0ad8	2f0e:0ea3	2f0e:0fe6	Original DOS near CALL e8 40 01; exported target 1fe3:0296
+warlords1	retail-2.10	2f0e:0ad8	2f0e:0eb8	2f0e:1010	Original DOS near CALL e8 55 01; exported target 200c:0030
 warlords1	retail-2.10	2f0e:0ad8	2f0e:0ed7	2b32:0632	Ghidra call site
 warlords1	retail-2.10	2f0e:0f0c	2f0e:0f18	1312:2224	Ghidra call site
 warlords1	retail-2.10	2f0e:0f26	2f0e:0f37	16c7:0150	Ghidra call site

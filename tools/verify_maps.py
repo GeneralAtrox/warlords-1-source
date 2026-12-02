@@ -31,44 +31,34 @@ def render(path, columns, rows, write):
         raise ValueError(f"{path.name} differs from the original research export")
 
 
-def normalize_calls(folder, family):
-    if family.endswith("deluxe"):
-        for r in read_table(folder / "direct-calls.tsv"):
-            yield r["caller_entry"], "", r["callee_entry"], "Ghidra target pair"
-    elif family == "warlords1":
-        for r in read_table(folder / "calls.tsv"):
-            yield r["caller"], r["callsite"], r["target"], "Ghidra call site"
-    else:
-        for r in read_table(folder / "calls.tsv"):
-            yield r["caller"], r["call_site"], r["callee"], r["resolution"]
+def original_calls(folder, index, version):
+    # The disassembler can assign a near CALL to a different logical segment.
+    # E8 always preserves CS. Reconstruct its destination from the instruction.
+    name, digest = {
+        "retail-2.10": ("WARLORDS.mz.exe", "e1603229ffcd8d2c5e8fe52f9afef3f80dcd686d66f52a31b97d8a1566e86771"),
+        "demo-1.02": ("WARDEMO.mz.exe", "f4ebc76c885b1e2bcd8fb6aab83ea60a057c34d2566e92b90d7387168dfdfd02"),
+    }[version]
+    image = (folder / name).read_bytes()
+    header = struct.unpack_from("<H", image, 8)[0] * 16
+    if image[:2] != b"MZ" or hashlib.sha256(image[header:]).hexdigest() != digest:
+        raise ValueError(f"Unexpected unpacked load module for {version}")
+    for row in read_table(folder / "calls.tsv"):
+        site, target = row["callsite"], row["target"]
+        seg, ip = (int(part, 16) for part in site.split(":"))
+        at = header + 16 * (seg - 0x1000) + ip
+        evidence = "Ghidra call site"
+        if image[at] == 0xe8:
+            offset = (ip + 3 + struct.unpack_from("<h", image, at + 1)[0]) & 0xffff
+            actual = f"{seg:04x}:{offset:04x}"
+            if actual in index and actual != target:
+                evidence = f"Original DOS near CALL {image[at:at+3].hex(' ')}; exported target {target or 'unresolved'}"
+                target = actual
+        yield row["caller"], site, target, evidence
 
 
-def evidence_labels(folder, family):
-    if family.endswith("deluxe"):
-        return {r["analysis_address"]: (r["name"], r["evidence"]) for r in read_table(folder / "anchors.tsv")}
-    if family == "warlords1":
-        return {r["ghidra_address"]: (r["behavior_label"], r["evidence"])
-                for r in read_table(folder.parent / "verified-names.tsv") if r["edition"] == folder.name}
-    return {r["address"]: (r["name"], r["evidence_type"]) for r in read_table(folder / "verified-names.tsv")}
-
-
-def deluxe_checksum_calls(image, names, index, mapped):
-    # Resolve two DOS near calls directly. Some Ghidra editions record only a pair,
-    # and some miss the target entirely because its segmented address has an alias.
-    by_name = {name: address for address, name in names.items()}
-    worker = by_name["w2d_xorChecksumWords"]
-    for name, displacement, length in (("w2d_xHandleCRC32", 0x26, 89), ("w2d_xDataCRC32", 0x3f, 121)):
-        caller = by_name[name]
-        start = int(index[caller]["input_file_offset"], 16)
-        body = image[start:start + length]
-        if hashlib.sha256(body).hexdigest() not in mapped[caller]["evidence"] or body[displacement] != 0xe8:
-            raise ValueError(f"Unexpected checksum wrapper at {caller}")
-        seg, off = caller.split(":")
-        site = int(off, 16) + displacement
-        target = (site + 3 + struct.unpack_from("<h", body, displacement + 1)[0]) & 0xffff
-        if worker != f"{seg}:{target:04x}":
-            raise ValueError(f"Incorrect checksum target at {caller}")
-        yield caller, f"{seg}:{site:04x}", worker, "Original DOS relative CALL"
+def evidence_labels(folder):
+    return {r["ghidra_address"]: (r["behavior_label"], r["evidence"])
+            for r in read_table(folder.parent / "verified-names.tsv") if r["edition"] == folder.name}
 
 
 def main():
@@ -110,16 +100,12 @@ def main():
         names = {address: m["name"] for address, m in mapped.items()}
         if set(names) - set(index):
             raise ValueError(f"Unknown entry addresses in {folder}: {set(names) - set(index)}")
-        labels = evidence_labels(folder, family)
+        labels = evidence_labels(folder)
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,
                               names.get(address, ""), item["body_bytes"]))
-        calls = list(normalize_calls(folder, family))
-        if family.endswith("deluxe"):
-            repaired = list(deluxe_checksum_calls(image, names, index, mapped))
-            pairs = {(a, b) for a, _, b, _ in repaired}
-            calls = [c for c in calls if (c[0], c[2]) not in pairs] + repaired
+        calls = original_calls(folder, index, version)
         incoming = set()
         for caller, site, callee, evidence in calls:
             caller, callee = caller.lower(), callee.lower()

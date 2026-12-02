@@ -1,0 +1,51 @@
+#ifndef WARLORDS1_PRODUCTION_H
+#define WARLORDS1_PRODUCTION_H
+#include "cities.h"
+#include <stddef.h>
+
+enum { W1_CITY_UNIT_TYPES = 10, W1_PORT_OFFSETS = 13, W1_PORT_UNIT = 5 };
+
+typedef struct {
+    int16_t x, y;
+    char name[20];
+    int8_t defense, owner;
+    uint8_t reserved26[20];
+    int8_t strength[W1_CITY_UNIT_TYPES], moves[W1_CITY_UNIT_TYPES], cost[W1_CITY_UNIT_TYPES];
+    int8_t unit_type;
+    uint8_t elapsed;
+    int8_t remaining, port;
+    int16_t income, reserved82, vector_enabled, vector_x, vector_y;
+    uint8_t reserved90[10];
+} W1ProductionCity;
+
+typedef struct {
+    W1ProductionCity cities[W1_CITY_COUNT];
+    int16_t serials[W1_CITY_COUNT][W1_CITY_UNIT_TYPES], upkeep[8];
+    int16_t port_dx[W1_PORT_OFFSETS], port_dy[W1_PORT_OFFSETS];
+    int16_t city_tile_dx[4], city_tile_dy[4];
+    W1Army *armies;
+    uint16_t *tiles;
+    const W1Army *found_group[8];
+    int16_t high_water, player, arrival_dialog;
+} W1Production;
+
+W1Army *w1_produce_city_unit(W1Production *world, int16_t city, int16_t x, int16_t y,
+                             int16_t vector_city);
+int16_t w1_advance_city_production(W1Production *world);
+
+enum W1ReportAction { W1_REDRAW_MAP, W1_MARK_CITY, W1_SHOW_MAP, W1_SHOW_PRODUCTION_MESSAGE };
+typedef void (*W1ReportDisplay)(void *context, enum W1ReportAction action, int16_t city, int16_t flag,
+                                const char *message);
+typedef struct {
+    const char *units[16], *port_blocked, *port_full, *city_full, *produced, *to_city;
+    int16_t selected_city;
+    W1ReportDisplay display;
+    void *context;
+} W1ProductionReport;
+
+int16_t w1_format_army_name(int16_t serial, const char *city, int16_t type, const char *const units[16],
+                            char *out, size_t size);
+void w1_cancel_city_vector(W1Production *world, const W1ProductionReport *report);
+int16_t w1_report_city_production(W1Edition edition, W1Production *world, const W1ProductionReport *report,
+                                  int16_t city, char *out, size_t size);
+#endif
