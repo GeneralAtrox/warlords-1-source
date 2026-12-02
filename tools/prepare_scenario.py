@@ -131,6 +131,8 @@ def extract(source, deark=None):
             offset = demo if edition else retail
             ai.extend(bytes(length) if offset is None else image[ds+offset:ds+offset+length])
         append_extension(result, b"W1AIDATA", ai)
+        guardians = ds + (0x1b3e if edition else 0x2442)
+        append_extension(result, b"W1MARCH1", image[guardians:guardians+24])
         units = 0x398a if edition else 0x44f2
         report = bytearray()
         for ptr in struct.unpack_from("<16H", image, ds + units):
@@ -142,6 +144,14 @@ def extract(source, deark=None):
                 raise ValueError("Unknown city name placeholder in production report")
             report.extend(padded_string(ptr + (2 if index < 3 else 0), 64))
         append_extension(result, b"W1REPORT", report)
+        # Keep the two city names as arguments. Only the three literal spans
+        # of the local game's transfer message go into the scenario table.
+        notice = padded_string(0x6105 if edition else 0x6c9b, 64).split(b"\0", 1)[0]
+        spans = notice.split(b"%s")
+        if len(spans) != 3 or any(len(span) >= 40 for span in spans):
+            raise ValueError("Unknown city transfer message")
+        city_text = padded_string(0x67ea if edition else 0x7380, 64)
+        append_extension(result, b"W1CITYUI", city_text + b"".join(span.ljust(40,b"\0") for span in spans))
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

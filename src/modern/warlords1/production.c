@@ -38,12 +38,21 @@ static void start_production(W1Production *world, int16_t city, int16_t type, in
     }
 }
 
-/* The retail production screen always charges the full build time. */
+int w1_queue_city_unit(W1Production *world, int16_t city, int16_t type, int16_t destination,
+                       int enhanced, int16_t *gold)
+{
+    if ((unsigned)city >= W1_CITY_COUNT || (unsigned)type >= W1_CITY_UNIT_TYPES ||
+        destination < -1 || destination >= W1_CITY_COUNT || *gold < world->cities[city].cost[type])
+        return 0;
+    start_production(world, city, type, destination, enhanced, gold);
+    return 1;
+}
+
+/* The separate retail city overview always charges the full build time. */
 void w1_set_production_order(W1Production *world, int16_t city, int16_t type, int16_t destination,
                              int16_t *gold)
 {
-    if (*gold >= world->cities[city].cost[type])
-        start_production(world, city, type, destination, 0, gold);
+    w1_queue_city_unit(world, city, type, destination, 0, gold);
 }
 
 int16_t w1_set_ai_production_order(W1Edition edition, W1Production *world, int16_t city,

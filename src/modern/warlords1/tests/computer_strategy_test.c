@@ -1,4 +1,5 @@
 #include "computer_strategy.h"
+#include "army_dispatch.h"
 #include "scenario_extensions.h"
 #include <string.h>
 
@@ -6,6 +7,37 @@ static W1ComputerRules rules;
 static W1ComputerContext context;
 static W1SavedGame game;
 static W1Army armies[3];
+static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
+static W1PlayerRules player_rules;
+static W1HeroRules heroes;
+static W1MarchRules march_rules;
+static W1MarchState marching;
+
+static int hero_marches(W1Edition edition)
+{
+    memset(&game,0,sizeof game);
+    memset(armies,0,sizeof armies);
+    memset(&marching,0,sizeof marching);
+    game.production.armies = armies;
+    game.production.tiles = tiles;
+    game.production.high_water = 1;
+    W1Army *hero = &armies[0];
+    hero->x = game.inventory.sites[9].x = 45;
+    hero->y = game.inventory.sites[9].y = 60;
+    game.inventory.sites[9].type = 2;
+    hero->owner = 0;
+    hero->type = 15;
+    hero->moves = 12;
+    hero->strength = 8;
+    hero->destination_x = 109;
+    hero->destination_y = -1;
+    uint32_t rng = 7;
+    w1_open_computer_context(&context,&rules,&player_rules);
+    if (w1_run_ai_marches(edition,&game,&heroes,march_rules.guardian_strength,&context,
+                          &rules,&player_rules,&marching,NULL,&rng) != 1) return 0;
+    return game.player_records[0].gold >= 803 && hero->destination_x == -1 &&
+           !game.selected_army_offset && !marching.march.selected.leader;
+}
 
 static int read_extensions(void)
 {
@@ -58,6 +90,7 @@ int main(void)
             if (armies[0].owner != -1 || armies[1].destination_x != -1 || game.production.upkeep[1] != -2)
                 return 3;
         } else if (armies[0].destination_x != 7 || game.diplomacy.hostility[1][0] != 10) return 4;
+        if (!hero_marches((W1Edition)edition)) return 5;
     }
     return 0;
 }

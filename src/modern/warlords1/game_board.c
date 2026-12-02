@@ -1,6 +1,8 @@
 #include "game_board.h"
+#include "army_dispatch.h"
 #include "board_overlays.h"
 #include "board_text.h"
+#include "city_orders.h"
 #include "computer_strategy.h"
 #include "hero_recruitment.h"
 #include "player_orders.h"
@@ -22,9 +24,18 @@ static W1PlayerOrders orders;
 static W1TurnController turns;
 static W1ProductionText production_text;
 static W1HumanProduction production_dialog;
+static W1CityOrders city_orders;
+static int highlighted_city;
+static const char *city_feedback;
+static struct { char gold[64], transfer[3][40]; } city_text;
+static char city_result[160];
+static int have_city_text;
 static W1ComputerRules computer_rules;
 static W1ComputerContext computer_context;
 static int have_computer_rules;
+static W1MarchRules march_rules;
+static W1MarchState march_state;
+static int have_march_rules;
 static char entered_name[20];
 static uint32_t random_state;
 static W1Edition active_edition;
@@ -86,6 +97,36 @@ static void draw_selection(W1GameBoard *board)
     }
 }
 
+static void draw_city_orders(W1GameBoard *board)
+{
+    W1ProductionCity *city = &game.production.cities[city_orders.city];
+    char line[80];
+    for (unsigned y = 10; y < 146; y += 8)
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 2, y, "", 42);
+    snprintf(line, sizeof line, "%.20s   Gold %d", city->name, game.player_records[game.production.player].gold);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 12, line, 42);
+    if (city->remaining > 0 && (unsigned)city->unit_type < W1_CITY_UNIT_TYPES) {
+        snprintf(line, sizeof line, "Current: %s, %d turns", production_text.units[(int)city->unit_type], city->remaining);
+    } else strcpy(line, "Current: idle");
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 23, line, 42);
+    if (city->remaining > 0 && city->vector_enabled)
+        snprintf(line, sizeof line, "Sending to (%d, %d)", city->vector_x, city->vector_y);
+    else line[0] = 0;
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 32, line, 42);
+    for (int i = 0; i < city_orders.count; ++i) {
+        int type = city_orders.types[i];
+        snprintf(line, sizeof line, "%c%d %-16.16s %2d turns %3d gold",
+                 i == city_orders.slot ? '>' : ' ', i + 1, production_text.units[type],
+                 city->build_time[type], city->cost[type]);
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 46 + 13*i, line, 42);
+    }
+    if (city_orders.slot >= 0) {
+        int type = city_orders.types[city_orders.slot];
+        snprintf(line, sizeof line, "Strength %d   Movement %d", city->strength[type], city->moves[type]);
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 130, line, 42);
+    }
+}
+
 static void draw_turn_panel(W1GameBoard *board)
 {
     char status[79], message[79] = "";
@@ -96,6 +137,24 @@ static void draw_turn_panel(W1GameBoard *board)
     switch (turns.phase) {
     case W1_TURN_HUMAN:
         action = "End turn (Alt+E)";
+        if (turns.production) second = "City production (P)";
+        if (city_feedback) snprintf(message, sizeof message, "%s", city_feedback);
+        if (city_orders.mode == W1_REVIEW_CITY) {
+            draw_city_orders(board);
+            if (!city_feedback) strcpy(message, "Choose a unit by number or click its name.");
+            action = "Build (B)";
+            second = "Send to city (V)";
+            third = "Stop (S)       Exit (X)";
+        } else if (city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR) {
+            strcpy(status, city_orders.mode == W1_PICK_CITY ? "Choose a city for production." :
+                   "Choose a friendly city to receive the unit.");
+            if (!city_feedback && highlighted_city >= 0)
+                snprintf(message, sizeof message, "%.20s    Click a city or press Enter.",
+                         game.production.cities[highlighted_city].name);
+            action = "Previous ([)";
+            second = "Next (])";
+            third = "Select (Enter)   Exit (X)";
+        }
         break;
     case W1_TURN_HERO:
         if (turns.offer.decision == W1_HERO_HIRE) {
@@ -130,7 +189,10 @@ static void draw_turn_panel(W1GameBoard *board)
         strcpy(message, "This computer turn is still under reconstruction.");
         break;
     case W1_TURN_COMPUTER_ARMIES:
-        strcpy(message, "The computer has prepared its orders. Army marching is under reconstruction.");
+        strcpy(message, "The computer has prepared its orders. Army movement is pending.");
+        break;
+    case W1_TURN_COMPUTER_CITIES:
+        strcpy(message, "The computer has moved its armies. City planning is under reconstruction.");
         break;
     case W1_TURN_FINISHED:
         strcpy(message, "The game has ended.");
@@ -185,17 +247,99 @@ static void after_order(W1GameBoard *board)
 
 int w1_board_prompt_active(void)
 {
-    return font_sheet.height && turns.phase != W1_TURN_HUMAN;
+    return font_sheet.height && (turns.phase != W1_TURN_HUMAN || city_orders.mode != W1_CITY_CLOSED);
+}
+
+int w1_board_city_menu_active(void) { return city_orders.mode != W1_CITY_CLOSED; }
+
+static void next_owned_city(int step)
+{
+    int index = highlighted_city;
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        index = (index + step + W1_CITY_COUNT) % W1_CITY_COUNT;
+        if (game.production.cities[index].owner == game.production.player) {
+            highlighted_city = index;
+            return;
+        }
+    }
+    highlighted_city = -1;
+}
+
+static int choose_city_at(int x, int y)
+{
+    city_feedback = NULL;
+    int16_t city = w1_owned_city_on_tile(&game.production, x, y);
+    if (city < 0) { city_feedback = "Choose a city owned by this side."; return 1; }
+    highlighted_city = city;
+    if (city_orders.mode == W1_PICK_CITY)
+        return w1_open_city_orders(&city_orders, &game.production, city);
+    int origin = city_orders.city;
+    enum W1CityOrderResult result = w1_send_selected_city_unit(&city_orders, active_edition, &game, x, y);
+    switch (result) {
+    case W1_CITY_ORDER_PLACED:
+        if (have_city_text) {
+            snprintf(city_result, sizeof city_result, "%s%.20s%s%.20s%s", city_text.transfer[0],
+                     game.production.cities[origin].name, city_text.transfer[1],
+                     game.production.cities[city].name, city_text.transfer[2]);
+            city_feedback = city_result;
+        }
+        break;
+    case W1_CITY_SAME_DESTINATION: city_feedback = "Choose a different city."; break;
+    case W1_CITY_VECTOR_LIMIT: city_feedback = "Four cities are already sending units here."; break;
+    case W1_CITY_TOO_EXPENSIVE: city_feedback = have_city_text ? city_text.gold : production_dialog.insufficient_gold; break;
+    case W1_CITY_INVALID_VECTOR: city_feedback = "This unit slot cannot send production."; break;
+    default: break;
+    }
+    return 1;
+}
+
+static int city_key(W1GameBoard *board, unsigned key)
+{
+    if (key == 'x' || key == 'X' || key == 27) {
+        w1_close_city_orders(&city_orders);
+        city_feedback = NULL;
+    } else if (city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR) {
+        if (key == '[' || key == ']') {
+            next_owned_city(key == '[' ? -1 : 1);
+            city_feedback = NULL;
+        } else if (key == 13 && highlighted_city >= 0) {
+            W1ProductionCity *city = &game.production.cities[highlighted_city];
+            choose_city_at(city->x, city->y);
+        } else return 0;
+    } else if (key >= '1' && key <= '6') {
+        if (!w1_select_city_unit(&city_orders, (int)(key - '1'))) return 0;
+        city_feedback = NULL;
+    } else if (key == 'b' || key == 'B') {
+        enum W1CityOrderResult result = w1_build_selected_city_unit(&city_orders, active_edition, &game);
+        city_feedback = NULL;
+        if (result == W1_CITY_TOO_EXPENSIVE)
+            city_feedback = have_city_text ? city_text.gold : production_dialog.insufficient_gold;
+        if (result == W1_CITY_NO_CHANGE) city_feedback = "Choose a unit first.";
+    } else if (key == 'v' || key == 'V') {
+        city_feedback = NULL;
+        if (!w1_choose_city_vector(&city_orders, &game))
+            city_feedback = "Sending requires a non-naval unit and at least two owned cities.";
+        else highlighted_city = city_orders.city;
+    } else if (key == 's' || key == 'S') {
+        w1_stop_city_order(&city_orders, &game.production);
+        city_feedback = NULL;
+    } else return 0;
+    draw_board(board);
+    return 1;
 }
 
 int w1_board_end_turn(W1GameBoard *board)
 {
-    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN) return 0;
+    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_city_menu_active()) return 0;
+    city_feedback = NULL;
     entered_name[0] = 0;
     w1_end_human_turn(&turns);
     while (turns.phase == W1_TURN_COMPUTER) {
         int previous_side = game.production.player;
-        if (have_computer_rules)
+        if (have_computer_rules && have_march_rules)
+            w1_march_computer_armies(&turns, &computer_context, &computer_rules, &player_rules,
+                                     &march_state, &march_rules, NULL);
+        else if (have_computer_rules)
             w1_start_computer_orders(&turns, &computer_context, &computer_rules, &player_rules, NULL);
         else
             w1_begin_computer_strategy(&turns, NULL);
@@ -215,6 +359,15 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
+    if (w1_board_city_menu_active()) return city_key(board, key);
+    if (turns.phase == W1_TURN_HUMAN && turns.production && font_sheet.height && (key == 'p' || key == 'P')) {
+        city_orders.mode = W1_PICK_CITY;
+        highlighted_city = w1_owned_city_on_tile(&game.production, board->focus_x, board->focus_y);
+        if (highlighted_city < 0) next_owned_city(1);
+        city_feedback = NULL;
+        draw_board(board);
+        return 1;
+    }
     if (turns.phase == W1_TURN_PRODUCTION) {
         enum W1ProductionChoice choice;
         if (production_dialog.notice && key == 13) choice = W1_ACKNOWLEDGE_NOTICE;
@@ -270,7 +423,30 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
+    if (w1_board_city_menu_active()) {
+        if (pixel_y >= 188 && pixel_y < 199) {
+            int review = city_orders.mode == W1_REVIEW_CITY;
+            if (pixel_x >= 8 && pixel_x < 144) return city_key(board, review ? 'b' : '[');
+            if (pixel_x >= 160 && pixel_x < 296) return city_key(board, review ? 'v' : ']');
+            if (pixel_x >= 320 && pixel_x < 432) return city_key(board, review ? 's' : 13);
+            if (pixel_x >= 432 && pixel_x < 544) return city_key(board, 'x');
+        }
+        if (city_orders.mode == W1_REVIEW_CITY) {
+            if (pixel_x >= 16 && pixel_x < 352 && pixel_y >= 46 && pixel_y < 46 + 13 * city_orders.count)
+                return city_key(board, '1' + (pixel_y - 46) / 13);
+            return 0;
+        }
+        if (pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164)
+            choose_city_at(game.view.left + (pixel_x-8)/40, game.view.top + (pixel_y-5)/20);
+        else if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163)
+            choose_city_at((pixel_x-411)/2, pixel_y-7);
+        else return 0;
+        draw_board(board);
+        return 1;
+    }
     if (font_sheet.height && pixel_y >= 188 && pixel_y < 199) {
+        if (turns.phase == W1_TURN_HUMAN && pixel_x >= 160 && pixel_x < 312)
+            return w1_board_answer(board, 'p');
         if (turns.phase == W1_TURN_PRODUCTION) {
             if (pixel_x >= 8 && pixel_x < 144)
                 return w1_board_answer(board, production_dialog.notice ? 13 : 'y');
@@ -310,7 +486,7 @@ void w1_board_deselect(W1GameBoard *board)
 
 int w1_board_animate_selection(W1GameBoard *board)
 {
-    if (!orders.selection.leader)
+    if (!orders.selection.leader || w1_board_city_menu_active())
         return 0;
     cursor_phase = (cursor_phase + 1) & 3;
     draw_selection(board);
@@ -344,6 +520,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     int loaded;
     int have_reports = 0;
     have_computer_rules = 0;
+    have_march_rules = 0;
+    have_city_text = 0;
     game.production.armies = armies;
     game.production.tiles = tiles;
     loaded = w1_read_scenario_tables(file, &edition, &game, &setup) &&
@@ -363,7 +541,14 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (loaded && allow_orders) {
         have_reports = w1_read_scenario_extension(file, "W1REPORT", &production_text, sizeof production_text);
         have_computer_rules = w1_read_computer_rules(file, &computer_rules);
-        loaded = have_reports >= 0 && have_computer_rules >= 0 &&
+        have_march_rules = w1_read_march_rules(file, &march_rules);
+        have_city_text = w1_read_scenario_extension(file, "W1CITYUI", &city_text, sizeof city_text);
+        if (have_city_text > 0) {
+            if (!memchr(city_text.gold, 0, sizeof city_text.gold)) have_city_text = -1;
+            for (int i = 0; i < 3; ++i)
+                if (!memchr(city_text.transfer[i], 0, sizeof city_text.transfer[i])) have_city_text = -1;
+        }
+        loaded = have_city_text >= 0 && have_reports >= 0 && have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }
     if (file)
@@ -390,12 +575,16 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
              w1_create_picture(&terrain, W1_TERRAIN_VIEW_WIDTH, W1_TERRAIN_VIEW_HEIGHT);
     if (loaded) {
         active_edition = edition;
+        w1_close_city_orders(&city_orders);
+        city_feedback = NULL;
         cursor_phase = 0;
         w1_ms_srand(&random_state, session_seed);
         w1_open_player_orders(&orders, edition, &game, &player_rules, &random_state);
         w1_open_turns(&turns, edition, &game, &hero_rules, &random_state);
         if (have_reports) turns.production = &production_dialog;
         if (have_computer_rules) w1_open_computer_context(&computer_context, &computer_rules, &player_rules);
+        memset(&march_state, 0, sizeof march_state);
+        march_state.initial_ally_city = march_state.last_followup_city = march_state.march.last_city = -1;
         if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
                              font_sheet.width != 256 || font_sheet.height != 120)) {
             w1_release_picture(&font_sheet);

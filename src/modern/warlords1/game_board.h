@@ -23,6 +23,7 @@ void w1_board_deselect(W1GameBoard *board);
 int w1_board_animate_selection(W1GameBoard *board);
 int w1_board_end_turn(W1GameBoard *board);
 int w1_board_prompt_active(void);
+int w1_board_city_menu_active(void);
 int w1_board_answer(W1GameBoard *board, unsigned key);
 int w1_save_board_copy(const char *path);
 void w1_close_board(W1GameBoard *board);

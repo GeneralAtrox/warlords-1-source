@@ -39,14 +39,13 @@ void w1_deselect_player_army(W1PlayerOrders *o)
     }
 }
 
-static void calculate_group_travel(W1PlayerOrders *o)
+void w1_calculate_group_travel(W1SavedGame *g, const W1PlayerRules *rules, W1Selection *selection)
 {
-    W1SavedGame *g = o->game;
     int boat = 0, boats_move = 20, all_heroes = 1;
     g->group_count = 0;
     g->group_moves = 100;
     for (int i = 0; i < 8; ++i) {
-        const W1Army *u = o->selection.slot[i];
+        const W1Army *u = selection->slot[i];
         if (!u) continue;
         ++g->group_count;
         if (u->moves < g->group_moves) g->group_moves = u->moves;
@@ -58,19 +57,19 @@ static void calculate_group_travel(W1PlayerOrders *o)
     }
     if (boat) {
         g->group_moves = (int16_t)boats_move;
-        memcpy(g->group_costs, o->rules->costs[5], sizeof(g->group_costs));
+        memcpy(g->group_costs, rules->costs[5], sizeof(g->group_costs));
     } else {
         for (int t = 0; t < 12; ++t) {
-            int16_t cost = all_heroes ? o->rules->costs[15][t] : 0;
+            int16_t cost = all_heroes ? rules->costs[15][t] : 0;
             for (int i = 0; i < 8; ++i) {
-                const W1Army *u = o->selection.slot[i];
-                if (u && u->type != 15 && o->rules->costs[u->type][t] > cost)
-                    cost = o->rules->costs[u->type][t];
+                const W1Army *u = selection->slot[i];
+                if (u && u->type != 15 && rules->costs[u->type][t] > cost)
+                    cost = rules->costs[u->type][t];
             }
             g->group_costs[t] = cost;
         }
     }
-    o->selection.group_moves = g->group_moves;
+    selection->group_moves = g->group_moves;
 }
 
 static void mark_player_selection(W1PlayerOrders *o, int group)
@@ -119,7 +118,7 @@ int16_t w1_select_player_tile(W1PlayerOrders *o, int16_t x, int16_t y, int group
         if (!s->group_active) i = (i + 1) % count;
         s->leader = s->slot[i];
     }
-    if (group) calculate_group_travel(o);
+    if (group) w1_calculate_group_travel(o->game,o->rules,&o->selection);
     mark_player_selection(o, group);
     o->game->selected_army_offset = (uint16_t)((s->leader - w->armies) * sizeof(W1Army));
     return 1;
@@ -145,7 +144,7 @@ static void spend_selection(W1PlayerOrders *o)
     w1_deselect_player_army(o);
 }
 
-static void center_view(W1Viewport *v)
+void w1_center_viewport(W1Viewport *v)
 {
     v->left = v->x < 4 ? 0 : v->x - 4;
     v->top = v->y < 4 ? 0 : v->y - 4;
@@ -200,7 +199,7 @@ int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
     if (x < old_x && x < v->x && v->left > 0) --v->x;
     if (old_y < y && v->y + 1 < y && v->bottom < W1_MAP_HEIGHT-1) ++v->y;
     if (y < old_y && y < v->y && v->top > 0) --v->y;
-    center_view(v);
+    w1_center_viewport(v);
     if (selected_moves(o) < 1) spend_selection(o);
     return 1;
 }
@@ -237,7 +236,7 @@ int16_t w1_move_player_to(W1PlayerOrders *o, int16_t x, int16_t y)
     if (leader->x < v->left || leader->x > v->right || leader->y < v->top || leader->y > v->bottom) {
         v->x = leader->x;
         v->y = leader->y;
-        center_view(v);
+        w1_center_viewport(v);
     }
     for (int i = 0; i < W1_ROUTE_WORDS && route[i] != W1_ROUTE_END; ++i)
         if (!w1_step_player_army(o, route[i])) return 0;
@@ -280,7 +279,7 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
         w1_resolve_neutral_assault(&war, &battle, o->rng, x, y);
         w1_deselect_player_army(o);
         g->selected_army_offset = 0;
-        center_view(&g->view);
+        w1_center_viewport(&g->view);
         return 0;
     }
     if (!w1_prepare_battle(&war, x, y, &battle)) return 0;
@@ -293,7 +292,7 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     if (result == 33) w1_deselect_player_army(o);
     leader = o->selection.leader;
     g->selected_army_offset = leader ? (uint16_t)((leader - w->armies) * sizeof(W1Army)) : 0;
-    center_view(&g->view);
+    w1_center_viewport(&g->view);
     return 1;
 }
 

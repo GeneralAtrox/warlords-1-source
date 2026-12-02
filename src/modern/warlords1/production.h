@@ -34,6 +34,8 @@ W1Army *w1_produce_city_unit(W1Production *world, int16_t city, int16_t x, int16
 int16_t w1_advance_city_production(W1Production *world);
 void w1_deliver_vectored_units(W1Production *world);
 int w1_repeat_city_production(W1ProductionCity *city, int enhanced, int16_t *gold);
+int w1_queue_city_unit(W1Production *world, int16_t city, int16_t type, int16_t destination,
+                       int enhanced, int16_t *gold);
 void w1_set_production_order(W1Production *world, int16_t city, int16_t type, int16_t destination,
                              int16_t *gold);
 int16_t w1_set_ai_production_order(W1Edition edition, W1Production *world, int16_t city,

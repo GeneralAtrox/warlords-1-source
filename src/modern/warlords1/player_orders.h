@@ -20,6 +20,8 @@ typedef struct {
 } W1PlayerOrders;
 
 int w1_read_player_rules(FILE *file, W1PlayerRules *rules);
+void w1_calculate_group_travel(W1SavedGame *game, const W1PlayerRules *rules, W1Selection *selection);
+void w1_center_viewport(W1Viewport *view);
 void w1_open_player_orders(W1PlayerOrders *orders, W1Edition edition, W1SavedGame *game,
                            const W1PlayerRules *rules, uint32_t *rng);
 void w1_deselect_player_army(W1PlayerOrders *orders);

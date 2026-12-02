@@ -23,4 +23,7 @@ int16_t w1_search_ai_site(const W1BattleState *war, const W1SiteSearch *search, 
 int16_t w1_execute_ai_order(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
                             const W1StrategyMap *strategy, W1Battlefield *battle,
                             const W1SiteSearch *search, uint32_t *rng);
+int16_t w1_execute_observed_ai_order(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
+                                     const W1StrategyMap *strategy, W1Battlefield *battle,
+                                     const W1SiteSearch *search, uint32_t *rng, W1ShowMove show, void *view);
 #endif

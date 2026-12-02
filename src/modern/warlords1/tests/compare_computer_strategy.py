@@ -138,7 +138,7 @@ def compare(lib,version,research,dosbox):
     print(f"{version}: 160 original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
 
 
-def compare_computer_handoff(lib, version, research, dosbox, new_game, folder):
+def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None):
     demo=int(version=="demo-1.02")
     exe=research/version/EDITIONS[version][0]
     image=exe.read_bytes()
@@ -163,7 +163,9 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder):
     # Return from the true strategy entry after diplomacy, reserve decisions and,
     # in the demo, planning every special army's order. No strategic calls before
     # this instruction are substituted.
-    branch(probe,0xfb6 if demo else 0x17ed,0x2908 if demo else 0x216,0x2e00 if demo else 0x614)
+    cut = (0x290c if demo else 0x21a) if march else (0x2908 if demo else 0x216)
+    branch(probe,0xfb6 if demo else 0x17ed,cut,0x2e00 if demo else 0x614)
+    if march and not demo: probe.pointer(0xb2da,0x1420);probe.write(0x1432,bytes([0]))
     expected,files={},{}
     hires=0
     orders=0
@@ -208,6 +210,7 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder):
         assert lib.w1_start_computer_orders(ct.byref(turns),ct.byref(c),ct.byref(rules),ct.byref(player),None)==8
         hires+=bool(turns.offer.existing and turns.offer.recruit)
         orders+=sum(u.owner==side and (u.type>=10) and u.destination_x!=-1 for u in units[:g.prod.high])
+        if march: march(lib,turns,c,rules,player,tables)
         probe.invoke(HERO_ENTRIES[version][5],[side],1)
         probe.expect(EDITIONS[version][-1],bytes(seed))
         probe.expect((0x30f2 if demo else 0x3a60)+side,bytes([c.pref[side].alternate]))
@@ -221,7 +224,8 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder):
             off=next((i for i,(a,b) in enumerate(zip(data,actual[name])) if a!=b),len(data))
             raise AssertionError(f"{version} {name} byte {off:#x}: native {data[off:off+8].hex()}, DOS {actual[name][off:off+8].hex()}")
     assert hires and (orders or not demo)
-    print(f"{version}: ten human-to-computer saves with city production, {hires} additional heroes, {orders} outstanding special-army orders")
+    where="after marching" if march else "before marching"
+    print(f"{version}: ten human-to-computer saves {where}, {hires} additional heroes, {orders} special-army orders at dispatch")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
