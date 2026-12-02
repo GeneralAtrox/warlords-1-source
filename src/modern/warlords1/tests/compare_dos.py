@@ -46,18 +46,18 @@ def make_cases():
     return cases, len(points)
 
 
-def probe_image(path, edition):
+def probe_image(path, edition, program="dos_probe.s"):
     filename, expected, call_offset, main, geometry, offsets, runtime, runtime_offsets, state = edition
     file_image = bytearray((path / filename).read_bytes())
     header = struct.unpack_from("<14H", file_image)
     base = 16 * header[4]
     assert header[0] == 0x5a4d and hashlib.sha256(file_image[base:]).hexdigest() == expected
-    source = (HERE / "dos_probe.s").read_text()
+    main_linear = main[0] * 16 + main[1]
+    probe_seg = (main_linear + 15) // 16
+    source = (HERE / program).read_text().replace("DRIVER_SEG", hex(probe_seg))
     source = "\n".join(line.partition(";")[0] for line in source.splitlines())
     source = source.replace("RNG_LO", hex(state)).replace("RNG_HI", hex(state + 2))
     probe = bytearray(Ks(KS_ARCH_X86, KS_MODE_16).asm(source)[0])
-    main_linear = main[0] * 16 + main[1]
-    probe_seg = (main_linear + 15) // 16
     start = probe_seg * 16
     end = start + len(probe)
     # Keep the original MZ size and CRT initialization, including its floating
@@ -68,7 +68,7 @@ def probe_image(path, edition):
     assert file_image[base + call:base + call + 5] == b"\x9a" + struct.pack("<HH", main[1], main[0])
     assert any(seg * 16 + off == call + 3 for off, seg in relocs)
     struct.pack_into("<HH", file_image, base + call + 1, 0, probe_seg)
-    targets = [(geometry, off) for off in offsets] + [(runtime, off) for off in runtime_offsets]
+    targets = [(geometry, off) for off in offsets] + [(runtime, off) for off in runtime_offsets] if program == "dos_probe.s" else []
     for i, (seg, off) in enumerate(targets):
         assert not start <= 16 * seg + off < end
         marker = b"\x9a" + struct.pack("<HH", 0, 0xf101 + i)
@@ -126,7 +126,7 @@ def main():
             write_cases(table, result)
             subprocess.run([str(args.native.resolve()), str(table)], check=True)
             if args.dos_build:
-                runner = HERE.parents[1] / "tools/run_dos_test.py"
+                runner = HERE.parents[3] / "tools/run_dos_test.py"
                 subprocess.run([sys.executable, str(runner), str(args.dos_build.resolve()), str(table)],
                                env=dict(os.environ, DOSBOX=str(args.dosbox.resolve())), check=True)
         if previous is not None and result != previous:
