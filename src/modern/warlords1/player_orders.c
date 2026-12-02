@@ -1,0 +1,356 @@
+#include "player_orders.h"
+#include <stdlib.h>
+#include <string.h>
+
+int w1_read_player_rules(FILE *file, W1PlayerRules *rules)
+{
+    char header[8];
+    W1PlayerRules table;
+    if (!file || !rules || fread(header, 1, 8, file) != 8 || memcmp(header, "W1MOVE1", 8) ||
+        fread(table.priorities, 1, 16, file) != 16) return 0;
+    /* All remaining fields are little-endian DOS words. */
+    unsigned char *out = (unsigned char *)&table + offsetof(W1PlayerRules, terrain);
+    for (size_t i = 0; i < sizeof(table) - offsetof(W1PlayerRules, terrain); i += 2) {
+        int lo = getc(file), hi = getc(file);
+        if (lo == EOF || hi == EOF) return 0;
+        uint16_t word = (uint16_t)(lo | (unsigned)hi << 8);
+        memcpy(out + i, &word, sizeof(word));
+    }
+    *rules = table;
+    return 1;
+}
+
+void w1_open_player_orders(W1PlayerOrders *o, W1Edition edition, W1SavedGame *game,
+                           const W1PlayerRules *rules, uint32_t *rng)
+{
+    memset(o, 0, sizeof(*o));
+    o->edition = edition;
+    o->game = game;
+    o->rules = rules;
+    o->rng = rng;
+    o->selection.group_moves = game->group_moves;
+}
+
+void w1_deselect_player_army(W1PlayerOrders *o)
+{
+    if (o->selection.leader) {
+        o->selection.leader = NULL;
+        o->game->selected_army_offset = 0;
+    }
+}
+
+static void calculate_group_travel(W1PlayerOrders *o)
+{
+    W1SavedGame *g = o->game;
+    int boat = 0, boats_move = 20, all_heroes = 1;
+    g->group_count = 0;
+    g->group_moves = 100;
+    for (int i = 0; i < 8; ++i) {
+        const W1Army *u = o->selection.slot[i];
+        if (!u) continue;
+        ++g->group_count;
+        if (u->moves < g->group_moves) g->group_moves = u->moves;
+        if (u->type != 15) all_heroes = 0;
+        if (u->type == 5) {
+            boat = 1;
+            if (u->moves < boats_move) boats_move = u->moves;
+        }
+    }
+    if (boat) {
+        g->group_moves = (int16_t)boats_move;
+        memcpy(g->group_costs, o->rules->costs[5], sizeof(g->group_costs));
+    } else {
+        for (int t = 0; t < 12; ++t) {
+            int16_t cost = all_heroes ? o->rules->costs[15][t] : 0;
+            for (int i = 0; i < 8; ++i) {
+                const W1Army *u = o->selection.slot[i];
+                if (u && u->type != 15 && o->rules->costs[u->type][t] > cost)
+                    cost = o->rules->costs[u->type][t];
+            }
+            g->group_costs[t] = cost;
+        }
+    }
+    o->selection.group_moves = g->group_moves;
+}
+
+static void mark_player_selection(W1PlayerOrders *o, int group)
+{
+    W1Selection *s = &o->selection;
+    s->group_active = group && s->slot[1];
+    o->hero = NULL;
+    for (int i = group ? 7 : 0; i >= 0; --i) {
+        W1Army *unit = group ? s->slot[i] : s->leader;
+        if (unit) {
+            unit->flags |= 1;
+            if (unit->type == 15) o->hero = unit;
+        }
+    }
+}
+
+static int valid_tile(int x, int y)
+{
+    return x >= 0 && x < W1_MAP_WIDTH && y >= 0 && y < W1_MAP_HEIGHT;
+}
+
+int16_t w1_select_player_tile(W1PlayerOrders *o, int16_t x, int16_t y, int group)
+{
+    W1Selection *s = &o->selection;
+    W1Production *w = &o->game->production;
+    W1Army *best = NULL;
+    int count = 0, priority = -1;
+    memset(s->slot, 0, sizeof(s->slot));
+    if (!valid_tile(x, y)) return 0;
+    for (int i = w->high_water - 1; i >= 0; --i) {
+        W1Army *u = &w->armies[i];
+        if (u->x != x || u->y != y || u->owner != w->player) continue;
+        if (count == 8 || (unsigned)u->type >= 16) return 0;
+        s->slot[count++] = u;
+        if (o->rules->priorities[u->type] > priority) {
+            priority = o->rules->priorities[u->type];
+            best = u;
+        }
+    }
+    if (!count) return 0;
+    if (!s->leader || group) s->leader = best ? best : w->armies;
+    else {
+        int i = 0;
+        while (i < count && s->slot[i] != s->leader) ++i;
+        if (i == count) return 0;
+        if (!s->group_active) i = (i + 1) % count;
+        s->leader = s->slot[i];
+    }
+    if (group) calculate_group_travel(o);
+    mark_player_selection(o, group);
+    o->game->selected_army_offset = (uint16_t)((s->leader - w->armies) * sizeof(W1Army));
+    return 1;
+}
+
+static const int16_t *selected_costs(const W1PlayerOrders *o)
+{
+    return o->selection.group_active ? o->game->group_costs : o->rules->costs[o->selection.leader->type];
+}
+
+static int selected_moves(const W1PlayerOrders *o)
+{
+    return o->selection.group_active ? o->selection.group_moves : o->selection.leader->moves;
+}
+
+static void spend_selection(W1PlayerOrders *o)
+{
+    W1Selection *s = &o->selection;
+    if (s->group_active) {
+        for (int i = 0; i < 8; ++i)
+            if (s->slot[i]) s->slot[i]->flags |= 0x40;
+    } else s->leader->flags |= 0x40;
+    w1_deselect_player_army(o);
+}
+
+static void center_view(W1Viewport *v)
+{
+    v->left = v->x < 4 ? 0 : v->x - 4;
+    v->top = v->y < 4 ? 0 : v->y - 4;
+    if (v->left > W1_MAP_WIDTH-9) v->left = W1_MAP_WIDTH-9;
+    if (v->top > W1_MAP_HEIGHT-8) v->top = W1_MAP_HEIGHT-8;
+    v->right = v->left + 8;
+    v->bottom = v->top + 7;
+}
+
+int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
+{
+    W1SavedGame *g = o->game;
+    W1Production *w = &g->production;
+    W1Selection *s = &o->selection;
+    if (!s->leader || (unsigned)direction >= 8) return 0;
+    int16_t old_x = s->leader->x, old_y = s->leader->y, x = old_x, y = old_y;
+    if (!w1_step_route_position(&x, &y, direction)) return 0;
+    uint16_t *tile = &w->tiles[y * W1_MAP_WIDTH + x];
+    int terrain = o->rules->terrain[*tile & 127], owner = (*tile >> 7) & 15;
+    if ((unsigned)terrain >= 12) return 0;
+    int cost = selected_costs(o)[terrain];
+    if (*tile & 0x0800u) {
+        if (owner != w->player) return 0;
+        int16_t residents;
+        const W1Army *at[8];
+        w1_find_army(w->armies, w->high_water, x, y, at, &residents);
+        if (residents + (s->group_active ? g->group_count : 1) > 8) return 0;
+        if (terrain >= 1 && terrain <= 3) {
+            for (int i = 0; i < residents; ++i)
+                if (at[i]->owner == w->player) { cost = 2; break; }
+        }
+    }
+    if (selected_moves(o) < cost) { spend_selection(o); return 0; }
+    if (terrain == 10 && owner != w->player) return 0;
+    *tile = (uint16_t)((*tile & 0xf87fu) | (w->player << 7));
+    w1_claim_nearby_towers(w->tiles, o->rules->terrain, w->player, x, y);
+    if (s->group_active) {
+        s->group_moves -= (int16_t)cost;
+        g->group_moves = s->group_moves;
+    }
+    for (int i = s->group_active ? 7 : 0; i >= 0; --i) {
+        W1Army *unit = s->group_active ? s->slot[i] : s->leader;
+        if (!unit) continue;
+        unit->moves = (int8_t)(unit->moves > cost ? unit->moves - cost : 0);
+        unit->x = x;
+        unit->y = y;
+    }
+    w1_mark_army_tile_occupied(w->tiles, s->leader);
+    w1_refresh_tile_occupancy(w->tiles, w->armies, w->high_water, old_x, old_y);
+    W1Viewport *v = &g->view;
+    if (old_x < x && v->x + 1 < x && v->right < W1_MAP_WIDTH-1) ++v->x;
+    if (x < old_x && x < v->x && v->left > 0) --v->x;
+    if (old_y < y && v->y + 1 < y && v->bottom < W1_MAP_HEIGHT-1) ++v->y;
+    if (y < old_y && y < v->y && v->top > 0) --v->y;
+    center_view(v);
+    if (selected_moves(o) < 1) spend_selection(o);
+    return 1;
+}
+
+int16_t w1_move_player_to(W1PlayerOrders *o, int16_t x, int16_t y)
+{
+    W1Production *w = &o->game->production;
+    W1Army *leader = o->selection.leader;
+    if (!leader || !valid_tile(x, y)) return 1;
+    uint16_t tile = w->tiles[y * W1_MAP_WIDTH + x];
+    int terrain = o->rules->terrain[tile & 127], landing = 0;
+    if ((unsigned)terrain >= 12) return 0;
+    if (terrain >= 1 && terrain <= 3 && (tile & 0x0800u)) {
+        for (int i = 0; i < w->high_water; ++i) {
+            const W1Army *u = &w->armies[i];
+            if (u->x == x && u->y == y && u->owner == w->player &&
+                (o->edition == W1_DEMO_102 || u->type == 5)) { landing = 1; break; }
+        }
+    }
+    const int16_t *costs = selected_costs(o);
+    if (!landing && costs[terrain] == 66) return 0;
+    W1PathMap map;
+    map.edition = o->edition;
+    map.tiles = w->tiles;
+    map.terrain_classes = o->rules->terrain;
+    map.movement_costs = costs;
+    map.rng = o->rng;
+    map.player = w->player;
+    map.avoid_stacks = 0;
+    map.allow_water_destination = (int16_t)landing;
+    int16_t route[W1_ROUTE_WORDS];
+    w1_build_selected_route(&map, leader, x, y, route);
+    W1Viewport *v = &o->game->view;
+    if (leader->x < v->left || leader->x > v->right || leader->y < v->top || leader->y > v->bottom) {
+        v->x = leader->x;
+        v->y = leader->y;
+        center_view(v);
+    }
+    for (int i = 0; i < W1_ROUTE_WORDS && route[i] != W1_ROUTE_END; ++i)
+        if (!w1_step_player_army(o, route[i])) return 0;
+    return 1;
+}
+
+int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
+{
+    W1SavedGame *g = o->game;
+    W1Production *w = &g->production;
+    W1Army *leader = o->selection.leader;
+    if (!leader || !valid_tile(x, y) || abs(x-leader->x) > 1 || abs(y-leader->y) > 1 ||
+        selected_moves(o) < 2) return 0;
+    uint16_t *tile = &w->tiles[y * W1_MAP_WIDTH + x];
+    int terrain = o->rules->terrain[*tile & 127], enemy = (*tile >> 7) & 15;
+    if ((unsigned)terrain >= 12 || selected_costs(o)[terrain] == 66 || enemy == w->player ||
+        (terrain != 10 && !(*tile & 0x0800u))) return 0;
+    if (enemy >= 8 && !(terrain == 10 && enemy == 15)) return 0;
+
+    const W1PlayerRules *r = o->rules;
+    W1BattleRules rules;
+    rules.terrain_classes = r->terrain;
+    rules.movement_classes = r->movement;
+    rules.hero_bonus = r->hero_bonus;
+    rules.defense_bonus = r->defense_bonus;
+    rules.unit_terrain = r->unit_terrain;
+    rules.side_terrain = r->side_terrain;
+    rules.city_links = r->city_links;
+    int16_t priorities[W1_CITY_COUNT];
+    W1BattleState war;
+    war.edition = o->edition;
+    war.game = g;
+    war.selection = &o->selection;
+    war.rules = &rules;
+    war.retail_city_priorities = priorities;
+    W1Battlefield battle;
+    w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
+    g->group_moves = o->selection.group_moves;
+    if (enemy == 15) {
+        w1_resolve_neutral_assault(&war, &battle, o->rng, x, y);
+        w1_deselect_player_army(o);
+        g->selected_army_offset = 0;
+        center_view(&g->view);
+        return 0;
+    }
+    if (!w1_prepare_battle(&war, x, y, &battle)) return 0;
+    int won = w1_fight_prepared_battle(&war, &battle, o->rng);
+    /* Human combat redraws occupancy before removing casualties. This matters
+     * when defenders were stationed on multiple squares of the same city. */
+    w1_rebuild_army_occupancy(w->tiles, w->armies, w->high_water);
+    int result = w1_apply_battle_result(&war, &battle, won, x, y);
+    if (won) *tile |= 0x0800u;
+    if (result == 33) w1_deselect_player_army(o);
+    leader = o->selection.leader;
+    g->selected_army_offset = leader ? (uint16_t)((leader - w->armies) * sizeof(W1Army)) : 0;
+    center_view(&g->view);
+    return 1;
+}
+
+static int16_t attack_cursor_direction(const W1PlayerOrders *o, int px, int py)
+{
+    const W1Viewport *v = &o->game->view;
+    const W1Army *a = o->selection.leader;
+    int dx = px - ((a->x - v->left)*40 - 159);
+    int dy = py - ((a->y - v->top)*78/4 - 69);
+    if (dy <= dx/4 + 40) {
+        if (dy <= 254-dx) return dy > dx-89 ? 7 : 0;
+        return dy > 125 + (-dx)/4 ? 2 : 1;
+    }
+    if (dy <= 254-dx) return dy > 125 + (-dx)/4 ? 5 : 6;
+    return dy > dx-89 ? 4 : 3;
+}
+
+static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px, int py, int group,
+                                 int apply_hotspot)
+{
+    if (!valid_tile(x, y)) return 0;
+    W1Army *leader = o->selection.leader;
+    W1Production *w = &o->game->production;
+    uint16_t tile = w->tiles[y * W1_MAP_WIDTH + x];
+    if (!leader && (!(tile & 0x0800u) || ((tile >> 7) & 15) != w->player)) return 0;
+    int select = !leader || (leader->x == x && leader->y == y);
+    int attack = !select && ((tile >> 7) & 15) != w->player &&
+                 ((tile & 0x0800u) || o->rules->terrain[tile & 127] == 10);
+    int16_t direction = select ? 0 : attack_cursor_direction(o, px, py);
+    if (apply_hotspot) {
+        int cursor = select ? 10 : attack ? 12 : direction+1;
+        x = o->game->view.left + (px + o->rules->cursor_hotspots[cursor][0] - 8)/40;
+        y = o->game->view.top + (py + o->rules->cursor_hotspots[cursor][1] - 5)/20;
+        if (!valid_tile(x,y)) return 0;
+    }
+    if (select) return w1_select_player_tile(o, x, y, group);
+    if (attack) {
+        if (abs(leader->x-x) > 1 || abs(leader->y-y) > 1) {
+            x = leader->x;
+            y = leader->y;
+            if (!w1_step_route_position(&x, &y, direction)) return 0;
+        }
+        return w1_attack_player_tile(o, x, y);
+    }
+    return w1_move_player_to(o, x, y);
+}
+
+int16_t w1_order_player_tile(W1PlayerOrders *o, int16_t x, int16_t y, int group)
+{
+    int px = 28 + (x - o->game->view.left)*40, py = 15 + (y - o->game->view.top)*20;
+    return issue_board_order(o, x, y, px, py, group, 0);
+}
+
+int16_t w1_order_player_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group)
+{
+    if (px <= 8 || px >= 367 || py <= 5 || py >= 164) return 0;
+    int16_t x = o->game->view.left + (px-8)/40;
+    int16_t y = o->game->view.top + (py-5)/20;
+    return issue_board_order(o, x, y, px, py, group, 1);
+}

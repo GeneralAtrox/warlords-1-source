@@ -1,7 +1,49 @@
+#if !defined(_WIN32) && !defined(__DOS__)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "savegame.h"
+#include <fcntl.h>
+#include <sys/stat.h>
+#if defined(_WIN32) || defined(__DOS__)
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+
+int w1_write_new_save(const char *path, W1Edition edition, const W1SavedGame *state)
+{
+    FILE *file;
+    int result;
+#if defined(_WIN32) || defined(__DOS__)
+    int fd = _open(path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
+#else
+    int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0666);
+#endif
+    if (fd < 0) {
+        perror(path);
+        return 0;
+    }
+#if defined(_WIN32) || defined(__DOS__)
+    file = _fdopen(fd, "wb");
+    if (!file)
+        _close(fd);
+#else
+    file = fdopen(fd, "wb");
+    if (!file)
+        close(fd);
+#endif
+    if (file) {
+        result = w1_write_saved_game(file, edition, state);
+        if (fclose(file) == 0 && result == W1_SAVE_OK)
+            return 1;
+    }
+    remove(path);
+    fprintf(stderr, "Could not finish writing %s.\n", path);
+    return 0;
+}
 
 /* Both targets use the little-endian DOS record layout. Keep its sizes and offsets
  * checked beside the I/O code, including the gaps omitted from a saved city. */

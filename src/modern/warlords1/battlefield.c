@@ -219,35 +219,40 @@ int16_t w1_apply_battle_result(const W1BattleState *war, W1Battlefield *b, int w
     return 33;
 }
 
+int w1_fight_prepared_battle(const W1BattleState *war, W1Battlefield *b, uint32_t *rng)
+{
+    int won = w1_resolve_battle(war->edition, rng, war->game->intense_combat, b->attack, b->attack_count,
+                                b->defend, b->defend_count, &b->casualties);
+    for (int i = 0; i < b->attack_count; ++i) b->attackers[i]->hp = b->attack[i].army_hp;
+    for (int i = 0; i < b->defend_count; ++i) b->defenders[i]->hp = b->defend[i].army_hp;
+    return won;
+}
+
 int16_t w1_attack_ai_target(const W1BattleState *war, W1Battlefield *b, uint32_t *rng, int16_t x, int16_t y)
 {
     W1SavedGame *game = war->game;
     if (!w1_prepare_battle(war, x, y, b)) return 0;
     w1_move_attacking_stack(war->selection, &game->view, x, y, -1, -1);
     game->group_moves = war->selection->group_moves;
-    int won = w1_resolve_battle(war->edition, rng, game->intense_combat, b->attack, b->attack_count,
-                                b->defend, b->defend_count, &b->casualties);
-    for (int i = 0; i < b->attack_count; ++i) b->attackers[i]->hp = b->attack[i].army_hp;
-    for (int i = 0; i < b->defend_count; ++i) b->defenders[i]->hp = b->defend[i].army_hp;
+    int won = w1_fight_prepared_battle(war, b, rng);
     w1_apply_battle_result(war, b, won, x, y);
     if (won) game->production.tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
     w1_rebuild_army_occupancy(game->production.tiles, game->production.armies, game->production.high_water);
     return 1;
 }
 
-int16_t w1_attack_neutral_city(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,
-                               int16_t x, int16_t y)
+int w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,
+                              int16_t x, int16_t y)
 {
     W1SavedGame *game = war->game;
     W1Production *world = &game->production;
-    w1_move_attacking_stack(war->selection, &game->view, x, y, -1, -1);
-    game->group_moves = war->selection->group_moves;
-    if (!w1_prepare_battle(war, x, y, b)) return 0;
+    if (!w1_prepare_battle(war, x, y, b)) return -1;
     int total = 0;
     for (int i = 0; i < b->attack_count; ++i) total += (i+1)*b->attack[i].strength;
     W1ProductionCity *city = &world->cities[b->city];
     int side = world->player;
-    if (w1_dice(rng, 1, 100, 0) > 110 - 10*city->defense + total) {
+    int won = w1_dice(rng, 1, 100, 0) <= 110 - 10*city->defense + total;
+    if (!won) {
         for (int i = 0; i < b->attack_count; ++i) {
             W1Army *unit = b->attackers[i];
             if (unit->type == 15)
@@ -265,7 +270,15 @@ int16_t w1_attack_neutral_city(const W1BattleState *war, W1Battlefield *b, uint3
         game->income[side] += city->income; ++game->city_counts[side];
     }
     w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
-    return 1;
+    return won;
+}
+
+int16_t w1_attack_neutral_city(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,
+                               int16_t x, int16_t y)
+{
+    w1_move_attacking_stack(war->selection, &war->game->view, x, y, -1, -1);
+    war->game->group_moves = war->selection->group_moves;
+    return w1_resolve_neutral_assault(war, b, rng, x, y) >= 0;
 }
 
 int16_t w1_approach_city_corner(int16_t x, int16_t y, int16_t *target_x, int16_t *target_y)

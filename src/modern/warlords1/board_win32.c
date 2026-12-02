@@ -69,12 +69,17 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         paint_board(window, (HDC)key);
         return 0;
     } else if (message == WM_KEYDOWN && board) {
-        int dx = (key == VK_RIGHT) - (key == VK_LEFT);
-        int dy = (key == VK_DOWN) - (key == VK_UP);
-        if (dx || dy)
-            w1_center_board(board, board->focus_x + dx, board->focus_y + dy);
+        static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
+        if (key >= VK_NUMPAD1 && key <= VK_NUMPAD9 && key != VK_NUMPAD5)
+            w1_board_direction(board, keypad[key - VK_NUMPAD1]);
+        else if (key == VK_UP || key == VK_RIGHT || key == VK_DOWN || key == VK_LEFT)
+            w1_board_direction(board, key == VK_UP ? 0 : key == VK_RIGHT ? 2 : key == VK_DOWN ? 4 : 6);
         else if (key == VK_HOME)
             w1_center_on_capital(board);
+        else if (key == VK_RETURN || key == VK_NUMPAD5)
+            w1_board_select_focus(board, GetKeyState(VK_SHIFT) < 0);
+        else if (key == VK_SPACE)
+            w1_board_deselect(board);
         else if (key == VK_ESCAPE) {
             DestroyWindow(window);
             return 0;
@@ -83,17 +88,27 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         update_bitmap(board);
         InvalidateRect(window, NULL, FALSE);
         return 0;
-    } else if (message == WM_LBUTTONDOWN && board) {
+    } else if (message == WM_RBUTTONDOWN && board) {
+        w1_board_deselect(board);
+        update_bitmap(board);
+        InvalidateRect(window, NULL, FALSE);
+        return 0;
+    } else if ((message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK) && board) {
         RECT area = board_area(window);
         int w = area.right - area.left, h = area.bottom - area.top;
         if (w > 0 && h > 0) {
             int x = ((short)LOWORD(data) - area.left) * 640 / w;
             int y = ((short)HIWORD(data) - area.top) * 200 / h;
-            if (x >= 411 && x < 411 + 218 && y >= 7 && y < 7 + 156) {
-                w1_center_board(board, (x - 411) / 2, y - 7);
+            if (w1_board_click(board, x, y, message == WM_LBUTTONDBLCLK || GetKeyState(VK_MENU) < 0)) {
                 update_bitmap(board);
                 InvalidateRect(window, NULL, FALSE);
             }
+        }
+        return 0;
+    } else if (message == WM_TIMER && key == 1 && board) {
+        if (w1_board_animate_selection(board)) {
+            update_bitmap(board);
+            InvalidateRect(window, NULL, FALSE);
         }
         return 0;
     } else if (message == WM_DESTROY) {
@@ -112,6 +127,7 @@ int w1_run_board_window(W1GameBoard *board)
     HWND window;
     int i, received;
     wc.lpfnWndProc = board_proc;
+    wc.style = CS_DBLCLKS;
     wc.hInstance = GetModuleHandle(NULL);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.lpszClassName = "Warlords1Board";
@@ -136,6 +152,7 @@ int w1_run_board_window(W1GameBoard *board)
                            size.right - size.left, size.bottom - size.top, NULL, NULL, wc.hInstance, board);
     if (!window)
         return 0;
+    SetTimer(window, 1, 220, NULL);
     ShowWindow(window, SW_SHOWNORMAL);
     while ((received = GetMessage(&message, NULL, 0, 0)) > 0) {
         TranslateMessage(&message);

@@ -34,11 +34,14 @@ def capture(window):
         win32gui.ReleaseDC(window, handle)
 
 
-def check(game, tables, pictures, save, screenshot=None):
+def check(game, tables, pictures, save, screenshot=None, order_output=None):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = win32con.SW_HIDE
-    proc = subprocess.Popen([game, tables, pictures, save], startupinfo=startup,
+    args = [game, tables, pictures, save]
+    if order_output:
+        args.append(order_output)
+    proc = subprocess.Popen(args, startupinfo=startup,
                             creationflags=subprocess.CREATE_NO_WINDOW, stderr=subprocess.PIPE)
     windows = []
 
@@ -76,6 +79,17 @@ def check(game, tables, pictures, save, screenshot=None):
         click_y = top + 12 * (height - 2 * top) // 200
         win32gui.SendMessage(window, win32con.WM_LBUTTONDOWN, 1, click_x | click_y << 16)
         assert capture(window).tobytes() != start.tobytes()
+        if order_output:
+            # Each first-turn fixture has a hero on its capital, at tile (4,4) in the viewport.
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+            click_x = left + 188 * (width - 2 * left) // 640
+            click_y = top + 95 * (height - 2 * top) // 200
+            win32gui.SendMessage(window, win32con.WM_LBUTTONDOWN, 1, click_x | click_y << 16)
+            selected = capture(window).tobytes()
+            assert selected != start.tobytes(), "Selection did not appear on the capital"
+            win32gui.SendMessage(window, win32con.WM_TIMER, 1, 0)
+            assert capture(window).tobytes() != selected, "Selected army did not animate"
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RIGHT, 0)
         win32gui.PostMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
         assert proc.wait(timeout=10) == 0
         print("Saved game opened, board painted, arrow keys, Home and minimap click worked, game exited")

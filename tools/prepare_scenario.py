@@ -101,6 +101,22 @@ def extract(source, deark=None):
         for i in range(64):
             for channel in range(3):
                 result.append(image[palette + 2 * i + 128 * channel])
+        result.extend(b"W1MOVE1\0")
+        for length, retail, demo in ((16, 0x32ea, 0x297c), (256, 0x3934, 0x2fc6),
+                                     (384, 0x37b4, 0x2e46), (32, 0x4376, 0x3842)):
+            offset = ds + (demo if edition else retail)
+            result.extend(image[offset:offset + length])
+        for length, offset, retail, demo in ((20, 0x16, 0x9340, 0x880a), (22, 0, 0x9342, 0x880c),
+                                             (384, 0x2a, 0x9344, 0x880e), (192, 0x1aa, 0x933e, 0x8808)):
+            segment = struct.unpack_from("<H", image, ds + (demo if edition else retail))[0]
+            start = segment * 16 + offset
+            result.extend(image[start:start + length])
+        offset = ds + (0x3456 if edition else 0x3f8a)
+        result.extend(image[offset:offset + 80 * 6 * 2])
+        cursor = ds + (0x77fa if edition else 0x8328)
+        for i in range(14):
+            start = cursor + 12*i + 8
+            result.extend(image[start:start + 4])
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

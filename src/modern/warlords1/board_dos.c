@@ -1,6 +1,8 @@
 #include "game_board.h"
 #include <conio.h>
+#include <dos.h>
 #include <i86.h>
+#include <io.h>
 #include <string.h>
 
 static void video_mode(unsigned char mode)
@@ -22,9 +24,55 @@ static void display_frame(W1GameBoard *board)
     outp(0x3c5, 15);
 }
 
+static unsigned mouse_call(unsigned function, unsigned x, unsigned y, union REGS *regs)
+{
+    regs->w.ax = function;
+    regs->w.cx = x;
+    regs->w.dx = y;
+    int86(0x33, regs, regs);
+    return regs->w.ax;
+}
+
+static unsigned shift_keys(void)
+{
+    union REGS regs;
+    regs.h.ah = 2;
+    int86(0x16, &regs, &regs);
+    return regs.h.al;
+}
+
+static int board_key(W1GameBoard *board, int key)
+{
+    static const unsigned direction[9] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
+    if (key == 0 || key == 0xe0) {
+        key = getch();
+        if (key == 71) w1_center_on_capital(board);
+        else if (key == 72) w1_board_direction(board, 0);
+        else if (key == 73) w1_board_direction(board, 1);
+        else if (key == 77) w1_board_direction(board, 2);
+        else if (key == 81) w1_board_direction(board, 3);
+        else if (key == 80) w1_board_direction(board, 4);
+        else if (key == 79) w1_board_direction(board, 5);
+        else if (key == 75) w1_board_direction(board, 6);
+        else return 0;
+    } else if (key == 13 || key == '5') {
+        w1_board_select_focus(board, (shift_keys() & 3) != 0);
+    } else if (key >= '1' && key <= '9') {
+        w1_board_direction(board, direction[key - '1']);
+    } else if (key == ' ') {
+        w1_board_deselect(board);
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
 int w1_run_board_window(W1GameBoard *board)
 {
-    int i, key;
+    int i, key, changed, interactive = isatty(0), mouse = 0;
+    unsigned buttons = 0;
+    const volatile unsigned long __far *ticks = MK_FP(0x40, 0x6c);
+    unsigned long last_tick;
     union REGS regs;
     regs.h.ah = 0x0f;
     int86(0x10, &regs, &regs);
@@ -41,22 +89,47 @@ int w1_run_board_window(W1GameBoard *board)
         int86(0x10, &regs, &regs);
     }
     display_frame(board);
-    for (;;) {
-        key = getch();
-        if (key == 27)
-            break;
-        if (key != 0 && key != 0xe0)
-            continue;
-        key = getch();
-        if (key == 71)
-            w1_center_on_capital(board);
-        else if (key == 75 || key == 77 || key == 72 || key == 80)
-            w1_center_board(board, board->focus_x + (key == 77) - (key == 75),
-                            board->focus_y + (key == 80) - (key == 72));
-        else
-            continue;
-        display_frame(board);
+    if (interactive && _dos_getvect(0x33) && mouse_call(0, 0, 0, &regs)) {
+        mouse = 1;
+        mouse_call(7, 0, 639, &regs);
+        mouse_call(8, 0, 199, &regs);
+        mouse_call(1, 0, 0, &regs);
     }
+    last_tick = *ticks;
+    for (;;) {
+        changed = 0;
+        if (!interactive || kbhit()) {
+            key = getch();
+            if (key == 27 || key == EOF) break;
+            changed = board_key(board, key);
+        }
+        if (mouse) {
+            unsigned current, pressed;
+            mouse_call(3, 0, 0, &regs);
+            current = regs.w.bx;
+            pressed = current & ~buttons;
+            buttons = current;
+            if (pressed & 2) {
+                w1_board_deselect(board);
+                changed = 1;
+            } else if (pressed & 1) {
+                changed |= w1_board_click(board, regs.w.cx, regs.w.dx, (shift_keys() & 8) != 0);
+            }
+        }
+        if (changed) last_tick = *ticks;
+        if (*ticks - last_tick >= 4) {
+            last_tick = *ticks;
+            changed |= w1_board_animate_selection(board);
+        }
+        if (changed) {
+            if (mouse) mouse_call(2, 0, 0, &regs);
+            display_frame(board);
+            if (mouse) mouse_call(1, 0, 0, &regs);
+        } else if (interactive) {
+            delay(10);
+        }
+    }
+    if (mouse) mouse_call(2, 0, 0, &regs);
     video_mode(previous);
     return 1;
 }

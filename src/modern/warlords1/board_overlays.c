@@ -34,6 +34,29 @@ static int tile_in_view(const W1Viewport *view, int x, int y, int tile_x, int ti
            (tile_x == -1 || (x == tile_x && y == tile_y));
 }
 
+void w1_draw_selection_cursor(const W1Picture *cursor, W1Picture *screen, int column, int row,
+                              unsigned cell, unsigned color)
+{
+    unsigned line, byte, plane;
+    if (column < 0 || column >= 9 || row < 0 || row >= 8 || cell >= 8)
+        return;
+    for (line = 0; line < 20; ++line) {
+        size_t src = ((cell / 4) * 20 + line) * cursor->stride + (cell % 4) * 8;
+        size_t dst = ((unsigned)row * 20 + 5 + line) * screen->stride + (unsigned)column * 5 + 1;
+        for (byte = 0; byte < 6; ++byte) {
+            /* DOS builds the cursor mask with transparent color 13. It
+             * chooses plane zero or one for each bit of the side's color. */
+            uint8_t on = cursor->planes[0][src + byte], off = cursor->planes[1][src + byte];
+            uint8_t keep = (uint8_t)(on & ~off & cursor->planes[2][src + byte] & cursor->planes[3][src + byte]);
+            for (plane = 0; plane < 4; ++plane) {
+                uint8_t *pixel = &screen->planes[plane][dst + byte];
+                uint8_t pattern = (color & (1U << plane)) ? on : off;
+                *pixel = (uint8_t)((*pixel & keep) | (pattern & ~keep));
+            }
+        }
+    }
+}
+
 int16_t w1_draw_ground_items(const W1SavedGame *game, const W1BoardSprites *sprites,
                              int tile_x, int tile_y)
 {

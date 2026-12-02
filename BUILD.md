@@ -40,12 +40,14 @@ The first-turn option opens the chosen side's hero offer. Side numbers run from 
 ```powershell
 $bin = 'build/native/src/modern/warlords1/Release'
 & "$bin/w1new.exe" build/SCENARIO.DAT "$game/ILLURIA.MAP" 42 build/HERO.SAV --first-turn 0 human Rolf
-& "$bin/warlords.exe" build/SCENARIO.DAT "$game/PICTS" build/HERO.SAV
+& "$bin/warlords.exe" build/SCENARIO.DAT "$game/PICTS" build/HERO.SAV build/MOVED.SAV
 ```
 
-For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM` and `ARMIES.LBM`. Both programs use the same edition's scenario tables. Regenerate older table files to include the hero names and VGA colors.
+For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM`, `ARMIES.LBM` and `CURS.LBM`. Both programs use the same edition's scenario tables. Regenerate the tables with `prepare_scenario.py` to include the army movement costs and cursor data.
 
-The board opens local saves, including first-turn saves from the example. Arrow keys pan, Home centers on the active side's capital, and Escape exits. On Windows, clicking the strategic map also centers the view. The current graphical entry supports map navigation. Army orders and ending a turn are still under reconstruction. The DOS program takes the same arguments using DOS paths.
+Press Home to center on the active side's capital. Click a friendly army to select it, then click a destination to move or attack. Alt-click selects the stack. Right-click or Space clears the selection. Clicking the strategic map centers the view. With the keyboard, use Enter to select at the current focus or Shift+Enter to select the stack. The arrows and numeric keypad pan until an army is selected, then move it one step.
+
+Escape exits. The optional final argument saves the board to a fresh file on exit. Omit it to play without saving. To resume, use the new file as the input save. The DOS program accepts the same arguments using DOS paths. Ending the turn and playing a complete match are still under reconstruction.
 
 ## Comparing with the original games
 

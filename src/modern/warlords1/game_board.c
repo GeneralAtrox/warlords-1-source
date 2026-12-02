@@ -1,16 +1,25 @@
 #include "game_board.h"
 #include "board_overlays.h"
 #include "hero_recruitment.h"
+#include "player_orders.h"
 #include "scenario.h"
 #include "terrain_view.h"
+#include "warlords1.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 static W1SavedGame game;
 static W1Army armies[W1_ARMY_SLOTS];
 static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
-static W1Picture scenery, army_sheet, terrain;
+static W1Picture scenery, army_sheet, cursor_sheet, terrain;
+static W1PlayerRules player_rules;
+static W1PlayerOrders orders;
+static uint32_t random_state;
+static W1Edition active_edition;
+static int allow_orders;
+static unsigned cursor_phase;
 
 static int load_sheet(W1Picture *picture, W1Edition edition, const char *folder, const char *name)
 {
@@ -51,12 +60,36 @@ void w1_close_board(W1GameBoard *board)
     w1_release_picture(&board->frame);
     w1_release_picture(&scenery);
     w1_release_picture(&army_sheet);
+    w1_release_picture(&cursor_sheet);
     w1_release_picture(&terrain);
+}
+
+static void draw_selection(W1GameBoard *board)
+{
+    static const uint8_t side_color[8] = {1, 15, 14, 13, 12, 9, 8, 2};
+    const W1Army *unit = orders.selection.leader;
+    if (unit && cursor_sheet.height) {
+        unsigned cell = cursor_phase + (orders.selection.group_active ? 4 : 0);
+        w1_draw_selection_cursor(&cursor_sheet, &board->frame, unit->x - game.view.left,
+                                 unit->y - game.view.top, cell, side_color[game.production.player]);
+    }
+}
+
+static void draw_board(W1GameBoard *board)
+{
+    W1BoardSprites sprites;
+    sprites.army_sheet = &army_sheet;
+    sprites.viewport = &terrain;
+    sprites.transparent_color = 0;
+    w1_draw_viewport_terrain(tiles, game.view.left, game.view.top, &scenery, &terrain);
+    w1_draw_ground_items(&game, &sprites, -1, -1);
+    w1_draw_visible_armies(&game, &sprites, orders.selection.leader, !orders.selection.group_active, -1, -1);
+    put_picture(&terrain, &board->frame, 8, 5);
+    draw_selection(board);
 }
 
 void w1_center_board(W1GameBoard *board, int x, int y)
 {
-    W1BoardSprites sprites;
     W1Viewport *view = &game.view;
     x = x < 0 ? 0 : x >= W1_MAP_WIDTH ? W1_MAP_WIDTH - 1 : x;
     y = y < 0 ? 0 : y >= W1_MAP_HEIGHT ? W1_MAP_HEIGHT - 1 : y;
@@ -70,13 +103,73 @@ void w1_center_board(W1GameBoard *board, int x, int y)
         view->top = W1_MAP_HEIGHT - 8;
     view->right = (int16_t)(view->left + 8);
     view->bottom = (int16_t)(view->top + 7);
-    sprites.army_sheet = &army_sheet;
-    sprites.viewport = &terrain;
-    sprites.transparent_color = 0;
-    w1_draw_viewport_terrain(tiles, view->left, view->top, &scenery, &terrain);
-    w1_draw_ground_items(&game, &sprites, -1, -1);
-    w1_draw_visible_armies(&game, &sprites, NULL, 0, -1, -1);
-    put_picture(&terrain, &board->frame, 8, 5);
+    draw_board(board);
+}
+
+static void after_order(W1GameBoard *board)
+{
+    cursor_phase = 0;
+    /* Human orders update the viewport and can move its focus along the
+     * route. Reapply the board redraw's original nine-by-eight clipping. */
+    w1_center_board(board, game.view.x, game.view.y);
+}
+
+void w1_board_direction(W1GameBoard *board, int direction)
+{
+    static const int8_t dx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    static const int8_t dy[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+    if (direction < 0 || direction >= 8)
+        return;
+    if (orders.selection.leader) {
+        w1_step_player_army(&orders, (int16_t)direction);
+        after_order(board);
+    } else {
+        w1_center_board(board, board->focus_x + dx[direction], board->focus_y + dy[direction]);
+    }
+}
+
+void w1_board_select_focus(W1GameBoard *board, int whole_stack)
+{
+    if (allow_orders) {
+        w1_order_player_tile(&orders, (int16_t)board->focus_x, (int16_t)board->focus_y, whole_stack);
+        after_order(board);
+    }
+}
+
+int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
+{
+    if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163) {
+        w1_center_board(board, (pixel_x - 411) / 2, pixel_y - 7);
+        return 1;
+    }
+    if (allow_orders && pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164) {
+        w1_order_player_pixel(&orders, (int16_t)pixel_x, (int16_t)pixel_y, whole_stack);
+        after_order(board);
+        return 1;
+    }
+    return 0;
+}
+
+void w1_board_deselect(W1GameBoard *board)
+{
+    if (allow_orders) {
+        w1_deselect_player_army(&orders);
+        after_order(board);
+    }
+}
+
+int w1_board_animate_selection(W1GameBoard *board)
+{
+    if (!orders.selection.leader)
+        return 0;
+    cursor_phase = (cursor_phase + 1) & 3;
+    draw_selection(board);
+    return 1;
+}
+
+int w1_save_board_copy(const char *path)
+{
+    return w1_write_new_save(path, active_edition, &game);
 }
 
 void w1_center_on_capital(W1GameBoard *board)
@@ -98,6 +191,18 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     game.production.tiles = tiles;
     loaded = w1_read_scenario_tables(file, &edition, &game, &setup) &&
              w1_read_hero_rules(file, &hero_rules) && w1_read_palette_tables(file, &palettes);
+    allow_orders = 0;
+    if (loaded) {
+        int next = fgetc(file);
+        if (next != EOF) {
+            ungetc(next, file);
+            loaded = allow_orders = w1_read_player_rules(file, &player_rules);
+        } else if (ferror(file)) {
+            loaded = 0;
+        } else {
+            fprintf(stderr, "Map navigation enabled. Regenerate %s with prepare_scenario.py for army orders.\n", tables);
+        }
+    }
     if (file)
         fclose(file);
     if (!loaded) {
@@ -117,8 +222,14 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
              load_sheet(&minimap, edition, pictures, "STRAT") && minimap.width == 224 && minimap.height == 160 &&
              load_sheet(&scenery, edition, pictures, "SCENERY") && scenery.width == 640 && scenery.height == 200 &&
              load_sheet(&army_sheet, edition, pictures, "ARMIES") && army_sheet.width == 640 && army_sheet.height == 200 &&
+             (!allow_orders || (load_sheet(&cursor_sheet, edition, pictures, "CURS") &&
+                                cursor_sheet.width == 240 && cursor_sheet.height == 40)) &&
              w1_create_picture(&terrain, W1_TERRAIN_VIEW_WIDTH, W1_TERRAIN_VIEW_HEIGHT);
     if (loaded) {
+        active_edition = edition;
+        cursor_phase = 0;
+        w1_ms_srand(&random_state, (uint16_t)time(NULL));
+        w1_open_player_orders(&orders, edition, &game, &player_rules, &random_state);
         w1_apply_game_palette(&palettes, 0, 1, remember_color, board);
         put_picture(&minimap, &board->frame, 408, 5);
         if (game.view.right - game.view.left == 8 && game.view.bottom - game.view.top == 7)

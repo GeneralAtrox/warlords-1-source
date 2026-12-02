@@ -1,0 +1,37 @@
+#ifndef WARLORDS1_PLAYER_ORDERS_H
+#define WARLORDS1_PLAYER_ORDERS_H
+
+#include "battlefield.h"
+
+typedef struct {
+    int8_t priorities[16];
+    int16_t terrain[128], costs[16][12], movement[16], hero_bonus[10], defense_bonus[11];
+    int16_t unit_terrain[16][12], side_terrain[8][12], city_links[80][W1_CITY_LINKS];
+    int16_t cursor_hotspots[14][2];
+} W1PlayerRules;
+
+typedef struct {
+    W1Edition edition;
+    W1SavedGame *game;
+    const W1PlayerRules *rules;
+    uint32_t *rng;
+    W1Selection selection;
+    W1Army *hero;
+} W1PlayerOrders;
+
+int w1_read_player_rules(FILE *file, W1PlayerRules *rules);
+void w1_open_player_orders(W1PlayerOrders *orders, W1Edition edition, W1SavedGame *game,
+                           const W1PlayerRules *rules, uint32_t *rng);
+void w1_deselect_player_army(W1PlayerOrders *orders);
+int16_t w1_select_player_tile(W1PlayerOrders *orders, int16_t x, int16_t y, int group);
+int16_t w1_step_player_army(W1PlayerOrders *orders, int16_t direction);
+int16_t w1_move_player_to(W1PlayerOrders *orders, int16_t x, int16_t y);
+/* This accepts an adjacent destination. DOS returns 0 even after a neutral city capture. */
+int16_t w1_attack_player_tile(W1PlayerOrders *orders, int16_t x, int16_t y);
+/* A regular board click cycles on the selected tile, attacks an adjacent enemy, or walks. */
+int16_t w1_order_player_tile(W1PlayerOrders *orders, int16_t x, int16_t y, int group);
+/* Coordinates are in the original 640 x 200 display. Distant attack clicks use
+ * the cursor's directional sector to choose a square adjacent to the army. */
+int16_t w1_order_player_pixel(W1PlayerOrders *orders, int16_t pixel_x, int16_t pixel_y, int group);
+
+#endif

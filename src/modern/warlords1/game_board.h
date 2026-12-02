@@ -15,6 +15,12 @@ typedef struct {
 int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, const char *save);
 void w1_center_board(W1GameBoard *board, int x, int y);
 void w1_center_on_capital(W1GameBoard *board);
+void w1_board_direction(W1GameBoard *board, int direction);
+void w1_board_select_focus(W1GameBoard *board, int whole_stack);
+int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack);
+void w1_board_deselect(W1GameBoard *board);
+int w1_board_animate_selection(W1GameBoard *board);
+int w1_save_board_copy(const char *path);
 void w1_close_board(W1GameBoard *board);
 int w1_run_board_window(W1GameBoard *board);
 
