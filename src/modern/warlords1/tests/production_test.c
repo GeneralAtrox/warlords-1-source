@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static W1Production world;
 typedef char city_layout[(sizeof(W1ProductionCity) == 100 && offsetof(W1ProductionCity, vector_enabled) == 84) ? 1 : -1];
@@ -38,6 +39,22 @@ int main(void)
     world.port_dx[3] = -1; world.port_dy[3] = 2;
     CHECK(w1_advance_city_production(&world) == 1 && world.high_water == 2);
     CHECK(world.armies[1].x == 13 && world.armies[1].y == 26 && world.tiles[26 * W1_MAP_WIDTH + 13] == 0x0880);
+    W1ProductionReport report = {0};
+    report.units[2] = "Guards";
+    report.produced = " ready";
+    report.to_city = " to ";
+    char message[80];
+    strcpy(city->name, "North");
+    strcpy(destination->name, "West");
+    city->remaining = 1; city->unit_type = 2; city->vector_enabled = 1;
+    world.serials[4][2] = 112;
+    CHECK(w1_report_city_production(W1_RETAIL_210,&world,&report,4,message,sizeof(message)) == 1);
+    CHECK(strcmp(message,"North 112th Guards to West") == 0 && world.armies[2].destination_x == 5);
+    CHECK(w1_format_army_name(23,"North",2,report.units,message,sizeof(message)) == 1);
+    CHECK(strcmp(message,"North 23rd Guards") == 0);
+    report.selected_city = 4;
+    w1_cancel_city_vector(&world, &report);
+    CHECK(city->vector_enabled == 0);
     free(world.tiles);
     free(world.armies);
     return 0;

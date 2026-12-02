@@ -16,6 +16,15 @@ warlords1	demo-1.02	w1_lords_distance	1fb6:d5a5	1fb6:d5cb	w1_ms_abs	2fac:7ca6	Gh
 warlords1	demo-1.02	w1_nearest_ai_target_city	1fb6:4be8	1fb6:4c65	w1_lords_distance	1fb6:d5a5	Ghidra call site
 warlords1	demo-1.02	w1_produce_city_unit	1fb6:983a	1fb6:988a	w1_allocate_army_slot	1fb6:54ac	Ghidra call site
 warlords1	demo-1.02	w1_produce_city_unit	1fb6:983a	1fb6:997f	w1_mark_army_tile_occupied	1fb6:5482	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:944e	w1_find_army	1fb6:5238	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:94db	w1_produce_city_unit	1fb6:983a	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:94fc	w1_format_army_name	1fb6:57e4	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:95bb	w1_produce_city_unit	1fb6:983a	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:95dc	w1_format_army_name	1fb6:57e4	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:96bd	w1_find_army	1fb6:5238	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:9701	w1_cancel_city_vector	1fb6:9810	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:9716	w1_produce_city_unit	1fb6:983a	Ghidra call site
+warlords1	demo-1.02	w1_report_city_production	1fb6:931c	1fb6:9737	w1_format_army_name	1fb6:57e4	Ghidra call site
 warlords1	demo-1.02	w1_resolve_battle	1000:dcdf	1000:dd8a	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_resolve_battle	1000:dcdf	1000:dda1	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_select_ai_item	1000:c596	1000:c64e	w1_lords_distance	1fb6:d5a5	Ghidra call site
@@ -48,6 +57,15 @@ warlords1	retail-2.10	w1_nearest_ai_target_city	29b2:0500	29b2:056b	w1_lords_dis
 warlords1	retail-2.10	w1_produce_city_unit	2f0e:1010	2f0e:105e	w1_allocate_army_slot	2b32:027c	Ghidra call site
 warlords1	retail-2.10	w1_produce_city_unit	2f0e:1010	2f0e:1153	w1_mark_army_tile_occupied	2b32:0252	Ghidra call site
 warlords1	retail-2.10	w1_region_army_strength	27ed:1a36	27ed:1ba2	w1_build_object_list	2e03:0000	Ghidra call site
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0c08	w1_find_army	2b32:0008	Ghidra call site
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0c7d	w1_produce_city_unit	2f0e:1010	Original DOS near CALL e8 90 03; exported target 200c:0030
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0c9c	w1_format_army_name	2b32:0632	Ghidra call site
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0d5d	w1_produce_city_unit	2f0e:1010	Original DOS near CALL e8 b0 02; exported target 200c:0030
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0d7c	w1_format_army_name	2b32:0632	Ghidra call site
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0e5d	w1_find_army	2b32:0008	Ghidra call site
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0ea3	w1_cancel_city_vector	2f0e:0fe6	Original DOS near CALL e8 40 01; exported target 1fe3:0296
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0eb8	w1_produce_city_unit	2f0e:1010	Original DOS near CALL e8 55 01; exported target 200c:0030
+warlords1	retail-2.10	w1_report_city_production	2f0e:0ad8	2f0e:0ed7	w1_format_army_name	2b32:0632	Ghidra call site
 warlords1	retail-2.10	w1_resolve_battle	2289:067a	2289:072d	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_resolve_battle	2289:067a	2289:0744	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_resolve_battle	2289:067a	2289:075e	w1_dice	1b90:0026	Ghidra call site

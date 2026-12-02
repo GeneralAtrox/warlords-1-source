@@ -167,8 +167,9 @@ static void display(const W1ProductionReport *report, enum W1ReportAction action
 
 void w1_cancel_city_vector(W1Production *world, const W1ProductionReport *report)
 {
+    int16_t selected = report->selected_city;
     display(report, W1_REDRAW_MAP, 0, 0, NULL);
-    world->cities[report->selected_city].vector_enabled = 0;
+    world->cities[selected].vector_enabled = 0;
 }
 
 static void append_text(char *out, size_t size, const char *suffix)
