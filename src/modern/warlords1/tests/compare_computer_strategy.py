@@ -1,0 +1,240 @@
+"""Compare the strategy dispatcher's diplomacy, reserve decisions and unit orders with DOS."""
+import argparse
+import ctypes as ct
+from pathlib import Path
+import random
+import struct
+import subprocess
+import tempfile
+import zipfile
+
+from compare_armies import Army, I, VERSIONS
+from compare_demo_hero import HeroAI
+from compare_dos import EDITIONS
+from compare_exploration import Preferences, Ruin, Item
+from compare_gameplay import City, Trace, words
+from compare_player_orders import Rules as PlayerRules
+from compare_recruitment import LAYOUT as HERO_ENTRIES, Rules as HeroRules
+from compare_saves import FIELDS, SavedGame, LAYOUT as SAVES
+from compare_strategy import Strategy, Targets
+from compare_turns import Turns, branch, enter, setup_trace
+from compare_world_start import Setup, extract
+
+B=ct.c_uint8
+class Rules(ct.Structure):
+    _fields_=[("movement",(I*16)*2),("gold",I*4),("peace",I*9),("restricted",I*7),
+              ("outside",I),("preferences",B*8),("ranks",((B*6)*8)*2)]
+
+class Context(ct.Structure):
+    _fields_=[("pref",Preferences*8),("movement",I*16),("bonuses",I*21),("cities",City*80),("defense",ct.c_int8*80),
+              ("orders",I*80),("ruins",Ruin*40),("items",Item*14),("map",Strategy),
+              ("targets",Targets),("ai",HeroAI)]
+
+def compare(lib,version,research,dosbox):
+    demo=int(version=="demo-1.02")
+    exe=research/version/EDITIONS[version][0]
+    _,tables=extract(exe)
+    start=tables.index(b"W1AIDATA")+8
+    assert struct.unpack_from("<H",tables,start)[0]==ct.sizeof(Rules)
+    rules=Rules.from_buffer_copy(tables[start+2:])
+    seed_addr=EDITIONS[version][-1]
+    movement=0x3842 if demo else 0x4376
+    army_seg=VERSIONS[version][5]
+    city_base=0x3a90 if demo else 0x4632
+    high=VERSIONS[version][6]
+    entry=(0xfb6,0x2748) if demo else (0x17ed,0x6)
+    stub=(0xfb6,0x51de) if demo else (0x19b2,0xa6a)
+    trace=Trace()
+    branch(trace,entry[0],0x28f6 if demo else 0x216,0x2e00 if demo else 0x614)
+    trace.command(1,*stub,4,b"\xb8\x01\x00\xcb") # suppress the truce message display
+    rng=random.Random(9301)
+    truces=set()
+    affected=0
+    demo_segment=(B*65536)()
+    for case in range(160):
+        side=case%8
+        rival=(side+3)%8
+        third=(side+4)%8
+        g=SavedGame()
+        units=(Army*22)()
+        g.prod.high=len(units)
+        g.prod.pool=units
+        g.prod.player=side
+        g.alive[:]=[1]*8
+        g.dip.target[:]=[-1]*8
+        g.dip.target[side]=rival
+        g.dip.target[rival]=side
+        g.difficulty[:]=[3]*8
+        g.city_counts[:]=[1]*8
+        g.city_counts[side],g.city_counts[rival],g.city_counts[third]=13,12,35
+        g.dip.human[third]=1
+        for i in range(8):
+            g.dip.hostility[i][:]=[rng.randrange(-16,40) for _ in range(8)]
+        mode=case%13
+        if mode==1: g.difficulty[side]=1
+        if mode==2: g.dip.human[rival]=1
+        if mode==3: g.city_counts[side]=g.city_counts[third]-1
+        if mode==4: g.dip.target[rival]=-1
+        if mode==5: g.city_counts[side]=6;g.city_counts[rival]=5
+        if mode==6: g.alive[:]=[int(i==side) for i in range(8)]
+        if mode==7: g.city_counts[third]=23
+        if mode==8: g.players[side*20+18]=1
+        if mode==9: g.dip.human[third]=0;g.players[side*20+4]=1
+        if mode==10: g.city_counts[third]=g.city_counts[rival]=g.city_counts[side]
+        gold=(0,99,200,499,500,999,1001)[case%7]
+        struct.pack_into("<h",g.players,side*20+2,gold)
+        g.players[side*20+16]=case%4
+        g.income[side]=case%35
+        for i,c in enumerate(g.prod.cities):
+            c.x,c.y=1+i,15+i
+            c.owner=[side,rival,third,15][i%4]
+            c.unused82=rival if i%4==0 else side
+            c.vector=1
+            c.vx,c.vy=i,14+i
+            struct.pack_into("<h",c.end,0,i^1)
+        for i,u in enumerate(units):
+            u.owner=(side,rival,third)[i%3]
+            u.x,u.y=12+i,23+i
+            u.type=15 if i%(11+case%5)==0 and case%4 else 1
+            u.upkeep=2+i%3
+            u.destination_x=(i^1)%80
+            u.destination_y=5+i
+            if i in (3,4) and mode!=10:
+                u.destination_x=200+i
+                alias=(0x3aa9+100*u.destination_x)&65535
+                demo_segment[alias]=(rival if u.owner==side else side)
+                if demo: trace.write(alias,bytes([demo_segment[alias]]))
+        context=Context()
+        context.movement[:]=[rng.randrange(6) for _ in range(16)]
+        seed=ct.c_uint32(rng.getrandbits(32))
+        if mode in (0,4,5,7,8,9,11,12) and case%3: seed.value=1
+        trace.group=f"{version} strategic turn {case}"
+        fields=("prod.player","city_counts","income","prod.upkeep","alive","difficulty","dip.human",
+                "dip.hostility","dip.target","players","inv.items")
+        def board(operation):
+            for label,a,b in FIELDS:
+                if label not in fields: continue
+                obj=g
+                path=label.split(".")
+                for attr in path[:-1]: obj=getattr(obj,attr)
+                desc=getattr(type(obj),path[-1])
+                operation(b if demo else a,ct.string_at(ct.addressof(obj)+desc.offset,desc.size))
+            operation(city_base,bytes(g.prod.cities))
+            operation(0,bytes(units),army_seg)
+            operation(movement,bytes(context.movement))
+            operation(seed_addr,bytes(seed))
+        board(trace.write)
+        trace.write(high,words((len(units),)))
+        outcome=lib.w1_prepare_ai_strategy(demo,ct.byref(g),ct.byref(context),ct.byref(rules),
+                                           demo_segment,ct.byref(seed))
+        assert outcome
+        traded=g.dip.target[side]==-1
+        truces.add(traded)
+        if traded: affected+=1
+        trace.invoke(entry,[],1)
+        board(trace.expect)
+    trace.execute(dosbox,research,version)
+    assert truces=={False,True}
+    print(f"{version}: 160 original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
+
+
+def compare_computer_handoff(lib, version, research, dosbox, new_game, folder):
+    demo=int(version=="demo-1.02")
+    exe=research/version/EDITIONS[version][0]
+    image=exe.read_bytes()
+    _,tables=extract(exe)
+    refs=research.parent/"references"
+    if demo:
+        with zipfile.ZipFile(refs/"WARLRD.ZIP") as archive: world=archive.read("ILLURIA.MAP")
+    else: world=(refs/"local-builds/retail-dos-2.10/ILLURIA.MAP").read_bytes()
+    (folder/"SCEN.DAT").write_bytes(tables)
+    (folder/"ILLURIA.MAP").write_bytes(world)
+    heroes=HeroRules.from_buffer_copy(tables[tables.index(b"W1HERO1\0")+8:])
+    player=PlayerRules.from_buffer_copy(tables[tables.index(b"W1MOVE1\0")+8:])
+    rules=Rules.from_buffer_copy(tables[tables.index(b"W1AIDATA")+10:])
+    load,save,filename,slot,label,ptr,_,_,ds=SAVES[version]
+    trace=Trace()
+    trace.capture("segment",ptr,2)
+    trace.execute(dosbox,research,version)
+    base=struct.unpack("<H",trace.captures["segment"])[0]-struct.unpack_from("<H",image,ds+ptr)[0]
+    probe=Trace()
+    seg,main,start,signal,_,key=setup_trace(probe,version,base,image)
+    branch(probe,seg,0x25fe if demo else 0x15f,0x29c0 if demo else 0x53a)
+    # Return from the true strategy entry after diplomacy, reserve decisions and,
+    # in the demo, planning every special army's order. No strategic calls before
+    # this instruction are substituted.
+    branch(probe,0xfb6 if demo else 0x17ed,0x2908 if demo else 0x216,0x2e00 if demo else 0x614)
+    expected,files={},{}
+    hires=0
+    orders=0
+    for case in range(10):
+        side=case%7
+        base_save=f"B{case}.SAV"
+        subprocess.run([str(new_game),"SCEN.DAT","ILLURIA.MAP","71",base_save,
+                        "--first-turn",str(side),"computer"],cwd=folder,check=True,stdout=subprocess.DEVNULL)
+        g,setup=SavedGame(),Setup()
+        units=(Army*2000)()
+        tiles=(ct.c_uint16*(109*156))()
+        g.prod.pool,g.prod.tiles=units,tiles
+        edition=ct.c_int()
+        assert lib.w1_test_read_tables(bytes(folder/"SCEN.DAT"),ct.byref(edition),ct.byref(g),ct.byref(setup))
+        assert lib.w1_test_load(bytes(folder/base_save),demo,ct.byref(g))
+        g.dip.human[:]=[int(i!=side) for i in range(8)]
+        g.difficulty[side]=case%4
+        g.prod.player,g.turn=7,8
+        struct.pack_into("<h",g.players,side*20+2,2000)
+        city=next(c for c in g.prod.cities if c.owner==side)
+        city.type=next(i for i in range(10) if city.unused26[i])
+        city.remaining=1
+        src,dest=f"S{case}.SAV",f"R{case}.SAV"
+        assert lib.w1_test_save(bytes(folder/src),demo,ct.byref(g))
+        files[src]=(folder/src).read_bytes()
+        probe.group=f"{version} complete human-to-computer strategy {case}"
+        probe.write(filename,src.encode()+b"\0");probe.invoke(load,[],1)
+        seed=ct.c_uint32((9,8,127,30191,17,24,131,9,8,5)[case])
+        probe.write(EDITIONS[version][-1],bytes(seed))
+        probe.write(0x958 if demo else 0xb8c,words([1]))
+        probe.write(0x20c8 if demo else 0x2a04,bytes(2));probe.write(0x960 if demo else 0xb94,bytes(2))
+        probe.command(10,*key,4,words([0x112,0]))
+        enter(probe,seg,main,start,signal)
+        turns=Turns()
+        lib.w1_open_turns(ct.byref(turns),demo,ct.byref(g),ct.byref(heroes),ct.byref(seed))
+        assert lib.w1_end_human_turn(ct.byref(turns))==3
+        c=Context()
+        lib.w1_open_computer_context(ct.byref(c),ct.byref(rules),ct.byref(player))
+        # Each case starts at a fresh process' initial movement and ruin preferences.
+        probe.write(0x3842 if demo else 0x4376,bytes(player.movement))
+        probe.write(0x30f2 if demo else 0x3a60,bytes(rules.preferences))
+        assert lib.w1_start_computer_orders(ct.byref(turns),ct.byref(c),ct.byref(rules),ct.byref(player),None)==8
+        hires+=bool(turns.offer.existing and turns.offer.recruit)
+        orders+=sum(u.owner==side and (u.type>=10) and u.destination_x!=-1 for u in units[:g.prod.high])
+        probe.invoke(HERO_ENTRIES[version][5],[side],1)
+        probe.expect(EDITIONS[version][-1],bytes(seed))
+        probe.expect((0x30f2 if demo else 0x3a60)+side,bytes([c.pref[side].alternate]))
+        probe.write(filename,dest.encode()+b"\0");probe.write(slot,words([0]));probe.write(label,bytes(g.name))
+        probe.invoke(save,[],1)
+        assert lib.w1_test_save(bytes(folder/dest),demo,ct.byref(g))
+        expected[dest]=(folder/dest).read_bytes()
+    actual=probe.execute(dosbox,research,version,files=files,output_files=expected)
+    for name,data in expected.items():
+        if data!=actual[name]:
+            off=next((i for i,(a,b) in enumerate(zip(data,actual[name])) if a!=b),len(data))
+            raise AssertionError(f"{version} {name} byte {off:#x}: native {data[off:off+8].hex()}, DOS {actual[name][off:off+8].hex()}")
+    assert hires and (orders or not demo)
+    print(f"{version}: ten human-to-computer saves with city production, {hires} additional heroes, {orders} outstanding special-army orders")
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library",type=Path)
+    parser.add_argument("--w1new",type=Path)
+    parser.add_argument("--research",required=True,type=Path)
+    parser.add_argument("--dosbox",required=True,type=Path)
+    parser.add_argument("--edition",choices=EDITIONS)
+    args=parser.parse_args()
+    library=ct.CDLL(str(args.library.resolve()))
+    for ed in ([args.edition] if args.edition else EDITIONS):
+        compare(library,ed,args.research.resolve(),args.dosbox.resolve())
+        if args.w1new:
+            with tempfile.TemporaryDirectory() as directory:
+                compare_computer_handoff(library,ed,args.research.resolve(),args.dosbox.resolve(),
+                                         args.w1new.resolve(),Path(directory))

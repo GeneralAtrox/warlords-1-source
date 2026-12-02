@@ -14,14 +14,14 @@ from check_board_window import click, game_window
 def responses(order):
     words = order.split()
     keys = bytearray()
-    if words[0] == "end":
-        return keys
-    if words[0] in ("decline", "hire"):
-        keys.append(ord("n") if words.pop(0) == "decline" else ord("y"))
-    if words:
-        assert words[0] == "name" and len(words) == 2, order
-        # Exercise the editing key as well as the completed name.
-        keys.extend(b"X\x08" + words[1].encode("ascii") + b"\r")
+    commands = {"end": b"", "hire": b"y", "decline": b"n", "repeat": b"y",
+                "stop": b"n", "all": b"a", "ok": b"\r"}
+    while words:
+        command = words.pop(0)
+        if command == "name":
+            keys.extend(b"X\x08" + words.pop(0).encode("ascii") + b"\r")
+        else:
+            keys.extend(commands[command])
     return keys
 
 
@@ -61,6 +61,8 @@ def compare(windows, dos, pictures, checkpoints, dosbox):
                     for position, key in enumerate(responses(choice)):
                         if position == 0 and choice.split()[0] in ("hire", "decline"):
                             click(window, 40 if key == ord("y") else 190, 193)
+                        elif key == ord("a") and "all" in choice.split() and position + 1 == len(responses(choice)):
+                            click(window, 344, 193)
                         elif key == 13 and step % 2:
                             click(window, 40, 193)
                         else:

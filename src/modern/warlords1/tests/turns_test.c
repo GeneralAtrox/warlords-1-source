@@ -6,6 +6,37 @@ static W1HeroRules heroes;
 static W1Army armies[W1_ARMY_SLOTS];
 static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
 
+static int production_choices(W1Edition edition)
+{
+    static W1ProductionText text;
+    W1HumanProduction dialog;
+    memset(&game, 0, sizeof game);
+    memset(armies, 0, sizeof armies);
+    memset(tiles, 0, sizeof tiles);
+    for (int i = 0; i < W1_ARMY_SLOTS; ++i) armies[i].owner = -1;
+    game.production.armies = armies;
+    game.production.tiles = tiles;
+    game.enhance[0] = 1;
+    strcpy(text.units[0], "Test unit");
+    strcpy(text.messages[5], "Insufficient funds");
+    if (!w1_open_production_dialog(&dialog, &text)) return 0;
+    for (int i = 78; i < W1_CITY_COUNT; ++i) {
+        W1ProductionCity *city = &game.production.cities[i];
+        city->x = (int16_t)i;
+        city->y = 10;
+        city->remaining = 1;
+        city->cost[0] = i == 78 ? 5 : 0;
+        city->build_time[0] = 5;
+    }
+    if (!w1_begin_production_reports(&dialog, edition, &game) || dialog.report.selected_city != 78)
+        return 0;
+    if (!w1_answer_production_report(&dialog, edition, &game, W1_REPEAT_REMAINING) ||
+        !dialog.notice || strcmp(dialog.message, "Insufficient funds")) return 0;
+    if (w1_answer_production_report(&dialog, edition, &game, W1_ACKNOWLEDGE_NOTICE)) return 0;
+    return game.production.cities[78].remaining == 0 && game.production.high_water == 2 &&
+           game.production.cities[79].remaining == (edition == W1_RETAIL_210 ? 3 : 5);
+}
+
 int main(void)
 {
     for (int edition = 0; edition < 2; ++edition) {
@@ -48,6 +79,7 @@ int main(void)
             w1_finish_computer_turn(&t) != W1_TURN_COMPUTER) return 4;
         if (w1_begin_computer_strategy(&t,NULL) != W1_TURN_COMPUTER_STRATEGY ||
             game.player_records[2].gold != 20) return 5;
+        if (!production_choices((W1Edition)edition)) return 6;
     }
     return 0;
 }

@@ -1,9 +1,11 @@
 #include "game_board.h"
 #include "board_overlays.h"
 #include "board_text.h"
+#include "computer_strategy.h"
 #include "hero_recruitment.h"
 #include "player_orders.h"
 #include "scenario.h"
+#include "scenario_extensions.h"
 #include "terrain_view.h"
 #include "turns.h"
 #include "warlords1.h"
@@ -18,6 +20,11 @@ static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
 static W1TurnController turns;
+static W1ProductionText production_text;
+static W1HumanProduction production_dialog;
+static W1ComputerRules computer_rules;
+static W1ComputerContext computer_context;
+static int have_computer_rules;
 static char entered_name[20];
 static uint32_t random_state;
 static W1Edition active_edition;
@@ -82,7 +89,7 @@ static void draw_selection(W1GameBoard *board)
 static void draw_turn_panel(W1GameBoard *board)
 {
     char status[79], message[79] = "";
-    const char *action = "", *second = "";
+    const char *action = "", *second = "", *third = "";
     int side = game.production.player;
     if (!font_sheet.height) return;
     sprintf(status, "Turn %d    Side %d    Gold %d", game.turn, side, game.player_records[side].gold);
@@ -107,9 +114,23 @@ static void draw_turn_panel(W1GameBoard *board)
         action = "Accept (Y)";
         second = "Decline (N)";
         break;
+    case W1_TURN_PRODUCTION:
+        snprintf(message, sizeof message, "%.78s", production_dialog.message);
+        if (production_dialog.notice) {
+            action = "Continue (Enter)";
+        } else {
+            action = "Repeat (Y)";
+            second = "Stop (N)";
+            third = "Repeat all (A)";
+        }
+        break;
     case W1_TURN_COMPUTER:
     case W1_TURN_COMPUTER_STRATEGY:
+    case W1_TURN_COMPUTER_HERO_ORDERS:
         strcpy(message, "This computer turn is still under reconstruction.");
+        break;
+    case W1_TURN_COMPUTER_ARMIES:
+        strcpy(message, "The computer has prepared its orders. Army marching is under reconstruction.");
         break;
     case W1_TURN_FINISHED:
         strcpy(message, "The game has ended.");
@@ -118,7 +139,8 @@ static void draw_turn_panel(W1GameBoard *board)
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 179, message, 78);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 189, action, 19);
-    w1_draw_board_text(&board->frame, &font_sheet, 0, 20, 189, second, 59);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 20, 189, second, 20);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 40, 189, third, 39);
 }
 
 static void draw_board(W1GameBoard *board)
@@ -173,7 +195,10 @@ int w1_board_end_turn(W1GameBoard *board)
     w1_end_human_turn(&turns);
     while (turns.phase == W1_TURN_COMPUTER) {
         int previous_side = game.production.player;
-        w1_begin_computer_strategy(&turns, NULL);
+        if (have_computer_rules)
+            w1_start_computer_orders(&turns, &computer_context, &computer_rules, &player_rules, NULL);
+        else
+            w1_begin_computer_strategy(&turns, NULL);
         if (game.production.player == previous_side) break;
     }
     if (turns.phase != W1_TURN_SURRENDER) {
@@ -190,7 +215,15 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
-    if (turns.phase == W1_TURN_SURRENDER && (yes || no)) {
+    if (turns.phase == W1_TURN_PRODUCTION) {
+        enum W1ProductionChoice choice;
+        if (production_dialog.notice && key == 13) choice = W1_ACKNOWLEDGE_NOTICE;
+        else if (!production_dialog.notice && yes) choice = W1_REPEAT_UNIT;
+        else if (!production_dialog.notice && no) choice = W1_STOP_PRODUCTION;
+        else if (!production_dialog.notice && (key == 'a' || key == 'A')) choice = W1_REPEAT_REMAINING;
+        else return 0;
+        w1_turn_production_input(&turns, choice);
+    } else if (turns.phase == W1_TURN_SURRENDER && (yes || no)) {
         w1_answer_surrender(&turns, yes);
     } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_HIRE && (yes || no)) {
         w1_turn_hero_input(&turns, yes ? W1_ACCEPT_HIRE : W1_DECLINE_HIRE, NULL);
@@ -238,6 +271,13 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
     if (font_sheet.height && pixel_y >= 188 && pixel_y < 199) {
+        if (turns.phase == W1_TURN_PRODUCTION) {
+            if (pixel_x >= 8 && pixel_x < 144)
+                return w1_board_answer(board, production_dialog.notice ? 13 : 'y');
+            if (pixel_x >= 160 && pixel_x < 232) return w1_board_answer(board, 'n');
+            if (pixel_x >= 320 && pixel_x < 440) return w1_board_answer(board, 'a');
+            return 0;
+        }
         if (pixel_x >= 8 && pixel_x < 144) {
             if (turns.phase == W1_TURN_HUMAN) return w1_board_end_turn(board);
             return w1_board_answer(board, turns.phase == W1_TURN_HERO &&
@@ -302,6 +342,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     W1Picture minimap = {0};
     FILE *file = fopen(tables, "rb");
     int loaded;
+    int have_reports = 0;
+    have_computer_rules = 0;
     game.production.armies = armies;
     game.production.tiles = tiles;
     loaded = w1_read_scenario_tables(file, &edition, &game, &setup) &&
@@ -317,6 +359,12 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         } else {
             fprintf(stderr, "Map navigation enabled. Regenerate %s with prepare_scenario.py for army orders.\n", tables);
         }
+    }
+    if (loaded && allow_orders) {
+        have_reports = w1_read_scenario_extension(file, "W1REPORT", &production_text, sizeof production_text);
+        have_computer_rules = w1_read_computer_rules(file, &computer_rules);
+        loaded = have_reports >= 0 && have_computer_rules >= 0 &&
+                 (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }
     if (file)
         fclose(file);
@@ -346,6 +394,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         w1_ms_srand(&random_state, session_seed);
         w1_open_player_orders(&orders, edition, &game, &player_rules, &random_state);
         w1_open_turns(&turns, edition, &game, &hero_rules, &random_state);
+        if (have_reports) turns.production = &production_dialog;
+        if (have_computer_rules) w1_open_computer_context(&computer_context, &computer_rules, &player_rules);
         if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
                              font_sheet.width != 256 || font_sheet.height != 120)) {
             w1_release_picture(&font_sheet);

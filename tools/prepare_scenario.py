@@ -50,6 +50,12 @@ def unpack(source, edition, deark):
         return load_module(source.read_bytes())
 
 
+def append_extension(output, tag, payload):
+    if len(tag) != 8 or len(payload) > 65535:
+        raise ValueError("Expected an eight-byte extension tag and a 16-bit data length")
+    output.extend(tag + struct.pack("<H", len(payload)) + payload)
+
+
 def extract(source, deark=None):
     data = source.read_bytes()
     image = load_module(data)
@@ -74,7 +80,7 @@ def extract(source, deark=None):
         def padded_string(offset, width):
             text = image[ds + offset:ds + offset + width].split(b"\0", 1)[0]
             if len(text) == width:
-                raise ValueError("Unterminated hero text record")
+                raise ValueError("Unterminated game text record")
             return text.ljust(width, b"\0")
         names = 0x20ca if edition else 0x2a1c
         for i in range(64):
@@ -117,6 +123,25 @@ def extract(source, deark=None):
         for i in range(14):
             start = cursor + 12*i + 8
             result.extend(image[start:start + 4])
+        ai = bytearray()
+        for length, retail, demo in ((32, 0x4396, 0x3842), (32, 0x43b6, 0x3842),
+                                     (8, 0x43ec, 0x3878), (18, None, 0x38dc),
+                                     (14, 0x4400, 0x388e), (2, None, 0x3a86),
+                                     (8, 0x3a60, 0x30f2), (96, 0x3a68, 0x30fa)):
+            offset = demo if edition else retail
+            ai.extend(bytes(length) if offset is None else image[ds+offset:ds+offset+length])
+        append_extension(result, b"W1AIDATA", ai)
+        units = 0x398a if edition else 0x44f2
+        report = bytearray()
+        for ptr in struct.unpack_from("<16H", image, ds + units):
+            report.extend(padded_string(ptr, 24))
+        offsets = ((0x68ca, 0x6903, 0x692b, 0x694e, 0x6926, 0x696c) if edition else
+                   (0x744e, 0x7487, 0x74af, 0x74d2, 0x74aa, 0x74f0))
+        for index, ptr in enumerate(offsets):
+            if index < 3 and image[ds + ptr: ds + ptr + 2] != b"%s":
+                raise ValueError("Unknown city name placeholder in production report")
+            report.extend(padded_string(ptr + (2 if index < 3 else 0), 64))
+        append_extension(result, b"W1REPORT", report)
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

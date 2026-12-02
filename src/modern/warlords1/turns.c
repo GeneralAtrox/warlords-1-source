@@ -70,7 +70,11 @@ static enum W1TurnPhase finish_human_setup(W1TurnController *t)
     if (g->turn == 1) p->reserved10[1] = 1;
     else if (p->reserved10[0] && !p->reserved10[1] && !g->war_over) {
         w1_deliver_vectored_units(w);
-        for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        if (t->production) {
+            p->reserved10[1] = 1;
+            if (w1_begin_production_reports(t->production, t->edition, g))
+                return t->phase = W1_TURN_PRODUCTION;
+        } else for (int i = 0; i < W1_CITY_COUNT; ++i) {
             int shown = w1_report_city_production(t->edition,w,NULL,(int16_t)i,NULL,0);
             /* Acknowledging a report resumes at the next city. The original
              * continuation treats index 79 as the end when a report at 78 stopped it. */
@@ -78,6 +82,13 @@ static enum W1TurnPhase finish_human_setup(W1TurnController *t)
         }
         p->reserved10[1] = 1;
     }
+    return t->phase = W1_TURN_HUMAN;
+}
+
+enum W1TurnPhase w1_turn_production_input(W1TurnController *t, enum W1ProductionChoice choice)
+{
+    if (t->phase != W1_TURN_PRODUCTION) return t->phase;
+    if (w1_answer_production_report(t->production, t->edition, t->game, choice)) return t->phase;
     return t->phase = W1_TURN_HUMAN;
 }
 

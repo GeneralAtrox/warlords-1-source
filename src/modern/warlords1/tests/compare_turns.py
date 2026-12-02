@@ -6,27 +6,34 @@ import struct
 import subprocess
 import tempfile
 import zipfile
+from keystone import Ks, KS_ARCH_X86, KS_MODE_16
 
 from compare_armies import Army, VERSIONS
 from compare_dos import EDITIONS
 from compare_gameplay import Trace, words
 from compare_player_orders import hardware
-from compare_production_report import INFO
+from compare_production_report import INFO, Report
 from compare_recruitment import LAYOUT, Offer, Rules, setup_display
-from compare_saves import LAYOUT as SAVES, SavedGame
+from compare_saves import LAYOUT as SAVES, SavedGame, mirror
 from compare_world_start import Setup, extract
 
 
 class Turns(ct.Structure):
     _fields_=[("edition",ct.c_int),("game",ct.POINTER(SavedGame)),("heroes",ct.POINTER(Rules)),
-              ("rng",ct.POINTER(ct.c_uint32)),("offer",Offer),("phase",ct.c_int)]
+              ("rng",ct.POINTER(ct.c_uint32)),("offer",Offer),("phase",ct.c_int),("production",ct.c_void_p)]
+
+
+class ProductionDialog(ct.Structure):
+    _fields_ = [("report", Report), ("gold_message", ct.c_char_p), ("message", ct.c_char * 100),
+                ("next_city", ct.c_int16), ("notice", ct.c_int), ("awaiting_order", ct.c_int),
+                ("repeat_remaining", ct.c_int), ("resume_after_order", ct.c_int)]
 
 
 def branch(trace,seg,a,b):
     trace.command(1,seg,a,3,b"\xe9"+struct.pack("<h",b-a-3))
 
 
-def setup_trace(trace,version,base,image):
+def setup_trace(trace,version,base,image,production_choices=False):
     demo=int(version=="demo-1.02")
     _,_,name_entry,_,_,_,_,_,_,_=LAYOUT[version]
     setup_display(trace,demo,base,name_entry)
@@ -47,14 +54,32 @@ def setup_trace(trace,version,base,image):
         extra=[(0x6e8,0x858),(0x7f0,0x4c6),(0x1c5c,0xc),(0x1f0e,0xf0c)]
         report_seg, report_again,report_done=0x1f0e,0x934,0x93c
         key=(0x312,0x540)
+    if production_choices:
+        # Retain the original store of the selected city; replace the text renderer
+        # and UI control lookup below the event dispatcher with synchronous returns.
+        report_renderer = (0,0x428a) if demo else (0x312,0x2224)
+        extra[-1] = report_renderer
+        extra.extend([(0,0x4514),(0,0x6d62)] if demo else [(0x55c,0xe),(0x7f0,6)])
     for entry in extra+list(INFO[version][-1]):
         trace.command(1,*entry,4,b"\xb8\x01\0\xcb")
+    if production_choices:
+        # The production window receives a pointer to the original formatted string.
+        # Copy it before the original unwinds its stack frame.
+        export = bytes(Ks(KS_ARCH_X86, KS_MODE_16).asm("""
+            push bp; mov bp,sp; push si; push di; push es; push ds; pop es
+            mov si,[bp+6]; mov di,0x600; cld
+            copy_text: lodsb; stosb; or al,al; jne copy_text
+            pop es; pop di; pop si; pop bp; mov ax,1; .byte 0xcb
+        """)[0])
+        for entry in [report_renderer, INFO[version][-1][-1]]:
+            trace.command(1,*entry,len(export),export)
     # Re-enter the original frame at the end key check. A separate entry resumes
     # the actual human report test after any hero choice made by the test player.
     branch(trace,seg,opening,exit_)
     branch(trace,seg,inputs,city_prompt)
     branch(trace,seg,loop,exit_)
-    branch(trace,report_seg,report_done,report_again)  # acknowledge a displayed production result
+    if not production_choices:
+        branch(trace,report_seg,report_done,report_again)
     trace.write(0xa0c8 if demo else 0xae30,words([1])) # an active game
     trace.write(0x960 if demo else 0xb94,bytes(2))
     return seg,main,start,signal,production,key
@@ -65,6 +90,80 @@ def enter(trace,seg,main,start,destination):
     code=b"\xc7\x46\xf2\x00\x00\xe9"+struct.pack("<h",destination-start-8)
     trace.command(1,seg,start,len(code),code)
     trace.command(10,seg,main,0)
+
+
+def production_boundaries(lib, version, research, dosbox, image, base, initial, text, game, armies, tiles):
+    """Compare original orders, warnings, and last-city behavior on controlled Illuria positions."""
+    demo = int(version == "demo-1.02")
+    start = (0xfb6,0x91ea) if demo else (0x1f0e,0x95c)
+    cursor = 0x67e6 if demo else 0x737c
+    trace = Trace()
+    setup_trace(trace,version,base,image,production_choices=True)
+    cases = {"stop vector":0x18, "repeat last two":0x19, "skip last":0x17, "cannot afford":0x17,
+             "bulk insufficient":0x19, "port blocked":0x18, "port full":None, "city full":None}
+    for case, action in cases.items():
+        trace.group = case
+        assert lib.w1_test_load(bytes(initial),demo,ct.byref(game))
+        world = game.prod
+        world.player, world.high = 2, 0
+        for city in world.cities:
+            city.remaining = 0
+        index = 78 if case in ("repeat last two","skip last") else 7
+        city = world.cities[index]
+        city.owner, city.type, city.remaining, city.vector = 2, 0, 1, 0
+        city.cost[0], city.unused26[10] = 10, 5
+        if case in ("repeat last two","skip last","bulk insufficient"):
+            last = world.cities[79]
+            last.owner,last.type,last.remaining,last.vector,last.cost[0],last.unused26[10] = 2,0,1,0,0,5
+        if case == "stop vector":
+            city.vector,city.vx,city.vy = 1,world.cities[9].x,world.cities[9].y
+        if case.startswith("port") or case == "city full":
+            count = {"port blocked":1,"port full":8,"city full":32}[case]
+            city.port = 0
+            city.type = 5 if case.startswith("port") else 0
+            world.high = count
+            for i in range(count):
+                x = city.x + (world.dx[0] if city.type == 5 else (i//8)%2)
+                y = city.y + (world.dy[0] if city.type == 5 else i//16)
+                side = 3 if case == "port blocked" else 2
+                armies[i].owner,armies[i].x,armies[i].y = side,x,y
+                tiles[y*109+x] = (tiles[y*109+x] & 0xf87f) | (side << 7)
+            world.cities[2].vector = 1
+        gold = 0 if case in ("cannot afford","bulk insufficient") else 48
+        struct.pack_into("<h",game.players,2*20+2,gold)
+        game.enhance[2] = int(not demo)
+        mirror(trace.write,game,armies,tiles,version)
+        trace.write(cursor,words([0]))
+        trace.write(INFO[version][5],words([2]))
+        trace.command(10,*start,0)
+        dialog = ProductionDialog()
+        assert lib.w1_open_production_dialog(ct.byref(dialog),text)
+        dialog.report.selected = 2
+        pending = lib.w1_begin_production_reports(ct.byref(dialog),demo,ct.byref(game))
+        noticed, ordered = 0,0
+        while pending:
+            trace.expect(0x600,dialog.message + b"\0")
+            if dialog.notice:
+                noticed += 1
+                pending = lib.w1_answer_production_report(ct.byref(dialog),demo,ct.byref(game),0x1a)
+            else:
+                assert ordered == 0 and action is not None, case
+                ordered += 1
+                trace.expect(INFO[version][5],words([dialog.report.selected]))
+                trace.command(10,*LAYOUT[version][3],2,words([action]))
+                pending = lib.w1_answer_production_report(ct.byref(dialog),demo,ct.byref(game),action)
+        assert noticed == int(case in ("cannot afford","bulk insufficient","port blocked","port full","city full")), case
+        assert ordered == int(action is not None and (case != "port blocked" or demo)), case
+        trace.expect(cursor,words([dialog.next_city]))
+        # Compare the complete unit pool, world map, all city records and treasury.
+        army_seg, map_seg, high = SAVES[version][5:8]
+        trace.expect(0,bytes(armies),army_seg)
+        trace.expect(0x42,bytes(tiles),map_seg)
+        trace.expect(high,words([world.high]))
+        trace.expect(0x3a90 if demo else 0x4632,bytes(world.cities))
+        trace.expect((0x17da if demo else 0x20de)+42,bytes(game.players[42:44]))
+    trace.execute(dosbox,research,version)
+    print(f"{version}: {len(cases)} original production and warning edge cases")
 
 def boundaries(lib,version,research,dosbox,folder,initial,hero,image,base,g,army):
     """Check controls at the end of a round and at the computer strategy boundary."""
@@ -88,6 +187,7 @@ def boundaries(lib,version,research,dosbox,folder,initial,hero,image,base,g,army
         if case=="computer phase":
             g.dip.human[2]=g.dip.human[5]=0
             g.surrender=0
+            for c in g.prod.cities: c.remaining=0
             city=next(c for c in g.prod.cities if c.owner==2)
             unit=next(i for i in range(10) if city.unused26[i])
             city.type,city.remaining=unit,1
@@ -184,11 +284,16 @@ def compare(lib,version,research,dosbox,cli,folder):
     assert lib.w1_test_load(bytes(fresh),demo,ct.byref(g))==1
     g.dip.human[:]=[1]*8
     g.alive[:]=[1]*8
-    # Each side has a queued infantry. The genuine city, unit and map records
-    # come from Illuria. The chosen side controls and orders are valid save data.
+    # Give each side a unit due at its capital using that city's actual roster.
+    # A second producing city for side 2 exercises bulk repeat beyond the first.
+    extra_city = next(c for c in g.prod.cities if c.owner == 15 and any(c.unused26[:5]))
+    extra_city.owner = 2
     for c in g.prod.cities:
-        if c.owner!=15 and c.unused26[0]:
-            c.type,c.remaining=0,2
+        if c.owner != 15:
+            unit = next((i for i in range(10) if i != 5 and c.unused26[i]), None)
+            if unit is not None:
+                c.type,c.remaining=unit,1
+    g.enhance[2] = int(not demo)
     struct.pack_into("<2h",g.players,10,1,1)
     for i in range(8): struct.pack_into("<h",g.players,20*i+2,1100)
     initial=folder/"START.SAV"
@@ -200,12 +305,19 @@ def compare(lib,version,research,dosbox,cli,folder):
     trace.execute(dosbox,research,version)
     base=struct.unpack("<H",trace.captures["army"])[0]-struct.unpack_from("<H",image,SAVES[version][-1]+ptr)[0]
     trace=Trace()
-    seg,main,start,signal,reports,key=setup_trace(trace,version,base,image)
+    seg,main,start,signal,reports,key=setup_trace(trace,version,base,image,production_choices=True)
     seed=ct.c_uint32(71)
     trace.write(filename,b"START.SAV\0");trace.invoke(load,[],1)
     trace.write(EDITIONS[version][-1],bytes(seed))
     turns=Turns()
     lib.w1_open_turns(ct.byref(turns),demo,ct.byref(g),ct.byref(hero),ct.byref(seed))
+    production = ProductionDialog()
+    text_offset = tables.index(b"W1REPORT") + 10
+    local_text = ct.create_string_buffer(bytes(tables[text_offset:text_offset+768]))
+    assert lib.w1_open_production_dialog(ct.byref(production), local_text)
+    turns.production = ct.addressof(production)
+    production_choices = set()
+    orders_given = 0
     outputs={}
     visited=[]
     hero_decisions=set()
@@ -235,8 +347,21 @@ def compare(lib,version,research,dosbox,cli,folder):
                 trace.write(LAYOUT[version][8],name+b"\0")
                 trace.command(10,*LAYOUT[version][3],2,words([0x1e]))
                 phase=lib.w1_turn_hero_input(ct.byref(turns),0x1e,name)
-        assert phase==0
         enter(trace,seg,main,start,reports)
+        while phase == 6:
+            trace.expect(0x600, production.message + b"\0")
+            if production.notice:
+                choices.append("ok")
+                phase = lib.w1_turn_production_input(ct.byref(turns), 0x1a)
+                continue
+            trace.expect(INFO[version][5], words([production.report.selected]))
+            action = (0x17, 0x18, 0x19)[orders_given % 3]
+            orders_given += 1
+            choices.append({0x17:"repeat", 0x18:"stop", 0x19:"all"}[action])
+            production_choices.add(action)
+            trace.command(10, *LAYOUT[version][3], 2, words([action]))
+            phase = lib.w1_turn_production_input(ct.byref(turns), action)
+        assert phase==0
         trace.expect(EDITIONS[version][-1],bytes(seed))
         dest=f"H{count:02}.SAV"
         trace.write(slot,words([0]));trace.write(label,bytes(g.name));trace.write(filename,dest.encode()+b"\0")
@@ -255,9 +380,11 @@ def compare(lib,version,research,dosbox,cli,folder):
         (folder/file).write_bytes(actual[file])
     (folder/"orders.txt").write_text("\n".join(inputs)+"\n",encoding="ascii")
     assert visited==[(1+(i//8),i%8) for i in range(1,19)]
+    assert production_choices == {0x17,0x18,0x19}
     print(f"{version}: {len(outputs)} saves, {sum(map(len,outputs.values())):,} bytes, "
           f"all eight sides through rounds 1–3; hero decisions {sorted(hero_decisions)}")
     boundaries(lib,version,research,dosbox,folder,initial,hero,image,base,g,army)
+    production_boundaries(lib,version,research,dosbox,image,base,initial,local_text,g,army,tiles)
 
 
 if __name__=="__main__":

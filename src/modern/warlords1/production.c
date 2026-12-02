@@ -9,15 +9,28 @@ static int16_t add_word(int16_t a, int16_t b)
     return (int16_t)(sum <= INT16_MAX ? (int32_t)sum : (int32_t)sum - 65536);
 }
 
+static void charge_and_schedule(W1ProductionCity *origin, int16_t type, int enhanced, int16_t *gold)
+{
+    *gold = add_word(*gold, -origin->cost[type]);
+    origin->elapsed = 0;
+    int turns = origin->build_time[type];
+    origin->remaining = (int8_t)(enhanced ? (turns - 1) / 2 + 1 : turns);
+}
+
+int w1_repeat_city_production(W1ProductionCity *city, int enhanced, int16_t *gold)
+{
+    int type = city->unit_type;
+    if ((unsigned)type >= W1_CITY_UNIT_TYPES || *gold < city->cost[type]) return 0;
+    charge_and_schedule(city, (int16_t)type, enhanced, gold);
+    return 1;
+}
+
 static void start_production(W1Production *world, int16_t city, int16_t type, int16_t destination,
                              int enhanced, int16_t *gold)
 {
     W1ProductionCity *origin = &world->cities[city];
-    *gold = add_word(*gold, -origin->cost[type]);
+    charge_and_schedule(origin, type, enhanced, gold);
     origin->unit_type = (int8_t)type;
-    origin->elapsed = 0;
-    int turns = origin->build_time[type];
-    origin->remaining = (int8_t)(enhanced ? (turns - 1) / 2 + 1 : turns);
     origin->vector_enabled = destination != -1;
     if (destination != -1) {
         origin->vector_x = world->cities[destination].x;
