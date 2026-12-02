@@ -38,9 +38,11 @@ int main(void)
         turn.edition = (W1Edition)edition; turn.game = &game; turn.rng = &seed;
         turn.phase = W1_TURN_COMPUTER_OFFENSIVES;
         plan.seek_target = 1;
+        plan.orders[0] = edition == W1_RETAIL_210 ? 6 : 5;
         if (w1_issue_computer_production(&turn,&ai,&rules,&plan,&supply) != W1_TURN_COMPUTER_OFFENSIVES ||
             game.player_records[1].gold != 200 || seed != 53) return 1;
         plan.seek_target = 0;
+        plan.orders[0] = 0;
         if (w1_issue_computer_production(&turn,&ai,&rules,&plan,&supply) != W1_TURN_COMPUTER_SPECIAL_ORDERS ||
             city->unit_type != (edition == W1_DEMO_102 ? 1 : 3) || city->remaining != 3) return 2;
         w1_fill_unguarded_city_production(turn.edition,&game,&ai,&supply);

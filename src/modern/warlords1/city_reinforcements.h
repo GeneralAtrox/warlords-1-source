@@ -2,11 +2,13 @@
 #define WARLORDS1_CITY_REINFORCEMENTS_H
 #include "city_strategy.h"
 #include "army_dispatch.h"
+#include "offensive_orders.h"
 
 typedef struct {
     uint8_t incoming[W1_CITY_COUNT], roles[W1_CITY_COUNT];
     int16_t strength[W1_CITY_COUNT];
     int16_t demo_enhanced, last_quick_unit;
+    W1OffensiveSearch offensive;
 } W1Reinforcements;
 
 void w1_assess_reinforcement_cities(W1SavedGame *game, W1ComputerContext *ai, int16_t source,

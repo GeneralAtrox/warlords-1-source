@@ -12,3 +12,10 @@ if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "DOS" AND NOT CMAKE_CROSSCOMPILI
       "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/run_dos_test.py")
 endif()
 add_subdirectory(src/modern/warlords1)
+if(CMAKE_SYSTEM_NAME STREQUAL "DOS" AND CMAKE_GENERATOR MATCHES "^Ninja")
+  # Watcom's Ninja rules do not report project headers to the build system.
+  set(module_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/modern/warlords1")
+  file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${module_dir}/*.c")
+  file(GLOB_RECURSE headers CONFIGURE_DEPENDS "${module_dir}/*.h")
+  set_property(SOURCE ${sources} DIRECTORY "${module_dir}" APPEND PROPERTY OBJECT_DEPENDS "${headers}")
+endif()

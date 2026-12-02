@@ -1,4 +1,5 @@
 #include "city_reinforcements.h"
+#include "demo_offensive_orders.h"
 #include <string.h>
 
 static int capable_roster(const W1ProductionCity *city, const int16_t *movement, int required)
@@ -229,12 +230,33 @@ enum W1TurnPhase w1_issue_computer_production(W1TurnController *t, W1ComputerCon
 {
     if (t->phase != W1_TURN_COMPUTER_OFFENSIVES || !w1_city_ai_indices_valid(t->edition,t->game))
         return t->phase;
-    /* A positive decision invokes the side-wide target search. The demo also
-     * renegotiates its war target when it already has assault cities. */
-    if (plan->seek_target || (t->edition == W1_DEMO_102 && plan->assaults)) return t->phase;
-    if (t->edition == W1_RETAIL_210)
-        for (int i = 0; i < W1_CITY_COUNT; ++i)
-            if (plan->orders[i] == 6) return t->phase;
+    W1SavedGame *g = t->game;
+    int demo = t->edition == W1_DEMO_102;
+    int16_t side = g->production.player, source = -1, target = -1;
+    int rival = g->diplomacy.war_target[side];
+    if ((plan->seek_target || (demo && plan->assaults)) && (rival < -1 || rival >= 8)) return t->phase;
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const W1ProductionCity *c = &g->production.cities[i];
+        if ((plan->orders[i] == (demo ? 5 : 6) && c->ai_target_city < 0) ||
+            (c->owner != 15 && (unsigned)c->owner >= 8)) return t->phase;
+    }
+    if (demo) {
+        int enhanced = supply->demo_enhanced;
+        if (!plan->seek_target && plan->assaults && w1_choose_war_opponent(t->edition,g,side,t->rng))
+            w1_find_demo_frontier_assault(g,ai,plan,&supply->offensive,&source,&target,0,enhanced,t->rng);
+        if (plan->seek_target &&
+            w1_find_demo_frontier_assault(g,ai,plan,&supply->offensive,&source,&target,1,enhanced,t->rng)) {
+            w1_start_demo_assault(g,ai,plan,source,target,enhanced,t->rng);
+        }
+        w1_launch_demo_assaults(g,ai,plan,t->rng);
+        w1_reinforce_demo_assaults(g,ai,plan,enhanced);
+    } else {
+        if (plan->seek_target) {
+            if (w1_find_frontier_assault(g,ai,plan,&supply->offensive,&source,&target,t->rng))
+                w1_start_city_assault(g,ai,plan,source,target);
+        }
+        w1_launch_ready_assaults(g,ai,plan,t->rng);
+    }
     w1_order_city_reinforcements(t->edition,t->game,ai,rules,plan,supply,t->rng);
     return t->phase = W1_TURN_COMPUTER_SPECIAL_ORDERS;
 }

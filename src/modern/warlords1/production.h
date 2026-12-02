@@ -15,7 +15,7 @@ typedef struct {
     uint8_t elapsed;
     int8_t remaining, port;
     int16_t income, reserved82, vector_enabled, vector_x, vector_y;
-    int16_t ai_target_city, preferred_units[3], reserved98;
+    int16_t ai_target_city, preferred_units[3], alternate_assault_unit; /* Demo production roster index at +98. */
 } W1ProductionCity;
 
 typedef struct {

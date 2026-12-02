@@ -9,6 +9,7 @@
 #include "construction.h"
 #include "hero_recruitment.h"
 #include "player_orders.h"
+#include "player_search.h"
 #include "scenario.h"
 #include "scenario_extensions.h"
 #include "terrain_view.h"
@@ -32,6 +33,8 @@ static W1ConstructionOrder construction;
 static int highlighted_city;
 static W1HeroItemMenu item_menu;
 static int highlighted_item;
+static int showing_search_items;
+static char search_message[79];
 static const char *board_feedback;
 static struct { char gold[64], transfer[3][40]; } city_text;
 static char city_result[160];
@@ -172,7 +175,14 @@ static void draw_turn_panel(W1GameBoard *board)
         if (turns.production) second = "City production (P)";
         third = have_city_rules ? "Hero items (I)  Build (B)  Raze (R)" : "Hero items (I)";
         if (board_feedback) snprintf(message, sizeof message, "%s", board_feedback);
-        if (construction.action != W1_NO_CONSTRUCTION) {
+        if (showing_search_items) {
+            clear_order_list(board);
+            w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 12, "Items found here", 42);
+            for (int i = 0; i < game.inventory.list.count; ++i)
+                w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 25 + 9*i, game.inventory.list.names[i], 20);
+            action = "Close (Enter)";
+            second = third = "";
+        } else if (construction.action != W1_NO_CONSTRUCTION) {
             switch (construction.action) {
             case W1_IMPROVE_CITY:
                 snprintf(message, sizeof message, "Improve %.20s from defence %d to %d for %d gold?",
@@ -265,6 +275,8 @@ static void draw_turn_panel(W1GameBoard *board)
         break;
     }
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
+    if (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active())
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 66, 169, "Search (S)", 12);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 179, message, 78);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 189, action, 19);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 20, 189, second, 20);
@@ -318,7 +330,8 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED || construction.action != W1_NO_CONSTRUCTION;
+    return city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+           construction.action != W1_NO_CONSTRUCTION || showing_search_items;
 }
 
 static void next_owned_city(int step)
@@ -498,10 +511,37 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     int no = key == 'n' || key == 'N';
     if (city_orders.mode != W1_CITY_CLOSED) return city_key(board, key);
     if (construction.action != W1_NO_CONSTRUCTION) return construction_key(board, key);
+    if (showing_search_items) {
+        if (key != 13 && key != 27 && key != 'x' && key != 'X') return 0;
+        showing_search_items = 0;
+        board_feedback = NULL;
+        draw_board(board);
+        return 1;
+    }
     if (item_menu != W1_ITEMS_CLOSED ||
         (turns.phase == W1_TURN_HUMAN && font_sheet.height &&
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
+    if (turns.phase == W1_TURN_HUMAN && font_sheet.height && (key == 's' || key == 'S')) {
+        W1PlayerSearch search;
+        switch (w1_search_player_tile(&orders, &search)) {
+        case W1_SEARCH_NO_ARMY: board_feedback = "Select an army to search."; break;
+        case W1_SEARCH_EXHAUSTED: board_feedback = "This army has no movement left."; break;
+        case W1_SEARCH_GROUND:
+            showing_search_items = game.inventory.list.count > 0;
+            board_feedback = showing_search_items ? NULL : "Nothing was found here.";
+            break;
+        case W1_SEARCH_TEMPLE:
+            snprintf(search_message, sizeof search_message, "%.20s: %d %s received a blessing.",
+                     game.inventory.sites[search.site].name, search.newly_blessed,
+                     search.newly_blessed == 1 ? "army" : "armies");
+            board_feedback = search_message;
+            break;
+        case W1_SEARCH_HERO_ENCOUNTER: board_feedback = "This hero encounter is still under reconstruction."; break;
+        }
+        draw_board(board);
+        return 1;
+    }
     if (turns.phase == W1_TURN_HUMAN && have_city_rules && font_sheet.height &&
         (key == 'b' || key == 'B' || key == 'r' || key == 'R'))
         return construction_key(board, key);
@@ -568,6 +608,11 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
+    if (showing_search_items) {
+        if (pixel_y >= 188 && pixel_y < 199 && pixel_x >= 8 && pixel_x < 152)
+            return w1_board_answer(board, 13);
+        return 0;
+    }
     if (construction.action != W1_NO_CONSTRUCTION) {
         if (pixel_y >= 188 && pixel_y < 199) {
             if (pixel_x >= 8 && pixel_x < 144) return construction_key(board, 'y');
@@ -609,6 +654,9 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack
         draw_board(board);
         return 1;
     }
+    if (turns.phase == W1_TURN_HUMAN && font_sheet.height &&
+        pixel_x >= 528 && pixel_x < 624 && pixel_y >= 168 && pixel_y < 178)
+        return w1_board_answer(board, 's');
     if (font_sheet.height && pixel_y >= 188 && pixel_y < 199) {
         if (turns.phase == W1_TURN_HUMAN && pixel_x >= 160 && pixel_x < 312)
             return w1_board_answer(board, 'p');
@@ -751,6 +799,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
              w1_create_picture(&terrain, W1_TERRAIN_VIEW_WIDTH, W1_TERRAIN_VIEW_HEIGHT);
     if (loaded) {
         active_edition = edition;
+        showing_search_items = 0;
         item_menu = W1_ITEMS_CLOSED;
         construction.action = W1_NO_CONSTRUCTION;
         w1_close_city_orders(&city_orders);

@@ -167,7 +167,8 @@ int w1_city_ai_indices_valid(W1Edition edition, const W1SavedGame *g)
             (unsigned)c->preferred_units[1] >= W1_CITY_UNIT_TYPES) return 0;
         /* In retail, [0] is an island flag and [2] counts strong defenders. */
         if (edition == W1_DEMO_102 && ((unsigned)c->preferred_units[0] >= W1_CITY_UNIT_TYPES ||
-                                      (unsigned)c->preferred_units[2] >= W1_CITY_UNIT_TYPES)) return 0;
+                                      (unsigned)c->preferred_units[2] >= W1_CITY_UNIT_TYPES ||
+                                      (unsigned)c->alternate_assault_unit >= W1_CITY_UNIT_TYPES)) return 0;
     }
     return 1;
 }

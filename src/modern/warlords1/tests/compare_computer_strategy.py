@@ -139,7 +139,7 @@ def compare(lib,version,research,dosbox):
 
 
 def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False,
-                             complete=False, retain=None, all_levels=False):
+                             complete=False, retain=None, all_levels=False, configure_position=None):
     demo=int(version=="demo-1.02")
     exe=research/version/EDITIONS[version][0]
     image=exe.read_bytes()
@@ -160,6 +160,10 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
     base=struct.unpack("<H",trace.captures["segment"])[0]-struct.unpack_from("<H",image,ds+ptr)[0]
     probe=Trace()
     seg,main,start,signal,reports,key=setup_trace(probe,version,base,image,production_choices=complete)
+    if configure_position:
+        # A war declaration displays a timed informational message.
+        info=(0xfb6,0x51de) if demo else (0x19b2,0xa6a)
+        probe.command(1,*info,4,b"\xb8\x01\0\xcb")
     if not complete: branch(probe,seg,0x25fe if demo else 0x15f,0x29c0 if demo else 0x53a)
     # Return from the true strategy entry after diplomacy, reserve decisions and,
     # in the demo, planning every special army's order. No strategic calls before
@@ -204,6 +208,7 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
         city=next(c for c in g.prod.cities if c.owner==side)
         city.type=next(i for i in range(10) if city.unused26[i])
         city.remaining=1
+        if configure_position: configure_position(g,units,tiles,player,side,case)
         src,dest=f"S{case}.SAV",f"R{case}.SAV"
         assert lib.w1_test_save(bytes(folder/src),demo,ct.byref(g))
         files[src]=(folder/src).read_bytes()

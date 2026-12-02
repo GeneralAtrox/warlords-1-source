@@ -1,4 +1,5 @@
 #include "player_orders.h"
+#include "player_search.h"
 #include <string.h>
 
 static W1SavedGame game;
@@ -63,6 +64,27 @@ int main(void)
         if (!w1_select_player_tile(&orders,32,27,0) || !orders.selection.leader) return 6;
         orders.selection.leader->moves=1;
         if (w1_step_player_army(&orders,0) || orders.selection.leader) return 7;
+        W1PlayerSearch search;
+        if (w1_search_player_tile(&orders, &search) != W1_SEARCH_NO_ARMY) return 8;
+        for (int i = 0; i < 3; ++i) {
+            army[i].x = 32;
+            army[i].y = 27;
+            army[i].flags = 0;
+            army[i].moves = 7;
+        }
+        army[0].strength = 9;
+        rules.terrain[17] = 11;
+        tiles[27*109+32] = 17 | 0x8000;
+        game.inventory.sites[2].x = 32;
+        game.inventory.sites[2].y = 27;
+        game.inventory.sites[2].type = 3;
+        if (!w1_select_player_tile(&orders, 32, 27, 1)) return 9;
+        if (w1_search_player_tile(&orders, &search) != W1_SEARCH_TEMPLE ||
+            search.newly_blessed != 3 || army[0].strength != 9 || !(army[0].flags & 4)) return 10;
+        if (w1_search_player_tile(&orders, &search) != W1_SEARCH_TEMPLE || search.newly_blessed) return 11;
+        tiles[27*109+32] = 0;
+        if (w1_search_player_tile(&orders, &search) != W1_SEARCH_GROUND ||
+            game.group_moves != 3 || army[2].moves != 3 || army[0].moves != 7) return 12;
     }
     return 0;
 }

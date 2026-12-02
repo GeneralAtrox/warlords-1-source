@@ -20,7 +20,7 @@ from compare_world_start import extract
 
 class Supply(ct.Structure):
     _fields_ = [("incoming",ct.c_uint8*80),("roles",ct.c_uint8*80),("strength",I*80),
-                ("enhanced",I),("last",I)]
+                ("enhanced",I),("last",I),("offensive",I*81)]
 
 def compare_idle_special_preference(lib,research,dosbox):
     edition="retail-2.10"
@@ -162,6 +162,7 @@ def finish_turn(lib,turns,context,computer,player,tables):
     phase=lib.w1_complete_computer_marches(ct.byref(turns),ct.byref(context),ct.byref(computer),ct.byref(player),
                                           ct.byref(state),guards,ct.byref(supply),None)
     assert phase in (0,6),phase
+    return plan
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
