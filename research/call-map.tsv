@@ -1,0 +1,5 @@
+family	edition	caller	caller_entry	site	callee	callee_entry	evidence
+warlords1	demo-1.02	w1_lords_distance	1fb6:d5a5	1fb6:d5b9	w1_ms_abs	2fac:7ca6	Ghidra call site
+warlords1	demo-1.02	w1_lords_distance	1fb6:d5a5	1fb6:d5cb	w1_ms_abs	2fac:7ca6	Ghidra call site
+warlords1	retail-2.10	w1_lords_distance	3257:1b8f	3257:1ba3	w1_ms_abs	39e5:2c6a	Ghidra call site
+warlords1	retail-2.10	w1_lords_distance	3257:1b8f	3257:1bb5	w1_ms_abs	39e5:2c6a	Ghidra call site
