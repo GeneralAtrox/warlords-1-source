@@ -376,8 +376,8 @@ warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
 warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e				311
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8				83
 warlords1	demo-1.02	1fb6:7bfe	FUN_1fb6_7bfe				387
-warlords1	demo-1.02	1fb6:7d82	FUN_1fb6_7d82				87
-warlords1	demo-1.02	1fb6:7dda	FUN_1fb6_7dda				183
+warlords1	demo-1.02	1fb6:7d82	FUN_1fb6_7d82			w1_settle_turn_treasury	87
+warlords1	demo-1.02	1fb6:7dda	FUN_1fb6_7dda			w1_recalculate_side_finances	183
 warlords1	demo-1.02	1fb6:7e92	FUN_1fb6_7e92				149
 warlords1	demo-1.02	1fb6:7f28	FUN_1fb6_7f28				69
 warlords1	demo-1.02	1fb6:7f6e	FUN_1fb6_7f6e				166
@@ -1283,8 +1283,8 @@ warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143
 warlords1	retail-2.10	2e03:0252	FUN_2e03_0252				311
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c				83
 warlords1	retail-2.10	2e41:0002	FUN_2e41_0002				387
-warlords1	retail-2.10	2e41:0186	FUN_2e41_0186				87
-warlords1	retail-2.10	2e41:01de	FUN_2e41_01de				183
+warlords1	retail-2.10	2e41:0186	FUN_2e41_0186			w1_settle_turn_treasury	87
+warlords1	retail-2.10	2e41:01de	FUN_2e41_01de			w1_recalculate_side_finances	183
 warlords1	retail-2.10	2e41:0296	FUN_2e41_0296				149
 warlords1	retail-2.10	2e41:032c	FUN_2e41_032c				69
 warlords1	retail-2.10	2e41:0372	FUN_2e41_0372				166

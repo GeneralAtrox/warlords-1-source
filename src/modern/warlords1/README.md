@@ -1,5 +1,7 @@
 # Warlords I DOS core
 
+The side-start code recalculates income from the player's cities, credits it up to the DOS ceiling of 30,000 gold, then pays army upkeep. A human player receives a message when the treasury is empty. The comparisons cover all eight sides, signed 16-bit overflow, the original message call and a settlement from the actual retail turn-one save. [Treasury source](economy.c) · [Original comparisons](tests/compare_finances.py)
+
 The save reader and writer support both DOS editions on little-endian systems. Supply the scenario's cities and army/map storage before loading. Each save overlays the changing city fields on that scenario data. Retail starts with a 16-byte slot name, format word 2000 and an army count. The demo stores the army count directly after the name. It also has shorter city records, hero-name storage and options. A failed read preserves the caller's existing game state. [Save source](savegame.c) · [File-format evidence](name-map.tsv)
 
 The original save comparison loads a turn-one retail save, issues two production orders at Marthos, and advances production six times. The C code and the DOS game recruit the same two armies and write identical files at every step. The test also exercises empty and full 2,000-slot pools. Across both editions, 22 output files and 597 memory/return observations matched. Run `tests/compare_saves.py PATH_TO_NATIVE_PROBE --research PATH_TO_W1_DECOMPILATION --dosbox PATH_TO_DOSBOX` with the local turn-one fixture. [Save comparison](tests/compare_saves.py)

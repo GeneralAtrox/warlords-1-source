@@ -49,6 +49,7 @@ warlords1	demo-1.02	w1_select_ai_item	1000:c596	1000:c6a3	w1_lords_distance	1fb6
 warlords1	demo-1.02	w1_select_ai_ruin	1000:c3a9	1000:c484	w1_lords_distance	1fb6:d5a5	Ghidra call site
 warlords1	demo-1.02	w1_select_ai_ruin	1000:c3a9	1000:c4a0	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_select_ai_ruin	1000:c3a9	1000:c55c	w1_lords_distance	1fb6:d5a5	Ghidra call site
+warlords1	demo-1.02	w1_settle_turn_treasury	1fb6:7d82	1fb6:7d89	w1_recalculate_side_finances	1fb6:7dda	Ghidra call site
 warlords1	retail-2.10	w1_advance_city_production	277d:0010	277d:015f	w1_find_army	2b32:0008	Ghidra call site
 warlords1	retail-2.10	w1_advance_city_production	277d:0010	277d:01ad	w1_produce_city_unit	2f0e:1010	Ghidra call site
 warlords1	retail-2.10	w1_advance_city_production	277d:0010	277d:01fc	w1_find_army	2b32:0008	Ghidra call site
@@ -92,3 +93,4 @@ warlords1	retail-2.10	w1_select_ai_item	1d88:152d	1d88:163a	w1_lords_distance	32
 warlords1	retail-2.10	w1_select_ai_ruin	1d88:12d6	1d88:141b	w1_lords_distance	3257:1b8f	Ghidra call site
 warlords1	retail-2.10	w1_select_ai_ruin	1d88:12d6	1d88:1435	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_select_ai_ruin	1d88:12d6	1d88:14f3	w1_lords_distance	3257:1b8f	Ghidra call site
+warlords1	retail-2.10	w1_settle_turn_treasury	2e41:0186	2e41:018d	w1_recalculate_side_finances	2e41:01de	Ghidra call site
