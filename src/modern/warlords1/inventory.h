@@ -21,7 +21,7 @@ typedef struct {
 typedef struct {
     int16_t x, y;
     char name[20];
-    uint8_t type, reserved25[3];
+    uint8_t type, item_index, guardian, reserved27;
 } W1SiteRecord;
 
 typedef struct {

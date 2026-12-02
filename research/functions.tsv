@@ -16,7 +16,7 @@ warlords1	demo-1.02	1000:09cc	FUN_1000_09cc				125
 warlords1	demo-1.02	1000:0a49	FUN_1000_0a49				157
 warlords1	demo-1.02	1000:0ae6	FUN_1000_0ae6			w1_read_saved_game	1371
 warlords1	demo-1.02	1000:1041	FUN_1000_1041			w1_write_saved_game	1788
-warlords1	demo-1.02	1000:173d	FUN_1000_173d				220
+warlords1	demo-1.02	1000:173d	FUN_1000_173d			w1_load_illuria_map	220
 warlords1	demo-1.02	1000:181a	FUN_1000_181a				42
 warlords1	demo-1.02	1000:1844	FUN_1000_1844				39
 warlords1	demo-1.02	1000:186c	FUN_1000_186c				174
@@ -122,7 +122,7 @@ warlords1	demo-1.02	1000:5858	FUN_1000_5858				35
 warlords1	demo-1.02	1000:587c	FUN_1000_587c				35
 warlords1	demo-1.02	1000:58a0	FUN_1000_58a0				65
 warlords1	demo-1.02	1000:58e2	FUN_1000_58e2				500
-warlords1	demo-1.02	1000:5ad8	FUN_1000_5ad8				324
+warlords1	demo-1.02	1000:5ad8	FUN_1000_5ad8			w1_initialize_world_state	324
 warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c				155
 warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8				49
 warlords1	demo-1.02	1000:5cea	FUN_1000_5cea				316
@@ -214,8 +214,8 @@ warlords1	demo-1.02	1000:9a60	FUN_1000_9a60				131
 warlords1	demo-1.02	1000:9ae4	FUN_1000_9ae4				405
 warlords1	demo-1.02	1000:9c7c	FUN_1000_9c7c				688
 warlords1	demo-1.02	1000:9f32	FUN_1000_9f32				6
-warlords1	demo-1.02	1000:9f38	FUN_1000_9f38				22
-warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e				9
+warlords1	demo-1.02	1000:9f38	FUN_1000_9f38			w1_start_new_game	22
+warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e			w1_initialize_world_state	9
 warlords1	demo-1.02	1000:9f58	FUN_1000_9f58			w1_dice	111
 warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8				31
 warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8				95
@@ -283,13 +283,13 @@ warlords1	demo-1.02	1000:dacb	FUN_1000_dacb			w1_move_attacking_stack	493
 warlords1	demo-1.02	1000:dcb8	FUN_1000_dcb8				39
 warlords1	demo-1.02	1000:dcdf	FUN_1000_dcdf			w1_resolve_battle	596
 warlords1	demo-1.02	1000:df39	FUN_1000_df39				186
-warlords1	demo-1.02	1000:dff3	FUN_1000_dff3				1663
-warlords1	demo-1.02	1000:e672	FUN_1000_e672				297
-warlords1	demo-1.02	1000:e79b	FUN_1000_e79b				487
+warlords1	demo-1.02	1000:dff3	FUN_1000_dff3			w1_apply_battle_result	1663
+warlords1	demo-1.02	1000:e672	FUN_1000_e672			w1_relocate_captured_capital	297
+warlords1	demo-1.02	1000:e79b	FUN_1000_e79b			w1_attack_ai_target	487
 warlords1	demo-1.02	1000:e982	FUN_1000_e982			w1_drop_fallen_hero_items	173
-warlords1	demo-1.02	1000:ea30	FUN_1000_ea30				2906
+warlords1	demo-1.02	1000:ea30	FUN_1000_ea30			w1_prepare_battle	2906
 warlords1	demo-1.02	1000:f596	FUN_1000_f596				818
-warlords1	demo-1.02	1000:f8c8	FUN_1000_f8c8				675
+warlords1	demo-1.02	1000:f8c8	FUN_1000_f8c8			w1_attack_neutral_city	675
 warlords1	demo-1.02	1fb6:000c	FUN_1fb6_000c				656
 warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2				2174
 warlords1	demo-1.02	1fb6:0b26	FUN_1fb6_0b26			w1_demo_assess_city_threat	200
@@ -370,7 +370,7 @@ warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156				384
 warlords1	demo-1.02	1fb6:72da	FUN_1fb6_72da				241
 warlords1	demo-1.02	1fb6:73cc	FUN_1fb6_73cc				83
 warlords1	demo-1.02	1fb6:7420	FUN_1fb6_7420				407
-warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680				409
+warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680			w1_place_ruin_contents	409
 warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
 warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
 warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e				311
@@ -430,8 +430,8 @@ warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4				4
 warlords1	demo-1.02	1fb6:b8e8	FUN_1fb6_b8e8				345
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46				182
 warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00			w1_move_ai_towards	1191
-warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2				879
-warlords1	demo-1.02	1fb6:c334	FUN_1fb6_c334				61
+warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2			w1_execute_ai_city_order	879
+warlords1	demo-1.02	1fb6:c334	FUN_1fb6_c334			w1_approach_city_corner	61
 warlords1	demo-1.02	1fb6:c371	FUN_1fb6_c371			w1_build_selected_route	160
 warlords1	demo-1.02	1fb6:c411	FUN_1fb6_c411			w1_build_army_route	905
 warlords1	demo-1.02	1fb6:c79a	FUN_1fb6_c79a			w1_shorten_route	358
@@ -843,7 +843,7 @@ warlords1	retail-2.10	109f:004a	FUN_109f_004a				190
 warlords1	retail-2.10	109f:0108	FUN_109f_0108				157
 warlords1	retail-2.10	109f:01a5	FUN_109f_01a5			w1_read_saved_game	1551
 warlords1	retail-2.10	109f:07b4	FUN_109f_07b4			w1_write_saved_game	2024
-warlords1	retail-2.10	109f:0f9c	FUN_109f_0f9c				220
+warlords1	retail-2.10	109f:0f9c	FUN_109f_0f9c			w1_load_illuria_map	220
 warlords1	retail-2.10	11a6:0008	FUN_11a6_0008				42
 warlords1	retail-2.10	11a6:0032	FUN_11a6_0032				39
 warlords1	retail-2.10	11a6:005a	FUN_11a6_005a				391
@@ -974,7 +974,7 @@ warlords1	retail-2.10	1698:0002	FUN_1698_0002				35
 warlords1	retail-2.10	1698:0026	FUN_1698_0026				35
 warlords1	retail-2.10	169c:004c	FUN_169c_004c				544
 warlords1	retail-2.10	169c:026e	FUN_169c_026e				78
-warlords1	retail-2.10	16c7:000c	FUN_16c7_000c				324
+warlords1	retail-2.10	16c7:000c	FUN_16c7_000c			w1_initialize_world_state	324
 warlords1	retail-2.10	16c7:0150	FUN_16c7_0150				155
 warlords1	retail-2.10	16c7:01ec	FUN_16c7_01ec				49
 warlords1	retail-2.10	16e8:014c	FUN_16e8_014c				60
@@ -1070,8 +1070,8 @@ warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000				131
 warlords1	retail-2.10	1ae7:0084	FUN_1ae7_0084				405
 warlords1	retail-2.10	1ae7:021c	FUN_1ae7_021c				688
 warlords1	retail-2.10	1ae7:04d2	FUN_1ae7_04d2				1470
-warlords1	retail-2.10	1b90:0006	FUN_1b90_0006				22
-warlords1	retail-2.10	1b90:001c	FUN_1b90_001c				9
+warlords1	retail-2.10	1b90:0006	FUN_1b90_0006			w1_start_new_game	22
+warlords1	retail-2.10	1b90:001c	FUN_1b90_001c			w1_initialize_world_state	9
 warlords1	retail-2.10	1b90:0026	FUN_1b90_0026			w1_dice	111
 warlords1	retail-2.10	1b90:0096	FUN_1b90_0096				31
 warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6				95
@@ -1172,14 +1172,14 @@ warlords1	retail-2.10	2289:0466	FUN_2289_0466			w1_move_attacking_stack	493
 warlords1	retail-2.10	2289:0653	FUN_2289_0653				39
 warlords1	retail-2.10	2289:067a	FUN_2289_067a			w1_resolve_battle	655
 warlords1	retail-2.10	2289:090f	FUN_2289_090f				177
-warlords1	retail-2.10	2289:09c0	FUN_2289_09c0				1717
-warlords1	retail-2.10	2289:1075	FUN_2289_1075				297
-warlords1	retail-2.10	2289:119e	FUN_2289_119e				512
+warlords1	retail-2.10	2289:09c0	FUN_2289_09c0			w1_apply_battle_result	1717
+warlords1	retail-2.10	2289:1075	FUN_2289_1075			w1_relocate_captured_capital	297
+warlords1	retail-2.10	2289:119e	FUN_2289_119e			w1_attack_ai_target	512
 warlords1	retail-2.10	2289:139e	FUN_2289_139e			w1_drop_fallen_hero_items	173
-warlords1	retail-2.10	23cd:000c	FUN_23cd_000c				3012
+warlords1	retail-2.10	23cd:000c	FUN_23cd_000c			w1_prepare_battle	3012
 warlords1	retail-2.10	23cd:0bdc	FUN_23cd_0bdc			w1_hero_strength_item_bonus	107
 warlords1	retail-2.10	2491:000a	FUN_2491_000a				823
-warlords1	retail-2.10	2491:0341	FUN_2491_0341				675
+warlords1	retail-2.10	2491:0341	FUN_2491_0341			w1_attack_neutral_city	675
 warlords1	retail-2.10	24ef:0004	FUN_24ef_0004				806
 warlords1	retail-2.10	24ef:032e	FUN_24ef_032e				222
 warlords1	retail-2.10	24ef:040e	FUN_24ef_040e				3410
@@ -1187,7 +1187,7 @@ warlords1	retail-2.10	24ef:1198	FUN_24ef_1198			w1_assess_city_threat	248
 warlords1	retail-2.10	24ef:1292	FUN_24ef_1292				947
 warlords1	retail-2.10	24ef:164c	FUN_24ef_164c				464
 warlords1	retail-2.10	24ef:181e	FUN_24ef_181e				547
-warlords1	retail-2.10	24ef:1a46	FUN_24ef_1a46				288
+warlords1	retail-2.10	24ef:1a46	FUN_24ef_1a46			w1_update_conquest_priorities	288
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68				764
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008				770
 warlords1	retail-2.10	26d5:030c	FUN_26d5_030c				199
@@ -1237,7 +1237,7 @@ warlords1	retail-2.10	29b2:10f4	FUN_29b2_10f4				422
 warlords1	retail-2.10	29b2:129e	FUN_29b2_129e				482
 warlords1	retail-2.10	29b2:1484	FUN_29b2_1484				98
 warlords1	retail-2.10	29b2:14e8	FUN_29b2_14e8				125
-warlords1	retail-2.10	29b2:1566	FUN_29b2_1566				667
+warlords1	retail-2.10	29b2:1566	FUN_29b2_1566			w1_reconsider_city_assault	667
 warlords1	retail-2.10	2b32:0008	FUN_2b32_0008			w1_find_army	250
 warlords1	retail-2.10	2b32:0102	FUN_2b32_0102			w1_refresh_tile_occupancy	160
 warlords1	retail-2.10	2b32:01a2	FUN_2b32_01a2			w1_refresh_army_tile_occupancy	176
@@ -1277,7 +1277,7 @@ warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8				359
 warlords1	retail-2.10	2d3c:0762	FUN_2d3c_0762				216
 warlords1	retail-2.10	2d3c:083a	FUN_2d3c_083a				83
 warlords1	retail-2.10	2d3c:088e	FUN_2d3c_088e				398
-warlords1	retail-2.10	2de9:0004	FUN_2de9_0004				409
+warlords1	retail-2.10	2de9:0004	FUN_2de9_0004			w1_place_ruin_contents	409
 warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450
 warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143
 warlords1	retail-2.10	2e03:0252	FUN_2e03_0252				311
@@ -1337,8 +1337,8 @@ warlords1	retail-2.10	31e1:051a	FUN_31e1_051a				4
 warlords1	retail-2.10	3232:000e	FUN_3232_000e				392
 warlords1	retail-2.10	3232:019a	FUN_3232_019a				182
 warlords1	retail-2.10	3257:0004	FUN_3257_0004			w1_move_ai_towards	1191
-warlords1	retail-2.10	3257:04c6	FUN_3257_04c6				945
-warlords1	retail-2.10	3257:087a	FUN_3257_087a				61
+warlords1	retail-2.10	3257:04c6	FUN_3257_04c6			w1_execute_ai_city_order	945
+warlords1	retail-2.10	3257:087a	FUN_3257_087a			w1_approach_city_corner	61
 warlords1	retail-2.10	3257:08b7	FUN_3257_08b7			w1_build_selected_route	160
 warlords1	retail-2.10	3257:0957	FUN_3257_0957			w1_build_army_route	905
 warlords1	retail-2.10	3257:0ce0	FUN_3257_0ce0			w1_shorten_route	358

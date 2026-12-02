@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 typedef struct {
-    int16_t side, gold, reserved4, capital_x, capital_y, reserved10[5];
+    int16_t side, gold, aggressor, capital_x, capital_y, reserved10[5];
 } W1SavedPlayer;
 
 typedef struct {
