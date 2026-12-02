@@ -17,7 +17,7 @@ from compare_player_orders import Rules as PlayerRules
 from compare_recruitment import LAYOUT as HERO_ENTRIES, Rules as HeroRules
 from compare_saves import FIELDS, SavedGame, LAYOUT as SAVES
 from compare_strategy import Strategy, Targets
-from compare_turns import Turns, branch, enter, setup_trace
+from compare_turns import ProductionDialog, Turns, branch, enter, setup_trace
 from compare_world_start import Setup, extract
 
 B=ct.c_uint8
@@ -138,7 +138,8 @@ def compare(lib,version,research,dosbox):
     print(f"{version}: 160 original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
 
 
-def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False):
+def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False,
+                             complete=False, retain=None):
     demo=int(version=="demo-1.02")
     exe=research/version/EDITIONS[version][0]
     image=exe.read_bytes()
@@ -158,8 +159,8 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
     trace.execute(dosbox,research,version)
     base=struct.unpack("<H",trace.captures["segment"])[0]-struct.unpack_from("<H",image,ds+ptr)[0]
     probe=Trace()
-    seg,main,start,signal,_,key=setup_trace(probe,version,base,image)
-    branch(probe,seg,0x25fe if demo else 0x15f,0x29c0 if demo else 0x53a)
+    seg,main,start,signal,reports,key=setup_trace(probe,version,base,image,production_choices=complete)
+    if not complete: branch(probe,seg,0x25fe if demo else 0x15f,0x29c0 if demo else 0x53a)
     # Return from the true strategy entry after diplomacy, reserve decisions and,
     # in the demo, planning every special army's order. No strategic calls before
     # this instruction are substituted.
@@ -175,9 +176,10 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
             capture.extend(bytes([0x8b,0x46,256-displacement,0xa3])+struct.pack("<H",0x1440+2*i))
         probe.command(1,strategy_segment,cut,len(capture),capture)
         cut += len(capture)
-    branch(probe,strategy_segment,cut,epilogue)
+    if not complete: branch(probe,strategy_segment,cut,epilogue)
     if march and not demo: probe.pointer(0xb2da,0x1420);probe.write(0x1432,bytes([0]))
     expected,files={},{}
+    replay = []
     hires=0
     orders=0
     for case in range(10):
@@ -193,9 +195,12 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
         assert lib.w1_test_read_tables(bytes(folder/"SCEN.DAT"),ct.byref(edition),ct.byref(g),ct.byref(setup))
         assert lib.w1_test_load(bytes(folder/base_save),demo,ct.byref(g))
         g.dip.human[:]=[int(i!=side) for i in range(8)]
-        g.difficulty[side]=case%4
+        g.difficulty[side]=0 if complete and not demo else case%4
         g.prod.player,g.turn=7,8
         struct.pack_into("<h",g.players,side*20+2,2000)
+        if complete:
+            for human_side in range(8):
+                if human_side != side: struct.pack_into("<h",g.players,20*human_side+2,0)
         city=next(c for c in g.prod.cities if c.owner==side)
         city.type=next(i for i in range(10) if city.unused26[i])
         city.remaining=1
@@ -204,25 +209,51 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
         files[src]=(folder/src).read_bytes()
         probe.group=f"{version} complete human-to-computer strategy {case}"
         probe.write(filename,src.encode()+b"\0");probe.invoke(load,[],1)
-        seed=ct.c_uint32((9,8,127,30191,17,24,131,9,8,5)[case])
+        initial_seed=(9,8,127,30191,17,24,131,9,8,5)[case]
+        seed=ct.c_uint32(initial_seed)
         probe.write(EDITIONS[version][-1],bytes(seed))
         probe.write(0x958 if demo else 0xb8c,words([1]))
         probe.write(0x20c8 if demo else 0x2a04,bytes(2));probe.write(0x960 if demo else 0xb94,bytes(2))
         probe.command(10,*key,4,words([0x112,0]))
+        if complete:
+            probe.write(0x3842 if demo else 0x4376,bytes(player.movement))
+            probe.write(0x30f2 if demo else 0x3a60,bytes(rules.preferences))
         enter(probe,seg,main,start,signal)
         turns=Turns()
         lib.w1_open_turns(ct.byref(turns),demo,ct.byref(g),ct.byref(heroes),ct.byref(seed))
+        if complete:
+            production=ProductionDialog()
+            text_at=tables.index(b"W1REPORT")+10
+            text=ct.create_string_buffer(bytes(tables[text_at:text_at+768]))
+            assert lib.w1_open_production_dialog(ct.byref(production),text)
+            turns.production=ct.addressof(production)
         assert lib.w1_end_human_turn(ct.byref(turns))==3
         c=Context()
         lib.w1_open_computer_context(ct.byref(c),ct.byref(rules),ct.byref(player))
         # Each case starts at a fresh process' initial movement and ruin preferences.
-        probe.write(0x3842 if demo else 0x4376,bytes(player.movement))
-        probe.write(0x30f2 if demo else 0x3a60,bytes(rules.preferences))
+        if not complete:
+            probe.write(0x3842 if demo else 0x4376,bytes(player.movement))
+            probe.write(0x30f2 if demo else 0x3a60,bytes(rules.preferences))
         assert lib.w1_start_computer_orders(ct.byref(turns),ct.byref(c),ct.byref(rules),ct.byref(player),None)==8
         hires+=bool(turns.offer.existing and turns.offer.recruit)
         orders+=sum(u.owner==side and (u.type>=10) and u.destination_x!=-1 for u in units[:g.prod.high])
         plan = march(lib,turns,c,rules,player,tables) if march else None
-        probe.invoke(HERO_ENTRIES[version][5],[side],1)
+        if complete:
+            assert g.dip.human[g.prod.player] and g.prod.player != side
+            enter(probe,seg,main,start,reports)
+            actions=["Alt+E"]
+            while turns.phase == 6:
+                if production.notice:
+                    actions.append("OK")
+                    lib.w1_turn_production_input(ct.byref(turns),0x1a)
+                else:
+                    actions.append("Stop")
+                    probe.command(10,*HERO_ENTRIES[version][3],2,words([0x18]))
+                    lib.w1_turn_production_input(ct.byref(turns),0x18)
+            assert turns.phase==0
+            replay.append((case,initial_seed,side,g.difficulty[side],g.prod.player,g.turn,seed.value," ".join(actions)))
+        else:
+            probe.invoke(HERO_ENTRIES[version][5],[side],1)
         if city_pass:
             probe.expect(0xa24e if demo else 0xafbe,bytes(plan)[:160])
             counters = list(plan)[80:]
@@ -239,8 +270,20 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
         if data!=actual[name]:
             off=next((i for i,(a,b) in enumerate(zip(data,actual[name])) if a!=b),len(data))
             raise AssertionError(f"{version} {name} byte {off:#x}: native {data[off:off+8].hex()}, DOS {actual[name][off:off+8].hex()}")
+    if retain is not None:
+        retain.mkdir(parents=True,exist_ok=True)
+        listing=["start\tdos\tnative\tseed\tcomputer\tdifficulty\tnext_human\tround\tfinal_rng\tinputs"]
+        for case,rng_start,cpu,difficulty,human,round_no,final_rng,actions in replay:
+            start,original,native=f"START{case:02}.SAV",f"DOS{case:02}.SAV",f"NAT{case:02}.SAV"
+            (retain/start).write_bytes(files[f"S{case}.SAV"])
+            (retain/original).write_bytes(actual[f"R{case}.SAV"])
+            (retain/native).write_bytes(expected[f"R{case}.SAV"])
+            listing.append("\t".join(map(str,(start,original,native,rng_start,cpu,difficulty,human,
+                                               round_no,final_rng,actions))))
+        (retain/"orders.tsv").write_text("\n".join(listing)+"\n",encoding="utf-8")
+        (retain/"SCEN.DAT").write_bytes(tables)
     assert hires and (orders or not demo)
-    where=("after garrison and assault planning" if city_pass == 2 else "after city expansion"
+    where=("after the next human has control" if complete else "after garrison and assault planning" if city_pass == 2 else "after city expansion"
            if city_pass else "after marching" if march else "before marching")
     print(f"{version}: ten human-to-computer saves {where}, {hires} additional heroes, {orders} special-army orders at dispatch")
 

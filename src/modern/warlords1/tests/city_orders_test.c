@@ -1,4 +1,5 @@
 #include "city_orders.h"
+#include "construction.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -59,11 +60,46 @@ static int check_orders(W1Edition edition)
     return 0;
 }
 
+static int check_construction(void)
+{
+    W1ConstructionOrder order = {0};
+    W1Army army = {0};
+    int16_t terrain[128] = {0}, prices[11] = {0};
+    W1ProductionCity *city = &game.production.cities[0];
+    int side = game.production.player;
+    int16_t *gold = &game.player_records[side].gold;
+    army.x = city->x + 1;
+    army.y = city->y + 1;
+    uint16_t *tile = &game.production.tiles[army.y * W1_MAP_WIDTH + army.x];
+    terrain[86] = 10;
+    terrain[10] = 7;
+    terrain[side + 2] = 9;
+    *tile = (uint16_t)(0x8800 | side << 7 | 86);
+    city->defense = 3;
+    prices[4] = 75;
+    *gold = 74;
+    CHECK(w1_offer_construction(&order, &game, &army, terrain, prices) == W1_CONSTRUCTION_TOO_EXPENSIVE);
+    *gold = 75;
+    CHECK(w1_offer_construction(&order, &game, &army, terrain, prices) == W1_CONSTRUCTION_READY);
+    w1_build_fortification(&order, &game);
+    CHECK(city->defense == 4 && *gold == 0);
+    *tile = (uint16_t)((*tile & 0xff80) | 10);
+    *gold = 100;
+    CHECK(w1_offer_construction(&order, &game, &army, terrain, prices) == W1_CONSTRUCTION_READY);
+    w1_build_fortification(&order, &game);
+    CHECK(*gold == 0 && *tile == (uint16_t)(0x8800 | side << 7 | (side + 2)));
+    CHECK(w1_offer_razing(&order, W1_DEMO_102, &game, &army, terrain) == W1_DEMO_RAZE_DISABLED);
+    CHECK(w1_offer_razing(&order, W1_RETAIL_210, &game, &army, terrain) == W1_CONSTRUCTION_READY);
+    w1_raze_fortification(&order, W1_RETAIL_210, &game);
+    CHECK(*tile == (uint16_t)(0x8800 | side << 7 | 12));
+    return 0;
+}
+
 int main(void)
 {
     game.production.tiles = calloc(W1_MAP_WIDTH * W1_MAP_HEIGHT, sizeof(*game.production.tiles));
     CHECK(game.production.tiles);
-    int result = check_orders(W1_RETAIL_210) || check_orders(W1_DEMO_102);
+    int result = check_orders(W1_RETAIL_210) || check_orders(W1_DEMO_102) || check_construction();
     free(game.production.tiles);
     return result;
 }

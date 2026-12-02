@@ -1,0 +1,28 @@
+#ifndef WARLORDS1_CITY_REINFORCEMENTS_H
+#define WARLORDS1_CITY_REINFORCEMENTS_H
+#include "city_strategy.h"
+#include "army_dispatch.h"
+
+typedef struct {
+    uint8_t incoming[W1_CITY_COUNT], roles[W1_CITY_COUNT];
+    int16_t strength[W1_CITY_COUNT];
+    int16_t demo_enhanced, last_quick_unit;
+} W1Reinforcements;
+
+void w1_assess_reinforcement_cities(W1SavedGame *game, W1ComputerContext *ai, int16_t source,
+                                    int assault, W1Reinforcements *supply);
+void w1_queue_quick_defender(W1SavedGame *game, const W1ComputerContext *ai, int16_t city);
+void w1_order_city_reinforcements(W1Edition edition, W1SavedGame *game, W1ComputerContext *ai,
+                                 const W1CityStrategyRules *rules, W1CityPlanning *plan,
+                                 W1Reinforcements *supply, uint32_t *rng);
+void w1_fill_unguarded_city_production(W1Edition edition, W1SavedGame *game,
+                                       const W1ComputerContext *ai, W1Reinforcements *supply);
+int w1_prepare_retail_special_orders(W1TurnController *turn, W1ComputerContext *ai);
+enum W1TurnPhase w1_issue_computer_production(W1TurnController *turn, W1ComputerContext *ai,
+                                            const W1CityStrategyRules *rules, W1CityPlanning *plan,
+                                            W1Reinforcements *supply);
+enum W1TurnPhase w1_complete_computer_marches(W1TurnController *turn, W1ComputerContext *ai,
+                                             const W1ComputerRules *rules, const W1PlayerRules *player,
+                                             W1MarchState *march, const W1MarchRules *march_rules,
+                                             W1Reinforcements *supply, const W1DemoOrderMemory *memory);
+#endif
