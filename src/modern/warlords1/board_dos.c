@@ -46,6 +46,8 @@ static int board_key(W1GameBoard *board, int key)
     static const unsigned direction[9] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
     if (key == 0 || key == 0xe0) {
         key = getch();
+        if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */
+        if (w1_board_prompt_active()) return 0;
         if (key == 71) w1_center_on_capital(board);
         else if (key == 72) w1_board_direction(board, 0);
         else if (key == 73) w1_board_direction(board, 1);
@@ -55,6 +57,8 @@ static int board_key(W1GameBoard *board, int key)
         else if (key == 79) w1_board_direction(board, 5);
         else if (key == 75) w1_board_direction(board, 6);
         else return 0;
+    } else if (w1_board_prompt_active()) {
+        return w1_board_answer(board, (unsigned)key);
     } else if (key == 13 || key == '5') {
         w1_board_select_focus(board, (shift_keys() & 3) != 0);
     } else if (key >= '1' && key <= '9') {

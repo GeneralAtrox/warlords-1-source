@@ -224,10 +224,11 @@ int w1_handle_hero_input(W1Edition edition, W1SavedGame *game, const W1HeroRules
     return 1;
 }
 
-int w1_begin_first_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *rules,
-                        W1HeroOffer *offer, int16_t side, uint32_t *rng)
+int w1_begin_side_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *rules,
+                       W1HeroOffer *offer, int16_t side, const W1DemoHeroAI *ai, uint32_t *rng)
 {
-    if (side < 0 || side >= 8 || game->turn != 1 || game->city_counts[side] < 1) return 0;
+    if (side < 0 || side >= 8) return 0;
+    if (game->diplomacy.human[side] != 1 && game->city_counts[side] < 1) return 0;
     W1Production *world = &game->production;
     world->player = side;
     game->selected_army_offset = 0;
@@ -258,9 +259,20 @@ int w1_begin_first_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules 
         game->view.right = p->capital_x + 4;
         game->view.top = p->capital_y - 4;
         game->view.bottom = p->capital_y + 3;
+        if (edition == W1_DEMO_102 && game->turn == 40) {
+            game->war_over = game->surrender_offered = 1;
+            for (int i = 0; i < 8; ++i) game->diplomacy.human[i] = 1;
+        }
     }
     w1_settle_turn_treasury(game, NULL, NULL);
-    if (!w1_offer_hero(edition, game, rules, offer, NULL, rng) && game->diplomacy.human[side] == 1)
+    if (!w1_offer_hero(edition, game, rules, offer, ai, rng) && game->diplomacy.human[side] == 1)
         game->player_records[side].reserved10[0] = 1;
     return 1;
+}
+
+int w1_begin_first_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *rules,
+                        W1HeroOffer *offer, int16_t side, uint32_t *rng)
+{
+    if (game->turn != 1 || side < 0 || side >= 8 || game->city_counts[side] < 1) return 0;
+    return w1_begin_side_turn(edition, game, rules, offer, side, NULL, rng);
 }

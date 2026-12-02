@@ -1,6 +1,7 @@
 """Open the actual Windows game window and check painting and navigation."""
 import argparse
 import ctypes as ct
+from contextlib import contextmanager
 from ctypes import wintypes
 from pathlib import Path
 import subprocess
@@ -34,13 +35,11 @@ def capture(window):
         win32gui.ReleaseDC(window, handle)
 
 
-def check(game, tables, pictures, save, screenshot=None, order_output=None):
+@contextmanager
+def game_window(args):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = win32con.SW_HIDE
-    args = [game, tables, pictures, save]
-    if order_output:
-        args.append(order_output)
     proc = subprocess.Popen(args, startupinfo=startup,
                             creationflags=subprocess.CREATE_NO_WINDOW, stderr=subprocess.PIPE)
     windows = []
@@ -62,6 +61,27 @@ def check(game, tables, pictures, save, screenshot=None, order_output=None):
         win32gui.SetWindowPos(window, 0, -16000, -16000, 0, 0, win32con.SWP_NOSIZE |
                              win32con.SWP_NOACTIVATE | win32con.SWP_NOZORDER | win32con.SWP_SHOWWINDOW)
         win32gui.UpdateWindow(window)
+        yield window, proc
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait()
+        proc.stderr.close()
+
+
+def click(window, x, y):
+    _, _, width, height = win32gui.GetClientRect(window)
+    w, h = min(width, height * 4 // 3), min(height, width * 3 // 4)
+    x = (width-w)//2 + x*w//640
+    y = (height-h)//2 + y*h//200
+    win32gui.SendMessage(window, win32con.WM_LBUTTONDOWN, 1, x | y << 16)
+
+
+def check(game, tables, pictures, save, screenshot=None, order_output=None):
+    args = [game, tables, pictures, save]
+    if order_output:
+        args.append(order_output)
+    with game_window(args) as (window, proc):
         win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
         start = capture(window)
         if screenshot:
@@ -72,19 +92,12 @@ def check(game, tables, pictures, save, screenshot=None, order_output=None):
         assert capture(window).tobytes() != start.tobytes()
         win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
         assert capture(window).tobytes() == start.tobytes()
-        width, height = start.size
-        left = (width - min(width, height * 4 // 3)) // 2
-        top = (height - min(height, width * 3 // 4)) // 2
-        click_x = left + 415 * (width - 2 * left) // 640
-        click_y = top + 12 * (height - 2 * top) // 200
-        win32gui.SendMessage(window, win32con.WM_LBUTTONDOWN, 1, click_x | click_y << 16)
+        click(window, 415, 12)
         assert capture(window).tobytes() != start.tobytes()
         if order_output:
             # Each first-turn fixture has a hero on its capital, at tile (4,4) in the viewport.
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
-            click_x = left + 188 * (width - 2 * left) // 640
-            click_y = top + 95 * (height - 2 * top) // 200
-            win32gui.SendMessage(window, win32con.WM_LBUTTONDOWN, 1, click_x | click_y << 16)
+            click(window, 188, 95)
             selected = capture(window).tobytes()
             assert selected != start.tobytes(), "Selection did not appear on the capital"
             win32gui.SendMessage(window, win32con.WM_TIMER, 1, 0)
@@ -93,11 +106,6 @@ def check(game, tables, pictures, save, screenshot=None, order_output=None):
         win32gui.PostMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
         assert proc.wait(timeout=10) == 0
         print("Saved game opened, board painted, arrow keys, Home and minimap click worked, game exited")
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
-            proc.wait()
-        proc.stderr.close()
 
 
 if __name__ == "__main__":

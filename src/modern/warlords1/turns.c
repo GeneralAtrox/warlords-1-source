@@ -1,0 +1,193 @@
+#include "turns.h"
+#include <string.h>
+
+static void recount_cities(W1SavedGame *g)
+{
+    memset(g->city_counts, 0, sizeof(g->city_counts));
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        int side = g->production.cities[i].owner;
+        if ((unsigned)side < 8) ++g->city_counts[side];
+    }
+}
+
+static int offer_surrender(W1TurnController *t)
+{
+    W1SavedGame *g = t->game;
+    if (g->surrender_offered) return 0;
+    recount_cities(g);
+    int humans = 0, cities = 0, largest_opponent = 0;
+    for (int i = 0; i < 8; ++i) {
+        if (!g->alive[i]) continue;
+        if (g->diplomacy.human[i] == 1) {
+            ++humans;
+            cities = g->city_counts[i];
+        } else if (g->city_counts[i] > largest_opponent) largest_opponent = g->city_counts[i];
+    }
+    if (t->edition == W1_RETAIL_210 && humans == 1 && cities > 40 && cities > largest_opponent+15) {
+        g->surrender_offered = 1;
+        return 1;
+    }
+    return 0;
+}
+
+static int finish_round(W1TurnController *t)
+{
+    W1SavedGame *g = t->game;
+    W1Production *w = &g->production;
+    int human_slots = 0, humans = 0, computers = 0;
+    recount_cities(g);
+    for (int side = 0; side < 8; ++side) {
+        if (g->alive[side] && !g->city_counts[side]) {
+            for (int j = w->high_water-1; j >= 0; --j) {
+                W1Army *u = &w->armies[j];
+                if (u->owner != side) continue;
+                if (u->type == 15)
+                    w1_drop_fallen_hero_items(&g->inventory,w->armies,w->high_water,u,u->x,u->y);
+                w1_release_army_slot(u,w->upkeep);
+            }
+            g->alive[side] = g->player_records[side].gold = 0;
+        }
+        if (g->diplomacy.human[side] == 1) {
+            ++human_slots;
+            if (g->alive[side]) ++humans;
+        } else if (g->alive[side]) ++computers;
+    }
+    if (!humans && !computers) return 0;
+    if (!humans && human_slots) {
+        g->war_over = 1;
+        if (t->edition == W1_DEMO_102)
+            for (int i = 0; i < 8; ++i) g->diplomacy.human[i] = 1;
+    }
+    if (humans == 1 && !computers) g->war_over = 1;
+    return 1;
+}
+
+static enum W1TurnPhase finish_human_setup(W1TurnController *t)
+{
+    W1SavedGame *g = t->game;
+    W1Production *w = &g->production;
+    W1SavedPlayer *p = &g->player_records[w->player];
+    if (g->turn == 1) p->reserved10[1] = 1;
+    else if (p->reserved10[0] && !p->reserved10[1] && !g->war_over) {
+        w1_deliver_vectored_units(w);
+        for (int i = 0; i < W1_CITY_COUNT; ++i) {
+            int shown = w1_report_city_production(t->edition,w,NULL,(int16_t)i,NULL,0);
+            /* Acknowledging a report resumes at the next city. The original
+             * continuation treats index 79 as the end when a report at 78 stopped it. */
+            if (shown && i == W1_CITY_COUNT-2) break;
+        }
+        p->reserved10[1] = 1;
+    }
+    return t->phase = W1_TURN_HUMAN;
+}
+
+static enum W1TurnPhase next_human(W1TurnController *t, int start)
+{
+    W1SavedGame *g = t->game;
+    for (int i = start; i < 8; ++i) {
+        if (!g->alive[i] || g->diplomacy.human[i] != 1) continue;
+        memset(&t->offer,0,sizeof(t->offer));
+        w1_begin_side_turn(t->edition,g,t->heroes,&t->offer,(int16_t)i,NULL,t->rng);
+        /* The side opener redraws immediately. Apply the original visible-map clamp. */
+        W1Viewport *v = &g->view;
+        if (v->left < 0) v->left = 0;
+        if (v->left > W1_MAP_WIDTH-9) v->left = W1_MAP_WIDTH-9;
+        if (v->top < 0) v->top = 0;
+        if (v->top > W1_MAP_HEIGHT-8) v->top = W1_MAP_HEIGHT-8;
+        v->right = v->left + 8;
+        v->bottom = v->top + 7;
+        if (t->offer.decision != W1_HERO_NONE) return t->phase = W1_TURN_HERO;
+        return finish_human_setup(t);
+    }
+    return W1_TURN_FINISHED;
+}
+
+static enum W1TurnPhase next_computer(W1TurnController *t, int start)
+{
+    W1SavedGame *g = t->game;
+    for (int i = start; i < 8; ++i) {
+        if (!g->alive[i] || g->diplomacy.human[i] != 0) continue;
+        g->production.player = (int16_t)i;
+        return t->phase = W1_TURN_COMPUTER;
+    }
+    return t->phase = next_human(t,0);
+}
+
+static enum W1TurnPhase start_next_round(W1TurnController *t)
+{
+    W1SavedGame *g = t->game;
+    if (!finish_round(t)) return t->phase = W1_TURN_FINISHED;
+    g->turn = g->turn == INT16_MAX ? INT16_MIN : (int16_t)(g->turn+1);
+    for (int i = 0; i < 8; ++i) {
+        g->player_records[i].reserved10[0] = g->war_over != 0;
+        g->player_records[i].reserved10[1] = g->war_over != 0;
+    }
+    return next_computer(t,0);
+}
+
+void w1_open_turns(W1TurnController *t, W1Edition edition, W1SavedGame *game,
+                   const W1HeroRules *heroes, uint32_t *rng)
+{
+    memset(t,0,sizeof(*t));
+    t->edition = edition;
+    t->game = game;
+    t->heroes = heroes;
+    t->rng = rng;
+    if ((unsigned)game->production.player >= 8) t->phase = W1_TURN_FINISHED;
+    else t->phase = game->diplomacy.human[game->production.player] ? W1_TURN_HUMAN : W1_TURN_COMPUTER;
+}
+
+enum W1TurnPhase w1_end_human_turn(W1TurnController *t)
+{
+    W1SavedGame *g = t->game;
+    if (t->phase != W1_TURN_HUMAN) return t->phase;
+    if (offer_surrender(t)) return t->phase = W1_TURN_SURRENDER;
+    if (next_human(t,g->production.player+1) != W1_TURN_FINISHED) return t->phase;
+    return start_next_round(t);
+}
+
+enum W1TurnPhase w1_begin_computer_strategy(W1TurnController *t, const W1DemoHeroAI *ai)
+{
+    if (t->phase != W1_TURN_COMPUTER) return t->phase;
+    W1SavedGame *g = t->game;
+    W1Production *w = &g->production;
+    if (!ai && !g->surrender_offered && g->turn != 1)
+        for (int i = 0; i < w->high_water; ++i)
+            if (w->armies[i].owner == w->player && w->armies[i].type == 15) return t->phase;
+    if (g->city_counts[w->player] <= 0) {
+        w1_rebuild_army_occupancy(w->tiles,w->armies,w->high_water);
+        g->selected_army_offset = 0;
+        t->phase = W1_TURN_COMPUTER_STRATEGY;
+        return w1_finish_computer_turn(t);
+    }
+    memset(&t->offer,0,sizeof(t->offer));
+    w1_begin_side_turn(t->edition,g,t->heroes,&t->offer,w->player,ai,t->rng);
+    w1_advance_city_production(w);
+    return t->phase = W1_TURN_COMPUTER_STRATEGY;
+}
+
+enum W1TurnPhase w1_finish_computer_turn(W1TurnController *t)
+{
+    if (t->phase != W1_TURN_COMPUTER_STRATEGY) return t->phase;
+    t->game->selected_army_offset = 0;
+    if (next_computer(t,t->game->production.player+1) != W1_TURN_FINISHED) return t->phase;
+    return start_next_round(t);
+}
+
+enum W1TurnPhase w1_turn_hero_input(W1TurnController *t, enum W1HeroInput input, const char *name)
+{
+    if (t->phase != W1_TURN_HERO ||
+        !w1_handle_hero_input(t->edition,t->game,t->heroes,&t->offer,input,name,t->rng) ||
+        t->offer.decision != W1_HERO_NONE) return t->phase;
+    return finish_human_setup(t);
+}
+
+enum W1TurnPhase w1_answer_surrender(W1TurnController *t, int accept)
+{
+    if (t->phase != W1_TURN_SURRENDER) return t->phase;
+    if (accept) {
+        t->game->war_over = 1;
+        for (int i = 0; i < 8; ++i) t->game->diplomacy.human[i] = 1;
+    }
+    return t->phase = W1_TURN_HUMAN;
+}

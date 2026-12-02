@@ -1,0 +1,31 @@
+#ifndef WARLORDS1_TURNS_H
+#define WARLORDS1_TURNS_H
+#include "hero_recruitment.h"
+
+enum W1TurnPhase {
+    W1_TURN_HUMAN, W1_TURN_HERO, W1_TURN_SURRENDER, W1_TURN_COMPUTER, W1_TURN_FINISHED,
+    W1_TURN_COMPUTER_STRATEGY
+};
+
+typedef struct {
+    W1Edition edition;
+    W1SavedGame *game;
+    const W1HeroRules *heroes;
+    uint32_t *rng;
+    W1HeroOffer offer;
+    enum W1TurnPhase phase;
+} W1TurnController;
+
+/* Attach to an existing human's gameplay checkpoint. */
+void w1_open_turns(W1TurnController *turns, W1Edition edition, W1SavedGame *game,
+                   const W1HeroRules *heroes, uint32_t *rng);
+enum W1TurnPhase w1_end_human_turn(W1TurnController *turns);
+enum W1TurnPhase w1_turn_hero_input(W1TurnController *turns, enum W1HeroInput input, const char *name);
+enum W1TurnPhase w1_answer_surrender(W1TurnController *turns, int accept);
+/* Run side finances, movement, recruitment and production. A computer that
+ * already owns a hero requires its live strategy context for possible new recruits. */
+enum W1TurnPhase w1_begin_computer_strategy(W1TurnController *turns, const W1DemoHeroAI *ai);
+/* The original runs complete computer strategies before starting the human pass.
+ * Resume after the pending computer side's actual strategy has completed. */
+enum W1TurnPhase w1_finish_computer_turn(W1TurnController *turns);
+#endif

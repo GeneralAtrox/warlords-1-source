@@ -43,11 +43,13 @@ $bin = 'build/native/src/modern/warlords1/Release'
 & "$bin/warlords.exe" build/SCENARIO.DAT "$game/PICTS" build/HERO.SAV build/MOVED.SAV
 ```
 
-For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM`, `ARMIES.LBM` and `CURS.LBM`. Both programs use the same edition's scenario tables. Regenerate the tables with `prepare_scenario.py` to include the army movement costs and cursor data.
+For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM`, `ARMIES.LBM`, `CURS.LBM` and `FONTS.LBM`. The retail edition uses the corresponding PCK files. Both programs use the same edition's scenario tables. Regenerate the tables with `prepare_scenario.py` to include the army movement costs and cursor data.
 
 Press Home to center on the active side's capital. Click a friendly army to select it, then click a destination to move or attack. Alt-click selects the stack. Right-click or Space clears the selection. Clicking the strategic map centers the view. With the keyboard, use Enter to select at the current focus or Shift+Enter to select the stack. The arrows and numeric keypad pan until an army is selected, then move it one step.
 
-Escape exits. The optional final argument saves the board to a fresh file on exit. Omit it to play without saving. To resume, use the new file as the input save. The DOS program accepts the same arguments using DOS paths. Ending the turn and playing a complete match are still under reconstruction.
+Click **End turn** or press **Alt+E** to hand control to the next side. The panel shows the turn, side and treasury. Press **Y** or **N** to answer a paid hero offer or a surrender offer. Type a hero name and press **Enter**, or press **Enter** alone to accept the suggested name. The buttons in the panel accept the same choices. All-human games advance across rounds. A mixed game stops at the first computer strategy that still needs reconstruction.
+
+Escape exits. Supply an unused output filename to save the current human turn on exit, or omit it to play without saving. Finish any pending decision before saving. To resume, use the new file as input. The DOS program takes the same arguments using DOS paths. For a reproducible session append `--seed 71`. The default uses the clock when opening the board, as the original game does.
 
 ## Comparing with the original games
 

@@ -1,21 +1,24 @@
 #include "game_board.h"
 #include "board_overlays.h"
+#include "board_text.h"
 #include "hero_recruitment.h"
 #include "player_orders.h"
 #include "scenario.h"
 #include "terrain_view.h"
+#include "turns.h"
 #include "warlords1.h"
 
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 static W1SavedGame game;
 static W1Army armies[W1_ARMY_SLOTS];
 static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
-static W1Picture scenery, army_sheet, cursor_sheet, terrain;
+static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
+static W1TurnController turns;
+static char entered_name[20];
 static uint32_t random_state;
 static W1Edition active_edition;
 static int allow_orders;
@@ -61,6 +64,7 @@ void w1_close_board(W1GameBoard *board)
     w1_release_picture(&scenery);
     w1_release_picture(&army_sheet);
     w1_release_picture(&cursor_sheet);
+    w1_release_picture(&font_sheet);
     w1_release_picture(&terrain);
 }
 
@@ -75,6 +79,48 @@ static void draw_selection(W1GameBoard *board)
     }
 }
 
+static void draw_turn_panel(W1GameBoard *board)
+{
+    char status[79], message[79] = "";
+    const char *action = "", *second = "";
+    int side = game.production.player;
+    if (!font_sheet.height) return;
+    sprintf(status, "Turn %d    Side %d    Gold %d", game.turn, side, game.player_records[side].gold);
+    switch (turns.phase) {
+    case W1_TURN_HUMAN:
+        action = "End turn (Alt+E)";
+        break;
+    case W1_TURN_HERO:
+        if (turns.offer.decision == W1_HERO_HIRE) {
+            sprintf(message, "Hire a hero in %.20s for %d gold?",
+                    game.production.cities[turns.offer.city].name, turns.offer.price);
+            action = "Hire (Y)";
+            second = "Decline (N)";
+        } else {
+            sprintf(message, "Name the hero in %.20s: %s", game.production.cities[turns.offer.city].name,
+                    entered_name[0] ? entered_name : turns.offer.name);
+            action = "Confirm (Enter)";
+        }
+        break;
+    case W1_TURN_SURRENDER:
+        strcpy(message, "Your opponents offer to surrender. Accept their surrender?");
+        action = "Accept (Y)";
+        second = "Decline (N)";
+        break;
+    case W1_TURN_COMPUTER:
+    case W1_TURN_COMPUTER_STRATEGY:
+        strcpy(message, "This computer turn is still under reconstruction.");
+        break;
+    case W1_TURN_FINISHED:
+        strcpy(message, "The game has ended.");
+        break;
+    }
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 179, message, 78);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 189, action, 19);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 20, 189, second, 59);
+}
+
 static void draw_board(W1GameBoard *board)
 {
     W1BoardSprites sprites;
@@ -86,6 +132,7 @@ static void draw_board(W1GameBoard *board)
     w1_draw_visible_armies(&game, &sprites, orders.selection.leader, !orders.selection.group_active, -1, -1);
     put_picture(&terrain, &board->frame, 8, 5);
     draw_selection(board);
+    draw_turn_panel(board);
 }
 
 void w1_center_board(W1GameBoard *board, int x, int y)
@@ -114,11 +161,63 @@ static void after_order(W1GameBoard *board)
     w1_center_board(board, game.view.x, game.view.y);
 }
 
+int w1_board_prompt_active(void)
+{
+    return font_sheet.height && turns.phase != W1_TURN_HUMAN;
+}
+
+int w1_board_end_turn(W1GameBoard *board)
+{
+    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN) return 0;
+    entered_name[0] = 0;
+    w1_end_human_turn(&turns);
+    while (turns.phase == W1_TURN_COMPUTER) {
+        int previous_side = game.production.player;
+        w1_begin_computer_strategy(&turns, NULL);
+        if (game.production.player == previous_side) break;
+    }
+    if (turns.phase != W1_TURN_SURRENDER) {
+        w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
+        cursor_phase = 0;
+    }
+    board->focus_x = game.view.x;
+    board->focus_y = game.view.y;
+    draw_board(board);
+    return 1;
+}
+
+int w1_board_answer(W1GameBoard *board, unsigned key)
+{
+    int yes = key == 'y' || key == 'Y';
+    int no = key == 'n' || key == 'N';
+    if (turns.phase == W1_TURN_SURRENDER && (yes || no)) {
+        w1_answer_surrender(&turns, yes);
+    } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_HIRE && (yes || no)) {
+        w1_turn_hero_input(&turns, yes ? W1_ACCEPT_HIRE : W1_DECLINE_HIRE, NULL);
+    } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_NAME) {
+        size_t length = strlen(entered_name);
+        if (key == 13) {
+            w1_turn_hero_input(&turns, W1_CONFIRM_HERO_NAME, length ? entered_name : turns.offer.name);
+        } else if (key == 8 && length) {
+            entered_name[length - 1] = 0;
+            draw_turn_panel(board);
+            return 1;
+        } else if (key >= 32 && key < 127 && length < (active_edition == W1_DEMO_102 ? 17u : 19u)) {
+            entered_name[length] = (char)key;
+            entered_name[length + 1] = 0;
+            draw_turn_panel(board);
+            return 1;
+        } else return 0;
+    } else return 0;
+    draw_board(board);
+    return 1;
+}
+
 void w1_board_direction(W1GameBoard *board, int direction)
 {
     static const int8_t dx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
     static const int8_t dy[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
-    if (direction < 0 || direction >= 8)
+    if (w1_board_prompt_active() || direction < 0 || direction >= 8)
         return;
     if (orders.selection.leader) {
         w1_step_player_army(&orders, (int16_t)direction);
@@ -130,7 +229,7 @@ void w1_board_direction(W1GameBoard *board, int direction)
 
 void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 {
-    if (allow_orders) {
+    if (allow_orders && !w1_board_prompt_active()) {
         w1_order_player_tile(&orders, (int16_t)board->focus_x, (int16_t)board->focus_y, whole_stack);
         after_order(board);
     }
@@ -138,6 +237,17 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
+    if (font_sheet.height && pixel_y >= 188 && pixel_y < 199) {
+        if (pixel_x >= 8 && pixel_x < 144) {
+            if (turns.phase == W1_TURN_HUMAN) return w1_board_end_turn(board);
+            return w1_board_answer(board, turns.phase == W1_TURN_HERO &&
+                                   turns.offer.decision == W1_HERO_NAME ? 13 : 'y');
+        }
+        if (pixel_x >= 160 && pixel_x < 248 &&
+            (turns.phase == W1_TURN_SURRENDER || (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_HIRE)))
+            return w1_board_answer(board, 'n');
+    }
+    if (w1_board_prompt_active()) return 0;
     if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163) {
         w1_center_board(board, (pixel_x - 411) / 2, pixel_y - 7);
         return 1;
@@ -152,7 +262,7 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack
 
 void w1_board_deselect(W1GameBoard *board)
 {
-    if (allow_orders) {
+    if (allow_orders && !w1_board_prompt_active()) {
         w1_deselect_player_army(&orders);
         after_order(board);
     }
@@ -169,6 +279,10 @@ int w1_board_animate_selection(W1GameBoard *board)
 
 int w1_save_board_copy(const char *path)
 {
+    if (w1_board_prompt_active()) {
+        fprintf(stderr, "The original save format requires an active human turn. No save written to %s.\n", path);
+        return 0;
+    }
     return w1_write_new_save(path, active_edition, &game);
 }
 
@@ -178,7 +292,8 @@ void w1_center_on_capital(W1GameBoard *board)
     w1_center_board(board, player->capital_x, player->capital_y);
 }
 
-int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, const char *save)
+int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, const char *save,
+                  uint16_t session_seed)
 {
     W1Edition edition;
     static W1ScenarioSetup setup;
@@ -228,8 +343,14 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (loaded) {
         active_edition = edition;
         cursor_phase = 0;
-        w1_ms_srand(&random_state, (uint16_t)time(NULL));
+        w1_ms_srand(&random_state, session_seed);
         w1_open_player_orders(&orders, edition, &game, &player_rules, &random_state);
+        w1_open_turns(&turns, edition, &game, &hero_rules, &random_state);
+        if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
+                             font_sheet.width != 256 || font_sheet.height != 120)) {
+            w1_release_picture(&font_sheet);
+            fprintf(stderr, "Add the original FONTS picture to enable turn controls.\n");
+        }
         w1_apply_game_palette(&palettes, 0, 1, remember_color, board);
         put_picture(&minimap, &board->frame, 408, 5);
         if (game.view.right - game.view.left == 8 && game.view.bottom - game.view.top == 7)

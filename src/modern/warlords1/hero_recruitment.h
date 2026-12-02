@@ -37,4 +37,6 @@ void w1_settle_hero_hire(W1Edition edition, W1SavedGame *game, const W1HeroRules
  * The computer's subsequent production and strategic orders are separate phases. */
 int w1_begin_first_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *rules,
                         W1HeroOffer *offer, int16_t side, uint32_t *rng);
+int w1_begin_side_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *rules,
+                       W1HeroOffer *offer, int16_t side, const W1DemoHeroAI *ai, uint32_t *rng);
 #endif

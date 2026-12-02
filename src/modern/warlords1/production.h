@@ -32,6 +32,7 @@ typedef struct {
 W1Army *w1_produce_city_unit(W1Production *world, int16_t city, int16_t x, int16_t y,
                              int16_t vector_city);
 int16_t w1_advance_city_production(W1Production *world);
+void w1_deliver_vectored_units(W1Production *world);
 void w1_set_production_order(W1Production *world, int16_t city, int16_t type, int16_t destination,
                              int16_t *gold);
 int16_t w1_set_ai_production_order(W1Edition edition, W1Production *world, int16_t city,
@@ -53,6 +54,7 @@ typedef struct {
 int16_t w1_format_army_name(int16_t serial, const char *city, int16_t type, const char *const units[16],
                             char *out, size_t size);
 void w1_cancel_city_vector(W1Production *world, const W1ProductionReport *report);
+/* Passing NULL for report applies the player's production without drawing or formatting a message. */
 int16_t w1_report_city_production(W1Edition edition, W1Production *world, const W1ProductionReport *report,
                                   int16_t city, char *out, size_t size);
 #endif

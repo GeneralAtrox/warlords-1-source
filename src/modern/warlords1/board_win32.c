@@ -68,8 +68,24 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if (message == WM_PRINTCLIENT || (message == WM_PRINT && (data & PRF_CLIENT))) {
         paint_board(window, (HDC)key);
         return 0;
+    } else if (message == WM_SYSKEYDOWN && key == 'E' && (data & (1L << 29)) && board) {
+        if (!(data & (1L << 30)) && w1_board_end_turn(board)) {
+            update_bitmap(board);
+            InvalidateRect(window, NULL, FALSE);
+        }
+        return 0;
+    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E')) {
+        return 0;
+    } else if (message == WM_CHAR && board && w1_board_prompt_active()) {
+        if (w1_board_answer(board, (unsigned)key)) {
+            update_bitmap(board);
+            InvalidateRect(window, NULL, FALSE);
+        }
+        return 0;
     } else if (message == WM_KEYDOWN && board) {
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
+        if (key != VK_ESCAPE && w1_board_prompt_active())
+            return 0; /* TranslateMessage delivers text and Enter through WM_CHAR. */
         if (key >= VK_NUMPAD1 && key <= VK_NUMPAD9 && key != VK_NUMPAD5)
             w1_board_direction(board, keypad[key - VK_NUMPAD1]);
         else if (key == VK_UP || key == VK_RIGHT || key == VK_DOWN || key == VK_LEFT)

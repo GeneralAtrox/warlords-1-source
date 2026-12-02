@@ -132,7 +132,7 @@ static int find_free_city_tile(W1Production *world, int16_t *x, int16_t *y)
 
 /* The city-turn routine requests silent arrivals. Its return value, which the
  * original UI variant can leave uninitialized off-screen, is unused here. */
-static void deliver_vectored_units(W1Production *world)
+void w1_deliver_vectored_units(W1Production *world)
 {
     for (int i = world->high_water - 1; i >= 0; --i) {
         W1Army *unit = &world->armies[i];
@@ -164,7 +164,7 @@ static void deliver_vectored_units(W1Production *world)
 
 int16_t w1_advance_city_production(W1Production *world)
 {
-    deliver_vectored_units(world);
+    w1_deliver_vectored_units(world);
     for (int i = 0; i < W1_CITY_COUNT; ++i) {
         W1ProductionCity *city = &world->cities[i];
         if (city->owner != world->player) continue;
@@ -226,7 +226,7 @@ int16_t w1_format_army_name(int16_t serial, const char *city, int16_t type, cons
 static void display(const W1ProductionReport *report, enum W1ReportAction action,
                     int16_t city, int16_t flag, const char *message)
 {
-    if (report->display) report->display(report->context, action, city, flag, message);
+    if (report && report->display) report->display(report->context, action, city, flag, message);
 }
 
 void w1_cancel_city_vector(W1Production *world, const W1ProductionReport *report)
@@ -275,18 +275,22 @@ int16_t w1_report_city_production(W1Edition edition, W1Production *world, const 
         uint16_t tile = world->tiles[dock_y * W1_MAP_WIDTH + dock_x];
         w1_find_army(world->armies, world->high_water, dock_x, dock_y, world->found_group, &count);
         if (count && ((tile >> 7) & 15u) != (uint16_t)world->player) {
-            error = report->port_blocked;
+            error = report ? report->port_blocked : "";
             port_blocked = 1;
         } else if (count >= 8) {
-            error = report->port_full;
+            error = report ? report->port_full : "";
             city->remaining = 0;
         }
         dest = -1;
     } else if (dest < 0 && !find_free_city_tile(world, &x, &y)) {
-        error = report->city_full;
+        error = report ? report->city_full : "";
         city_full = 1;
     }
     if (error) {
+        if (!report) {
+            if (city_full) city->vector_enabled = 0;
+            return (int16_t)(edition == W1_DEMO_102 && port_blocked);
+        }
         snprintf(out, size, "%s%s", city->name, error);
         if (city_full) w1_cancel_city_vector(world, report);
         display(report, W1_SHOW_PRODUCTION_MESSAGE, 0, 0, out);
@@ -295,6 +299,7 @@ int16_t w1_report_city_production(W1Edition edition, W1Production *world, const 
     }
     W1Army *unit = w1_produce_city_unit(world, index, x, y, dest);
     if (!unit) return 0;
+    if (!report) return 1;
     w1_format_army_name(unit->serial, city->name, unit->type, report->units, out, size);
     if (dest >= 0) {
         append_text(out, size, report->to_city);
