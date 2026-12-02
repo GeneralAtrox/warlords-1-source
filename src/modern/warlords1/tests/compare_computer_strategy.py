@@ -139,7 +139,7 @@ def compare(lib,version,research,dosbox):
 
 
 def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False,
-                             complete=False, retain=None):
+                             complete=False, retain=None, all_levels=False):
     demo=int(version=="demo-1.02")
     exe=research/version/EDITIONS[version][0]
     image=exe.read_bytes()
@@ -195,7 +195,7 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
         assert lib.w1_test_read_tables(bytes(folder/"SCEN.DAT"),ct.byref(edition),ct.byref(g),ct.byref(setup))
         assert lib.w1_test_load(bytes(folder/base_save),demo,ct.byref(g))
         g.dip.human[:]=[int(i!=side) for i in range(8)]
-        g.difficulty[side]=0 if complete and not demo else case%4
+        g.difficulty[side]=0 if complete and not demo and not all_levels else case%4
         g.prod.player,g.turn=7,8
         struct.pack_into("<h",g.players,side*20+2,2000)
         if complete:

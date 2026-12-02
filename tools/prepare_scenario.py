@@ -133,6 +133,8 @@ def extract(source, deark=None):
         append_extension(result, b"W1AIDATA", ai)
         guardians = ds + (0x1b3e if edition else 0x2442)
         append_extension(result, b"W1MARCH1", image[guardians:guardians+24])
+        if not edition:
+            append_extension(result, b"W1HRSORD", image[ds+0x3ac8:ds+0x3b48])
         price_segment = struct.unpack_from("<H", image, ds + (0x8834 if edition else 0x936c))[0] * 16
         city_ai = bytearray(image[price_segment:price_segment+22])
         city_ai.extend(image[ds+0x38ac:ds+0x38c2] if edition else bytes(22))

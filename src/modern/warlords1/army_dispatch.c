@@ -5,7 +5,9 @@
 
 int w1_read_march_rules(FILE *file, W1MarchRules *rules)
 {
-    return w1_read_scenario_extension(file, "W1MARCH1", rules, sizeof *rules);
+    int result = w1_read_scenario_extension(file,"W1MARCH1",rules->guardian_strength,sizeof rules->guardian_strength);
+    rules->have_opening = (int16_t)w1_read_scenario_extension(file,"W1HRSORD",&rules->opening,sizeof rules->opening);
+    return rules->have_opening < 0 ? -1 : result;
 }
 
 int w1_select_next_march(W1Edition edition, W1SavedGame *g, const W1DemoHeroAI *ai, W1ArmyMarch *m)

@@ -152,7 +152,11 @@ def finish_turn(lib,turns,context,computer,player,tables):
     state=MarchState()
     state.ally=state.follow=state.march.last=-1
     state.observe=1
-    guards=(I*12).from_buffer_copy(tables[tables.index(b"W1MARCH1")+10:])
+    guards=(I*77)()
+    guards[:12]=(I*12).from_buffer_copy(tables[tables.index(b"W1MARCH1")+10:])
+    if b"W1HRSORD" in tables:
+        guards[12:76]=(I*64).from_buffer_copy(tables[tables.index(b"W1HRSORD")+10:])
+        guards[76]=1
     assert lib.w1_issue_computer_production(ct.byref(turns),ct.byref(context),ct.byref(rules),
                                             plan,ct.byref(supply))==12
     phase=lib.w1_complete_computer_marches(ct.byref(turns),ct.byref(context),ct.byref(computer),ct.byref(player),

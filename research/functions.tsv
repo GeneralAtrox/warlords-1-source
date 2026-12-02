@@ -1108,12 +1108,12 @@ warlords1	retail-2.10	1cdf:02d2	FUN_1cdf_02d2			w1_step_player_army	1001
 warlords1	retail-2.10	1cdf:06c2	FUN_1cdf_06c2			w1_claim_nearby_towers	238
 warlords1	retail-2.10	1cdf:07b2	FUN_1cdf_07b2			w1_calculate_group_travel	326
 warlords1	retail-2.10	1cdf:08fc	FUN_1cdf_08fc				36
-warlords1	retail-2.10	1d88:000c	FUN_1d88_000c				925
-warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9				1215
-warlords1	retail-2.10	1d88:0868	FUN_1d88_0868				478
-warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46				1622
-warlords1	retail-2.10	1d88:109c	FUN_1d88_109c				254
-warlords1	retail-2.10	1d88:119a	FUN_1d88_119a				316
+warlords1	retail-2.10	1d88:000c	FUN_1d88_000c			w1_plan_retail_special_orders	925
+warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9			w1_plan_retail_hero_order	1215
+warlords1	retail-2.10	1d88:0868	FUN_1d88_0868			w1_support_city_assault	478
+warlords1	retail-2.10	1d88:0a46	FUN_1d88_0a46			w1_rally_hero_escort	1622
+warlords1	retail-2.10	1d88:109c	FUN_1d88_109c			w1_order_flying_escorts	254
+warlords1	retail-2.10	1d88:119a	FUN_1d88_119a			w1_plan_retail_special_army	316
 warlords1	retail-2.10	1d88:12d6	FUN_1d88_12d6			w1_select_ai_ruin	599
 warlords1	retail-2.10	1d88:152d	FUN_1d88_152d			w1_select_ai_item	321
 warlords1	retail-2.10	1d88:166e	FUN_1d88_166e			w1_pick_up_tile_items	227

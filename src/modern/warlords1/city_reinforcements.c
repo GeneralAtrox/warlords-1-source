@@ -244,23 +244,13 @@ int w1_prepare_retail_special_orders(W1TurnController *turn, W1ComputerContext *
     W1SavedGame *g = turn->game;
     int side = g->production.player;
     if (!g->difficulty[side]) return 1;
-    /* Pending special armies still require the original per-army retail
-     * hero/special dispatcher. Preserve this checkpoint for their orders. */
+    /* Idle-only entry used by existing callers. The full turn goes through
+     * w1_plan_retail_special_orders for both occupied and empty armies. */
     for (int i = 0; i < g->production.high_water; ++i) {
         const W1Army *u = &g->production.armies[i];
         if (u->owner == side && u->x != -1 && u->type >= 10 && !(u->flags & 0x40)) return 0;
     }
-    int rival = g->diplomacy.war_target[side];
-    if (g->difficulty[side] == 3 && (unsigned)rival < 8 && g->diplomacy.human[rival] == 1) {
-        for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
-            W1ProductionCity *c = &g->production.cities[i];
-            /* Index 15 in the DOS human array falls on difficulty[7]. */
-            int human = c->owner == 15 ? g->difficulty[7] : g->diplomacy.human[c->owner];
-            if (c->owner == side || (c->reserved82 == side && human != 1)) c->reserved82 = 15;
-        }
-    }
-    if (ai->preferences[side].use_alternate == UINT8_MAX)
-        ai->preferences[side].use_alternate = (uint8_t)w1_dice(turn->rng,1,2,-1);
+    w1_begin_retail_hero_orders(g,ai,turn->rng);
     return 1;
 }
 
@@ -271,7 +261,12 @@ enum W1TurnPhase w1_complete_computer_marches(W1TurnController *t, W1ComputerCon
 {
     if (!w1_city_ai_indices_valid(t->edition,t->game)) return t->phase;
     if (t->phase == W1_TURN_COMPUTER_SPECIAL_ORDERS) {
-        if (t->edition == W1_RETAIL_210 && !w1_prepare_retail_special_orders(t,ai)) return t->phase;
+        if (t->edition == W1_RETAIL_210 && t->game->difficulty[t->game->production.player]) {
+            w1_refresh_computer_context(ai,rules,player,t->game);
+            const W1FirstTurnOrders *opening = march_rules->have_opening ? &march_rules->opening : NULL;
+            if (w1_plan_retail_special_orders(t->game,ai,&march->retail_heroes,opening,memory,t->rng) < 0)
+                return t->phase;
+        }
         t->phase = W1_TURN_COMPUTER_SECOND_MARCH;
     }
     if (t->phase != W1_TURN_COMPUTER_SECOND_MARCH) return t->phase;

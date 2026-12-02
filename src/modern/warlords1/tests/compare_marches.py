@@ -24,7 +24,8 @@ class March(ct.Structure):
               ("target","previous","count","special","second","last")]+[("flags",ct.c_uint8)]
 
 class MarchState(ct.Structure):
-    _fields_=[("battle",Field),("march",March),("ally",I),("follow",I),("priorities",I*80),("observe",I)]
+    _fields_=[("battle",Field),("march",March),("ally",I),("follow",I),("priorities",I*80),("observe",I),
+              ("retail_heroes",I*5)]
 
 
 def compare_scans(lib,version,research,dosbox):

@@ -1,6 +1,7 @@
 #ifndef WARLORDS1_ARMY_DISPATCH_H
 #define WARLORDS1_ARMY_DISPATCH_H
 #include "computer_strategy.h"
+#include "retail_hero_orders.h"
 #include "site_orders.h"
 
 typedef struct {
@@ -29,9 +30,14 @@ typedef struct {
     int16_t last_followup_city;
     int16_t retail_city_priorities[W1_CITY_COUNT];
     int16_t observe_all;
+    W1RetailHeroPhase retail_heroes;
 } W1MarchState;
 
-typedef struct { int16_t guardian_strength[12]; } W1MarchRules;
+typedef struct {
+    int16_t guardian_strength[12];
+    W1FirstTurnOrders opening;
+    int16_t have_opening;
+} W1MarchRules;
 int w1_read_march_rules(FILE *file, W1MarchRules *rules);
 
 /* Runs the entire sweep of armies with standing orders. Returns -1 if an
