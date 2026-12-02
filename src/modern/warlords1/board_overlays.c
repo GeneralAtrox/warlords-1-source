@@ -1,0 +1,101 @@
+#include "board_overlays.h"
+#include <string.h>
+
+/* In EGA mode, the original masks copy whole words and round x down to
+ * the preceding byte. Rectangles can run into the padding of the viewport. */
+static void draw_masked_sprite(const W1BoardSprites *sprites, W1Picture *destination,
+                               int sx, int sy, int width, int height, int dx, int dy)
+{
+    const W1Picture *sheet = sprites->army_sheet;
+    int line, byte, plane;
+    size_t target_size = (size_t)destination->stride * destination->height;
+    for (line = 0; line < height; ++line) {
+        size_t from = (size_t)(sy + line) * sheet->stride + sx / 8;
+        size_t to = (size_t)(dy + line) * destination->stride + dx / 8;
+        for (byte = 0; byte < width / 8; ++byte) {
+            uint8_t keep = 0xff;
+            if (to >= target_size || (size_t)byte >= target_size - to)
+                break;
+            for (plane = 0; plane < 4; ++plane) {
+                uint8_t bits = sheet->planes[plane][from + byte];
+                keep &= (sprites->transparent_color & (1 << plane)) ? bits : (uint8_t)~bits;
+            }
+            for (plane = 0; plane < 4; ++plane) {
+                uint8_t *pixel = destination->planes[plane] + to + byte;
+                *pixel = (uint8_t)((*pixel & keep) | (sheet->planes[plane][from + byte] & ~keep));
+            }
+        }
+    }
+}
+
+static int tile_in_view(const W1Viewport *view, int x, int y, int tile_x, int tile_y)
+{
+    return x >= view->left && x <= view->right && y >= view->top && y <= view->bottom &&
+           (tile_x == -1 || (x == tile_x && y == tile_y));
+}
+
+int16_t w1_draw_ground_items(const W1SavedGame *game, const W1BoardSprites *sprites,
+                             int tile_x, int tile_y)
+{
+    int i;
+    for (i = W1_MAGIC_ITEMS - 1; i >= 0; --i) {
+        const W1ItemRecord *item = &game->inventory.items[i];
+        if (item->location == W1_ITEM_ON_GROUND && tile_in_view(&game->view, item->x, item->y, tile_x, tile_y))
+            draw_masked_sprite(sprites, sprites->viewport, 192, 166, 64, 20,
+                               (item->x - game->view.left) * 40, (item->y - game->view.top) * 20);
+    }
+    return 1;
+}
+
+void w1_draw_army_stack(const W1BoardSprites *sprites, W1Picture *army_layer, int owner,
+                        int unit_type, int count, int column, int row)
+{
+    static const uint8_t flag_x[5] = {0, 0, 32, 64, 96}, flag_width[5] = {16, 16, 32, 32, 48};
+    int x = column * 40, y = row * 20;
+    draw_masked_sprite(sprites, army_layer, unit_type * 32, owner * 14, 32, 14, x + 12, y + 6);
+    draw_masked_sprite(sprites, sprites->viewport, 32, 126, 32, 14, x + 3, y + 6);
+    if (count > 4) {
+        draw_masked_sprite(sprites, sprites->viewport, 160, 140 + owner * 5, 16, 5, x + 5, y + 8);
+        count -= 4;
+    }
+    if (count > 4)
+        count = 4;
+    draw_masked_sprite(sprites, sprites->viewport, flag_x[count], 140 + owner * 5, flag_width[count],
+                       5, x + 2, y + 1);
+}
+
+int16_t w1_draw_visible_armies(const W1SavedGame *game, const W1BoardSprites *sprites,
+                               const W1Army *selected, int show_selected, int tile_x, int tile_y)
+{
+    static const uint8_t rank[16] = {4, 1, 0, 3, 6, 15, 2, 5, 7, 8, 10, 9, 13, 12, 11, 14};
+    uint8_t count[9][8] = {{0}}, type[9][8];
+    int i, column, row, selected_visible = 0;
+    memset(type, 2, sizeof(type));
+    for (i = game->production.high_water - 1; i >= 0; --i) {
+        const W1Army *unit = &game->production.armies[i];
+        if (unit->x == -1 || unit->owner == -1 || unit->type < 0 || unit->type >= 16 ||
+            !tile_in_view(&game->view, unit->x, unit->y, tile_x, tile_y))
+            continue;
+        column = unit->x - game->view.left;
+        row = unit->y - game->view.top;
+        ++count[column][row];
+        if (unit == selected && show_selected)
+            selected_visible = 1;
+        else if (rank[type[column][row]] < rank[unit->type])
+            type[column][row] = (uint8_t)unit->type;
+    }
+    if (selected_visible)
+        type[selected->x - game->view.left][selected->y - game->view.top] = (uint8_t)selected->type;
+    for (column = 8; column >= 0; --column) {
+        for (row = 7; row >= 0; --row) {
+            if (count[column][row]) {
+                int x = column + game->view.left, y = row + game->view.top;
+                int owner = (game->production.tiles[y * W1_MAP_WIDTH + x] >> 7) & 15;
+                if (owner <= 8)
+                    w1_draw_army_stack(sprites, sprites->viewport, owner, type[column][row],
+                                       count[column][row], column, row);
+            }
+        }
+    }
+    return 1;
+}

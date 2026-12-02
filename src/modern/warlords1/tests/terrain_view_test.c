@@ -1,9 +1,53 @@
 #include "scenario.h"
 #include "terrain_view.h"
+#include "board_overlays.h"
 #include <stdlib.h>
 #include <string.h>
 
 static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
+
+static int overlay_test(W1Picture *sheet, W1Picture *view)
+{
+    static W1SavedGame game;
+    W1Army units[2] = {{0}};
+    W1BoardSprites sprites;
+    int plane;
+    unsigned y;
+    sprites.army_sheet = sheet;
+    sprites.viewport = view;
+    sprites.transparent_color = 0;
+    game.production.tiles = tiles;
+    game.production.armies = units;
+    game.production.high_water = 2;
+    units[0].type = 3;
+    units[1].type = 5;
+    game.view.right = 8;
+    game.view.bottom = 7;
+    for (plane = 0; plane < 4; ++plane) {
+        memset(sheet->planes[plane], 0, 16000);
+        memset(view->planes[plane], 0, 7360);
+    }
+    /* Draw different colors for the two overlapping unit types and one
+     * ground-item sprite. The other sprite regions stay transparent. */
+    for (y = 0; y < 14; ++y) {
+        sheet->planes[1][y * sheet->stride + 3 * 4] = 0xff;
+        sheet->planes[2][y * sheet->stride + 5 * 4] = 0xff;
+    }
+    sheet->planes[3][166 * sheet->stride + 24] = 0xff;
+    game.inventory.items[0].location = W1_ITEM_ON_GROUND;
+    game.inventory.items[0].x = 8;
+    game.inventory.items[0].y = 7;
+    w1_draw_ground_items(&game, &sprites, 0, 0);
+    if (view->planes[3][140 * view->stride + 40] != 0)
+        return 0;
+    w1_draw_ground_items(&game, &sprites, -1, -1);
+    w1_draw_visible_armies(&game, &sprites, units, 0, -1, -1);
+    if (view->planes[3][140 * view->stride + 40] != 0xff ||
+        view->planes[2][6 * view->stride + 1] != 0xff)
+        return 0;
+    w1_draw_visible_armies(&game, &sprites, units, 1, 0, 0);
+    return view->planes[1][6 * view->stride + 1] == 0xff && view->planes[2][6 * view->stride + 1] == 0;
+}
 
 static int dump_picture(const W1Picture *picture, const char *name)
 {
@@ -63,6 +107,7 @@ static int synthetic_test(void)
                 good = 0;
         }
     }
+    good = good && overlay_test(&source, &view);
     file = tmpfile();
     if (file) {
         for (plane = 0; plane < 4; ++plane)

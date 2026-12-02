@@ -200,9 +200,9 @@ warlords1	demo-1.02	1000:8daa	FUN_1000_8daa				376
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24				186
 warlords1	demo-1.02	1000:8fe0	FUN_1000_8fe0				320
 warlords1	demo-1.02	1000:9122	FUN_1000_9122				291
-warlords1	demo-1.02	1000:9246	FUN_1000_9246				616
-warlords1	demo-1.02	1000:94b0	FUN_1000_94b0				314
-warlords1	demo-1.02	1000:95ea	FUN_1000_95ea				201
+warlords1	demo-1.02	1000:9246	FUN_1000_9246			w1_draw_visible_armies	616
+warlords1	demo-1.02	1000:94b0	FUN_1000_94b0			w1_draw_army_stack	314
+warlords1	demo-1.02	1000:95ea	FUN_1000_95ea			w1_draw_ground_items	201
 warlords1	demo-1.02	1000:96b4	FUN_1000_96b4			w1_draw_viewport_terrain	158
 warlords1	demo-1.02	1000:9752	FUN_1000_9752				66
 warlords1	demo-1.02	1000:9794	FUN_1000_9794				134
@@ -1056,9 +1056,9 @@ warlords1	retail-2.10	1a12:007e	FUN_1a12_007e				403
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214				186
 warlords1	retail-2.10	1a12:02d0	FUN_1a12_02d0				320
 warlords1	retail-2.10	1a12:0412	FUN_1a12_0412				291
-warlords1	retail-2.10	1a12:0536	FUN_1a12_0536				616
-warlords1	retail-2.10	1a12:07a0	FUN_1a12_07a0				314
-warlords1	retail-2.10	1a12:08da	FUN_1a12_08da				201
+warlords1	retail-2.10	1a12:0536	FUN_1a12_0536			w1_draw_visible_armies	616
+warlords1	retail-2.10	1a12:07a0	FUN_1a12_07a0			w1_draw_army_stack	314
+warlords1	retail-2.10	1a12:08da	FUN_1a12_08da			w1_draw_ground_items	201
 warlords1	retail-2.10	1a12:09a4	FUN_1a12_09a4			w1_draw_viewport_terrain	158
 warlords1	retail-2.10	1a12:0a42	FUN_1a12_0a42				66
 warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84				98
