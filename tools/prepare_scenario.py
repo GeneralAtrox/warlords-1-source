@@ -133,6 +133,19 @@ def extract(source, deark=None):
         append_extension(result, b"W1AIDATA", ai)
         guardians = ds + (0x1b3e if edition else 0x2442)
         append_extension(result, b"W1MARCH1", image[guardians:guardians+24])
+        price_segment = struct.unpack_from("<H", image, ds + (0x8834 if edition else 0x936c))[0] * 16
+        city_ai = bytearray(image[price_segment:price_segment+22])
+        city_ai.extend(image[ds+0x38ac:ds+0x38c2] if edition else bytes(22))
+        corners = ds + (0x3308 if edition else 0x3e28)
+        city_ai.extend(image[corners:corners+16])
+        priority = ds + (0x3880 if edition else 0x43f4)
+        city_ai.extend(image[priority:priority+(14 if edition else 12)])
+        if not edition:
+            city_ai.extend(bytes(2))
+        append_extension(result, b"W1CITYAI", city_ai)
+        limits = ds + (0x3862 if edition else 0x43d6)
+        outside_owner = image[ds+0x3a45] if edition else 0
+        append_extension(result, b"W1WARAI1", image[limits:limits+22] + struct.pack("<h", outside_owner))
         units = 0x398a if edition else 0x44f2
         report = bytearray()
         for ptr in struct.unpack_from("<16H", image, ds + units):

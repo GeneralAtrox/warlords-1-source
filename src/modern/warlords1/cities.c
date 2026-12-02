@@ -69,11 +69,11 @@ int16_t w1_assess_city_threat(const W1City *city, int16_t city_number, int16_t t
 }
 
 int16_t w1_demo_assess_city_threat(const W1City *city, int16_t turn, uint8_t player,
-                                   int16_t difficulty, const W1Army *armies, int16_t army_count)
+                                   int16_t owned_cities, const W1Army *armies, int16_t army_count)
 {
     if (turn > 15)
         return 2;
-    if (difficulty < 2)
+    if (owned_cities < 2)
         return 0;
     int16_t threat = 0;
     for (int i = army_count - 1; i >= 0; --i) {

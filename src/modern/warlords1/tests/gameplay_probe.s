@@ -56,10 +56,18 @@ selected:
     je invoke
     cmp di, 10
     je invoke
+    cmp di, 11
+    je store_pool_pointer
     cmp di, 4
     jne failed
     mov es:[si], cx
     mov word ptr es:[si+2], ds
+    jmp next
+store_pool_pointer:
+    ; DS is the original data segment. ES is the relocated army segment
+    ; loaded from its DGROUP word by flag 0x100.
+    mov [si], cx
+    mov [si+2], es
     jmp next
 write_memory:
     mov ds, ax

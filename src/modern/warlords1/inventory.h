@@ -46,4 +46,15 @@ int16_t w1_hero_strength_item_bonus(W1Inventory *world, const W1Army *armies,
                                     int16_t high_water, const W1Army *hero);
 void w1_pick_up_tile_items(W1Inventory *inventory, const W1Army *armies, int16_t army_count,
                            int16_t x, int16_t y);
+/* Values are the original object dialog's mode word. */
+typedef enum {
+    W1_ITEMS_CLOSED = 0, W1_ITEMS_PICK_UP = 3, W1_ITEMS_DROP = 4, W1_ITEMS_INSPECT = 5
+} W1HeroItemMenu;
+
+int w1_open_hero_item_menu(W1Inventory *inventory, W1HeroItemMenu *mode, W1HeroItemMenu request,
+                           const W1Army *pool, int16_t count, const W1Army *leader, const W1Army *hero);
+void w1_pick_up_listed_item(W1ItemRecord *item, const W1Army *pool, int16_t count, const W1Army *hero);
+void w1_drop_listed_item(W1ItemRecord *item, const W1Army *hero);
+int w1_choose_hero_item(W1Inventory *inventory, W1HeroItemMenu *mode, int row,
+                        const W1Army *pool, int16_t count, const W1Army *hero);
 #endif

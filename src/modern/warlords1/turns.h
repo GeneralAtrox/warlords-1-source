@@ -6,7 +6,8 @@
 enum W1TurnPhase {
     W1_TURN_HUMAN, W1_TURN_HERO, W1_TURN_SURRENDER, W1_TURN_COMPUTER, W1_TURN_FINISHED,
     W1_TURN_COMPUTER_STRATEGY, W1_TURN_PRODUCTION, W1_TURN_COMPUTER_HERO_ORDERS,
-    W1_TURN_COMPUTER_ARMIES, W1_TURN_COMPUTER_CITIES
+    W1_TURN_COMPUTER_ARMIES, W1_TURN_COMPUTER_CITIES, W1_TURN_COMPUTER_CITY_ORDERS,
+    W1_TURN_COMPUTER_OFFENSIVES
 };
 
 typedef struct {
@@ -22,6 +23,8 @@ typedef struct {
 /* Attach to an existing human's gameplay checkpoint. */
 void w1_open_turns(W1TurnController *turns, W1Edition edition, W1SavedGame *game,
                    const W1HeroRules *heroes, uint32_t *rng);
+/* Check saved indexes before a computer phase mutates the board or consumes RNG. */
+int w1_city_ai_indices_valid(W1Edition edition, const W1SavedGame *game);
 enum W1TurnPhase w1_end_human_turn(W1TurnController *turns);
 enum W1TurnPhase w1_turn_hero_input(W1TurnController *turns, enum W1HeroInput input, const char *name);
 enum W1TurnPhase w1_answer_surrender(W1TurnController *turns, int accept);

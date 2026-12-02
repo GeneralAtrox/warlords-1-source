@@ -138,7 +138,7 @@ def compare(lib,version,research,dosbox):
     print(f"{version}: 160 original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
 
 
-def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None):
+def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False):
     demo=int(version=="demo-1.02")
     exe=research/version/EDITIONS[version][0]
     image=exe.read_bytes()
@@ -164,7 +164,18 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
     # in the demo, planning every special army's order. No strategic calls before
     # this instruction are substituted.
     cut = (0x290c if demo else 0x21a) if march else (0x2908 if demo else 0x216)
-    branch(probe,0xfb6 if demo else 0x17ed,cut,0x2e00 if demo else 0x614)
+    if city_pass: cut = 0x295c if demo else 0x26a
+    if city_pass == 2: cut = 0x2b3e if demo else 0x3f8
+    strategy_segment, epilogue = (0xfb6,0x2e00) if demo else (0x17ed,0x614)
+    if city_pass:
+        locals_to_observe = [0x10 if demo else 0x12]
+        if city_pass == 2: locals_to_observe += ([0x14,0xa,0x4] if demo else [0x16,0xa,0xc,0x4])
+        capture = bytearray()
+        for i,displacement in enumerate(locals_to_observe):
+            capture.extend(bytes([0x8b,0x46,256-displacement,0xa3])+struct.pack("<H",0x1440+2*i))
+        probe.command(1,strategy_segment,cut,len(capture),capture)
+        cut += len(capture)
+    branch(probe,strategy_segment,cut,epilogue)
     if march and not demo: probe.pointer(0xb2da,0x1420);probe.write(0x1432,bytes([0]))
     expected,files={},{}
     hires=0
@@ -210,8 +221,13 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
         assert lib.w1_start_computer_orders(ct.byref(turns),ct.byref(c),ct.byref(rules),ct.byref(player),None)==8
         hires+=bool(turns.offer.existing and turns.offer.recruit)
         orders+=sum(u.owner==side and (u.type>=10) and u.destination_x!=-1 for u in units[:g.prod.high])
-        if march: march(lib,turns,c,rules,player,tables)
+        plan = march(lib,turns,c,rules,player,tables) if march else None
         probe.invoke(HERO_ENTRIES[version][5],[side],1)
+        if city_pass:
+            probe.expect(0xa24e if demo else 0xafbe,bytes(plan)[:160])
+            counters = list(plan)[80:]
+            if city_pass == 2 and demo: del counters[3]
+            probe.expect(0x1440,words(counters))
         probe.expect(EDITIONS[version][-1],bytes(seed))
         probe.expect((0x30f2 if demo else 0x3a60)+side,bytes([c.pref[side].alternate]))
         probe.write(filename,dest.encode()+b"\0");probe.write(slot,words([0]));probe.write(label,bytes(g.name))
@@ -224,7 +240,8 @@ def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, m
             off=next((i for i,(a,b) in enumerate(zip(data,actual[name])) if a!=b),len(data))
             raise AssertionError(f"{version} {name} byte {off:#x}: native {data[off:off+8].hex()}, DOS {actual[name][off:off+8].hex()}")
     assert hires and (orders or not demo)
-    where="after marching" if march else "before marching"
+    where=("after garrison and assault planning" if city_pass == 2 else "after city expansion"
+           if city_pass else "after marching" if march else "before marching")
     print(f"{version}: ten human-to-computer saves {where}, {hires} additional heroes, {orders} special-army orders at dispatch")
 
 if __name__=="__main__":

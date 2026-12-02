@@ -229,6 +229,7 @@ enum W1TurnPhase w1_start_computer_orders(W1TurnController *t, W1ComputerContext
                                          const W1DemoOrderMemory *memory)
 {
     W1SavedGame *g = t->game;
+    if (!w1_city_ai_indices_valid(t->edition,g)) return t->phase;
     if (t->phase == W1_TURN_COMPUTER) {
         w1_refresh_computer_context(c, rules, player_rules, g);
         if (w1_begin_computer_strategy(t, &c->ai) != W1_TURN_COMPUTER_STRATEGY) return t->phase;

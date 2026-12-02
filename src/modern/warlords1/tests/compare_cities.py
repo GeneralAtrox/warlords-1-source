@@ -79,7 +79,7 @@ def compare(lib, edition, root, dosbox):
             trace.invoke(original["expansion" if expand else "list"], args, answer)
             trace.expect(0x1480, bytes(result) + bytes(size))
 
-        turn, difficulty = [0, 15, 16][case % 3], case % 4
+        turn, owned_cities = [0, 15, 16][case % 3], case % 4
         count = (case % 13) if case > 40 else 1
         human = (I * 8)(*(g.randrange(3) for _ in range(8)))
         armies = (Army * max(1, count))()
@@ -95,8 +95,8 @@ def compare(lib, edition, root, dosbox):
         trace.write(original["turn"], words([turn]))
         trace.write(0, bytes(armies), original["army_seg"])
         if demo:
-            trace.write(0x17aa + 2 * player, words([difficulty]))
-            answer = lib.w1_demo_assess_city_threat(ct.byref(city), turn, player, difficulty, armies, count)
+            trace.write(0x17aa + 2 * player, words([owned_cities]))
+            answer = lib.w1_demo_assess_city_threat(ct.byref(city), turn, player, owned_cities, armies, count)
             trace.invoke(original["threat"], (origin, player), answer)
             answer = lib.w1_demo_garrison_strength(ct.byref(city), defense[origin % 11], armies, count)
             trace.invoke((0xfb6, 0x4444), (origin,), answer)

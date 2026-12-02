@@ -157,9 +157,24 @@ enum W1TurnPhase w1_end_human_turn(W1TurnController *t)
     return start_next_round(t);
 }
 
+int w1_city_ai_indices_valid(W1Edition edition, const W1SavedGame *g)
+{
+    int side = g->production.player;
+    if ((unsigned)side >= 8 || (unsigned)g->difficulty[side] >= 4) return 0;
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const W1ProductionCity *c = &g->production.cities[i];
+        if (c->ai_target_city < -1 || c->ai_target_city >= W1_CITY_COUNT ||
+            (unsigned)c->preferred_units[1] >= W1_CITY_UNIT_TYPES) return 0;
+        /* In retail, [0] is an island flag and [2] counts strong defenders. */
+        if (edition == W1_DEMO_102 && ((unsigned)c->preferred_units[0] >= W1_CITY_UNIT_TYPES ||
+                                      (unsigned)c->preferred_units[2] >= W1_CITY_UNIT_TYPES)) return 0;
+    }
+    return 1;
+}
+
 enum W1TurnPhase w1_begin_computer_strategy(W1TurnController *t, const W1DemoHeroAI *ai)
 {
-    if (t->phase != W1_TURN_COMPUTER) return t->phase;
+    if (t->phase != W1_TURN_COMPUTER || !w1_city_ai_indices_valid(t->edition,t->game)) return t->phase;
     W1SavedGame *g = t->game;
     W1Production *w = &g->production;
     if (!ai && !g->surrender_offered && g->turn != 1)

@@ -188,6 +188,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
                         const W1PlayerRules *p, W1MarchState *state,
                         const W1DemoOrderMemory *memory, uint32_t *rng)
 {
+    if (!w1_city_ai_indices_valid(edition,g)) return -1;
     W1ArmyMarch *m = &state->march;
     W1Selection *s = &m->selected;
     W1BattleRules combat;

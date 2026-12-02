@@ -93,3 +93,51 @@ void w1_pick_up_tile_items(W1Inventory *inventory, const W1Army *armies, int16_t
         }
     }
 }
+
+int w1_open_hero_item_menu(W1Inventory *inventory, W1HeroItemMenu *mode, W1HeroItemMenu request,
+                           const W1Army *pool, int16_t count, const W1Army *leader, const W1Army *hero)
+{
+    if (!leader || !hero) return 0;
+    if (request == W1_ITEMS_PICK_UP)
+        w1_build_object_list(inventory, W1_GROUND_ITEMS, hero->x, hero->y, pool, count, NULL);
+    else if (request == W1_ITEMS_DROP || request == W1_ITEMS_INSPECT)
+        w1_build_object_list(inventory, W1_CARRIED_ITEMS, 0, 0, pool, count, hero);
+    else return 0;
+    *mode = request;
+    return 1;
+}
+
+void w1_pick_up_listed_item(W1ItemRecord *item, const W1Army *pool, int16_t count, const W1Army *hero)
+{
+    item->location = W1_ITEM_CARRIED;
+    /* The original keeps the old carrier word if no army record matches. */
+    for (int i = count - 1; i >= 0; --i) {
+        if (hero == &pool[i]) {
+            item->carrier_slot = (int16_t)i;
+            break;
+        }
+    }
+}
+
+void w1_drop_listed_item(W1ItemRecord *item, const W1Army *hero)
+{
+    item->location = W1_ITEM_ON_GROUND;
+    item->carrier_slot = 0;
+    item->x = hero->x;
+    item->y = hero->y;
+}
+
+int w1_choose_hero_item(W1Inventory *inventory, W1HeroItemMenu *mode, int row,
+                        const W1Army *pool, int16_t count, const W1Army *hero)
+{
+    if (!hero || row < 0 || row >= inventory->list.count || row >= W1_MAGIC_ITEMS) return 0;
+    int id = inventory->list.ids[row];
+    if ((unsigned)id >= W1_MAGIC_ITEMS) return 0;
+    if (*mode == W1_ITEMS_PICK_UP)
+        w1_pick_up_listed_item(&inventory->items[id], pool, count, hero);
+    else if (*mode == W1_ITEMS_DROP)
+        w1_drop_listed_item(&inventory->items[id], hero);
+    else if (*mode != W1_ITEMS_INSPECT) return 0;
+    *mode = W1_ITEMS_CLOSED;
+    return 1;
+}
