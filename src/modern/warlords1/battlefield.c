@@ -1,4 +1,4 @@
-#include "battlefield.h"
+#include "site_orders.h"
 #include "warlords1.h"
 #include <string.h>
 
@@ -322,44 +322,7 @@ int16_t w1_reconsider_city_assault(const W1BattleState *war, const W1StrategyMap
 int16_t w1_execute_ai_city_order(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
                                  const W1StrategyMap *strategy, W1Battlefield *battle, uint32_t *rng)
 {
-    W1Selection *stack = war->selection;
-    if (!stack->leader || stack->group_moves < 4) return 0;
-    int id = stack->leader->destination_x;
-    if (id < 0 || id >= W1_CITY_COUNT) return 0;
-    W1ProductionCity *city = &war->game->production.cities[id];
-    int16_t x = city->x, y = city->y;
-    if (city->owner == move->player) { ++x; ++y; }
-    else w1_approach_city_corner(stack->leader->x, stack->leader->y, &x, &y);
-    int status = w1_execute_ai_move(move, path, x, y, NULL, NULL);
-    war->game->group_moves = stack->group_moves;
-    if (status == W1_MOVE_NO_ROUTE) {
-        int16_t nearest = w1_nearest_ai_target_city(war->edition, strategy->cities, (uint8_t)move->player,
-                                                    stack->leader->x, stack->leader->y);
-        for (int j = 0; j < 8; ++j) if (stack->slot[j]) stack->slot[j]->destination_x = nearest;
-        return 0;
-    }
-    if (status == W1_MOVE_ENEMY_ARMY) {
-        w1_attack_ai_target(war, battle, rng, move->next_x, move->next_y);
-        return 1;
-    }
-    if (status == W1_MOVE_AT_TARGET && city->owner != move->player) status = W1_MOVE_ADJACENT;
-    int clear = status == W1_MOVE_AT_TARGET;
-    if (status == W1_MOVE_ADJACENT && stack->group_moves > 1 &&
-        move->terrain_classes[move->tiles[move->next_y*W1_MAP_WIDTH+move->next_x] & 127u] == 10) {
-        if (city->owner == 15)
-            w1_attack_neutral_city(war, battle, rng, move->next_x, move->next_y);
-        else if (city->owner != move->player) {
-            if (war->edition == W1_RETAIL_210 && !w1_reconsider_city_assault(war, strategy)) return 1;
-            w1_attack_ai_target(war, battle, rng, move->next_x, move->next_y);
-        }
-        clear = 1;
-    }
-    if (clear) {
-        for (int j = 0; j < 8; ++j) {
-            if (!stack->slot[j]) continue;
-            stack->slot[j]->destination_x = -1;
-            if (war->edition == W1_RETAIL_210) stack->slot[j]->destination_y = -1;
-        }
-    }
-    return war->edition == W1_DEMO_102;
+    W1Army *unit = war->selection->leader;
+    if (!unit || unit->destination_x < 0 || unit->destination_x >= W1_CITY_COUNT) return 0;
+    return w1_execute_ai_order(war, move, path, strategy, battle, NULL, rng);
 }

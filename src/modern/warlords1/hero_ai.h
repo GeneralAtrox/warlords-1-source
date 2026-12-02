@@ -13,6 +13,8 @@ typedef struct {
     int16_t out_of_city_order; /* Demo word at DGROUP:3a86, read for city index -1. */
 } W1DemoHeroAI;
 
+int16_t w1_select_ai_city(W1Edition edition, const W1DemoHeroAI *ai, int16_t side, int16_t mode,
+                          int fly, int16_t x, int16_t y, int16_t *selected);
 int16_t w1_demo_select_ai_city(const W1DemoHeroAI *ai, int16_t side, int16_t mode, int fly,
                                int16_t x, int16_t y, int16_t *selected);
 int16_t w1_demo_assign_hero_errand(const W1DemoHeroAI *ai, W1Army *hero, uint32_t *rng);

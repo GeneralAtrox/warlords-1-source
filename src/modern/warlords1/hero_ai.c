@@ -6,11 +6,15 @@ static int in_city(const W1City *city, int16_t x, int16_t y)
     return x >= city->x && x <= city->x + 1 && y >= city->y && y <= city->y + 1;
 }
 
-int16_t w1_demo_select_ai_city(const W1DemoHeroAI *ai, int16_t side, int16_t mode, int fly,
-                               int16_t x, int16_t y, int16_t *selected)
+int16_t w1_select_ai_city(W1Edition edition, const W1DemoHeroAI *ai, int16_t side, int16_t mode,
+                          int fly, int16_t x, int16_t y, int16_t *selected)
 {
     const W1StrategyMap *map = ai->map;
-    if (!fly && x < 20 && y < 26) return 0;
+    if (!fly && x < 20 && y < 26) {
+        if (edition == W1_DEMO_102) return 0;
+        *selected = 6;
+        return 1;
+    }
     if (mode == 2) {
         for (int i = map->army_count - 1; i >= 0; --i) {
             const W1Army *unit = &map->armies[i];
@@ -33,9 +37,15 @@ int16_t w1_demo_select_ai_city(const W1DemoHeroAI *ai, int16_t side, int16_t mod
         if (ai->avoid_computer_opponents && mode != 1 && city->owner != 15 && ai->human[city->owner] != 1)
             continue;
         int16_t distance = w1_lords_distance(x, y, city->x, city->y);
-        if (!fly && distance > 40) continue;
-        int16_t defense = map->defense_bonuses[map->defense_levels[i]];
-        int16_t garrison = w1_demo_garrison_strength(city, defense, map->armies, map->army_count);
+        if (!fly && distance > (edition == W1_DEMO_102 ? 40 : 20)) continue;
+        int16_t garrison;
+        if (edition == W1_DEMO_102) {
+            int16_t defense = map->defense_bonuses[map->defense_levels[i]];
+            garrison = w1_demo_garrison_strength(city, defense, map->armies, map->army_count);
+        } else {
+            int16_t count;
+            garrison = w1_city_region_strength(map, (int16_t)i, &count, 1);
+        }
         int32_t score = 300L - distance / 4 - garrison;
         int neighbor = 0;
         for (int j = 0; j < neighbor_count; ++j)
@@ -58,6 +68,12 @@ int16_t w1_demo_select_ai_city(const W1DemoHeroAI *ai, int16_t side, int16_t mod
     if (best < 0) return 0;
     *selected = best;
     return 1;
+}
+
+int16_t w1_demo_select_ai_city(const W1DemoHeroAI *ai, int16_t side, int16_t mode, int fly,
+                               int16_t x, int16_t y, int16_t *selected)
+{
+    return w1_select_ai_city(W1_DEMO_102, ai, side, mode, fly, x, y, selected);
 }
 
 static int16_t select_ruin(const W1DemoHeroAI *ai, const W1Army *hero, int preferred,
