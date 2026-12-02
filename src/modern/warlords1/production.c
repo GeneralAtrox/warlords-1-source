@@ -9,6 +9,70 @@ static int16_t add_word(int16_t a, int16_t b)
     return (int16_t)(sum <= INT16_MAX ? (int32_t)sum : (int32_t)sum - 65536);
 }
 
+static void start_production(W1Production *world, int16_t city, int16_t type, int16_t destination,
+                             int enhanced, int16_t *gold)
+{
+    W1ProductionCity *origin = &world->cities[city];
+    *gold = add_word(*gold, -origin->cost[type]);
+    origin->unit_type = (int8_t)type;
+    origin->elapsed = 0;
+    int turns = origin->build_time[type];
+    origin->remaining = (int8_t)(enhanced ? (turns - 1) / 2 + 1 : turns);
+    origin->vector_enabled = destination != -1;
+    if (destination != -1) {
+        origin->vector_x = world->cities[destination].x;
+        origin->vector_y = world->cities[destination].y;
+    }
+}
+
+/* The retail production screen always charges the full build time. */
+void w1_set_production_order(W1Production *world, int16_t city, int16_t type, int16_t destination,
+                             int16_t *gold)
+{
+    if (*gold >= world->cities[city].cost[type])
+        start_production(world, city, type, destination, 0, gold);
+}
+
+int16_t w1_set_ai_production_order(W1Edition edition, W1Production *world, int16_t city,
+                                   int16_t preference, int16_t type, int vector, int16_t destination,
+                                   int16_t turn, int enhanced, int16_t *gold)
+{
+    W1ProductionCity *origin = &world->cities[city];
+    if (edition == W1_DEMO_102) {
+        if (type == -1)
+            type = origin->preferred_units[preference == 0 ? 0 : preference == 1 ? 1 : 2];
+        if (vector && (type == W1_PORT_UNIT || destination == city))
+            return 0;
+    }
+    if (turn > 5 && *gold < origin->cost[type] + 30)
+        return 0;
+    start_production(world, city, type, vector ? destination : -1, enhanced, gold);
+    return 1;
+}
+
+int16_t w1_get_city_production(const W1Production *world, int16_t city, int16_t *type,
+                               int16_t *remaining, int16_t *vector, int16_t *destination)
+{
+    const W1ProductionCity *origin = &world->cities[city];
+    *destination = *vector = *remaining = *type = 0;
+    if (origin->remaining <= 0)
+        return 0;
+    *type = origin->unit_type;
+    *remaining = origin->remaining;
+    *vector = origin->vector_enabled;
+    if (!*vector) {
+        *destination = city;
+    } else {
+        for (int i = 0; i < W1_CITY_COUNT; ++i) {
+            if (world->cities[i].x == origin->vector_x && world->cities[i].y == origin->vector_y) {
+                *destination = (int16_t)i;
+                break;
+            }
+        }
+    }
+    return 1;
+}
+
 W1Army *w1_produce_city_unit(W1Production *world, int16_t index, int16_t x, int16_t y,
                              int16_t vector_city)
 {

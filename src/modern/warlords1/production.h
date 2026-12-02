@@ -9,13 +9,13 @@ typedef struct {
     int16_t x, y;
     char name[20];
     int8_t defense, owner;
-    uint8_t reserved26[20];
+    int8_t available[W1_CITY_UNIT_TYPES], build_time[W1_CITY_UNIT_TYPES];
     int8_t strength[W1_CITY_UNIT_TYPES], moves[W1_CITY_UNIT_TYPES], cost[W1_CITY_UNIT_TYPES];
     int8_t unit_type;
     uint8_t elapsed;
     int8_t remaining, port;
     int16_t income, reserved82, vector_enabled, vector_x, vector_y;
-    uint8_t reserved90[10];
+    int16_t ai_target_city, preferred_units[3], reserved98;
 } W1ProductionCity;
 
 typedef struct {
@@ -32,6 +32,13 @@ typedef struct {
 W1Army *w1_produce_city_unit(W1Production *world, int16_t city, int16_t x, int16_t y,
                              int16_t vector_city);
 int16_t w1_advance_city_production(W1Production *world);
+void w1_set_production_order(W1Production *world, int16_t city, int16_t type, int16_t destination,
+                             int16_t *gold);
+int16_t w1_set_ai_production_order(W1Edition edition, W1Production *world, int16_t city,
+                                   int16_t preference, int16_t type, int vector, int16_t destination,
+                                   int16_t turn, int enhanced, int16_t *gold);
+int16_t w1_get_city_production(const W1Production *world, int16_t city, int16_t *type,
+                               int16_t *remaining, int16_t *vector, int16_t *destination);
 
 enum W1ReportAction { W1_REDRAW_MAP, W1_MARK_CITY, W1_SHOW_MAP, W1_SHOW_PRODUCTION_MESSAGE };
 typedef void (*W1ReportDisplay)(void *context, enum W1ReportAction action, int16_t city, int16_t flag,

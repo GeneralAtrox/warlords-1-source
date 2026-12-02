@@ -55,6 +55,18 @@ int main(void)
     report.selected_city = 4;
     w1_cancel_city_vector(&world, &report);
     CHECK(city->vector_enabled == 0);
+    int16_t gold = 36, unit_type, turns, vector, target;
+    city->build_time[2] = 5;
+    city->preferred_units[0] = 2;
+    CHECK(!w1_set_ai_production_order(W1_RETAIL_210, &world, 4, 0, 2, 1, 5, 6, 1, &gold));
+    CHECK(gold == 36 && city->vector_enabled == 0);
+    CHECK(!w1_set_ai_production_order(W1_DEMO_102, &world, 4, 0, -1, 1, 4, 1, 0, &gold));
+    CHECK(w1_set_ai_production_order(W1_DEMO_102, &world, 4, 0, -1, 1, 5, 1, 1, &gold));
+    CHECK(w1_get_city_production(&world, 4, &unit_type, &turns, &vector, &target));
+    CHECK(gold == 29 && unit_type == 2 && turns == 3 && vector == 1 && target == 5);
+    w1_set_production_order(&world, 4, 2, -1, &gold);
+    CHECK(w1_get_city_production(&world, 4, &unit_type, &turns, &vector, &target));
+    CHECK(gold == 22 && turns == 5 && vector == 0 && target == 4);
     free(world.tiles);
     free(world.armies);
     return 0;

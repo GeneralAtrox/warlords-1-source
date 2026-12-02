@@ -33,7 +33,7 @@ def run(executable, fixtures):
         )
         env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
         result = subprocess.run(
-            [dosbox, "-conf", str(config)], cwd=work, env=env,
+            [dosbox, "-noconsole", "-conf", str(config)], cwd=work, env=env,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             capture_output=True, timeout=120,
         )

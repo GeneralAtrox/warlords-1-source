@@ -1,0 +1,208 @@
+"""Execute original game load/save code and compare its files and gameplay state with C."""
+import argparse
+import ctypes as ct
+import hashlib
+from pathlib import Path
+import random
+import struct
+import tempfile
+
+from compare_armies import Army, I, View
+from compare_dos import EDITIONS
+from compare_gameplay import Diplomacy, Trace, words
+from compare_inventory import World as Inventory
+from compare_production import Production, LAYOUT as PRODUCTION
+
+
+B = ct.c_uint8
+class SavedGame(ct.Structure):
+    _fields_ = [("name", B * 16), ("prod", Production), ("inv", Inventory), ("dip", Diplomacy),
+                ("view", View), ("income", I * 8), ("city_counts", I * 8), ("alive", I * 8),
+                ("players", B * 160), ("army_offset", ct.c_uint16), ("aa60", I), ("turn", I),
+                ("moves", I), ("costs", I * 12), ("group_count", I), ("hero_names", B * 800),
+                ("word7ea8", I), ("seer", I), ("oracle", I), ("surrender", I), ("difficulty", I * 8),
+                ("war_over", I), ("observe", I * 8), ("enhance", I * 8), ("used_names", B * 100),
+                ("suffix", I), ("intense", I)]
+
+
+# DGROUP destinations of the distinct fread/fwrite instructions in the two DOS programs.
+FIELDS = (
+    ("inv.sites", 0x7ec6, 0x7398), ("prod.upkeep", 0x20be, 0x17ba), ("income", 0x20ce, 0x17ca),
+    ("city_counts", 0x20ae, 0x17aa), ("players", 0x20de, 0x17da), ("inv.items", 0x217e, 0x187a),
+    ("prod.serials", 0x6cc0, 0x612a), ("alive", 0x2322, 0x1a1e), ("army_offset", 0xb2e2, 0xa56a),
+    ("aa60", 0xaa60, 0x9d52), ("turn", 0xb6d4, 0xa8f6), ("moves", 0xb716, 0xa944),
+    ("costs", 0xcfa8, 0xc184), ("group_count", 0xad5e, 0x9ffc), ("hero_names", 0xcc88, 0xbeb4),
+    ("inv.active", 0x65be, 0x5a28), ("view.top", 0xad60, 0x9ffe), ("view.left", 0xb712, 0xa940),
+    ("view.bottom", 0xd1ca, 0xc3a8), ("view.right", 0xb6f6, 0xa920), ("view.x", 0xaf00, 0xa194),
+    ("view.y", 0xaf04, 0xa198), ("dip.human", 0x7e86, 0x7358), ("prod.player", 0x7ea6, 0x7378),
+    ("word7ea8", 0x7ea8, 0x737a), ("dip.hostility", 0xb804, 0xaa2e), ("dip.target", 0xcc74, 0xbea0),
+    ("seer", 0x2478, 0x1b72), ("oracle", 0x247a, 0x1b74), ("surrender", 0x2474, 0x1b6e),
+    ("difficulty", 0x7e96, 0x7368), ("war_over", 0x2476, 0x1b70), ("observe", 0x208e, None),
+    ("enhance", 0x209e, None), ("used_names", 0xb32e, None), ("suffix", 0xae24, None),
+    ("intense", 0x2088, None))
+
+LAYOUT = {
+    "retail-2.10": ((0x9f,0x1a5), (0x9f,0x7b4), 0x9dfc, 0xa6b8, 0xa6da, 0x92b4, 0x92b6, 0xacc8, 0x47c00),
+    "demo-1.02": ((0,0x0ae6), (0,0x1041), 0x92c2, 0x99c8, 0x99da, 0x878a, 0x878c, 0x9f6a, 0x410f0),
+}
+FIXTURE_HASH = "1a1ea7f13fbcccc2199996de578f3ea8f3b41e71d03621ae18e9479b10d3884f"
+
+
+def mirror(operation, state, pool, tiles, version):
+    _, _, _, _, _, army_seg, map_seg, high, _ = LAYOUT[version]
+    demo = int(version == "demo-1.02")
+    operation(0, bytes(pool), army_seg)
+    operation(0x42, bytes(tiles), map_seg)
+    operation(high, words([state.prod.high]))
+    operation(PRODUCTION[version][2], bytes(state.prod.cities))
+    for label, retail_addr, demo_addr in FIELDS:
+        address = demo_addr if demo else retail_addr
+        if address is None:
+            continue
+        data = state
+        path = label.split(".")
+        for part in path[:-1]:
+            data = getattr(data, part)
+        field = getattr(type(data), path[-1])
+        length = 720 if demo and label == "hero_names" else field.size
+        operation(address, ct.string_at(ct.addressof(data) + field.offset, length))
+
+
+def fresh_state(rng, version, code):
+    state = SavedGame()
+    pool = (Army * 2000).from_buffer_copy(rng.randbytes(48000))
+    tiles = (ct.c_uint16 * (109*156)).from_buffer_copy(rng.randbytes(109*156*2))
+    state.prod.pool, state.prod.tiles = pool, tiles
+    _, _, city_addr, _, port_seg, corners, _, _ = PRODUCTION[version]
+    ds = LAYOUT[version][-1]
+    hdr = 16 * struct.unpack_from("<H", code, 8)[0]
+    port_table = hdr + 16 * struct.unpack_from("<H", code, ds + port_seg)[0]
+    ct.memmove(ct.addressof(state.prod.cities), code[ds+city_addr:ds+city_addr+8000], 8000)
+    state.prod.dx[:], state.prod.dy[:] = struct.unpack_from("<13h", code, port_table), struct.unpack_from("<13h", code, port_table+26)
+    state.prod.tx[:], state.prod.ty[:] = struct.unpack_from("<4h", code, ds+corners), struct.unpack_from("<4h", code, ds+corners+8)
+    return state, pool, tiles
+
+
+def compare(version, lib, research, dosbox, fixture):
+    demo = int(version == "demo-1.02")
+    read, write, filename, slot, slot_name, _, _, _, _ = LAYOUT[version]
+    rng = random.Random(75035)
+    code = (research/version/EDITIONS[version][0]).read_bytes()
+    files, expected_files, trace = {}, {}, Trace()
+    observed_recruits = 0
+    with tempfile.TemporaryDirectory() as temp:
+        scratch = Path(temp)
+        for case, slots in enumerate((0, 1, 2000, 10)):
+            trace.group = f"{version} save case {case}"
+            source, pool, tiles = fresh_state(rng, version, code)
+            source.prod.high = slots
+            # Every slot is distinguishable, including the edition-only tail and unused bytes.
+            for label, _, _ in FIELDS:
+                data = source
+                parts = label.split(".")
+                for part in parts[:-1]:
+                    data = getattr(data, part)
+                field = getattr(type(data), parts[-1])
+                ct.memmove(ct.addressof(data) + field.offset, rng.randbytes(field.size), field.size)
+            source.name[:] = rng.randbytes(16)
+            for city in source.prod.cities:
+                ct.memmove(ct.addressof(city), rng.randbytes(100), 100)
+            file = scratch / "NATIVE.SAV"
+            assert lib.w1_test_save(bytes(file), demo, ct.byref(source)) == 1
+            synthetic = file.read_bytes()
+            mirror(trace.write, source, pool, tiles, version)
+            trace.write(slot, words([0]))
+            trace.write(slot_name, bytes(source.name))
+            output = f"S{case}.SAV"
+            trace.write(filename, output.encode() + b"\0")
+            trace.invoke(write, (), 1)
+            expected_files[output] = synthetic
+
+            real_case = case == 3 and not demo
+            sample = fixture if real_case else synthetic
+            files[f"L{case}.SAV"] = sample
+            file.write_bytes(sample)
+            loaded, pool, tiles = fresh_state(rng, version, code)
+            mirror(trace.write, loaded, pool, tiles, version)
+            trace.write(filename, f"L{case}.SAV".encode() + b"\0")
+            assert lib.w1_test_load(bytes(file), demo, ct.byref(loaded)) == 1
+            trace.invoke(read, (), 1)
+            mirror(trace.expect, loaded, pool, tiles, version)
+            assert bytes(loaded.name) == sample[:16]
+            trace.write(slot_name, bytes(loaded.name))
+            output = f"R{case}.SAV"
+            trace.write(filename, output.encode() + b"\0")
+            trace.invoke(write, (), 1)
+            assert lib.w1_test_save(bytes(file), demo, ct.byref(loaded)) == 1
+            assert file.read_bytes() == sample
+            expected_files[output] = sample
+            if real_case:
+                _, advance, _, _, port_seg, corners, dialog, group = PRODUCTION[version]
+                trace.expect(0, bytes(loaded.prod.dx) + bytes(loaded.prod.dy), port_seg)
+                trace.expect(corners, bytes(loaded.prod.tx) + bytes(loaded.prod.ty))
+                trace.write(dialog, words([0]))
+                trace.write(group, bytes(32))
+                original_count = sum(unit.owner != -1 for unit in pool)
+                for step in range(6):
+                    trace.group = f"original turn-one save, production step {step}"
+                    if step in (0, 3):
+                        city, unit_type = 79, (1 if step == 0 else 2)
+                        assert loaded.prod.cities[city].owner == loaded.prod.player == 0
+                        gold = ct.cast(ct.byref(loaded.players, 2), ct.POINTER(I))
+                        lib.w1_set_production_order(ct.byref(loaded.prod), city, unit_type, -1, gold)
+                        trace.write(0xa07c, words([city]))
+                        trace.write(0xa07a, words([0]))
+                        trace.write(0xa06a, words([unit_type]))
+                        trace.command(3, 0x100c, 0x13f4, 2, words([-1]))
+                        trace.checks.append((trace.group + " production order", None))
+                    answer = lib.w1_advance_city_production(ct.byref(loaded.prod))
+                    trace.invoke(advance, (), answer)
+                    mirror(trace.expect, loaded, pool, tiles, version)
+                    output = f"P{step}.SAV"
+                    trace.write(filename, output.encode() + b"\0")
+                    trace.invoke(write, (), 1)
+                    assert lib.w1_test_save(bytes(file), demo, ct.byref(loaded)) == 1
+                    expected_files[output] = file.read_bytes()
+                observed_recruits = sum(unit.owner != -1 for unit in pool) - original_count
+                assert observed_recruits == 2, f"Expected two newly occupied slots, got {observed_recruits}"
+
+        trace.write(filename, b"ABSENT.SAV\0")
+        trace.invoke(read, (), 0)
+        if not demo:
+            files["VERSION.SAV"] = bytes(16) + words([1999])
+            trace.write(filename, b"VERSION.SAV\0")
+            trace.invoke(read, (), 2)
+        captured = trace.execute(dosbox, research, version, files=files, output_files=expected_files)
+        for name, expected in expected_files.items():
+            actual = captured[name]
+            if actual != expected:
+                offset = next((i for i, pair in enumerate(zip(actual, expected)) if pair[0] != pair[1]), min(len(actual), len(expected)))
+                raise ValueError(f"{version} {name}: first difference at {offset}, sizes {len(actual)} / {len(expected)}")
+        print(f"{version}: {len(captured)} files identical, {len(trace.checks)} DOS memory and return comparisons.")
+        if not demo:
+            print(f"Original turn-one fixture: two Marthos production orders, six production updates, {observed_recruits} armies recruited.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("--dosbox", type=Path, required=True)
+    parser.add_argument("--research", type=Path, required=True, help="Warlords 1/decompilation")
+    options = parser.parse_args()
+    research = options.research.resolve()
+    fixture = (research.parent / "references/fixtures/retail-2.10-turn-1/WAR1.SAV").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != FIXTURE_HASH:
+        raise ValueError("Unexpected original turn-one fixture")
+    lib = ct.CDLL(str(options.library.resolve()))
+    lib.w1_test_saved_game_size.restype = ct.c_size_t
+    if ct.sizeof(SavedGame) != lib.w1_test_saved_game_size():
+        raise ValueError("Native save state layout differs")
+    for name in ("w1_test_load", "w1_test_save"):
+        fn = getattr(lib, name)
+        fn.argtypes, fn.restype = (ct.c_char_p, ct.c_int, ct.POINTER(SavedGame)), I
+    lib.w1_advance_city_production.argtypes = (ct.POINTER(Production),)
+    lib.w1_advance_city_production.restype = I
+    lib.w1_set_production_order.argtypes = (ct.POINTER(Production), I, I, I, ct.POINTER(I))
+    lib.w1_set_production_order.restype = None
+    for edition in LAYOUT:
+        compare(edition, lib, research, options.dosbox.resolve(), fixture)

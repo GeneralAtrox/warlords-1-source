@@ -1,0 +1,137 @@
+#include "savegame.h"
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Both targets use the little-endian DOS record layout. Keep its sizes and offsets
+ * checked beside the I/O code, including the gaps omitted from a saved city. */
+typedef char ArmyRecordSize[sizeof(W1Army) == 24 ? 1 : -1];
+typedef char CityRecordLayout[sizeof(W1ProductionCity) == 100 &&
+    offsetof(W1ProductionCity, defense) == 24 && offsetof(W1ProductionCity, unit_type) == 76 &&
+    offsetof(W1ProductionCity, reserved82) == 82 && offsetof(W1ProductionCity, vector_enabled) == 84 ? 1 : -1];
+typedef char InventoryRecordSizes[sizeof(W1ItemRecord) == 30 && sizeof(W1SiteRecord) == 28 ? 1 : -1];
+typedef char PlayerRecordLayout[sizeof(W1SavedPlayer) == 20 && offsetof(W1SavedPlayer, gold) == 2 ? 1 : -1];
+
+typedef struct {
+    size_t offset, retail_bytes, demo_bytes;
+} SaveField;
+
+#define FIELD(member) {offsetof(W1SavedGame, member), sizeof(((W1SavedGame *)0)->member), sizeof(((W1SavedGame *)0)->member)}
+#define RETAIL(member) {offsetof(W1SavedGame, member), sizeof(((W1SavedGame *)0)->member), 0}
+
+static const SaveField fields[] = {
+    FIELD(inventory.sites), FIELD(production.upkeep), FIELD(income), FIELD(city_counts),
+    FIELD(player_records), FIELD(inventory.items), FIELD(production.serials), FIELD(alive),
+    FIELD(selected_army_offset), FIELD(saved_word_aa60), FIELD(turn), FIELD(group_moves),
+    FIELD(group_costs), FIELD(group_count), {offsetof(W1SavedGame, hero_name_bytes), 800, 720},
+    FIELD(inventory.hero_active), FIELD(view.top), FIELD(view.left), FIELD(view.bottom),
+    FIELD(view.right), FIELD(view.x), FIELD(view.y), FIELD(diplomacy.human),
+    FIELD(production.player), FIELD(saved_word_7ea8), FIELD(diplomacy.hostility),
+    FIELD(diplomacy.war_target), FIELD(seer_used), FIELD(oracle_used), FIELD(surrender_offered),
+    FIELD(difficulty), FIELD(war_over), RETAIL(observe), RETAIL(enhance), RETAIL(used_names),
+    RETAIL(name_suffix), RETAIL(intense_combat)
+};
+
+static size_t tile_bytes(void)
+{
+    return (size_t)W1_MAP_WIDTH * W1_MAP_HEIGHT * sizeof(uint16_t);
+}
+
+static int read_payload(FILE *file, W1Edition edition, W1SavedGame *state)
+{
+    W1Production *world = &state->production;
+    if (fread(world->armies, sizeof(W1Army), world->high_water, file) != (size_t)world->high_water ||
+        fread(world->tiles, 1, tile_bytes(), file) != tile_bytes())
+        return 0;
+    for (int i = world->high_water; i < W1_ARMY_SLOTS; ++i) {
+        world->armies[i].x = world->armies[i].y = -1;
+        world->armies[i].owner = -1;
+    }
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        unsigned char *city = (unsigned char *)&world->cities[i];
+        if (fread(city + 24, 1, 2, file) != 2 || fread(city + 76, 1, 6, file) != 6 ||
+            fread(city + 84, 1, 16, file) != 16 ||
+            (edition == W1_RETAIL_210 && fread(city + 82, 1, 2, file) != 2))
+            return 0;
+    }
+    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+        size_t bytes = edition == W1_RETAIL_210 ? fields[i].retail_bytes : fields[i].demo_bytes;
+        if (fread((unsigned char *)state + fields[i].offset, 1, bytes, file) != bytes)
+            return 0;
+    }
+    return 1;
+}
+
+int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state)
+{
+    char name[16];
+    uint16_t version, count;
+    if (!file || !state || !state->production.armies || !state->production.tiles ||
+        fread(name, 1, sizeof(name), file) != sizeof(name))
+        return W1_SAVE_ERROR;
+    if (edition == W1_RETAIL_210) {
+        if (fread(&version, sizeof(version), 1, file) != 1)
+            return W1_SAVE_ERROR;
+        if (version != 2000)
+            return W1_SAVE_WRONG_VERSION;
+    }
+    if (fread(&count, sizeof(count), 1, file) != 1 || count > W1_ARMY_SLOTS)
+        return W1_SAVE_ERROR;
+
+    /* The whole save can exceed a 16-bit segment. Stage each large array
+     * separately so an incomplete read can't partially replace a running game. */
+    W1SavedGame *loaded = malloc(sizeof(*loaded));
+    size_t army_bytes = (size_t)W1_ARMY_SLOTS * sizeof(W1Army);
+    W1Army *armies = malloc(army_bytes);
+    uint16_t *tiles = malloc(tile_bytes());
+    int16_t result = W1_SAVE_ERROR;
+    if (loaded && armies && tiles) {
+        *loaded = *state;
+        memcpy(loaded->name, name, sizeof(name));
+        memcpy(armies, state->production.armies, army_bytes);
+        loaded->production.armies = armies;
+        loaded->production.tiles = tiles;
+        loaded->production.high_water = (int16_t)count;
+        if (read_payload(file, edition, loaded)) {
+            memcpy(state->production.armies, armies, army_bytes);
+            memcpy(state->production.tiles, tiles, tile_bytes());
+            loaded->production.armies = state->production.armies;
+            loaded->production.tiles = state->production.tiles;
+            *state = *loaded;
+            result = W1_SAVE_OK;
+        }
+    }
+    free(tiles);
+    free(armies);
+    free(loaded);
+    return result;
+}
+
+int16_t w1_write_saved_game(FILE *file, W1Edition edition, const W1SavedGame *state)
+{
+    uint16_t version = 2000;
+    if (!file || !state)
+        return W1_SAVE_ERROR;
+    const W1Production *world = &state->production;
+    if (world->high_water < 0 || world->high_water > W1_ARMY_SLOTS || !world->armies || !world->tiles)
+        return W1_SAVE_ERROR;
+    if (fwrite(state->name, 1, sizeof(state->name), file) != sizeof(state->name) ||
+        (edition == W1_RETAIL_210 && fwrite(&version, sizeof(version), 1, file) != 1) ||
+        fwrite(&world->high_water, sizeof(world->high_water), 1, file) != 1 ||
+        fwrite(world->armies, sizeof(W1Army), world->high_water, file) != (size_t)world->high_water ||
+        fwrite(world->tiles, 1, tile_bytes(), file) != tile_bytes())
+        return W1_SAVE_ERROR;
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const unsigned char *city = (const unsigned char *)&world->cities[i];
+        if (fwrite(city + 24, 1, 2, file) != 2 || fwrite(city + 76, 1, 6, file) != 6 ||
+            fwrite(city + 84, 1, 16, file) != 16 ||
+            (edition == W1_RETAIL_210 && fwrite(city + 82, 1, 2, file) != 2))
+            return W1_SAVE_ERROR;
+    }
+    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+        size_t bytes = edition == W1_RETAIL_210 ? fields[i].retail_bytes : fields[i].demo_bytes;
+        if (fwrite((const unsigned char *)state + fields[i].offset, 1, bytes, file) != bytes)
+            return W1_SAVE_ERROR;
+    }
+    return fflush(file) == 0 ? W1_SAVE_OK : W1_SAVE_ERROR;
+}

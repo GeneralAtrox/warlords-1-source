@@ -89,9 +89,11 @@ class Trace:
         self.command(2, DS, address, len(offsets) * 4)
         self.checks.append((self.group + " pool pointers", FarPointerBlock(offsets)))
 
-    def execute(self, dosbox, research, edition):
+    def execute(self, dosbox, research, edition, *, files=None, output_files=()):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
+            for name, data in (files or {}).items():
+                (work / name).write_bytes(data)
             (work / "PROBE.EXE").write_bytes(probe_image(research / edition, EDITIONS[edition], "gameplay_probe.s"))
             (work / "IN.BIN").write_bytes(self.input)
             cfg = work / "dosbox.conf"
@@ -103,6 +105,11 @@ class Trace:
             output = (work / "OUT.BIN").read_bytes()
             offset = 0
             for case, expected in self.checks:
+                if expected is None:  # The original routine has a void return type.
+                    if offset + 2 > len(output):
+                        raise ValueError(f"Missing return from {case}")
+                    offset += 2
+                    continue
                 got = output[offset:offset + len(expected)]
                 if isinstance(expected, FarPointerBlock):
                     expected = expected.resolve(got)
@@ -113,6 +120,7 @@ class Trace:
                 offset += len(expected)
             if offset != len(output):
                 raise ValueError(f"Unexpected trailing bytes for {edition}")
+            return {name: (work / name).read_bytes() for name in output_files}
 
 
 def words(values):

@@ -54,6 +54,8 @@ selected:
     je invoke
     cmp di, 9
     je invoke
+    cmp di, 10
+    je invoke
     cmp di, 4
     jne failed
     mov es:[si], cx
@@ -102,7 +104,7 @@ invoke:
     cmp word ptr cs:[cmd], 7
     jb check_dgroup_arg
     cmp word ptr cs:[cmd], 9
-    je push_argument
+    jae push_argument
     sub si, 2
     mov di, [si+args]
     mov bx, [di+args]
@@ -130,6 +132,8 @@ enter:
     .byte 0xcb
 returned:
     mov sp, word ptr cs:[saved_sp]
+    cmp word ptr cs:[cmd], 10
+    je next
     mov word ptr cs:[result], ax
     mov word ptr cs:[return_seg], dx
     push cs

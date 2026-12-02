@@ -1,0 +1,36 @@
+#ifndef WARLORDS1_SAVEGAME_H
+#define WARLORDS1_SAVEGAME_H
+
+#include "inventory.h"
+#include "production.h"
+#include <stdio.h>
+
+typedef struct {
+    int16_t side, gold, reserved4, capital_x, capital_y, reserved10[5];
+} W1SavedPlayer;
+
+typedef struct {
+    char name[16];
+    W1Production production;
+    W1Inventory inventory;
+    W1Diplomacy diplomacy;
+    W1Viewport view;
+    int16_t income[8], city_counts[8], alive[8];
+    W1SavedPlayer player_records[8];
+    uint16_t selected_army_offset;
+    int16_t saved_word_aa60, turn, group_moves, group_costs[12], group_count;
+    uint8_t hero_name_bytes[800]; /* The demo writes 720 bytes. */
+    int16_t saved_word_7ea8, seer_used, oracle_used, surrender_offered;
+    int16_t difficulty[8], war_over, observe[8], enhance[8];
+    uint8_t used_names[100];
+    int16_t name_suffix, intense_combat;
+} W1SavedGame;
+
+enum { W1_SAVE_ERROR, W1_SAVE_OK, W1_SAVE_WRONG_VERSION };
+
+/* Provide the 2,000 army slots, the 109 x 156 tile map and the scenario city records
+ * in production. Loading preserves scenario fields and applies the saved changes. */
+int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state);
+int16_t w1_write_saved_game(FILE *file, W1Edition edition, const W1SavedGame *state);
+
+#endif
