@@ -1,0 +1,24 @@
+#ifndef WARLORDS1_PATHFINDING_H
+#define WARLORDS1_PATHFINDING_H
+#include "ai_movement.h"
+#include "gameplay.h"
+
+typedef struct {
+    W1Edition edition;
+    const uint16_t *tiles;
+    const int16_t *terrain_classes;
+    const int16_t *movement_costs; /* The selected unit or group's 12 terrain costs. */
+    uint32_t *rng;
+    int16_t player, avoid_stacks, allow_water_destination;
+} W1PathMap;
+
+int16_t w1_build_army_route(const W1PathMap *map, int16_t start_x, int16_t start_y,
+                            int16_t target_x, int16_t target_y, int16_t route[W1_ROUTE_WORDS]);
+int16_t w1_shorten_route(W1Edition edition, int16_t route[W1_ROUTE_WORDS]);
+int16_t w1_build_selected_route(const W1PathMap *map, const W1Army *selected,
+                                int16_t target_x, int16_t target_y, int16_t route[W1_ROUTE_WORDS]);
+int16_t w1_route_neighbor_terrain(const W1PathMap *map, int16_t x, int16_t y, int16_t terrain[9]);
+int16_t w1_step_route_position(int16_t *x, int16_t *y, int16_t direction);
+int16_t w1_execute_ai_move(W1AIMovement *move, const W1PathMap *path, int16_t target_x,
+                           int16_t target_y, W1ShowMove show_move, void *context);
+#endif

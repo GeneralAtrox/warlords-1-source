@@ -11,6 +11,11 @@ from compare_gameplay import Trace, words
 from compare_inventory import LAYOUT as INVENTORY, World
 
 MoveRoute = ct.CFUNCTYPE(None, ct.c_void_p, I, I, ct.POINTER(I))
+class PathMap(ct.Structure):
+    _fields_ = [("edition",ct.c_int),("tiles",ct.POINTER(ct.c_uint16)),("terrain",ct.POINTER(I)),
+                ("costs",ct.POINTER(I)),("rng",ct.POINTER(ct.c_uint32)),("player",I),("avoid",I),("water",I)]
+
+
 class Movement(ct.Structure):
     _fields_ = [("selection", ct.POINTER(Selection)), ("armies", AP), ("inventory", ct.POINTER(World)),
                 ("tiles", ct.POINTER(ct.c_uint16)), ("terrain", ct.POINTER(I)), ("costs", ct.POINTER(I)),
@@ -119,11 +124,22 @@ def replay(lib, edition, dosbox, research):
     trace.expect(army_seg,words([pool_segment]))
     for k in range(CASES):
         move,team,pool,inventory,tiles,x,y = setup(edition,k,trace,pool_segment)
-        @MoveRoute
-        def replay_route(_, target_x, target_y, out):
-            if (target_x,target_y) != (x,y): raise ValueError("wrong path request")
-            ct.memmove(out,routes.captures[f"route{k}"],100)
-        answer = lib.w1_move_ai_towards(ct.byref(move),x,y,replay_route,None,None)
+        seed = ct.c_uint32(4501+k)
+        path_map = PathMap(int(edition == "demo-1.02"),tiles,move.terrain,move.costs,
+                           ct.pointer(seed),move.player,0,0)
+        if team.leader:
+            native_route = (I*50)()
+            lib.w1_build_army_route(ct.byref(path_map),pool[0].x,pool[0].y,x,y,native_route)
+            if bytes(native_route) != routes.captures[f"route{k}"]:
+                raise ValueError(f"{edition} route {k}: {list(native_route)[:20]} != "
+                                 f"{struct.unpack('<50h',routes.captures[f'route{k}'])[:20]}")
+            if bytes(seed) != routes.captures[f"rng{k}"]:
+                raise ValueError(f"{edition} route RNG {k}: {seed.value} != "
+                                 f"{int.from_bytes(routes.captures[f'rng{k}'],'little')}")
+        seed.value = 4501+k
+        answer = lib.w1_execute_ai_move(ct.byref(move),ct.byref(path_map),x,y,None,None)
+        if bytes(seed) != routes.captures[f"rng{k}"]:
+            raise ValueError("Integrated movement consumed a different number of random rolls")
         outcomes.add(answer)
         trace.invoke(walk,(x,y),answer)
         trace.expect(next_xy,words([move.next_x,move.next_y]))
@@ -153,7 +169,8 @@ def main():
     parser.add_argument("--dosbox",required=True,type=Path)
     args = parser.parse_args()
     lib=ct.CDLL(str(args.library.resolve()))
-    lib.w1_move_ai_towards.argtypes=[ct.POINTER(Movement),I,I,MoveRoute,ct.c_void_p,ct.c_void_p]
+    lib.w1_build_army_route.argtypes=[ct.POINTER(PathMap), I,I,I,I,ct.POINTER(I)]
+    lib.w1_execute_ai_move.argtypes=[ct.POINTER(Movement),ct.POINTER(PathMap),I,I,ct.c_void_p,ct.c_void_p]
     lib.w1_claim_nearby_towers.argtypes=[ct.POINTER(ct.c_uint16),ct.POINTER(I),I,I,I]
     lib.w1_pick_up_tile_items.argtypes=[ct.POINTER(World),AP,I,I,I]
     lib.w1_pick_up_tile_items.restype=None

@@ -432,18 +432,18 @@ warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46				182
 warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00			w1_move_ai_towards	1191
 warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2				879
 warlords1	demo-1.02	1fb6:c334	FUN_1fb6_c334				61
-warlords1	demo-1.02	1fb6:c371	FUN_1fb6_c371				160
-warlords1	demo-1.02	1fb6:c411	FUN_1fb6_c411				905
-warlords1	demo-1.02	1fb6:c79a	FUN_1fb6_c79a				358
-warlords1	demo-1.02	1fb6:c903	FUN_1fb6_c903				150
-warlords1	demo-1.02	1fb6:c99f	FUN_1fb6_c99f				635
-warlords1	demo-1.02	1fb6:cc1a	FUN_1fb6_cc1a				333
-warlords1	demo-1.02	1fb6:cd67	FUN_1fb6_cd67				579
-warlords1	demo-1.02	1fb6:d045	FUN_1fb6_d045				1376
+warlords1	demo-1.02	1fb6:c371	FUN_1fb6_c371			w1_build_selected_route	160
+warlords1	demo-1.02	1fb6:c411	FUN_1fb6_c411			w1_build_army_route	905
+warlords1	demo-1.02	1fb6:c79a	FUN_1fb6_c79a			w1_shorten_route	358
+warlords1	demo-1.02	1fb6:c903	FUN_1fb6_c903			w1_keep_cheaper_route	150
+warlords1	demo-1.02	1fb6:c99f	FUN_1fb6_c99f			w1_rank_route_waypoints	635
+warlords1	demo-1.02	1fb6:cc1a	FUN_1fb6_cc1a			w1_best_bidirectional_leg	333
+warlords1	demo-1.02	1fb6:cd67	FUN_1fb6_cd67			w1_trace_route_leg	579
+warlords1	demo-1.02	1fb6:d045	FUN_1fb6_d045			w1_choose_route_direction	1376
 warlords1	demo-1.02	1fb6:d5a5	tile_distance	tile_distance	134 bytes through far return match the other edition after masking five relocated calls, 10000 sentinel checked	w1_lords_distance	134
 warlords1	demo-1.02	1fb6:d62b	direction_between_tiles	direction_between_tiles	625 coordinate tuples executed, all eight directions and equal endpoints	w1_lords_direction	172
-warlords1	demo-1.02	1fb6:d6e3	FUN_1fb6_d6e3				118
-warlords1	demo-1.02	1fb6:d759	FUN_1fb6_d759				167
+warlords1	demo-1.02	1fb6:d6e3	FUN_1fb6_d6e3			w1_step_route_position	118
+warlords1	demo-1.02	1fb6:d759	FUN_1fb6_d759			w1_route_neighbor_terrain	167
 warlords1	demo-1.02	1fb6:d800	FUN_1fb6_d800				21
 warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816				33
 warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838				21
@@ -1339,18 +1339,18 @@ warlords1	retail-2.10	3232:019a	FUN_3232_019a				182
 warlords1	retail-2.10	3257:0004	FUN_3257_0004			w1_move_ai_towards	1191
 warlords1	retail-2.10	3257:04c6	FUN_3257_04c6				945
 warlords1	retail-2.10	3257:087a	FUN_3257_087a				61
-warlords1	retail-2.10	3257:08b7	FUN_3257_08b7				160
-warlords1	retail-2.10	3257:0957	FUN_3257_0957				905
-warlords1	retail-2.10	3257:0ce0	FUN_3257_0ce0				358
-warlords1	retail-2.10	3257:0e49	FUN_3257_0e49				150
-warlords1	retail-2.10	3257:0ee5	FUN_3257_0ee5				635
-warlords1	retail-2.10	3257:1160	FUN_3257_1160				333
-warlords1	retail-2.10	3257:12ad	FUN_3257_12ad				579
-warlords1	retail-2.10	3257:158b	FUN_3257_158b				1540
+warlords1	retail-2.10	3257:08b7	FUN_3257_08b7			w1_build_selected_route	160
+warlords1	retail-2.10	3257:0957	FUN_3257_0957			w1_build_army_route	905
+warlords1	retail-2.10	3257:0ce0	FUN_3257_0ce0			w1_shorten_route	358
+warlords1	retail-2.10	3257:0e49	FUN_3257_0e49			w1_keep_cheaper_route	150
+warlords1	retail-2.10	3257:0ee5	FUN_3257_0ee5			w1_rank_route_waypoints	635
+warlords1	retail-2.10	3257:1160	FUN_3257_1160			w1_best_bidirectional_leg	333
+warlords1	retail-2.10	3257:12ad	FUN_3257_12ad			w1_trace_route_leg	579
+warlords1	retail-2.10	3257:158b	FUN_3257_158b			w1_choose_route_direction	1540
 warlords1	retail-2.10	3257:1b8f	tile_distance	tile_distance	134 bytes through far return match the other edition after masking five relocated calls, 10000 sentinel checked	w1_lords_distance	134
 warlords1	retail-2.10	3257:1c15	direction_between_tiles	direction_between_tiles	625 coordinate tuples executed, all eight directions and equal endpoints	w1_lords_direction	172
-warlords1	retail-2.10	3257:1ccd	FUN_3257_1ccd				118
-warlords1	retail-2.10	3257:1d43	FUN_3257_1d43				167
+warlords1	retail-2.10	3257:1ccd	FUN_3257_1ccd			w1_step_route_position	118
+warlords1	retail-2.10	3257:1d43	FUN_3257_1d43			w1_route_neighbor_terrain	167
 warlords1	retail-2.10	3435:0020	FUN_3435_0020				33
 warlords1	retail-2.10	3435:0042	FUN_3435_0042				21
 warlords1	retail-2.10	3435:0058	FUN_3435_0058				37
