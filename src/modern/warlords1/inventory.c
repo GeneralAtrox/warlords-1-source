@@ -73,3 +73,23 @@ int16_t w1_hero_strength_item_bonus(W1Inventory *world, const W1Army *armies,
     }
     return bonus;
 }
+
+void w1_pick_up_tile_items(W1Inventory *inventory, const W1Army *armies, int16_t army_count,
+                           int16_t x, int16_t y)
+{
+    /* The descending DOS scan assigns each item on every match. Its final
+     * owner is always the lowest-slot hero on the tile, regardless of side. */
+    int carrier;
+    for (carrier = 0; carrier < army_count; ++carrier) {
+        const W1Army *unit = &armies[carrier];
+        if (unit->type == 15 && unit->x == x && unit->y == y) break;
+    }
+    if (carrier == army_count) return;
+    for (int i = 0; i < W1_MAGIC_ITEMS; ++i) {
+        W1ItemRecord *item = &inventory->items[i];
+        if (item->location == W1_ITEM_ON_GROUND && item->x == x && item->y == y) {
+            item->location = W1_ITEM_CARRIED;
+            item->carrier_slot = (int16_t)carrier;
+        }
+    }
+}

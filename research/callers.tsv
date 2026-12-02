@@ -18,6 +18,7 @@ warlords1	demo-1.02	1000:a048	FUN_1000_a048	1000:a0f8	1fb6:5548	w1_release_army_
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	1000:a687	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1000:acf0	FUN_1000_acf0	1000:ad48	2fac:7ca6	w1_ms_abs	Ghidra call site
 warlords1	demo-1.02	1000:b582	FUN_1000_b582	1000:b658	1fb6:5238	w1_find_army	Ghidra call site
+warlords1	demo-1.02	1000:b582	FUN_1000_b582	1000:b7d3	1000:b96c	w1_claim_nearby_towers	Ghidra call site
 warlords1	demo-1.02	1000:b582	FUN_1000_b582	1000:b88d	1fb6:5332	w1_refresh_tile_occupancy	Ghidra call site
 warlords1	demo-1.02	1000:c8a4	FUN_1000_c8a4	1000:c9ba	1000:e982	w1_drop_fallen_hero_items	Ghidra call site
 warlords1	demo-1.02	1000:c8a4	FUN_1000_c8a4	1000:c9c8	1fb6:5548	w1_release_army_slot	Ghidra call site
@@ -165,12 +166,7 @@ warlords1	demo-1.02	1fb6:b0ba	FUN_1fb6_b0ba	1fb6:b157	1000:9f58	w1_dice	Ghidra c
 warlords1	demo-1.02	1fb6:b0ba	FUN_1fb6_b0ba	1fb6:b16e	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1fb6:b0ba	FUN_1fb6_b0ba	1fb6:b1a7	1fb6:54ac	w1_allocate_army_slot	Ghidra call site
 warlords1	demo-1.02	1fb6:b0ba	FUN_1fb6_b0ba	1fb6:b281	1fb6:5482	w1_mark_army_tile_occupied	Ghidra call site
-warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00	1fb6:bb76	1fb6:d5a5	w1_lords_distance	Ghidra call site
-warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00	1fb6:bba1	1fb6:d5a5	w1_lords_distance	Ghidra call site
-warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00	1fb6:bc35	1fb6:d5a5	w1_lords_distance	Ghidra call site
-warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00	1fb6:bc7c	1000:c6d7	w1_demo_pick_up_tile_items	Ghidra call site
-warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00	1fb6:bd9d	1fb6:5238	w1_find_army	Ghidra call site
-warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00	1fb6:bf09	1fb6:5332	w1_refresh_tile_occupancy	Ghidra call site
+warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2	1fb6:c0d0	1fb6:bb00	w1_move_ai_towards	Ghidra call site
 warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2	1fb6:c0f9	1fb6:4be8	w1_nearest_ai_target_city	Ghidra call site
 warlords1	demo-1.02	1fb6:c411	FUN_1fb6_c411	1fb6:c556	1fb6:d5a5	w1_lords_distance	Ghidra call site
 warlords1	demo-1.02	1fb6:c99f	FUN_1fb6_c99f	1fb6:c9cd	1fb6:d5a5	w1_lords_distance	Ghidra call site
@@ -201,10 +197,12 @@ warlords1	retail-2.10	1b90:0116	FUN_1b90_0116	1b90:01c6	2b32:0318	w1_release_arm
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	1b90:08a1	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1c65:01bf	FUN_1c65_01bf	1c65:0217	39e5:2c6a	w1_ms_abs	Ghidra call site
 warlords1	retail-2.10	1cdf:02d2	FUN_1cdf_02d2	1cdf:03a8	2b32:0008	w1_find_army	Ghidra call site
+warlords1	retail-2.10	1cdf:02d2	FUN_1cdf_02d2	1cdf:0523	1cdf:06c2	w1_claim_nearby_towers	Ghidra call site
 warlords1	retail-2.10	1cdf:02d2	FUN_1cdf_02d2	1cdf:05dd	2b32:0102	w1_refresh_tile_occupancy	Ghidra call site
 warlords1	retail-2.10	1d88:000c	FUN_1d88_000c	1d88:0128	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1d88:000c	FUN_1d88_000c	1d88:01c2	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1d88:000c	FUN_1d88_000c	1d88:020f	1b90:0026	w1_dice	Ghidra call site
+warlords1	retail-2.10	1d88:000c	FUN_1d88_000c	1d88:0279	1d88:166e	w1_pick_up_tile_items	Ghidra call site
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:0492	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:0597	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9	1d88:05d8	2e03:0000	w1_build_object_list	Ghidra call site
@@ -395,11 +393,7 @@ warlords1	retail-2.10	307e:1320	FUN_307e_1320	307e:13bd	1b90:0026	w1_dice	Ghidra
 warlords1	retail-2.10	307e:1320	FUN_307e_1320	307e:13d4	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	307e:1320	FUN_307e_1320	307e:140b	2b32:027c	w1_allocate_army_slot	Ghidra call site
 warlords1	retail-2.10	307e:1320	FUN_307e_1320	307e:14e5	2b32:0252	w1_mark_army_tile_occupied	Ghidra call site
-warlords1	retail-2.10	3257:0004	FUN_3257_0004	3257:007a	3257:1b8f	w1_lords_distance	Ghidra call site
-warlords1	retail-2.10	3257:0004	FUN_3257_0004	3257:00a5	3257:1b8f	w1_lords_distance	Ghidra call site
-warlords1	retail-2.10	3257:0004	FUN_3257_0004	3257:0139	3257:1b8f	w1_lords_distance	Ghidra call site
-warlords1	retail-2.10	3257:0004	FUN_3257_0004	3257:029f	2b32:0008	w1_find_army	Ghidra call site
-warlords1	retail-2.10	3257:0004	FUN_3257_0004	3257:040b	2b32:0102	w1_refresh_tile_occupancy	Ghidra call site
+warlords1	retail-2.10	3257:04c6	FUN_3257_04c6	3257:05d9	3257:0004	w1_move_ai_towards	Ghidra call site
 warlords1	retail-2.10	3257:04c6	FUN_3257_04c6	3257:0600	29b2:0500	w1_nearest_ai_target_city	Ghidra call site
 warlords1	retail-2.10	3257:0957	FUN_3257_0957	3257:0a9c	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	3257:0ee5	FUN_3257_0ee5	3257:0f13	3257:1b8f	w1_lords_distance	Ghidra call site

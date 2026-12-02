@@ -15,6 +15,15 @@ DS = 0xffff
 I, U, B = ct.c_int16, ct.c_uint32, ct.c_uint8
 word = struct.Struct("<H")
 
+class CapturedBytes:
+    """A labeled original output needed as an input for a later comparison."""
+    def __init__(self, name, size):
+        self.name, self.size = name, size
+
+    def __len__(self):
+        return self.size
+
+
 class FarPointerBlock:
     """Translate expected pool-relative offsets using DOS's relocated segment word."""
     def __init__(self, offsets):
@@ -65,6 +74,7 @@ class Trace:
     def __init__(self):
         self.input = bytearray()
         self.checks = []
+        self.captures = {}
         self.group = ""
 
     def command(self, op, seg, off, n, data=b""):
@@ -79,6 +89,10 @@ class Trace:
     def expect(self, offset, data, seg=DS):
         self.command(2 if seg == DS else 0x102, seg, offset, len(data))
         self.checks.append((f"{self.group} memory {seg:04x}:{offset:04x}", data))
+
+    def capture(self, name, offset, size, seg=DS):
+        self.command(2 if seg == DS else 0x102, seg, offset, size)
+        self.checks.append((name, CapturedBytes(name, size)))
 
     def invoke(self, address, args, result):
         self.command(3, *address, len(args) * 2, words(args))
@@ -111,6 +125,12 @@ class Trace:
                     offset += 2
                     continue
                 got = output[offset:offset + len(expected)]
+                if isinstance(expected, CapturedBytes):
+                    if len(got) != len(expected) or expected.name in self.captures:
+                        raise ValueError(f"Missing or duplicate capture {expected.name}")
+                    self.captures[expected.name] = got
+                    offset += len(expected)
+                    continue
                 if isinstance(expected, FarPointerBlock):
                     expected = expected.resolve(got)
                 if got != expected:

@@ -44,4 +44,6 @@ int16_t w1_drop_fallen_hero_items(W1Inventory *world, const W1Army *armies, int1
                                   const W1Army *hero, int16_t x, int16_t y);
 int16_t w1_hero_strength_item_bonus(W1Inventory *world, const W1Army *armies,
                                     int16_t high_water, const W1Army *hero);
+void w1_pick_up_tile_items(W1Inventory *inventory, const W1Army *armies, int16_t army_count,
+                           int16_t x, int16_t y);
 #endif

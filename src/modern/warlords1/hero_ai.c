@@ -162,21 +162,7 @@ int16_t w1_demo_plan_hero_turn(const W1DemoHeroAI *ai, int16_t slot, int16_t cit
 
 void w1_demo_pick_up_tile_items(const W1StrategyMap *map, int16_t x, int16_t y)
 {
-    /* The descending DOS scan assigns each item on every match. Its final
-     * owner is always the lowest-slot hero on the tile, regardless of side. */
-    int carrier;
-    for (carrier = 0; carrier < map->army_count; ++carrier) {
-        const W1Army *unit = &map->armies[carrier];
-        if (unit->type == 15 && unit->x == x && unit->y == y) break;
-    }
-    if (carrier == map->army_count) return;
-    for (int i = 0; i < W1_MAGIC_ITEMS; ++i) {
-        W1ItemRecord *item = &map->inventory->items[i];
-        if (item->location == W1_ITEM_ON_GROUND && item->x == x && item->y == y) {
-            item->location = W1_ITEM_CARRIED;
-            item->carrier_slot = (int16_t)carrier;
-        }
-    }
+    w1_pick_up_tile_items(map->inventory, map->armies, map->army_count, x, y);
 }
 
 static uint16_t segment_word(const uint8_t *segment, uint16_t offset)
