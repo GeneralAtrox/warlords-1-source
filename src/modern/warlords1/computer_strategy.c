@@ -243,20 +243,10 @@ enum W1TurnPhase w1_start_computer_orders(W1TurnController *t, W1ComputerContext
     w1_refresh_computer_context(c, rules, player_rules, g);
     if (t->edition == W1_DEMO_102 && g->difficulty[g->production.player] != 0) {
         int16_t types[W1_CITY_COUNT], current_city = -1;
-        for (int i = 0; i < g->production.high_water; ++i) {
-            W1Army *a = &g->production.armies[i];
-            if (a->owner != g->production.player || a->x == -1 || (a->flags & 0x40u) ||
-                (a->type < 10 && !(a->secondary_flags & 4u))) continue;
-            int order = a->destination_x;
-            if (order <= 80 || (order >= 100 && order < 100+W1_RUIN_COUNT)) continue;
-            if (order >= 200 && order < 200+W1_MAGIC_ITEMS &&
-                g->inventory.items[order-200].location != W1_ITEM_ON_GROUND) continue;
-            if (!memory || !memory->data_segment || !memory->map_segment) return t->phase;
-        }
         for (int i = 0; i < W1_CITY_COUNT; ++i)
             types[i] = g->production.cities[i].preferred_units[1];
-        w1_demo_plan_special_and_hero_orders(&c->ai, memory, types, &c->preferences[g->production.player],
-                                             &current_city, g->turn, t->rng);
+        if (w1_demo_plan_special_and_hero_orders(&c->ai, memory, types, &c->preferences[g->production.player],
+                                                 &current_city, g->turn, t->rng) < 0) return t->phase;
     }
     return t->phase = W1_TURN_COMPUTER_ARMIES;
 }

@@ -23,6 +23,33 @@ BytePointer = ct.POINTER(ct.c_uint8)
 class OrderMemory(ct.Structure):
     _fields_ = [("data", BytePointer), ("map", BytePointer)]
 
+def compare_original_item_tiles(lib, root, dosbox):
+    edition = "demo-1.02"
+    image = (root / edition / EDITIONS[edition][0]).read_bytes()
+    trace, world, strategy, ai = Trace(), World(), Strategy(), HeroAI()
+    strategy.inventory = ct.pointer(world)
+    ai.map = ct.pointer(strategy)
+    tiles = (ct.c_uint16 * (109 * 156))()
+    ai.tiles = tiles
+    for item in (0, 1, 5, 8, 10, 11, 12):
+        order = 200 + item
+        world.items[item].location = 1
+        trace.write(0x187a, bytes(world.items))
+        trace.write(20, words([order]), 0x87c6)
+        # Leave the original coordinate table untouched. Toggle only the tile
+        # reached after its 16-bit byte offset wraps in the map segment.
+        x, y = struct.unpack_from("<2H", image, 0x410f0 + 0x7398 + 28 * (order - 100))
+        index = (x + y * 109) % 32768
+        for explored in (1, 0):
+            tiles[index] = explored << 15
+            trace.write(0x42 + index * 2, words([tiles[index]]), 0x87c8)
+            result = lib.w1_demo_order_expired(ct.byref(ai), None, order)
+            assert result == explored, (order, index, result)
+            trace.invoke((0, 0xc7ba), [0], result)
+    trace.execute(dosbox, root, edition)
+    print("Seven original item orders matched with the mapped tile marked and unmarked.")
+
+
 def compare(lib, root, dosbox):
     trace, rng = Trace(), random.Random(19082)
     edition = "demo-1.02"
@@ -201,4 +228,5 @@ if __name__=="__main__":
     ):
         fn=getattr(lib,"w1_demo_"+name)
         fn.argtypes,fn.restype=args,None if name=="pick_up_tile_items" else I
+    compare_original_item_tiles(lib,a.research.resolve(),a.dosbox.resolve())
     compare(lib,a.research.resolve(),a.dosbox.resolve())

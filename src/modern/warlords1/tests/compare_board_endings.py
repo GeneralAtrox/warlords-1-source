@@ -270,8 +270,10 @@ def replay_orders(args):
     if demo:
         orders=[("T28.SAV","T29.SAV",98,None,"last human defeated"),
                 ("L39.SAV","T40.SAV",110,None,"demo turn limit")]
-        for turn in (2, 3, 4, 7, 8):
-            orders.append((f"T{turn:02}.SAV", f"T{turn+1:02}.SAV", 70+turn, None, "computer army follow-up"))
+        for turn in range(1, 28):
+            before = "OPEN.SAV" if turn == 1 else f"T{turn:02}.SAV"
+            outcome = "decline paid hero" if turn == 24 else "next demo turn"
+            orders.append((before, f"T{turn+1:02}.SAV", 70+turn, None, outcome))
     else:
         orders=[("OPEN.SAV" if side==0 else f"C{side-1}.SAV",f"C{side}.SAV",139+side,
                  f"Player{side+2}" if side<7 else None,
@@ -280,7 +282,7 @@ def replay_orders(args):
             orders.append(("MIXED.SAV",end,139,None,"retail observer"))
         orders.append(("C6.SAV",None,146,None,"no survivors"))
     spectator_steps={"WATCH.SAV":(0,False),"WATCH3.SAV":(2,False),"WATCHC.SAV":(1,True),"WATCH7.SAV":(6,False)}
-    page_counts={"computer army follow-up":0,"next human":0,"last living human wins":10,"last human defeated":4,
+    page_counts={"decline paid hero":0,"next demo turn":0,"next human":0,"last living human wins":10,"last human defeated":4,
                  "retail observer":6,"demo turn limit":2,"no survivors":11}
     with (args.output/"orders.tsv").open("w",newline="") as f:
         out=csv.writer(f,delimiter="\t")
@@ -289,6 +291,7 @@ def replay_orders(args):
             action="open Winning, close, "
             if name or outcome in ("retail observer","no survivors"): action+="select capital hero, raze city, confirm, "
             action+="Alt+E"
+            if outcome=="decline paid hero": action+=", decline hire"
             if page_counts[outcome]: action+=f", acknowledge {page_counts[outcome]} ending messages"
             if name: action+=", name "+name
             if outcome=="retail observer":
@@ -305,6 +308,7 @@ def replay_orders(args):
     cases=[]
     for before,after,seed,name,outcome in orders:
         keys=b"w\r"+(b"\rry" if name or outcome in ("retail observer","no survivors") else b"")+b"\0\x12"
+        if outcome=="decline paid hero": keys+=b"n"
         keys+=b" "*page_counts[outcome]
         if outcome=="retail observer":
             steps,cancel=spectator_steps[after]
@@ -329,6 +333,7 @@ def replay_orders(args):
             click(window,575,193)
             click(window,42,193)
         click(window,38,193)
+        if orders[i][4]=="decline paid hero": win32gui.SendMessage(window,win32con.WM_CHAR,ord("n"),0)
         for page_index in range(page_counts[orders[i][4]]):
             page=capture(window)
             click(window,320,178)

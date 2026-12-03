@@ -186,10 +186,22 @@ static uint16_t segment_word(const uint8_t *segment, uint16_t offset)
     return (uint16_t)(segment[offset] | (uint16_t)segment[(uint16_t)(offset + 1u)] << 8);
 }
 
+/* The demo indexes the site table with an item order. For the fixed,
+ * unrelocated coordinate words whose wrapped address lands on the board,
+ * these are the resulting indices in the live tile array. */
+static int16_t demo_item_order_tile(int16_t order)
+{
+    static const int16_t tiles[W1_MAGIC_ITEMS] = {
+        8144, 3522, -1, -1, -1, 6684, -1, -1, 6684, -1, 16998, 6104, 5670, -1
+    };
+    return order >= 200 && order < 200 + W1_MAGIC_ITEMS ? tiles[order - 200] : -1;
+}
+
 int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *memory, int16_t order)
 {
     if (order <= 80) return 0;
     if (order >= 200) {
+        if (order >= 200 + W1_MAGIC_ITEMS && (!memory || !memory->data_segment)) return -1;
         uint8_t location = order < 200 + W1_MAGIC_ITEMS
             ? ai->map->inventory->items[order - 200].location
             : memory->data_segment[(uint16_t)(30u * (uint16_t)order + 0x120u)];
@@ -199,6 +211,10 @@ int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *m
     if (site >= 0 && site < W1_RUIN_COUNT)
         return ai->exploration->ruins[site].explored ||
             (site == 1 && ai->exploration->seer_used) || (site == 7 && ai->exploration->oracle_used);
+    if (!memory || !memory->data_segment || !memory->map_segment) {
+        int16_t index = demo_item_order_tile(order);
+        return index < 0 ? -1 : (ai->tiles[index] & 0x8000u) != 0;
+    }
     uint16_t pos = (uint16_t)(0x7398u + 28u * (uint16_t)site);
     uint16_t x = segment_word(memory->data_segment, pos);
     uint16_t y = segment_word(memory->data_segment, (uint16_t)(pos + 2u));
@@ -228,13 +244,22 @@ int16_t w1_demo_plan_special_and_hero_orders(const W1DemoHeroAI *ai, const W1Dem
                                              W1RuinPreferences *preferences, int16_t *current_city,
                                              int16_t turn, uint32_t *rng)
 {
+    const W1StrategyMap *map = ai->map;
+    if (!memory || !memory->data_segment || !memory->map_segment) {
+        for (int i = 0; i < map->army_count; ++i) {
+            const W1Army *unit = &map->armies[i];
+            if (unit->owner != ai->player || unit->x == -1 || (unit->flags & 0x40u) ||
+                (unit->type < 10 && !(unit->secondary_flags & 4u))) continue;
+            if (unit->destination_x > 80 && w1_demo_order_expired(ai, memory, unit->destination_x) < 0)
+                return -1;
+        }
+    }
     if (preferences->use_alternate == 255)
         preferences->use_alternate = (uint8_t)w1_dice(rng, 1, 2, -1);
     W1ExplorationTargets targets = *ai->exploration;
     targets.preferences = preferences;
     W1DemoHeroAI active = *ai;
     active.exploration = &targets;
-    const W1StrategyMap *map = ai->map;
     for (int i = map->army_count - 1; i >= 0; --i) {
         W1Army *unit = &map->armies[i];
         if (unit->owner != ai->player || unit->x == -1 || (unit->type < 10 && !(unit->secondary_flags & 4u)) ||

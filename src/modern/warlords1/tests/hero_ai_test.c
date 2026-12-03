@@ -82,6 +82,16 @@ int main(void)
     CHECK(w1_demo_plan_special_and_hero_orders(&ai, &memory, production, &preference, &current, 20, &rng));
     CHECK(preference.use_alternate < 2 && current == -1 && units[0].destination_x == 1);
     CHECK(item->location == W1_ITEM_CARRIED && item->carrier_slot == 0);
+    /* The relocated words for item 2 need the caller's DOS segments. The
+     * caller can retry without consuming a roll or picking up another item. */
+    units[2].destination_x = 202;
+    inventory.items[2].location = W1_ITEM_ON_GROUND;
+    item->location = W1_ITEM_ON_GROUND;
+    preference.use_alternate = 255;
+    uint32_t previous_rng = rng;
+    CHECK(w1_demo_plan_special_and_hero_orders(&ai, NULL, production, &preference, &current, 20, &rng) == -1);
+    CHECK(rng == previous_rng && preference.use_alternate == 255 && units[2].destination_x == 202);
+    CHECK(item->location == W1_ITEM_ON_GROUND);
     free(data);
     return 0;
 }
