@@ -79,3 +79,61 @@ void w1_draw_save_slot_rows(W1Picture *screen, const W1Picture *font,
                             slots[index].label, 121, vga ? 3 : 7);
     }
 }
+
+void w1_draw_fantasy_text(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
+                              unsigned x, unsigned y, const char *s)
+{
+    if (!font || font->width!=256 || font->height!=54 || y+9>screen->height) return;
+    while (*s) {
+        unsigned c = (unsigned char)*s++;
+        unsigned g = c>=32 && c<128 ? c-32 : 0;
+        unsigned w = widths[g];
+        if (w>16 || x+w>screen->width) return;
+        unsigned sx = (g%16)*16, sy = (g/16)*9;
+        for (unsigned p=0;p<4;++p)
+            for (unsigned j=0;j<9;++j) {
+                const uint8_t *src=font->planes[p]+(sy+j)*font->stride;
+                uint8_t *dst=screen->planes[p]+(y+j)*screen->stride;
+                for (unsigned i=0;i<w;++i) {
+                    unsigned bit=x+i;
+                    uint8_t mask=(uint8_t)(0x80u>>(bit%8));
+                    if (src[(sx+i)/8] & (0x80u>>((sx+i)%8))) dst[bit/8] |= mask;
+                    else dst[bit/8] &= (uint8_t)~mask;
+                }
+            }
+        x+=w;
+    }
+}
+
+static const char *save_button_label(unsigned id)
+{
+    static const char *const labels[] = {" Cancel ", " Save ", " Load ", " Name ",
+                                         " 1 ", " 2 ", " 3 ", " 4 ", " 5 ", " 6 ", " 7 ", " 8 "};
+    return labels[id - 32];
+}
+
+W1Rectangle w1_save_button_bounds(unsigned id, const uint8_t widths[96])
+{
+    W1Rectangle button = {0};
+    if (id < 32 || id > 43) return button;
+    button.x = id == 32 ? 320 : id == 35 ? 95 : id >= 40 ? 210 : 20;
+    button.y = id < 36 ? 5 : 25 + 20 * ((id - 36) % 4);
+    button.height = 13;
+    button.width = 4;
+    const char *label = save_button_label(id);
+    while (*label) button.width += widths[(unsigned char)*label++ - 32];
+    return button;
+}
+
+void w1_draw_save_button(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
+                         unsigned id, int enabled, int vga, unsigned left, unsigned top)
+{
+    W1Rectangle button = w1_save_button_bounds(id, widths);
+    if (!button.width) return;
+    unsigned x = left + button.x, y = top + button.y;
+    unsigned light = vga ? 2 : 15, dark = vga ? 5 : 8;
+    w1_fill_rectangle(screen, x, y, button.width, button.height, vga ? 3 : 7);
+    w1_draw_beveled_frame(screen, x, y, button.width, button.height,
+                          enabled ? light : dark, enabled ? dark : light);
+    w1_draw_fantasy_text(screen, font, widths, x+2, y+2, save_button_label(id));
+}

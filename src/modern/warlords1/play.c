@@ -29,7 +29,7 @@ int main(int argc, char **argv)
     const char *save = argc >= 4 && strcmp(argv[3], "--load-menu") != 0 ? argv[3] : NULL;
     if (argc == 3 && w1_slot_input_redirected()) save = "--select-slot";
     if (!w1_open_board(&board, argv[1], argv[2], save, seed))
-        return 1;
+        return board.finished ? 0 : 1;
     result = w1_run_board_window(&board);
     if (result && argc == 5 && !board.finished)
         result = w1_save_board_copy(argv[4]);

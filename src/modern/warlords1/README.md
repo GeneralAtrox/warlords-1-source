@@ -340,8 +340,8 @@ When reviewing a city's production, the strategic map marks the city and its des
 
 ### Load an original save slot
 
-Run `warlords SCENARIO.DAT PICTURE_DIRECTORY` from the directory containing your saves. Click a slot or press its number, then press Enter or click it again to load. Escape closes the picker. The eight slots correspond to `war1.sav` through `war8.sav`. Retail checks the version word after the 16-byte label. The demo reads the label alone.
+Run `warlords SCENARIO.DAT PICTURE_DIRECTORY` from the directory containing your saves. Click a numbered slot and then Load, or press its number and Enter. Cancel and Escape close the picker. The eight slots correspond to `war1.sav` through `war8.sav`. Retail checks the version word after the 16-byte label. The demo reads the label alone.
 
 To choose a slot graphically and save progress to a new file on exit, run `warlords SCENARIO.DAT PICTURE_DIRECTORY --load-menu NEW.SAV`. Passing a save filename directly still works. Redirected input and `--select-slot` retain the text selector for scripts. Windows and 16-bit DOS both preserve the original slot file. [Playable slot comparison](tests/compare_board_slots.py)
 
-The grid, font and border use the original drawing rules. The startup help line and click-to-confirm shortcut are additions in the rebuilt interface. [Original pixel comparisons](tests/compare_board_text.py)
+The grid, font and border use the original drawing rules. The original fantasy font supplies the numbered buttons, Load, and Cancel. With older scenario tables or a missing fantasy font, a help line gives the keyboard controls. Clicking the selected row again also loads it. [Original pixel comparisons](tests/compare_board_text.py)

@@ -64,6 +64,21 @@ def compare(lib,root,installation,dosbox,demo):
             for vga in (0,1):
                 t.write(0x7bdc if demo else 0x8716,words([vga]))
                 t.command(10,*((0,0x7568) if demo else (0x870,0xc)),0)
+                # Draw the real save-table descriptors against an identical nonuniform canvas.
+                for enabled in (0, 1):
+                    for plane in range(4):
+                        initial = bytes(((i + plane * 37) % 251 for i in range(16000)))
+                        ct.memmove(canvas.planes[plane], initial, len(initial))
+                        t.write(0, initial, screen + 10 + plane * 2)
+                    t.write(ctx + 2, words([119, 33]))
+                    for ident in (32, 34, *range(36, 44)):
+                        entry = (0xc58 if demo else 0xece) + (ident - 31) * 22
+                        t.write(entry + 4, words([enabled]))
+                        t.command(10, *((0, 0x58e2) if demo else (0x69c, 0x004c)), 2, words([entry]))
+                        lib.w1_draw_save_button(ct.byref(canvas), ct.byref(font), info.widths,
+                                                ident, enabled, vga, 119, 33)
+                    check_planes(t, screen, bytes_of(canvas))
+                    t.write(ctx + 2, words([0, 0]))
                 for n,values in enumerate(((0,1,2,3,4,7,8,9),(400,450,499,500,10,15,16,17),
                                            (500,129,254,255,256,34,1,0))):
                     t.group=f"{ed} vga {vga} case {n}"

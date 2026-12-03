@@ -84,37 +84,14 @@ void w1_collect_war_notices(W1WarNotices *pages, W1WarEnding *end, const W1WarNo
 }
 
 
-static void draw_fantasy_text(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
-                              unsigned x, unsigned y, const char *s)
-{
-    if (!font || font->width!=256 || font->height!=54 || y+9>screen->height) return;
-    while (*s) {
-        unsigned c = (unsigned char)*s++;
-        unsigned g = c>=32 && c<128 ? c-32 : 0;
-        unsigned w = widths[g];
-        if (w>16 || x+w>screen->width) return;
-        unsigned sx = (g%16)*16, sy = (g/16)*9;
-        for (unsigned p=0;p<4;++p)
-            for (unsigned j=0;j<9;++j) {
-                const uint8_t *src=font->planes[p]+(sy+j)*font->stride;
-                uint8_t *dst=screen->planes[p]+(y+j)*screen->stride;
-                for (unsigned i=0;i<w;++i) {
-                    unsigned bit=x+i;
-                    uint8_t mask=(uint8_t)(0x80u>>(bit%8));
-                    if (src[(sx+i)/8] & (0x80u>>((sx+i)%8))) dst[bit/8] |= mask;
-                    else dst[bit/8] &= (uint8_t)~mask;
-                }
-            }
-        x+=w;
-    }
-}
+
 
 void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga)
 {
     unsigned shadow = vga ? 5 : 8;
     w1_fill_rectangle(screen,535,167,1,32,vga ? 2 : 15);
     w1_fill_rectangle(screen,533,167,1,32,shadow);
-    if (text) draw_fantasy_text(screen,font,text->glyph_width,550,178,text->title);
+    if (text) w1_draw_fantasy_text(screen,font,text->glyph_width,550,178,text->title);
     w1_fill_rectangle(screen,16,167,2,32,shadow);
 }
 
@@ -127,7 +104,7 @@ void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarRep
         width+=text->glyph_width[c>=32 && c<128 ? c-32 : 0];
     }
     w1_fill_rectangle(screen,8,167,624,32,vga ? 3 : 7);
-    draw_fantasy_text(screen,font,text->glyph_width,width<640 ? 320-width/2 : 0,178,message);
+    w1_draw_fantasy_text(screen,font,text->glyph_width,width<640 ? 320-width/2 : 0,178,message);
 }
 
 void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga)
@@ -383,7 +360,7 @@ void w1_draw_city_unit_details(W1Picture *screen, const W1Picture *fantasy, cons
     labels[3] = strength;
     for (unsigned i = 0; i < 4; ++i) {
         if (fantasy && fantasy->height)
-            draw_fantasy_text(screen, fantasy, text->glyph_width, 188, 48+16*i, labels[i]);
+            w1_draw_fantasy_text(screen, fantasy, text->glyph_width, 188, 48+16*i, labels[i]);
         else if (fallback && fallback->height)
             w1_draw_board_text(screen, fallback, 0, 23, 48+16*i, labels[i], (unsigned)strlen(labels[i]));
     }
@@ -434,8 +411,8 @@ void w1_draw_hatreds_report(W1Picture *screen, const W1Picture *fantasy, const W
         }
         unsigned y = 16+16*side;
         if (fantasy && fantasy->height) {
-            draw_fantasy_text(screen, fantasy, text->glyph_width, 36, y+5, name);
-            draw_fantasy_text(screen, fantasy, text->glyph_width, 220, y+5, status);
+            w1_draw_fantasy_text(screen, fantasy, text->glyph_width, 36, y+5, name);
+            w1_draw_fantasy_text(screen, fantasy, text->glyph_width, 220, y+5, status);
         } else if (fallback && fallback->height) {
             w1_draw_board_text(screen, fallback, 0, 4, y+5, name, (unsigned)strlen(name));
             w1_draw_board_text(screen, fallback, 0, 27, y+5, status, (unsigned)strlen(status));

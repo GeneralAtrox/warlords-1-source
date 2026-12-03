@@ -49,10 +49,11 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
                     before = capture(window).tobytes()
                     click(window, 190, 60)  # Empty slot.
                     assert capture(window).tobytes() == before
-                    click(window, 390, 102)  # Seventh slot, second column, third row.
+                    has_buttons = any((work / name).is_file() for name in ("FANT.LBM", "FANT.PCK"))
+                    click(window, 334 if has_buttons else 390, 102)  # Seventh slot.
                     assert capture(window).tobytes() != before
                     if move:
-                        click(window, 390, 102)
+                        click(window, 152 if has_buttons else 390, 44 if has_buttons else 102)
                     else:
                         win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RETURN, 0)
                     boards = []
@@ -74,6 +75,11 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
                 assert process.wait(timeout=15) == 0
             batch.extend([f"play scen.dat . {source} D{idx}.SAV --seed 17 <K{idx}.BIN",
                           "if errorlevel 1 goto done"])
+        if any((work / name).is_file() for name in ("FANT.LBM", "FANT.PCK")):
+            with game_window([windows, "SCEN.DAT", ".", "--load-menu", "CANCEL.SAV"],
+                             cwd=work) as (window, process):
+                click(window, 450, 44)
+                assert process.wait(timeout=10) == 0 and not (work / "CANCEL.SAV").exists()
         (work / "RUN.BAT").write_bytes("\r\n".join([*batch, ":done", ""]).encode())
         cfg = work / "RUN.CONF"
         cfg.write_text("[sdl]\nfullscreen=false\n[cpu]\ncycles=max\n[mixer]\nnosound=true\n"

@@ -1571,6 +1571,14 @@ static void paint_picker(W1GameBoard *board)
 {
     W1SlotPicker *picker = board->picker;
     W1Rectangle *client = &picker->client;
+    if (fantasy_font.height) {
+        w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, 32, 1, 1, client->x, client->y);
+        w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, 34,
+                            picker->controls.selected >= 0, 1, client->x, client->y);
+        for (unsigned i = 0; i < W1_SAVE_SLOT_COUNT; ++i)
+            w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, 36 + i,
+                                picker->controls.enabled_rows & (1u << i), 1, client->x, client->y);
+    }
     w1_draw_save_slot_rows(&board->frame, &font_sheet, picker->slots, picker->controls.selected,
                            1, client->x, client->y);
 }
@@ -1601,6 +1609,17 @@ void w1_picker_click(W1GameBoard *board, int x, int y)
     W1Rectangle *client = &board->picker->client;
     x -= client->x;
     y -= client->y;
+    if (fantasy_font.height) {
+        for (unsigned id = 32; id <= 43; ++id) {
+            if (id == 33 || id == 35) continue;
+            W1Rectangle r = w1_save_button_bounds(id, report_text.glyph_width);
+            if (x < r.x || x >= r.x + r.width || y < r.y || y >= r.y + r.height) continue;
+            if (id == 32) w1_picker_key(board, 27);
+            else if (id == 34) w1_picker_key(board, 13);
+            else pick_slot(board, id - 36);
+            return;
+        }
+    }
     for (int i = 0; i < W1_SAVE_SLOT_COUNT; ++i) {
         int left = i < 4 ? 67 : 258;
         int top = 26 + 20 * (i % 4);
@@ -1629,19 +1648,24 @@ static const char *open_slot_picker(W1GameBoard *board, W1Edition edition, const
     w1_position_dialog(&picker.client, 640, 200, 402, 100, 0);
     w1_draw_dialog_border(&board->frame, &picker.client, 1);
     w1_fill_rectangle(&board->frame, picker.client.x, picker.client.y, 402, 100, 3);
-    w1_draw_label_field(&board->frame, &font_sheet, 0, picker.client.x + 8, picker.client.y + 7,
+    if (have_report_text && read_sheet(&fantasy_font, edition, pictures, "FANT", 0) &&
+        (fantasy_font.width != 256 || fantasy_font.height != 54))
+        w1_release_picture(&fantasy_font);
+    if (!fantasy_font.height)
+        w1_draw_label_field(&board->frame, &font_sheet, 0, picker.client.x + 8, picker.client.y + 7,
                         picker.controls.enabled_rows ? "Select slot 1-8. Enter to load. Esc to cancel."
                                                     : "No compatible saves. Esc to cancel.", 385, 3);
     paint_picker(board);
     w1_apply_game_palette(palettes, 0, 1, remember_color, board);
     int shown = w1_run_board_window(board);
     board->picker = NULL;
-    board->finished = 0;
+    board->finished = shown && !picker.accepted;
     board->present = NULL;
     board->display = NULL;
     board->wait_message = NULL;
     w1_release_picture(&font_sheet);
     w1_release_picture(&board->frame);
+    w1_release_picture(&fantasy_font);
     return shown && picker.accepted ? w1_save_slot_filename(picker.controls.selected) : NULL;
 }
 

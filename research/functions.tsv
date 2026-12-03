@@ -94,7 +94,7 @@ warlords1	demo-1.02	1000:4664	FUN_1000_4664				28
 warlords1	demo-1.02	1000:4680	FUN_1000_4680				28
 warlords1	demo-1.02	1000:469c	FUN_1000_469c				28
 warlords1	demo-1.02	1000:46b8	FUN_1000_46b8				28
-warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas.		28
+warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	demo-1.02	1000:46f0	FUN_1000_46f0				28
 warlords1	demo-1.02	1000:470c	FUN_1000_470c				77
 warlords1	demo-1.02	1000:475a	FUN_1000_475a	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
@@ -946,7 +946,7 @@ warlords1	retail-2.10	155c:01b2	FUN_155c_01b2				28
 warlords1	retail-2.10	155c:01ce	FUN_155c_01ce				28
 warlords1	retail-2.10	155c:01ea	FUN_155c_01ea				28
 warlords1	retail-2.10	155c:0206	FUN_155c_0206				28
-warlords1	retail-2.10	155c:0222	FUN_155c_0222	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas.		28
+warlords1	retail-2.10	155c:0222	FUN_155c_0222	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	retail-2.10	155c:023e	FUN_155c_023e				28
 warlords1	retail-2.10	155c:025a	FUN_155c_025a				28
 warlords1	retail-2.10	1583:0006	FUN_1583_0006				78
