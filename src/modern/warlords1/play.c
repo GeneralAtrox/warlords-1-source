@@ -9,7 +9,7 @@ int main(int argc, char **argv)
     static W1GameBoard board;
     int result;
     uint16_t seed = (uint16_t)time(NULL);
-    if (argc >= 6 && strcmp(argv[argc - 2], "--seed") == 0) {
+    if (argc >= 5 && strcmp(argv[argc - 2], "--seed") == 0) {
         char *end;
         const char *digits = argv[argc - 1];
         unsigned long value;
@@ -22,11 +22,11 @@ int main(int argc, char **argv)
         seed = (uint16_t)value;
         argc -= 2;
     }
-    if (argc != 4 && argc != 5) {
-        fprintf(stderr, "Usage: warlords SCENARIO.DAT PICTURE_DIRECTORY GAME.SAV [NEW.SAV] [--seed N]\n");
+    if (argc < 3 || argc > 5) {
+        fprintf(stderr, "Usage: warlords SCENARIO.DAT PICTURE_DIRECTORY [GAME.SAV [NEW.SAV]] [--seed N]\n");
         return 1;
     }
-    if (!w1_open_board(&board, argv[1], argv[2], argv[3], seed))
+    if (!w1_open_board(&board, argv[1], argv[2], argc >= 4 ? argv[3] : NULL, seed))
         return 1;
     result = w1_run_board_window(&board);
     if (result && argc == 5 && !board.finished)

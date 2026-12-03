@@ -26,6 +26,16 @@ typedef struct {
     int16_t name_suffix, intense_combat;
 } W1SavedGame;
 
+enum { W1_SAVE_SLOT_COUNT = 8 };
+typedef struct {
+    char label[17];
+    int occupied, compatible;
+} W1SaveSlot;
+
+/* Initially zero the slots. The retail game retains compatibility across rescans. */
+void w1_scan_saved_game_slots(W1Edition edition, W1SaveSlot slots[W1_SAVE_SLOT_COUNT]);
+const char *w1_save_slot_filename(unsigned index);
+
 enum { W1_SAVE_ERROR, W1_SAVE_OK, W1_SAVE_WRONG_VERSION };
 
 /* Provide the 2,000 army slots, the 109 x 156 tile map and the scenario city records

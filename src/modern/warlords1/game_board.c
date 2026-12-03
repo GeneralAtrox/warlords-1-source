@@ -1560,6 +1560,29 @@ void w1_center_on_capital(W1GameBoard *board)
     w1_center_board(board, game.view.x, game.view.y);
 }
 
+static const char *choose_saved_game(W1Edition edition)
+{
+    W1SaveSlot slots[W1_SAVE_SLOT_COUNT] = {0};
+    char line[32];
+    int available = 0;
+    w1_scan_saved_game_slots(edition, slots);
+    for (unsigned i = 0; i < W1_SAVE_SLOT_COUNT; ++i) {
+        printf("%u. %s%s\n", i + 1, slots[i].label,
+               slots[i].occupied && !slots[i].compatible ? " (incompatible)" : "");
+        available |= slots[i].compatible;
+    }
+    while (available) {
+        fputs("Load slot (1-8, Enter to cancel): ", stdout);
+        fflush(stdout);
+        if (!fgets(line, sizeof line, stdin) || line[0] == '\n')
+            break;
+        if (line[0] >= '1' && line[0] <= '8' && line[1] == '\n' &&
+            slots[line[0] - '1'].compatible)
+            return w1_save_slot_filename((unsigned)(line[0] - '1'));
+    }
+    return NULL;
+}
+
 int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, const char *save,
                   uint16_t session_seed)
 {
@@ -1638,6 +1661,10 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (!loaded) {
         fprintf(stderr, "Could not read world, hero and color tables from %s. Regenerate them with prepare_scenario.py.\n", tables);
         return 0;
+    }
+    if (!save) {
+        save = choose_saved_game(edition);
+        if (!save) return 0;
     }
     file = fopen(save, "rb");
     loaded = file && w1_read_saved_game(file, edition, &game) == W1_SAVE_OK;

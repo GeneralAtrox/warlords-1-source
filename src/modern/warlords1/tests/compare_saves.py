@@ -3,6 +3,7 @@ import argparse
 import ctypes as ct
 import hashlib
 from pathlib import Path
+import os
 import random
 import struct
 import tempfile
@@ -81,6 +82,45 @@ def fresh_state(rng, version, code):
     state.prod.dx[:], state.prod.dy[:] = struct.unpack_from("<13h", code, port_table), struct.unpack_from("<13h", code, port_table+26)
     state.prod.tx[:], state.prod.ty[:] = struct.unpack_from("<4h", code, ds+corners), struct.unpack_from("<4h", code, ds+corners+8)
     return state, pool, tiles
+
+
+class SaveSlot(ct.Structure):
+    _fields_ = [("label", ct.c_char * 17), ("occupied", ct.c_int), ("compatible", ct.c_int)]
+
+
+def compare_slots(version, lib, research, dosbox):
+    demo = int(version == "demo-1.02")
+    selected, labels = LAYOUT[version][3:5]
+    occupied = selected + 2
+    files = {}
+    for index, marker in ((0, 2000), (2, 1999), (3, 2001), (7, 2000)):
+        filename = f"war{index + 1}.sav"
+        files[filename] = struct.pack("<16sH", f"Game {index + 1}".encode(), marker)
+    slots = (SaveSlot * 8)()
+    slots[3].compatible = 1  # An occupied wrong-version slot on a rescan.
+    trace = Trace()
+    trace.write(0xa56e if demo else 0xb2e8, b"\0")
+    if not demo:
+        trace.write(occupied + 16, words(slot.compatible for slot in slots))
+    with tempfile.TemporaryDirectory() as directory:
+        old = Path.cwd()
+        try:
+            os.chdir(directory)
+            for filename, data in files.items():
+                Path(filename).write_bytes(data)
+            lib.w1_scan_saved_game_slots(demo, slots)
+        finally:
+            os.chdir(old)
+    trace.command(3, 0, 0x8e, 0)
+    trace.checks.append(("scan return", None))
+    trace.expect(selected, words([-1]))
+    trace.expect(occupied, words(slot.occupied for slot in slots))
+    if not demo:
+        trace.expect(occupied + 16, words(slot.compatible for slot in slots))
+    for index, slot in enumerate(slots):
+        trace.expect(labels + index * 16, slot.label + b"\0")
+    trace.execute(dosbox, research, version, files=files)
+    print(f"{version}: eight original slot labels and availability flags matched.")
 
 
 def compare(version, lib, research, dosbox, fixture):
@@ -205,4 +245,5 @@ if __name__ == "__main__":
     lib.w1_set_production_order.argtypes = (ct.POINTER(Production), I, I, I, ct.POINTER(I))
     lib.w1_set_production_order.restype = None
     for edition in LAYOUT:
+        compare_slots(edition, lib, research, options.dosbox.resolve())
         compare(edition, lib, research, options.dosbox.resolve(), fixture)

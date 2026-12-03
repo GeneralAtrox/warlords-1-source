@@ -337,3 +337,7 @@ On demo turn 28 the Sirians capture Elvallie’s last city. Their marching army ca
 Click the crossed flag at the top of the command bar to deselect the current army. Click the sword and shield below it to deselect the army and choose a friendly city for production. The reconstructed command bar matches the seven original button rectangles. The two commands were checked against both editions with single-army, group and empty selections. [Button and caller comparisons](tests/compare_command_bar_orders.py) | [City order replay](tests/compare_board_city_orders.py)
 
 When reviewing a city's production, the strategic map marks the city and its destination if it is sending units. **Send to city** marks the source and other friendly cities, with a distinct marker for destinations already receiving four routes. Both editions matched the original map pixels in review and destination selection, including both retail artwork sets. [Original map comparisons](tests/compare_city_vector_map.py) | [Routine and caller evidence](name-map.tsv)
+
+### Load an original save slot
+
+Run `warlords SCENARIO.DAT PICTURE_DIRECTORY` from the directory containing your saves. Choose a numbered entry to load it, or press Enter to cancel. The text selector lists the eight original filenames from `war1.sav` to `war8.sav`. You can still pass a save path directly. Retail checks the version word after the 16-byte label. The demo reads the label alone.

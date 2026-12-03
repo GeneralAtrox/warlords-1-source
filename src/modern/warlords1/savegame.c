@@ -13,6 +13,40 @@
 #include <stdlib.h>
 #include <string.h>
 
+const char *w1_save_slot_filename(unsigned index)
+{
+    static const char names[W1_SAVE_SLOT_COUNT][9] = {
+        "war1.sav", "war2.sav", "war3.sav", "war4.sav",
+        "war5.sav", "war6.sav", "war7.sav", "war8.sav"
+    };
+    return index < W1_SAVE_SLOT_COUNT ? names[index] : NULL;
+}
+
+void w1_scan_saved_game_slots(W1Edition edition, W1SaveSlot slots[W1_SAVE_SLOT_COUNT])
+{
+    for (int index = W1_SAVE_SLOT_COUNT - 1; index >= 0; --index) {
+        W1SaveSlot *slot = &slots[index];
+        FILE *file = fopen(w1_save_slot_filename(index), "rb");
+        slot->occupied = file != NULL;
+        if (!file) {
+            slot->compatible = 0;
+            strcpy(slot->label, "not used");
+            continue;
+        }
+        size_t bytes = fread(slot->label, 1, 16, file);
+        slot->label[bytes] = '\0';
+        if (edition == W1_DEMO_102) {
+            slot->compatible = 1;
+        } else if (bytes == 16) {
+            int low = fgetc(file);
+            int high = fgetc(file);
+            if (low == 0xd0 && high == 0x07)
+                slot->compatible = 1;
+        }
+        fclose(file);
+    }
+}
+
 int w1_write_new_save(const char *path, W1Edition edition, const W1SavedGame *state)
 {
     FILE *file;

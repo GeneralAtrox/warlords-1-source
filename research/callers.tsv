@@ -1,8 +1,10 @@
 family	edition	unported_entry	listing_label	site	callee_entry	compiled_callee	evidence
+warlords1	demo-1.02	1000:0000	FUN_1000_0000	1000:0084	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	demo-1.02	1000:0558	FUN_1000_0558	1000:05a2	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	1000:0a01	1000:0ae6	w1_read_saved_game	Ghidra call site
 warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	1000:0a37	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	1000:0a7e	1000:1041	w1_write_saved_game	Ghidra call site
+warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	1000:0a97	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	1000:0ac5	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:191a	FUN_1000_191a	1000:19a5	1000:23e4	w1_apply_game_palette	Ghidra call site
 warlords1	demo-1.02	1000:191a	FUN_1000_191a	1000:19b7	1000:5858	w1_toggle_observe	Ghidra call site
@@ -30,6 +32,7 @@ warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6679	2fac:7cce	w1_ms_rand	Ghidr
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6682	2fac:7cce	w1_ms_rand	Ghidra call site
 warlords1	demo-1.02	1000:8574	FUN_1000_8574	1000:85b8	1fb6:9050	w1_draw_city_unit_details	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:8826	1000:4086	w1_draw_war_notice	Ghidra call site
+warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:882e	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f3b	1000:96b4	w1_draw_viewport_terrain	Ghidra call site
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f44	1000:95ea	w1_draw_ground_items	Ghidra call site
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f50	1000:9246	w1_draw_visible_armies	Ghidra call site
@@ -72,11 +75,13 @@ warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a	1fb6:9c63	1000:4086	w1_draw_war_noti
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:ba70	1fb6:88ce	w1_send_selected_city_unit	Ghidra call site
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:bae0	1fb6:559a	w1_pick_player_army	Ghidra call site
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:baf5	1fb6:7420	w1_inspect_tile	Ghidra call site
+warlords1	retail-2.10	1000:0000	caseD_37	1000:0084	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	retail-2.10	1000:059c	FUN_1000_059c	1000:05ea	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	109f:004a	FUN_109f_004a	109f:007f	109f:01a5	w1_read_saved_game	Ghidra call site
 warlords1	retail-2.10	109f:004a	FUN_109f_004a	109f:00b7	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	109f:004a	FUN_109f_004a	109f:00f4	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	109f:0108	FUN_109f_0108	109f:013d	109f:07b4	w1_write_saved_game	Ghidra call site
+warlords1	retail-2.10	109f:0108	FUN_109f_0108	109f:0154	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	retail-2.10	109f:0108	FUN_109f_0108	109f:0182	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	11a6:005a	FUN_11a6_005a	11a6:00ae	12ea:000a	w1_load_packed_picture	Ghidra call site
 warlords1	retail-2.10	11a6:005a	FUN_11a6_005a	11a6:0107	12ea:000a	w1_load_packed_picture	Ghidra call site
@@ -113,6 +118,7 @@ warlords1	retail-2.10	16e8:0966	FUN_16e8_0966	16e8:09a6	39e5:2c92	w1_ms_rand	Ghi
 warlords1	retail-2.10	1888:0eb0	FUN_1888_0eb0	1888:0ee4	2f0e:07d2	w1_draw_city_unit_details	Ghidra call site
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2	1888:116a	1888:0fe2	w1_suggest_hero_name	Ghidra call site
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:11e4	1312:2016	w1_draw_war_notice	Ghidra call site
+warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:11ec	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	1888:13fe	2b32:09c2	w1_open_stack_report	Ghidra call site
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	1a12:022b	1a12:09a4	w1_draw_viewport_terrain	Ghidra call site
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	1a12:0234	1a12:08da	w1_draw_ground_items	Ghidra call site
