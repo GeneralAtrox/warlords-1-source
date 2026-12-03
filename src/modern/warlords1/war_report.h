@@ -30,6 +30,10 @@ void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1War
 int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga);
 void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                           const W1Production *world, int vga);
+int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
+                                      const W1SavedGame *game, int side);
+void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,
+                              const W1WarReportText *text, const W1SavedGame *game, int vga);
 void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga);
 void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga);
 

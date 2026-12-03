@@ -69,10 +69,10 @@ def compare(args, edition, folder):
     for i,sequence in enumerate(sequences):
         trace.write(filename,b"START.SAV\0")
         trace.invoke(load,[],1)
-        keys=""
+        keys="pp"  # Open and dismiss the Production report before issuing orders.
         for action,*slots in sequence:
             trace.invoke(opening,[base+100*src],1)
-            keys+="p\r"
+            keys+="u\r"
             if slots:
                 event(trace,select,[slots[0],0])
                 keys+=str(slots[0]+1)

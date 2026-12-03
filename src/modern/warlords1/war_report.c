@@ -197,3 +197,86 @@ void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1War
     }
     w1_draw_war_report(screen, font, &heading, bars, vga);
 }
+
+static void draw_production_marker(W1Picture *screen, const W1Picture *sprites, unsigned sx,
+                                   unsigned sy, unsigned width, unsigned height, unsigned x, unsigned y)
+{
+    for (unsigned dy = 0; dy < height && y+dy < 160; ++dy) {
+        for (unsigned dx = 0; dx < width && x+dx < 224; ++dx) {
+            unsigned from = sx+dx, to = 408+x+dx;
+            uint8_t source_bit = (uint8_t)(0x80u >> (from % 8));
+            uint8_t target_bit = (uint8_t)(0x80u >> (to % 8));
+            for (unsigned p = 0; p < 4; ++p) {
+                uint8_t value = sprites->planes[p][(sy+dy)*sprites->stride + from/8];
+                uint8_t *pixel = screen->planes[p] + (5+y+dy)*screen->stride + to/8;
+                if (value & source_bit) *pixel |= target_bit;
+                else *pixel &= (uint8_t)~target_bit;
+            }
+        }
+    }
+}
+
+int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
+                                      const W1SavedGame *game, int side)
+{
+    if ((unsigned)side >= 8 || !game->alive[side] || game->city_counts[side] < 1) return 0;
+
+    enum { INACTIVE = 1, VECTORING, LOCAL };
+    unsigned production = 0;
+    uint8_t status[W1_CITY_COUNT] = {0};
+    const W1ProductionCity *cities = game->production.cities;
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        if (cities[i].owner != side) continue;
+        if (cities[i].remaining < 1) status[i] = INACTIVE;
+        else {
+            ++production;
+            status[i] = cities[i].vector_enabled ? VECTORING : LOCAL;
+        }
+    }
+    if (screen) {
+        uint8_t group[W1_CITY_COUNT] = {0};
+        uint8_t next = 1;
+        static const uint8_t status_y[] = {0, 122, 117, 112};
+        for (int i = 0; i < W1_CITY_COUNT; ++i) {
+            if (status[i] != VECTORING || group[i]) continue;
+            int x = cities[i].vector_x, y = cities[i].vector_y;
+            int destination = 0;
+            while (destination < W1_CITY_COUNT &&
+                   (cities[destination].x != x || cities[destination].y != y)) ++destination;
+            if (destination == W1_CITY_COUNT) continue;
+            group[destination] = next;
+            for (int j = 0; j < W1_CITY_COUNT; ++j) {
+                if (cities[j].owner == side && cities[j].vector_enabled &&
+                    cities[j].vector_x == x && cities[j].vector_y == y)
+                    group[j] = next;
+            }
+            if (next < 15) ++next;
+        }
+        for (int i = 0; i < W1_CITY_COUNT; ++i) {
+            if (!status[i]) continue;
+            unsigned x = 2*cities[i].x+1, y = cities[i].y+1;
+            unsigned sx = 408, sy = status_y[status[i]];
+            if (group[i]) {
+                draw_production_marker(screen, sprites, 400, sy, 8, 5, x, y);
+                if (status[i] == VECTORING) sx = 400;
+                sy = 123+4*group[i];
+            }
+            draw_production_marker(screen, sprites, sx, sy, 6, 3, x+1, y+1);
+        }
+    }
+    return (int16_t)(production * 100 / game->city_counts[side]);
+}
+
+void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,
+                              const W1WarReportText *text, const W1SavedGame *game, int vga)
+{
+    W1WarReportText heading = *text;
+    int16_t bars[8];
+    strcpy(heading.title, "Produce");
+    for (int side = 0; side < 8; ++side) {
+        int16_t width = 4*w1_draw_production_indicators(side == game->production.player ? screen : NULL,
+                                                     sprites, game, side);
+        bars[side] = width > 500 ? 500 : width;
+    }
+    w1_draw_war_report(screen, font, &heading, bars, vga);
+}

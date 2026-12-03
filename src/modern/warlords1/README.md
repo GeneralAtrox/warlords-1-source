@@ -303,3 +303,7 @@ Press **S** during a human turn or click **Cities** to see each faction's share 
 ### Armies report
 
 Press **A** during a human turn or click **Armies** to compare the eight factions' army counts and see their positions on the strategic map. Each bar shows one pixel per army up to 500. Any key or click returns to the normal board. The original keyboard dispatch, army counts and all four pixel planes matched in both editions, including overlapping markers, map edges and both palettes. [DOS comparisons](tests/compare_war_report.py) | [Routine and caller evidence](name-map.tsv)
+
+### Production report
+
+Press **P** during a human turn or click **Production** to compare the percentage of cities producing units for each faction. The strategic map shows your inactive cities, local production and numbered routes from sending cities to their destinations. Press **U** or click **City orders** to change a city's orders. The keyboard dispatch, percentages and four pixel planes matched 24 original reports across the demo and both retail artwork sets. [Original comparisons](tests/compare_production_chart.py) | [City orders replay](tests/compare_board_city_orders.py)
