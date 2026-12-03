@@ -39,7 +39,7 @@ warlords1	demo-1.02	1000:2356	FUN_1000_2356	run_game_session	Calls the main side
 warlords1	demo-1.02	1000:2360	FUN_1000_2360	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.		83
 warlords1	demo-1.02	1000:23b4	FUN_1000_23b4				47
 warlords1	demo-1.02	1000:23e4	FUN_1000_23e4			w1_apply_game_palette	111
-warlords1	demo-1.02	1000:2456	FUN_1000_2456				56
+warlords1	demo-1.02	1000:2456	FUN_1000_2456			w1_set_vga_dac_color	56
 warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
 warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L and Alt+S display separate unavailable notices and refresh the command panel. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
@@ -870,7 +870,7 @@ warlords1	retail-2.10	1260:0004	FUN_1260_0004	launch_dos_game	Handles DOS startu
 warlords1	retail-2.10	1260:0332	FUN_1260_0332	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
 warlords1	retail-2.10	1260:033c	FUN_1260_033c	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.		100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
-warlords1	retail-2.10	1260:0442	FUN_1260_0442				56
+warlords1	retail-2.10	1260:0442	FUN_1260_0442			w1_set_vga_dac_color	56
 warlords1	retail-2.10	1260:047a	FUN_1260_047a				64
 warlords1	retail-2.10	12ab:0048	FUN_12ab_0048	dispatch_retail_sound_effect	Routes mode zero to sampled playback. Mode four translates effect zero to driver command 53h and effects one through four to 52h, then polls for both playback start and completion.		103
 warlords1	retail-2.10	12ab:00b4	FUN_12ab_00b4				14

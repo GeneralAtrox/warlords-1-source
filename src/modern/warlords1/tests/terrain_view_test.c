@@ -13,6 +13,43 @@ static void record_color(void *context, unsigned index, W1VgaColor color)
     registers[index] = color;
 }
 
+#ifdef __DOS__
+#include <i86.h>
+
+static W1VgaColor read_dac_color(unsigned index)
+{
+    union REGS regs;
+    regs.w.ax = 0x1015;
+    regs.w.bx = index;
+    int86(0x10, &regs, &regs);
+    W1VgaColor color;
+    color.red = regs.h.dh;
+    color.green = regs.h.ch;
+    color.blue = regs.h.cl;
+    return color;
+}
+
+static int dac_test(void)
+{
+    static W1VgaColor saved[256], expected[256];
+    int matched = 1;
+    for (unsigned i = 0; i < 256; ++i) {
+        saved[i] = read_dac_color(i);
+        expected[i].red = i & 63;
+        expected[i].green = (i >> 2) & 63;
+        expected[i].blue = (i * 17 + 3) & 63;
+    }
+    for (unsigned i = 0; i < 256; ++i)
+        w1_set_vga_dac_color(i, expected[i]);
+    for (unsigned i = 0; i < 256; ++i) {
+        W1VgaColor actual = read_dac_color(i);
+        if (memcmp(&actual, &expected[i], sizeof actual)) matched = 0;
+        w1_set_vga_dac_color(i, saved[i]);
+    }
+    return matched;
+}
+#endif
+
 static int palette_test(void)
 {
     W1PaletteTables original = {0}, loaded;
@@ -21,6 +58,12 @@ static int palette_test(void)
     int good;
     if (!file)
         return 0;
+#ifdef __DOS__
+    if (!dac_test()) {
+        fclose(file);
+        return 0;
+    }
+#endif
     original.colors[2][8].red = 33;
     original.colors[2][7].blue = 61;
     fwrite("W1VIDEO1", 1, 8, file);

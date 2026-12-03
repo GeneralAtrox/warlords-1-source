@@ -2,6 +2,21 @@
 
 #include <string.h>
 
+#ifdef __DOS__
+#include <i86.h>
+
+void w1_set_vga_dac_color(unsigned index, W1VgaColor color)
+{
+    union REGS regs;
+    regs.w.ax = 0x1010;
+    regs.w.bx = index;
+    regs.h.dh = color.red;
+    regs.h.ch = color.green;
+    regs.h.cl = color.blue;
+    int86(0x10, &regs, &regs);
+}
+#endif
+
 int w1_read_palette_tables(FILE *file, W1PaletteTables *tables)
 {
     W1PaletteTables fresh;

@@ -160,15 +160,9 @@ int w1_run_board_window(W1GameBoard *board)
     unsigned char previous = regs.h.al;
     w1_calibrate_board_pick(board, bios_ticks);
     video_mode(0x0e);
-    for (i = 0; i < 16; ++i) {
+    for (i = 15; i >= 0; --i) {
         unsigned index = i < 8 ? i : i + 8;
-        W1VgaColor color = board->palette[index];
-        regs.w.ax = 0x1010;
-        regs.w.bx = index;
-        regs.h.dh = color.red;
-        regs.h.ch = color.green;
-        regs.h.cl = color.blue;
-        int86(0x10, &regs, &regs);
+        w1_set_vga_dac_color(index, board->palette[index]);
     }
     display_frame(board);
     if (interactive && _dos_getvect(0x33) && mouse_call(0, 0, 0, &regs)) {
