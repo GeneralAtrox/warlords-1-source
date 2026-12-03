@@ -141,8 +141,7 @@ def compare(lib, edition, research, dosbox):
     source = research/edition/EDITIONS[edition][0]
     tables = extract(source)[1]
     start = tables.index(b"W1MOVE1\0") + 8
-    rules = Rules.from_buffer_copy(tables[start:])
-    assert start+ct.sizeof(rules) == len(tables)
+    rules = Rules.from_buffer_copy(tables, start)  # Later imports append optional sections after W1MOVE1.
     _,_,_,_, tile_seg,army_seg,high,side,_,group,moves,leader,slots,view = VERSIONS[edition]
     first = Trace()
     first.capture("army_seg",army_seg,2)

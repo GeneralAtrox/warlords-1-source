@@ -1,4 +1,5 @@
 #include "hero_recruitment.h"
+#include "army_cycle.h"
 #include "battlefield.h"
 #include "economy.h"
 #include "site_orders.h"
@@ -246,13 +247,7 @@ int w1_begin_side_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *
     w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
     if (game->diplomacy.human[side] == 1) {
         W1SavedPlayer *p = &game->player_records[side];
-        for (int i = 0; i < world->high_water; ++i) {
-            W1Army *unit = &world->armies[i];
-            if (unit->owner == side) {
-                unit->flags &= (uint8_t)~0x40u;
-                unit->secondary_flags &= (uint8_t)~2u;
-            }
-        }
+        w1_begin_group_cycle(world);
         game->view.x = p->capital_x;
         game->view.y = p->capital_y;
         game->view.left = p->capital_x - 4;

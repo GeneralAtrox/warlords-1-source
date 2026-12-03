@@ -1,5 +1,6 @@
 #include "game_board.h"
 #include "army_dispatch.h"
+#include "army_cycle.h"
 #include "board_overlays.h"
 #include "board_text.h"
 #include "city_orders.h"
@@ -28,6 +29,8 @@ static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
 static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
+static W1ArmyCycle cycle;
+static int cycle_side, cycle_turn;
 static W1TurnController turns;
 static W1ProductionText production_text;
 static W1HumanProduction production_dialog;
@@ -654,6 +657,13 @@ static void run_computer_sides(int watching)
 static void redraw_handoff(W1GameBoard *board)
 {
     collect_war_notices(board);
+    int side = game.production.player;
+    if ((unsigned)side < 8 && game.diplomacy.human[side] == 1 &&
+        (side != cycle_side || game.turn != cycle_turn)) {
+        w1_set_cycle_origin(&cycle, (int16_t)side);
+        cycle_side = side;
+        cycle_turn = game.turn;
+    }
     if (turns.phase != W1_TURN_SURRENDER) {
         w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
         cursor_phase = 0;
@@ -800,6 +810,17 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         (turns.phase == W1_TURN_HUMAN && font_sheet.height &&
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
+    if (allow_orders && turns.phase == W1_TURN_HUMAN &&
+        (key == 'n' || key == 'N' || key == 'j' || key == 'J' || key == 'k' || key == 'K')) {
+        if (key == 'j' || key == 'J') w1_quit_group(&orders, &cycle);
+        else if (key == 'k' || key == 'K') {
+            if (!w1_defend_group(&orders, &cycle)) return 1;
+        }
+        else w1_next_group(&orders, &cycle);
+        board_feedback = orders.selection.leader ? NULL : "No active army in the cycle.";
+        after_order(board);
+        return 1;
+    }
     if (turns.phase == W1_TURN_HUMAN && font_sheet.height && (key == 's' || key == 'S')) {
         w1_search_selected_tile();
         draw_board(board);
@@ -968,6 +989,11 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack
             return w1_board_answer(board, 'n');
     }
     if (w1_board_prompt_active()) return 0;
+    if (allow_orders && pixel_x >= 370 && pixel_x < 406 && pixel_y >= 118 && pixel_y < 165) {
+        unsigned row = (unsigned)(pixel_y - 118);
+        if (row % 16 == 15) return 0;
+        return w1_board_answer(board, "njk"[row / 16]);
+    }
     if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163) {
         w1_center_board(board, (pixel_x - 411) / 2, pixel_y - 7);
         return 1;
@@ -1107,6 +1133,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         board_feedback = NULL;
         cursor_phase = 0;
         w1_ms_srand(&random_state, session_seed);
+        cycle.x = cycle.y = 0;
+        cycle_side = game.production.player;
+        cycle_turn = game.turn;
         w1_open_player_orders(&orders, edition, &game, &player_rules, &random_state);
         w1_open_turns(&turns, edition, &game, &hero_rules, &random_state);
         if (have_reports) turns.production = &production_dialog;

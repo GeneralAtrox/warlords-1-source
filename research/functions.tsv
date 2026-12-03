@@ -239,13 +239,13 @@ warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d				28
 warlords1	demo-1.02	1000:ac89	FUN_1000_ac89				53
 warlords1	demo-1.02	1000:acbe	FUN_1000_acbe				50
 warlords1	demo-1.02	1000:acf0	FUN_1000_acf0				164
-warlords1	demo-1.02	1000:ad94	FUN_1000_ad94				114
-warlords1	demo-1.02	1000:ae06	FUN_1000_ae06				81
-warlords1	demo-1.02	1000:ae58	FUN_1000_ae58				14
-warlords1	demo-1.02	1000:ae66	FUN_1000_ae66				101
-warlords1	demo-1.02	1000:aece	FUN_1000_aece				380
-warlords1	demo-1.02	1000:b050	FUN_1000_b050				376
-warlords1	demo-1.02	1000:b1ca	FUN_1000_b1ca			spend_selection	95
+warlords1	demo-1.02	1000:ad94	FUN_1000_ad94			w1_begin_group_cycle	114
+warlords1	demo-1.02	1000:ae06	FUN_1000_ae06			w1_next_group	81
+warlords1	demo-1.02	1000:ae58	FUN_1000_ae58			w1_quit_group	14
+warlords1	demo-1.02	1000:ae66	FUN_1000_ae66			w1_defend_group	101
+warlords1	demo-1.02	1000:aece	FUN_1000_aece			find_next_group	380
+warlords1	demo-1.02	1000:b050	FUN_1000_b050			select_cycle_group	376
+warlords1	demo-1.02	1000:b1ca	FUN_1000_b1ca			w1_mark_group_done	95
 warlords1	demo-1.02	1000:b22c	FUN_1000_b22c			mark_player_selection	163
 warlords1	demo-1.02	1000:b2d0	FUN_1000_b2d0			w1_move_player_to	689
 warlords1	demo-1.02	1000:b582	FUN_1000_b582			w1_step_player_army	995
@@ -1095,13 +1095,13 @@ warlords1	retail-2.10	1c65:013c	FUN_1c65_013c				28
 warlords1	retail-2.10	1c65:0158	FUN_1c65_0158				53
 warlords1	retail-2.10	1c65:018d	FUN_1c65_018d				50
 warlords1	retail-2.10	1c65:01bf	FUN_1c65_01bf				164
-warlords1	retail-2.10	1c8b:0004	FUN_1c8b_0004				114
-warlords1	retail-2.10	1c8b:0076	FUN_1c8b_0076				81
-warlords1	retail-2.10	1c8b:00c8	FUN_1c8b_00c8				14
-warlords1	retail-2.10	1c8b:00d6	FUN_1c8b_00d6				101
-warlords1	retail-2.10	1c8b:013e	FUN_1c8b_013e				380
-warlords1	retail-2.10	1c8b:02c0	FUN_1c8b_02c0				376
-warlords1	retail-2.10	1c8b:043a	FUN_1c8b_043a			spend_selection	95
+warlords1	retail-2.10	1c8b:0004	FUN_1c8b_0004			w1_begin_group_cycle	114
+warlords1	retail-2.10	1c8b:0076	FUN_1c8b_0076			w1_next_group	81
+warlords1	retail-2.10	1c8b:00c8	FUN_1c8b_00c8			w1_quit_group	14
+warlords1	retail-2.10	1c8b:00d6	FUN_1c8b_00d6			w1_defend_group	101
+warlords1	retail-2.10	1c8b:013e	FUN_1c8b_013e			find_next_group	380
+warlords1	retail-2.10	1c8b:02c0	FUN_1c8b_02c0			select_cycle_group	376
+warlords1	retail-2.10	1c8b:043a	FUN_1c8b_043a			w1_mark_group_done	95
 warlords1	retail-2.10	1c8b:049c	FUN_1c8b_049c			mark_player_selection	163
 warlords1	retail-2.10	1cdf:0000	FUN_1cdf_0000			w1_move_player_to	719
 warlords1	retail-2.10	1cdf:02d2	FUN_1cdf_02d2			w1_step_player_army	1001

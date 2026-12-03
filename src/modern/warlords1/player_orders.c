@@ -134,13 +134,20 @@ static int selected_moves(const W1PlayerOrders *o)
     return o->selection.group_active ? o->selection.group_moves : o->selection.leader->moves;
 }
 
-static void spend_selection(W1PlayerOrders *o)
+int w1_mark_group_done(W1PlayerOrders *o)
 {
     W1Selection *s = &o->selection;
+    if (!s->leader) return 0;
     if (s->group_active) {
         for (int i = 0; i < 8; ++i)
             if (s->slot[i]) s->slot[i]->flags |= 0x40;
     } else s->leader->flags |= 0x40;
+    return 1;
+}
+
+static void spend_selection(W1PlayerOrders *o)
+{
+    w1_mark_group_done(o);
     w1_deselect_player_army(o);
 }
 

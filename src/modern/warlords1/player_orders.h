@@ -25,6 +25,7 @@ void w1_center_viewport(W1Viewport *view);
 void w1_open_player_orders(W1PlayerOrders *orders, W1Edition edition, W1SavedGame *game,
                            const W1PlayerRules *rules, uint32_t *rng);
 void w1_deselect_player_army(W1PlayerOrders *orders);
+int w1_mark_group_done(W1PlayerOrders *orders);
 int16_t w1_select_player_tile(W1PlayerOrders *orders, int16_t x, int16_t y, int group);
 int16_t w1_step_player_army(W1PlayerOrders *orders, int16_t direction);
 int16_t w1_move_player_to(W1PlayerOrders *orders, int16_t x, int16_t y);
