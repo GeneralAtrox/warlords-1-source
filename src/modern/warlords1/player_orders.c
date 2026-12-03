@@ -1,4 +1,5 @@
 #include "player_orders.h"
+#include "army_pick.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -317,30 +318,51 @@ static int16_t attack_cursor_direction(const W1PlayerOrders *o, int px, int py)
     return dy > dx-89 ? 4 : 3;
 }
 
+static int cursor_on_tile(const W1PlayerOrders *o, int x, int y, int px, int py, int shift)
+{
+    const W1Army *leader = o->selection.leader;
+    const W1Production *world = &o->game->production;
+    uint16_t tile = world->tiles[y * W1_MAP_WIDTH + x];
+    int friendly = ((tile >> 7) & 15) == world->player;
+    if (shift) return 11;
+    if (!leader) return (tile & 0x0800u) && friendly ? 10 : 11;
+    if (leader->x == x && leader->y == y) return 10;
+    if (!friendly && ((tile & 0x0800u) || o->rules->terrain[tile & 127] == 10)) return 12;
+    return attack_cursor_direction(o, px, py) + 1;
+}
+
+int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
+                           int16_t *x, int16_t *y)
+{
+    const W1Viewport *view = &o->game->view;
+    int column = view->left + (px - 8) / 40;
+    int row = view->top + (py - 5) / 20;
+    int cursor = 0;
+    if (px >= 367 && px <= 404 && py >= 5 && py <= 164) cursor = 10;
+    else if (px > 404 && px < 624 && py > 0 && py < 165) cursor = 9;
+    else if (px > 8 && px < 367 && py > 5 && py < 164 && valid_tile(column, row))
+        cursor = cursor_on_tile(o, column, row, px, py, shift);
+    *x = (int16_t)(view->left + (px + o->rules->cursor_hotspots[cursor][0] - 8) / 40);
+    *y = (int16_t)(view->top + (py + o->rules->cursor_hotspots[cursor][1] - 5) / 20);
+    return cursor;
+}
+
 static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px, int py, int group,
-                                 int apply_hotspot)
+                                 int apply_hotspot, W1PickTiming *timing)
 {
     if (!valid_tile(x, y)) return 0;
     W1Army *leader = o->selection.leader;
-    W1Production *w = &o->game->production;
-    uint16_t tile = w->tiles[y * W1_MAP_WIDTH + x];
-    if (!leader && (!(tile & 0x0800u) || ((tile >> 7) & 15) != w->player)) return 0;
-    int select = !leader || (leader->x == x && leader->y == y);
-    int attack = !select && ((tile >> 7) & 15) != w->player &&
-                 ((tile & 0x0800u) || o->rules->terrain[tile & 127] == 10);
-    int16_t direction = select ? 0 : attack_cursor_direction(o, px, py);
-    if (apply_hotspot) {
-        int cursor = select ? 10 : attack ? 12 : direction+1;
-        x = o->game->view.left + (px + o->rules->cursor_hotspots[cursor][0] - 8)/40;
-        y = o->game->view.top + (py + o->rules->cursor_hotspots[cursor][1] - 5)/20;
-        if (!valid_tile(x,y)) return 0;
-    }
+    int cursor = apply_hotspot ? w1_player_pointer_tile(o,px,py,0,&x,&y) :
+                                cursor_on_tile(o,x,y,px,py,0);
+    int select = cursor == 10, attack = cursor == 12;
+    if (cursor == 11 || !valid_tile(x, y)) return 0;
+    if (select && timing) return w1_pick_player_army(o, timing, x, y, 0, group);
     if (select) return w1_select_player_tile(o, x, y, group);
     if (attack) {
         if (abs(leader->x-x) > 1 || abs(leader->y-y) > 1) {
             x = leader->x;
             y = leader->y;
-            if (!w1_step_route_position(&x, &y, direction)) return 0;
+            if (!w1_step_route_position(&x, &y, attack_cursor_direction(o, px, py))) return 0;
         }
         return w1_attack_player_tile(o, x, y);
     }
@@ -350,13 +372,23 @@ static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px
 int16_t w1_order_player_tile(W1PlayerOrders *o, int16_t x, int16_t y, int group)
 {
     int px = 28 + (x - o->game->view.left)*40, py = 15 + (y - o->game->view.top)*20;
-    return issue_board_order(o, x, y, px, py, group, 0);
+    return issue_board_order(o, x, y, px, py, group, 0, NULL);
 }
 
-int16_t w1_order_player_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group)
+static int16_t order_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group, W1PickTiming *timing)
 {
     if (px <= 8 || px >= 367 || py <= 5 || py >= 164) return 0;
     int16_t x = o->game->view.left + (px-8)/40;
     int16_t y = o->game->view.top + (py-5)/20;
-    return issue_board_order(o, x, y, px, py, group, 1);
+    return issue_board_order(o, x, y, px, py, group, 1, timing);
+}
+
+int16_t w1_order_player_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group)
+{
+    return order_pixel(o, px, py, group, NULL);
+}
+
+int16_t w1_order_player_mouse(W1PlayerOrders *o, W1PickTiming *timing, int16_t px, int16_t py)
+{
+    return order_pixel(o, px, py, 0, timing);
 }

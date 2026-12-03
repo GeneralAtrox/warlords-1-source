@@ -2,12 +2,15 @@
 #define WARLORDS1_GAME_BOARD_H
 
 #include "palette.h"
+#include "army_pick.h"
 #include "picture.h"
 
 typedef struct {
     W1Picture frame;
     W1VgaColor palette[24];
     int focus_x, focus_y, finished;
+    int pointer_x, pointer_y, mouse_present, shift_down;
+    W1PickTiming pick;
 } W1GameBoard;
 
 /* Load local assets and a save. The desktop and DOS frontends share the
@@ -18,7 +21,8 @@ void w1_center_board(W1GameBoard *board, int x, int y);
 void w1_center_on_capital(W1GameBoard *board);
 void w1_board_direction(W1GameBoard *board, int direction);
 void w1_board_select_focus(W1GameBoard *board, int whole_stack);
-int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack, int inspect);
+void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks);
+int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect);
 void w1_board_deselect(W1GameBoard *board);
 int w1_board_animate_selection(W1GameBoard *board);
 int w1_board_observe_turn(W1GameBoard *board);

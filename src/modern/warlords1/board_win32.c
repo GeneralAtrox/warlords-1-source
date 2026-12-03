@@ -9,6 +9,7 @@ typedef struct {
 
 static BoardBitmap bitmap;
 static uint8_t pixels[640 * 200];
+static int alt_held;
 
 static void update_bitmap(const W1GameBoard *board)
 {
@@ -53,6 +54,21 @@ static void paint_board(HWND window, HDC dc)
                   0, 0, 640, 200, pixels, (const BITMAPINFO *)&bitmap, DIB_RGB_COLORS, SRCCOPY);
 }
 
+static uint32_t bios_ticks(void)
+{
+    SYSTEMTIME time;
+    GetLocalTime(&time);
+    uint32_t ms = (((uint32_t)time.wHour * 60 + time.wMinute) * 60 + time.wSecond) * 1000 + time.wMilliseconds;
+    return (uint32_t)((uint64_t)ms * 1193182 / 65536000);
+}
+
+static void sample_pick(W1GameBoard *board, int alt)
+{
+    board->pick.ticks = bios_ticks();
+    board->shift_down = GetKeyState(VK_SHIFT) < 0;
+    board->pick.alt_down = alt || GetKeyState(VK_MENU) < 0;
+}
+
 static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM data)
 {
     W1GameBoard *board = (W1GameBoard *)GetWindowLongPtr(window, GWLP_USERDATA);
@@ -68,6 +84,22 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if (message == WM_PRINTCLIENT || (message == WM_PRINT && (data & PRF_CLIENT))) {
         paint_board(window, (HDC)key);
         return 0;
+    } else if (message == WM_KILLFOCUS) {
+        alt_held = 0;
+        if (board) board->mouse_present = 0;
+    } else if ((message == WM_SYSKEYDOWN || message == WM_SYSKEYUP) && key == VK_MENU) {
+        alt_held = message == WM_SYSKEYDOWN;
+        return 0;
+    } else if (message == WM_MOUSEMOVE && board) {
+        RECT area = board_area(window);
+        int width = area.right - area.left, height = area.bottom - area.top;
+        if (width && height) {
+            int x = (short)LOWORD(data), y = (short)HIWORD(data);
+            board->pointer_x = (x - area.left) * 640 / width;
+            board->pointer_y = (y - area.top) * 200 / height;
+            board->mouse_present = x >= area.left && x < area.right && y >= area.top && y < area.bottom;
+        }
+        return 0;
     } else if (message == WM_SYSKEYDOWN && key == 'E' && (data & (1L << 29)) && board) {
         if (!(data & (1L << 30)) && w1_board_end_turn(board)) {
             update_bitmap(board);
@@ -76,14 +108,18 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         return 0;
     } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E')) {
         return 0;
-    } else if (message == WM_CHAR && board) {
+    } else if ((message == WM_CHAR || (message == WM_SYSCHAR &&
+               (key == '+' || key == '=' || key == '*'))) && board) {
+        sample_pick(board, alt_held || (message == WM_SYSCHAR && (data & (1L << 29))));
         if (w1_board_answer(board, (unsigned)key)) {
             if (board->finished) { DestroyWindow(window); return 0; }
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
-    } else if (message == WM_KEYDOWN && board) {
+    } else if ((message == WM_KEYDOWN || (message == WM_SYSKEYDOWN &&
+               (key == VK_F9 || key == VK_F10))) && board) {
+        sample_pick(board, alt_held || (message == WM_SYSKEYDOWN && (data & (1L << 29))));
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
         if ((key != VK_ESCAPE || w1_board_menu_active()) && w1_board_prompt_active())
             return 0; /* TranslateMessage delivers text and Enter through WM_CHAR. */
@@ -92,7 +128,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         else if (key == VK_UP || key == VK_RIGHT || key == VK_DOWN || key == VK_LEFT)
             w1_board_direction(board, key == VK_UP ? 0 : key == VK_RIGHT ? 2 : key == VK_DOWN ? 4 : 6);
         else if (key == VK_F9 || key == VK_F10)
-            w1_board_answer(board, key == VK_F9 ? '+' : '*');
+            w1_board_answer(board, key == VK_F9 ? 0x143 : 0x144);
         else if (key == VK_HOME)
             w1_center_on_capital(board);
         else if (key == VK_RETURN || key == VK_NUMPAD5)
@@ -116,7 +152,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         if (w > 0 && h > 0) {
             int x = ((short)LOWORD(data) - area.left) * 640 / w;
             int y = ((short)HIWORD(data) - area.top) * 200 / h;
-            if (w1_board_click(board, x, y, message == WM_LBUTTONDBLCLK || GetKeyState(VK_MENU) < 0,
+            sample_pick(board, alt_held);
+            if (w1_board_click(board, x, y, board->pick.alt_down,
                                (key & MK_SHIFT) != 0)) {
                 if (board->finished) { DestroyWindow(window); return 0; }
                 update_bitmap(board);
@@ -145,6 +182,7 @@ int w1_run_board_window(W1GameBoard *board)
     MSG message;
     HWND window;
     int i, received;
+    w1_calibrate_board_pick(board, bios_ticks);
     wc.lpfnWndProc = board_proc;
     wc.style = CS_DBLCLKS;
     wc.hInstance = GetModuleHandle(NULL);

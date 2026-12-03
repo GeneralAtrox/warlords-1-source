@@ -95,15 +95,6 @@ int w1_inspect_player_pixel(const W1PlayerOrders *orders, int px, int py, int sh
                             int16_t *x, int16_t *y)
 {
     if (px <= 8 || px >= 367 || py <= 5 || py >= 164) return 0;
-    const W1Viewport *view = &orders->game->view;
-    const W1Production *world = &orders->game->production;
-    int column = view->left + (px - 8) / 40;
-    int row = view->top + (py - 5) / 20;
-    if ((unsigned)column >= W1_MAP_WIDTH || (unsigned)row >= W1_MAP_HEIGHT) return 0;
-    uint16_t tile = world->tiles[row * W1_MAP_WIDTH + column];
-    if (!shift && (orders->selection.leader || ((tile & 0x0800u) && ((tile >> 7) & 15) == world->player)))
-        return 0;
-    *x = (int16_t)(view->left + (px + orders->rules->cursor_hotspots[11][0] - 8) / 40);
-    *y = (int16_t)(view->top + (py + orders->rules->cursor_hotspots[11][1] - 5) / 20);
-    return (unsigned)*x < W1_MAP_WIDTH && (unsigned)*y < W1_MAP_HEIGHT;
+    int cursor = w1_player_pointer_tile(orders, px, py, shift, x, y);
+    return cursor == 11 && (unsigned)*x < W1_MAP_WIDTH && (unsigned)*y < W1_MAP_HEIGHT;
 }

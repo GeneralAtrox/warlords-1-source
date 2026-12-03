@@ -918,11 +918,16 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
-        if (key == '+' || key == '=' || key == '*') {
+        if (key == '+' || key == '=' || key == '*' || key == 0x143 || key == 0x144) {
             if (keyboard_focus == W1_FOCUS_INFO)
                 show_tile_info(board, board->focus_x, board->focus_y);
             else if (keyboard_focus == W1_FOCUS_PICK) {
-                w1_select_player_tile(&orders, (int16_t)board->focus_x, (int16_t)board->focus_y, key == '*');
+                int16_t x = (int16_t)board->focus_x, y = (int16_t)board->focus_y;
+                if (board->mouse_present)
+                    w1_player_pointer_tile(&orders, board->pointer_x, board->pointer_y,
+                                           board->shift_down, &x, &y);
+                w1_pick_player_army(&orders, &board->pick, (int16_t)x, (int16_t)y, key,
+                                    key == '*' || key == 0x144);
                 after_order(board);
             }
             return 1;
@@ -1027,7 +1032,13 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
     }
 }
 
-int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack, int inspect)
+void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
+{
+    if (active_edition == W1_RETAIL_210)
+        board->pick.speed_class = (int16_t)w1_measure_cpu_speed(read_ticks);
+}
+
+int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
     if (war_notices.index<war_notices.count) return w1_board_answer(board,13);
     if (disband != W1_DISBAND_IDLE) {
@@ -1168,7 +1179,8 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack
             show_tile_info(board, x, y);
             return 1;
         }
-        w1_order_player_pixel(&orders, (int16_t)pixel_x, (int16_t)pixel_y, whole_stack);
+        board->pick.alt_down = (int16_t)alt_down;
+        w1_order_player_mouse(&orders, &board->pick, (int16_t)pixel_x, (int16_t)pixel_y);
         after_order(board);
         return 1;
     }
@@ -1225,6 +1237,10 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     have_city_text = 0;
     have_library_text = have_report_text = have_tile_labels = 0;
     keyboard_focus = W1_FOCUS_TOOL;
+    memset(&board->pick, 0, sizeof board->pick);
+    board->pick.previous_x = board->pick.previous_y = -1;
+    board->pick.speed_class = 5;
+    board->mouse_present = 0;
     game.production.armies = armies;
     board->finished = 0;
     war_notices.index = war_notices.count = 0;

@@ -341,7 +341,7 @@ warlords1	demo-1.02	1fb6:53d2	FUN_1fb6_53d2			w1_refresh_army_tile_occupancy	176
 warlords1	demo-1.02	1fb6:5482	FUN_1fb6_5482			w1_mark_army_tile_occupied	42
 warlords1	demo-1.02	1fb6:54ac	FUN_1fb6_54ac			w1_allocate_army_slot	155
 warlords1	demo-1.02	1fb6:5548	FUN_1fb6_5548			w1_release_army_slot	82
-warlords1	demo-1.02	1fb6:559a	FUN_1fb6_559a			w1_select_player_tile	581
+warlords1	demo-1.02	1fb6:559a	FUN_1fb6_559a			w1_pick_player_army	581
 warlords1	demo-1.02	1fb6:57e4	FUN_1fb6_57e4			w1_format_army_name	346
 warlords1	demo-1.02	1fb6:59c4	FUN_1fb6_59c4			w1_request_disband	146
 warlords1	demo-1.02	1fb6:5a5a	FUN_1fb6_5a5a			w1_disband_selected_armies	111
@@ -421,7 +421,7 @@ warlords1	demo-1.02	1fb6:ad3c	FUN_1fb6_ad3c			w1_reveal_site	294
 warlords1	demo-1.02	1fb6:ae62	FUN_1fb6_ae62			w1_locate_magic_item	597
 warlords1	demo-1.02	1fb6:b0ba	FUN_1fb6_b0ba			w1_place_site_ally	539
 warlords1	demo-1.02	1fb6:b2d5	FUN_1fb6_b2d5			w1_spend_search_movement	238
-warlords1	demo-1.02	1fb6:b3ce	FUN_1fb6_b3ce				57
+warlords1	demo-1.02	1fb6:b3ce	FUN_1fb6_b3ce			w1_player_pointer_tile	57
 warlords1	demo-1.02	1fb6:b408	FUN_1fb6_b408				4
 warlords1	demo-1.02	1fb6:b40c	FUN_1fb6_b40c			attack_cursor_direction	1123
 warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a				47
@@ -865,7 +865,7 @@ warlords1	retail-2.10	1224:01b5	FUN_1224_01b5				29
 warlords1	retail-2.10	1224:01d2	FUN_1224_01d2				56
 warlords1	retail-2.10	1224:020a	FUN_1224_020a				60
 warlords1	retail-2.10	1224:0246	FUN_1224_0246				165
-warlords1	retail-2.10	1224:02eb	FUN_1224_02eb				217
+warlords1	retail-2.10	1224:02eb	FUN_1224_02eb			w1_measure_cpu_speed	217
 warlords1	retail-2.10	1260:0004	FUN_1260_0004				692
 warlords1	retail-2.10	1260:0332	FUN_1260_0332				10
 warlords1	retail-2.10	1260:033c	FUN_1260_033c				100
@@ -1244,7 +1244,7 @@ warlords1	retail-2.10	2b32:01a2	FUN_2b32_01a2			w1_refresh_army_tile_occupancy	1
 warlords1	retail-2.10	2b32:0252	FUN_2b32_0252			w1_mark_army_tile_occupied	42
 warlords1	retail-2.10	2b32:027c	FUN_2b32_027c			w1_allocate_army_slot	155
 warlords1	retail-2.10	2b32:0318	FUN_2b32_0318			w1_release_army_slot	82
-warlords1	retail-2.10	2b32:036a	FUN_2b32_036a			w1_select_player_tile	706
+warlords1	retail-2.10	2b32:036a	FUN_2b32_036a			w1_pick_player_army	706
 warlords1	retail-2.10	2b32:0632	FUN_2b32_0632			w1_format_army_name	346
 warlords1	retail-2.10	2b32:0812	FUN_2b32_0812			w1_request_disband	146
 warlords1	retail-2.10	2b32:08a8	FUN_2b32_08a8			w1_disband_selected_armies	111
@@ -1328,7 +1328,7 @@ warlords1	retail-2.10	307e:0fa2	FUN_307e_0fa2			w1_reveal_site	294
 warlords1	retail-2.10	307e:10c8	FUN_307e_10c8			w1_locate_magic_item	597
 warlords1	retail-2.10	307e:1320	FUN_307e_1320			w1_place_site_ally	539
 warlords1	retail-2.10	307e:153b	FUN_307e_153b			w1_spend_search_movement	238
-warlords1	retail-2.10	31e1:0004	FUN_31e1_0004				57
+warlords1	retail-2.10	31e1:0004	FUN_31e1_0004			w1_player_pointer_tile	57
 warlords1	retail-2.10	31e1:003e	FUN_31e1_003e				4
 warlords1	retail-2.10	31e1:0042	FUN_31e1_0042			attack_cursor_direction	1123
 warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0				47

@@ -36,6 +36,8 @@ int16_t w1_attack_player_tile(W1PlayerOrders *orders, int16_t x, int16_t y);
 int16_t w1_order_player_tile(W1PlayerOrders *orders, int16_t x, int16_t y, int group);
 /* Coordinates are in the original 640 x 200 display. Distant attack clicks use
  * the cursor's directional sector to choose a square adjacent to the army. */
+int w1_player_pointer_tile(const W1PlayerOrders *orders, int px, int py, int shift,
+                           int16_t *x, int16_t *y);
 int16_t w1_order_player_pixel(W1PlayerOrders *orders, int16_t pixel_x, int16_t pixel_y, int group);
 
 #endif
