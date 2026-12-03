@@ -21,6 +21,15 @@ int w1_load_packed_picture_region(W1Picture *picture, const char *filename,
 /* Read the four plane pixels in the demo's Amiga-format scenery and sprites. */
 int w1_load_ilbm_pixels(W1Picture *picture, const char *filename);
 
+typedef struct {
+    int16_t x, y, width, height;
+} W1Rectangle;
+
+void w1_position_dialog(W1Rectangle *rect, int screen_width, int screen_height,
+                        int width, int height, unsigned placement);
+
+void w1_draw_dialog_border(W1Picture *screen, const W1Rectangle *client, int vga);
+
 void w1_fill_rectangle(W1Picture *screen, unsigned x, unsigned y, unsigned width,
                        unsigned height, unsigned color);
 void w1_draw_beveled_frame(W1Picture *screen, unsigned x, unsigned y, unsigned width,

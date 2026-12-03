@@ -33,11 +33,13 @@ warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6667	2fac:7cce	w1_ms_rand	Ghidr
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6670	2fac:7cce	w1_ms_rand	Ghidra call site
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6679	2fac:7cce	w1_ms_rand	Ghidra call site
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6682	2fac:7cce	w1_ms_rand	Ghidra call site
+warlords1	demo-1.02	1000:76e2	FUN_1000_76e2	1000:76fe	1fb6:eca8	w1_position_dialog	Ghidra call site
 warlords1	demo-1.02	1000:76e2	FUN_1000_76e2	1000:777d	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:76e2	FUN_1000_76e2	1000:77a9	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:8574	FUN_1000_8574	1000:85b8	1fb6:9050	w1_draw_city_unit_details	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:8826	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:882e	1000:008e	w1_scan_saved_game_slots	Ghidra call site
+warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:884c	1fb6:eca8	w1_position_dialog	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:8886	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:88b1	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:88dc	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
@@ -139,6 +141,7 @@ warlords1	retail-2.10	1888:10a2	FUN_1888_10a2	1888:1141	34ef:023a	w1_draw_bevele
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2	1888:116a	1888:0fe2	w1_suggest_hero_name	Ghidra call site
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:11e4	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:11ec	1000:008e	w1_scan_saved_game_slots	Ghidra call site
+warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:120c	3552:02e2	w1_position_dialog	Ghidra call site
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:1246	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:1271	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:129c	34ef:023a	w1_draw_beveled_frame	Ghidra call site

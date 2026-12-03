@@ -163,6 +163,22 @@ int w1_load_packed_picture_region(W1Picture *picture, const char *filename,
     return width && height && load_packed_picture(picture, "", filename, x, y, width, height);
 }
 
+void w1_position_dialog(W1Rectangle *rect, int screen_width, int screen_height,
+                        int width, int height, unsigned placement)
+{
+    int horizontal = screen_width - width;
+    int vertical = screen_height - height;
+    /* DOS uses an arithmetic shift for horizontal centering, signed division vertically. */
+    rect->x = horizontal >= 0 ? horizontal / 2 : -1 - (-(horizontal + 1) / 2);
+    rect->y = vertical / 3;
+    if (placement & 2) rect->y = vertical - 5;
+    if (placement & 1) rect->y = 5;
+    if (placement & 4) rect->x = 5;
+    if (placement & 8) rect->x = horizontal - 5;
+    rect->width = width;
+    rect->height = height;
+}
+
 void w1_fill_rectangle(W1Picture *screen, unsigned x, unsigned y, unsigned width, unsigned height, unsigned color)
 {
     if (!width || !height || x >= screen->width || y >= screen->height) return;
@@ -202,4 +218,40 @@ void w1_draw_beveled_frame(W1Picture *screen, unsigned x, unsigned y, unsigned w
         w1_fill_rectangle(screen, right, y, 1, height, bottom);
         w1_fill_rectangle(screen, x, base, width, 1, bottom);
     }
+}
+
+void w1_draw_dialog_border(W1Picture *screen, const W1Rectangle *client, int vga)
+{
+    /* The window style reserves fourteen pixels horizontally and seven vertically
+     * on each side of its client area. Wall strips of equal colour are contiguous. */
+    if (client->x < 14 || client->y < 7 || client->width <= 0 || client->height <= 0)
+        return;
+    unsigned x = client->x - 14, y = client->y - 7;
+    unsigned w = client->width + 28, h = client->height + 14;
+    unsigned face = vga ? 3 : 7, light = vga ? 2 : 15, dark = vga ? 4 : 8;
+    w1_fill_rectangle(screen, x+4, y+2, w-8, 3, face);
+    w1_fill_rectangle(screen, x+4, y+h-5, w-8, 3, face);
+    w1_fill_rectangle(screen, x+4, y+5, 6, h-10, face);
+    w1_fill_rectangle(screen, x+w-10, y+5, 6, h-10, face);
+
+    w1_fill_rectangle(screen, x, y, w-2, 1, light);
+    w1_fill_rectangle(screen, x, y+1, w-4, 1, light);
+    w1_fill_rectangle(screen, x+15, y+h-7, w-25, 1, light);
+    w1_fill_rectangle(screen, x+16, y+h-6, w-26, 1, light);
+    w1_fill_rectangle(screen, x, y+2, 2, h-3, light);
+    w1_fill_rectangle(screen, x+2, y+2, 2, h-4, light);
+    w1_fill_rectangle(screen, x+w-14, y+7, 1, h-14, light);
+    w1_fill_rectangle(screen, x+w-13, y+8, 2, h-15, light);
+    w1_fill_rectangle(screen, x+w-11, y+9, 1, h-16, light);
+
+    w1_fill_rectangle(screen, x+14, y+h-7, 1, 2, dark);
+    w1_fill_rectangle(screen, x+15, y+h-6, 1, 1, dark);
+    w1_fill_rectangle(screen, x+w-13, y+5, 2, 3, dark);
+    w1_fill_rectangle(screen, x+w-11, y+5, 1, 4, dark);
+    w1_fill_rectangle(screen, x+w-4, y+1, 2, h-1, dark);
+    w1_fill_rectangle(screen, x+w-2, y, 2, h, dark);
+    w1_fill_rectangle(screen, x+10, y+5, w-23, 2, dark);
+    w1_fill_rectangle(screen, x+2, y+h-2, w-6, 1, dark);
+    w1_fill_rectangle(screen, x, y+h-1, w-4, 1, dark);
+    w1_fill_rectangle(screen, x+10, y+7, 4, h-12, dark);
 }

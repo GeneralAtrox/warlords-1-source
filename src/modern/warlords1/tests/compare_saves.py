@@ -98,14 +98,14 @@ def compare_frame_pixels(version, lib, research, dosbox):
     screen, context, rect = 0x1e00, 0x1e40, 0x1f00
     t.command(10, *configure, 2, words([1]))
     t.write(screen, bytes(30))
-    t.invoke(allocate, (screen, 400, 104), 1)
+    t.invoke(allocate, (screen, 640, 200), 1)
     t.command(10, *((0, 0x7568) if demo else (0x870, 0x0c)), 0)
     t.write(0x7bd8 if demo else 0x8712, words([1]))  # Four-plane destination.
     t.write(0x1baa if demo else 0x24b0, words([1]))
     t.write(0xa0c6 if demo else 0xae2e, words([context]))
     t.write(context, words([screen, 0, 0]))
     picture = Picture()
-    assert lib.w1_create_picture(ct.byref(picture), 400, 104)
+    assert lib.w1_create_picture(ct.byref(picture), 640, 200)
     try:
         for plane in range(4):
             pixels = random.Random(536 + plane).randbytes(picture.stride * picture.height)
@@ -120,14 +120,65 @@ def compare_frame_pixels(version, lib, research, dosbox):
                     t.checks.append(("draw frame", None))
                     lib.w1_draw_beveled_frame(ct.byref(picture), x, y, 125, 11, top, bottom)
             check_planes(t, screen, bytes_of(picture))
+        from compare_endgame import hook
+        hook(t, "1fb6:e22e" if demo else "34b7:0218", ".byte 0xcb")
+        hook(t, "1fb6:e268" if demo else "34b7:0252", ".byte 0xcb")
+        for width, height in ((402, 100), (265, 86)):
+            client = (I * 4)()
+            lib.w1_position_dialog(client, 640, 200, width, height, 0)
+            # Paint the original style into the offscreen image using its outer origin.
+            t.write(context + 2, words([client[0] - 14, client[1] - 7]))
+            t.write(0x5146, words([width + 28, height + 14]))
+            for vga in (0, 1):
+                t.write(0x7bdc if demo else 0x8716, words([vga]))
+                t.command(3, *((0xfb6, 0xf2ca) if demo else (0x25c5, 0x1d4)),
+                          8, words([0x5100, 0, 2, 0]))
+                t.checks.append(("paint window border", None))
+                lib.w1_draw_dialog_border(ct.byref(picture), client, vga)
+                check_planes(t, screen, bytes_of(picture))
         t.execute(dosbox, research, version)
-        print(f"{version}: all four pixel planes matched after 24 bevel draws.")
+        print(f"{version}: all four pixel planes matched after 24 bevel draws and four window border draws.")
     finally:
         lib.w1_release_picture(ct.byref(picture))
 
 
 class SaveControls(ct.Structure):
     _fields_ = [(name, I) for name in ("selected", "rows", "button", "enabled", "button32")]
+
+
+def compare_dialog_placement(version, lib, research, dosbox):
+    from compare_endgame import hook
+
+    demo = version == "demo-1.02"
+    screen_size = 0x9f72 if demo else 0xacd4
+    bounds = 0x9714 if demo else 0xa4fe
+    client = (I * 4)()
+    window = 0x5100
+    t = Trace()
+    # The style callback pushes and pops a drawing context even for a layout query.
+    hook(t, "1fb6:e22e" if demo else "34b7:0218", ".byte 0xcb")
+    hook(t, "1fb6:e268" if demo else "34b7:0252", ".byte 0xcb")
+    for width, height in ((402, 100), (401, 101), (643, 207)):
+        for placement in range(16):
+            t.write(screen_size, words([640, 200]))
+            lib.w1_position_dialog(client, 640, 200, width, height, placement)
+            t.invoke((0xfb6, 0xeca8) if demo else (0x2552, 0x2e2),
+                     (placement, width, height), bounds)
+            t.expect(bounds, bytes(client))
+            # Resolve the window style exactly as the save dialog opener does.
+            # The callback address below is checked against the on-disk style pointer.
+            t.command(3, *((0xfb6, 0xf2ca) if demo else (0x25c5, 0x1d4)),
+                      8, words([window, 0, 4, bounds]))
+            t.checks.append(("measure frame", None))
+            t.expect(window + 0x80, words([0, 0, width, height]))
+            t.expect(bounds, words([client[0] - 14, client[1] - 7, width + 28, height + 14]))
+    image = (research / version / EDITIONS[version][0]).read_bytes()
+    ds = LAYOUT[version][-1]
+    style, = struct.unpack_from("<H", image, ds + (0x7bba if demo else 0x86ec))
+    assert struct.unpack_from("<HH", image, ds + style + 2) == (
+        (0xf2ca, 0xfb6) if demo else (0x1d4, 0x25c5))
+    t.execute(dosbox, research, version)
+    print(f"{version}: 48 original dialog placements and outer frame bounds matched.")
 
 
 def compare_slot_frames(version, research, dosbox):
@@ -451,6 +502,7 @@ if __name__ == "__main__":
     lib.w1_set_production_order.restype = None
     for edition in LAYOUT:
         compare_frame_pixels(edition, lib, research, options.dosbox.resolve())
+        compare_dialog_placement(edition, lib, research, options.dosbox.resolve())
         compare_slot_frames(edition, research, options.dosbox.resolve())
         compare_controls(edition, lib, research, options.dosbox.resolve())
         compare_slots(edition, lib, research, options.dosbox.resolve())

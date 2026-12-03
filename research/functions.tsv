@@ -183,7 +183,7 @@ warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates t
 warlords1	demo-1.02	1000:85c4	FUN_1000_85c4				202
 warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
-warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both.		492
+warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 1fb6:f2ca expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
 warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
@@ -505,7 +505,7 @@ warlords1	demo-1.02	1fb6:ec0c	FUN_1fb6_ec0c				19
 warlords1	demo-1.02	1fb6:ec20	FUN_1fb6_ec20				92
 warlords1	demo-1.02	1fb6:ec7c	FUN_1fb6_ec7c				16
 warlords1	demo-1.02	1fb6:ec8c	FUN_1fb6_ec8c				22
-warlords1	demo-1.02	1fb6:eca8	FUN_1fb6_eca8				117
+warlords1	demo-1.02	1fb6:eca8	FUN_1fb6_eca8			w1_position_dialog	117
 warlords1	demo-1.02	1fb6:ed1e	FUN_1fb6_ed1e				1
 warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20				151
 warlords1	demo-1.02	1fb6:edb8	FUN_1fb6_edb8				150
@@ -1035,7 +1035,7 @@ warlords1	retail-2.10	1888:0f00	FUN_1888_0f00				202
 warlords1	retail-2.10	1888:0fca	FUN_1888_0fca	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
-warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both.		492
+warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 35c5:01d4 expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
 warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	open_stack_report_window	Allocates the retail Stack report window, clears the button states and invokes the stack roster builder. The compare_stack_report.py replay checks the original keyboard entry and all 256 eight-army selections. The demo M key leaves the game state unchanged. The later openStack in src/modern/game/ui/armies/stack_dialog.cpp:54 opens a stack dialog.		63
 warlords1	retail-2.10	1888:140a	FUN_1888_140a				63
@@ -1409,7 +1409,7 @@ warlords1	retail-2.10	3552:0246	FUN_3552_0246				19
 warlords1	retail-2.10	3552:025a	FUN_3552_025a				92
 warlords1	retail-2.10	3552:02b6	FUN_3552_02b6				16
 warlords1	retail-2.10	3552:02c6	FUN_3552_02c6				22
-warlords1	retail-2.10	3552:02e2	FUN_3552_02e2				117
+warlords1	retail-2.10	3552:02e2	FUN_3552_02e2			w1_position_dialog	117
 warlords1	retail-2.10	3552:0358	FUN_3552_0358				1
 warlords1	retail-2.10	3587:000a	FUN_3587_000a				151
 warlords1	retail-2.10	3587:00a2	FUN_3587_00a2				150
