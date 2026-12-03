@@ -43,13 +43,13 @@ warlords1	demo-1.02	1000:2456	FUN_1000_2456				56
 warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
 warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
-warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0				37
-warlords1	demo-1.02	1000:2de6	FUN_1000_2de6				31
+warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		37
+warlords1	demo-1.02	1000:2de6	FUN_1000_2de6	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1147
 warlords1	demo-1.02	1000:3286	FUN_1000_3286	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		91
 warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	demo-1.02	1000:336c	FUN_1000_336c	update_pressed_board_button	Compares the hovered descriptor index with the recorded pressed index. Keeps the button depressed and returns one on a match. Restores its raised state and returns zero when the pointer moves away.		76
-warlords1	demo-1.02	1000:33ba	FUN_1000_33ba				63
+warlords1	demo-1.02	1000:33ba	FUN_1000_33ba	switch_board_control_mode	Changes both control-mode words when the requested mode changes. Finishes the startup-menu path when leaving mode zero and restores tactical controls on entry to mode one. Hides and restores the cursor around the update.		63
 warlords1	demo-1.02	1000:33fa	FUN_1000_33fa	clear_board_controls	Clears the state and visibility words of all buttons, then clears the active word of each pointer area. The descriptor strides are 22 bytes for buttons and 12 in demo or 14 in retail for pointer areas.		111
 warlords1	demo-1.02	1000:346a	FUN_1000_346a	hide_board_button	Clears the visibility word of the first button descriptor with the requested ID.		78
 warlords1	demo-1.02	1000:34b8	FUN_1000_34b8	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.		69
@@ -78,8 +78,8 @@ warlords1	demo-1.02	1000:441e	FUN_1000_441e	dismiss_board_dialog	Closes the save
 warlords1	demo-1.02	1000:443e	FUN_1000_443e				43
 warlords1	demo-1.02	1000:446a	FUN_1000_446a				168
 warlords1	demo-1.02	1000:4512	FUN_1000_4512				1
-warlords1	demo-1.02	1000:4514	FUN_1000_4514				28
-warlords1	demo-1.02	1000:4530	FUN_1000_4530				28
+warlords1	demo-1.02	1000:4514	FUN_1000_4514	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.		28
+warlords1	demo-1.02	1000:4530	FUN_1000_4530	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.		28
 warlords1	demo-1.02	1000:454c	FUN_1000_454c				28
 warlords1	demo-1.02	1000:4568	FUN_1000_4568				28
 warlords1	demo-1.02	1000:4584	FUN_1000_4584				28
@@ -94,10 +94,10 @@ warlords1	demo-1.02	1000:4664	FUN_1000_4664				28
 warlords1	demo-1.02	1000:4680	FUN_1000_4680				28
 warlords1	demo-1.02	1000:469c	FUN_1000_469c				28
 warlords1	demo-1.02	1000:46b8	FUN_1000_46b8				28
-warlords1	demo-1.02	1000:46d4	FUN_1000_46d4				28
+warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas.		28
 warlords1	demo-1.02	1000:46f0	FUN_1000_46f0				28
 warlords1	demo-1.02	1000:470c	FUN_1000_470c				77
-warlords1	demo-1.02	1000:475a	FUN_1000_475a				212
+warlords1	demo-1.02	1000:475a	FUN_1000_475a	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
 warlords1	demo-1.02	1000:4830	FUN_1000_4830				473
 warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e				465
 warlords1	demo-1.02	1000:4be8	FUN_1000_4be8				68
@@ -109,7 +109,7 @@ warlords1	demo-1.02	1000:515a	FUN_1000_515a				123
 warlords1	demo-1.02	1000:51d6	FUN_1000_51d6				111
 warlords1	demo-1.02	1000:5246	FUN_1000_5246				241
 warlords1	demo-1.02	1000:5338	FUN_1000_5338				126
-warlords1	demo-1.02	1000:53b8	FUN_1000_53b8				81
+warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	demo-1.02	1000:540a	FUN_1000_540a				88
 warlords1	demo-1.02	1000:5462	FUN_1000_5462				163
 warlords1	demo-1.02	1000:5506	FUN_1000_5506				163
@@ -134,7 +134,7 @@ warlords1	demo-1.02	1000:5f4e	FUN_1000_5f4e				647
 warlords1	demo-1.02	1000:61e0	FUN_1000_61e0	edit_board_text_field	Edits a bounded text field with a blinking cursor. Enter copies the working buffer back to the caller. Escape and Shift+Tab leave the caller buffer as it was. Hero naming uses this same editor. The later newheroEvent in src/modern/game/ui/armies/new_hero_dialog.cpp:107 handles the hero offer with a separate UI framework.		800
 warlords1	demo-1.02	1000:650a	FUN_1000_650a				15
 warlords1	demo-1.02	1000:651a	FUN_1000_651a				25
-warlords1	demo-1.02	1000:6534	FUN_1000_6534				64
+warlords1	demo-1.02	1000:6534	FUN_1000_6534	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
 warlords1	demo-1.02	1000:6576	FUN_1000_6576				203
 warlords1	demo-1.02	1000:6642	FUN_1000_6642				77
 warlords1	demo-1.02	1000:6690	FUN_1000_6690				57
@@ -142,20 +142,20 @@ warlords1	demo-1.02	1000:66d8	FUN_1000_66d8				701
 warlords1	demo-1.02	1000:699e	FUN_1000_699e				181
 warlords1	demo-1.02	1000:6a54	FUN_1000_6a54				407
 warlords1	demo-1.02	1000:6bec	FUN_1000_6bec				356
-warlords1	demo-1.02	1000:6d62	FUN_1000_6d62				4
+warlords1	demo-1.02	1000:6d62	FUN_1000_6d62	get_board_mouse_available	Returns the stored mouse-availability word. The board checks it before reading button state and setting keyboard pointer fallback.		4
 warlords1	demo-1.02	1000:6d66	FUN_1000_6d66				23
 warlords1	demo-1.02	1000:6d7e	FUN_1000_6d7e				263
 warlords1	demo-1.02	1000:6e88	FUN_1000_6e88				153
-warlords1	demo-1.02	1000:6f22	FUN_1000_6f22				17
-warlords1	demo-1.02	1000:6f34	FUN_1000_6f34				176
+warlords1	demo-1.02	1000:6f22	FUN_1000_6f22	set_keyboard_pointer_position	Records both fallback screen coordinates used when the board pointer is moved by keyboard focus.		17
+warlords1	demo-1.02	1000:6f34	FUN_1000_6f34	update_board_pointer_position	Samples the mouse or uses the keyboard fallback coordinates. On a visible position change, restores the old cursor background, saves the new one, draws the pointer and updates its current position.		176
 warlords1	demo-1.02	1000:6fe6	FUN_1000_6fe6				507
-warlords1	demo-1.02	1000:71e2	FUN_1000_71e2				64
-warlords1	demo-1.02	1000:7222	FUN_1000_7222				49
+warlords1	demo-1.02	1000:71e2	FUN_1000_71e2	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
+warlords1	demo-1.02	1000:7222	FUN_1000_7222	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
 warlords1	demo-1.02	1000:7254	FUN_1000_7254				37
 warlords1	demo-1.02	1000:727a	FUN_1000_727a				53
-warlords1	demo-1.02	1000:72b0	FUN_1000_72b0				42
+warlords1	demo-1.02	1000:72b0	FUN_1000_72b0	read_board_mouse_buttons	Returns the mouse driver button mask truncated to the low three bits, or zero if no mouse is available.		42
 warlords1	demo-1.02	1000:72da	FUN_1000_72da				45
-warlords1	demo-1.02	1000:7308	FUN_1000_7308				78
+warlords1	demo-1.02	1000:7308	FUN_1000_7308	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
 warlords1	demo-1.02	1000:7356	FUN_1000_7356				13
 warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	demo-1.02	1000:738e	FUN_1000_738e				21
@@ -227,7 +227,7 @@ warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	start_no_quarter_war	Displays the No
 warlords1	demo-1.02	1000:a756	FUN_1000_a756	clear_attack_selection_marker	Clears the visible tactical selection marker and zeroes its animation phase. Human attack calls this before changing focus.		15
 warlords1	demo-1.02	1000:a786	FUN_1000_a786	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
 warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
-warlords1	demo-1.02	1000:a802	FUN_1000_a802				209
+warlords1	demo-1.02	1000:a802	FUN_1000_a802	initialize_strategic_focus_marker	Allocates the marker background and initializes the strategic focus at map coordinate (56,137). Saves the background and draws the original 19 by 9 marker.		209
 warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
 warlords1	demo-1.02	1000:aa90	FUN_1000_aa90	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
 warlords1	demo-1.02	1000:aac2	FUN_1000_aac2	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
@@ -892,13 +892,13 @@ warlords1	retail-2.10	1304:008f	FUN_1304_008f	seekDosFile	AH=42h forwards origin
 warlords1	retail-2.10	1304:00ac	FUN_1304_00ac	filelength	Three seeks obtain the current position and end position, then restore the current position. Verified by replay_file_services.py.		65
 warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
 warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
-warlords1	retail-2.10	1312:09f6	FUN_1312_09f6				64
-warlords1	retail-2.10	1312:0a36	FUN_1312_0a36				31
+warlords1	retail-2.10	1312:09f6	FUN_1312_09f6	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		64
+warlords1	retail-2.10	1312:0a36	FUN_1312_0a36	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1149
 warlords1	retail-2.10	1312:0ed8	FUN_1312_0ed8	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		93
 warlords1	retail-2.10	1312:0f36	FUN_1312_0f36	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	retail-2.10	1312:0fc0	FUN_1312_0fc0	update_pressed_board_button	Compares the hovered descriptor index with the recorded pressed index. Keeps the button depressed and returns one on a match. Restores its raised state and returns zero when the pointer moves away.		76
-warlords1	retail-2.10	1312:100e	FUN_1312_100e				63
+warlords1	retail-2.10	1312:100e	FUN_1312_100e	switch_board_control_mode	Changes both control-mode words when the requested mode changes. Finishes the startup-menu path when leaving mode zero and restores tactical controls on entry to mode one. Hides and restores the cursor around the update.		63
 warlords1	retail-2.10	1312:104e	FUN_1312_104e	clear_board_controls	Clears the state and visibility words of all buttons, then clears the active word of each pointer area. The descriptor strides are 22 bytes for buttons and 12 in demo or 14 in retail for pointer areas.		113
 warlords1	retail-2.10	1312:10c0	FUN_1312_10c0	hide_board_button	Clears the visibility word of the first button descriptor with the requested ID.		78
 warlords1	retail-2.10	1312:110e	FUN_1312_110e	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.		69
@@ -927,8 +927,8 @@ warlords1	retail-2.10	1312:236e	FUN_1312_236e	open_paid_hero_offer	Installs the 
 warlords1	retail-2.10	1312:23b8	FUN_1312_23b8	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		75
 warlords1	retail-2.10	1312:2404	FUN_1312_2404				168
 warlords1	retail-2.10	1312:24ac	FUN_1312_24ac				1
-warlords1	retail-2.10	155c:000e	FUN_155c_000e				28
-warlords1	retail-2.10	155c:002a	FUN_155c_002a				28
+warlords1	retail-2.10	155c:000e	FUN_155c_000e	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.		28
+warlords1	retail-2.10	155c:002a	FUN_155c_002a	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.		28
 warlords1	retail-2.10	155c:0046	FUN_155c_0046				28
 warlords1	retail-2.10	155c:0062	FUN_155c_0062				28
 warlords1	retail-2.10	155c:007e	FUN_155c_007e				28
@@ -946,11 +946,11 @@ warlords1	retail-2.10	155c:01b2	FUN_155c_01b2				28
 warlords1	retail-2.10	155c:01ce	FUN_155c_01ce				28
 warlords1	retail-2.10	155c:01ea	FUN_155c_01ea				28
 warlords1	retail-2.10	155c:0206	FUN_155c_0206				28
-warlords1	retail-2.10	155c:0222	FUN_155c_0222				28
+warlords1	retail-2.10	155c:0222	FUN_155c_0222	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas.		28
 warlords1	retail-2.10	155c:023e	FUN_155c_023e				28
 warlords1	retail-2.10	155c:025a	FUN_155c_025a				28
 warlords1	retail-2.10	1583:0006	FUN_1583_0006				78
-warlords1	retail-2.10	1583:0054	FUN_1583_0054				212
+warlords1	retail-2.10	1583:0054	FUN_1583_0054	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
 warlords1	retail-2.10	1583:012a	FUN_1583_012a				473
 warlords1	retail-2.10	1583:0308	FUN_1583_0308				465
 warlords1	retail-2.10	1583:04e2	FUN_1583_04e2				68
@@ -961,7 +961,7 @@ warlords1	retail-2.10	1583:0a54	FUN_1583_0a54				123
 warlords1	retail-2.10	1583:0ad0	FUN_1583_0ad0				111
 warlords1	retail-2.10	1583:0b40	FUN_1583_0b40				241
 warlords1	retail-2.10	1583:0c32	FUN_1583_0c32				126
-warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2				81
+warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	retail-2.10	1583:0d04	FUN_1583_0d04				88
 warlords1	retail-2.10	1583:0d5c	FUN_1583_0d5c				163
 warlords1	retail-2.10	1583:0e00	FUN_1583_0e00				163
@@ -985,7 +985,7 @@ warlords1	retail-2.10	16e8:0272	FUN_16e8_0272				647
 warlords1	retail-2.10	16e8:0504	FUN_16e8_0504	edit_board_text_field	Edits a bounded text field with a blinking cursor. Enter copies the working buffer back to the caller. Escape and Shift+Tab leave the caller buffer as it was. Hero naming uses this same editor. The later newheroEvent in src/modern/game/ui/armies/new_hero_dialog.cpp:107 handles the hero offer with a separate UI framework.		800
 warlords1	retail-2.10	16e8:082e	FUN_16e8_082e				15
 warlords1	retail-2.10	16e8:083e	FUN_16e8_083e				25
-warlords1	retail-2.10	16e8:0858	FUN_16e8_0858				64
+warlords1	retail-2.10	16e8:0858	FUN_16e8_0858	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
 warlords1	retail-2.10	16e8:089a	FUN_16e8_089a				203
 warlords1	retail-2.10	16e8:0966	FUN_16e8_0966				77
 warlords1	retail-2.10	16e8:09b4	FUN_16e8_09b4				57
@@ -993,20 +993,20 @@ warlords1	retail-2.10	16e8:09fc	FUN_16e8_09fc				701
 warlords1	retail-2.10	16e8:0cc2	FUN_16e8_0cc2				181
 warlords1	retail-2.10	16e8:0d78	FUN_16e8_0d78				407
 warlords1	retail-2.10	16e8:0f10	FUN_16e8_0f10				356
-warlords1	retail-2.10	16e8:1086	FUN_16e8_1086				4
+warlords1	retail-2.10	16e8:1086	FUN_16e8_1086	get_board_mouse_available	Returns the stored mouse-availability word. The board checks it before reading button state and setting keyboard pointer fallback.		4
 warlords1	retail-2.10	17f0:000a	FUN_17f0_000a				23
 warlords1	retail-2.10	17f0:0022	FUN_17f0_0022				263
 warlords1	retail-2.10	17f0:012c	FUN_17f0_012c				153
-warlords1	retail-2.10	17f0:01c6	FUN_17f0_01c6				17
-warlords1	retail-2.10	17f0:01d8	FUN_17f0_01d8				176
+warlords1	retail-2.10	17f0:01c6	FUN_17f0_01c6	set_keyboard_pointer_position	Records both fallback screen coordinates used when the board pointer is moved by keyboard focus.		17
+warlords1	retail-2.10	17f0:01d8	FUN_17f0_01d8	update_board_pointer_position	Samples the mouse or uses the keyboard fallback coordinates. On a visible position change, restores the old cursor background, saves the new one, draws the pointer and updates its current position.		176
 warlords1	retail-2.10	17f0:028a	FUN_17f0_028a				507
-warlords1	retail-2.10	17f0:0486	FUN_17f0_0486				64
-warlords1	retail-2.10	17f0:04c6	FUN_17f0_04c6				49
+warlords1	retail-2.10	17f0:0486	FUN_17f0_0486	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
+warlords1	retail-2.10	17f0:04c6	FUN_17f0_04c6	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
 warlords1	retail-2.10	17f0:04f8	FUN_17f0_04f8				37
 warlords1	retail-2.10	17f0:051e	FUN_17f0_051e				53
-warlords1	retail-2.10	17f0:0554	FUN_17f0_0554				42
+warlords1	retail-2.10	17f0:0554	FUN_17f0_0554	read_board_mouse_buttons	Returns the mouse driver button mask truncated to the low three bits, or zero if no mouse is available.		42
 warlords1	retail-2.10	17f0:057e	FUN_17f0_057e				45
-warlords1	retail-2.10	17f0:05ac	FUN_17f0_05ac				78
+warlords1	retail-2.10	17f0:05ac	FUN_17f0_05ac	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
 warlords1	retail-2.10	17f0:05fa	FUN_17f0_05fa				13
 warlords1	retail-2.10	17f0:0608	FUN_17f0_0608	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	retail-2.10	17f0:0632	FUN_17f0_0632				21
@@ -1083,7 +1083,7 @@ warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	start_no_quarter_war	Displays the 
 warlords1	retail-2.10	1b90:0970	FUN_1b90_0970	clear_attack_selection_marker	Clears the visible tactical selection marker and zeroes its animation phase. Human attack calls this before changing focus.		15
 warlords1	retail-2.10	1b90:09a0	FUN_1b90_09a0	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
 warlords1	retail-2.10	1b90:09de	FUN_1b90_09de	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
-warlords1	retail-2.10	1b90:0a1c	FUN_1b90_0a1c				209
+warlords1	retail-2.10	1b90:0a1c	FUN_1b90_0a1c	initialize_strategic_focus_marker	Allocates the marker background and initializes the strategic focus at map coordinate (56,137). Saves the background and draws the original 19 by 9 marker.		209
 warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
 warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
 warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
