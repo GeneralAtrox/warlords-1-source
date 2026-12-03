@@ -12,6 +12,7 @@ typedef struct {
 /* Initialize pictures to zero before their first use. A failed load leaves
  * the previous picture intact. All four planes have word-aligned rows. */
 int w1_create_picture(W1Picture *picture, uint16_t width, uint16_t height);
+unsigned w1_read_picture_pixel(const W1Picture *picture, unsigned x, unsigned y);
 void w1_release_picture(W1Picture *picture);
 int w1_decode_picture_planes(FILE *stream, W1Picture *picture);
 int w1_load_packed_picture(W1Picture *picture, const char *directory, const char *filename);

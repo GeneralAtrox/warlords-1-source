@@ -218,7 +218,8 @@ def main():
             if caller in names and callee in names:
                 ported.append((family, version, names[caller], caller, site, names[callee], callee, evidence))
             elif caller in index and callee in names:
-                incoming.add(caller)
+                if "indirect far CALL" not in evidence:
+                    incoming.add(caller)
                 callers.append((family, version, caller, index[caller]["name"], site, callee, names[callee], evidence))
         coverage.append((family, version, len(index), len(names), len(index) - len(names), len(incoming)))
 

@@ -1,7 +1,9 @@
 """Exercise EGA pixel callbacks and their opaque and transparent rectangle callers."""
 import argparse
+import ctypes as ct
 from pathlib import Path
 
+from compare_board_overlays import Picture
 from compare_gameplay import Trace, words
 from compare_terrain_view import addresses
 
@@ -16,7 +18,7 @@ def put(planes, x, y, color):
         data[index] = (data[index] & ~mask) | (mask if color & (1 << p) else 0)
 
 
-def compare(research, dosbox, demo):
+def compare(research, dosbox, demo, library):
     edition = "demo-1.02" if demo else "retail-2.10"
     write = (0x1fac, 0x0dd4) if demo else (0x27bd, 0x000a)
     read = (0x1fac, 0x0eae) if demo else (0x27bd, 0x00e4)
@@ -48,6 +50,15 @@ def compare(research, dosbox, demo):
     put(planes, 11, 4, 13)
     for p, data in enumerate(planes):
         trace.expect(0, bytes(data), src+10+2*p)
+    buffers = [(ct.c_uint8 * 32).from_buffer(plane) for plane in planes]
+    picture = Picture(32, 8, 4)
+    for p, buffer in enumerate(buffers):
+        picture.planes[p] = buffer
+    for y in range(8):
+        for x in range(32):
+            actual = library.w1_read_picture_pixel(ct.byref(picture), x, y)
+            assert actual == color_at(planes, x, y)
+            trace.invoke(read, [src, x, y], actual)
     for entry in (opaque, transparent):
         target = [bytearray([255]*32) for _ in range(4)]
         for p, data in enumerate(target):
@@ -70,6 +81,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("dosbox", type=Path)
+    parser.add_argument("library", type=Path)
     args = parser.parse_args()
+    library = ct.CDLL(str(args.library.resolve()))
+    library.w1_read_picture_pixel.argtypes = [ct.POINTER(Picture), ct.c_uint, ct.c_uint]
+    library.w1_read_picture_pixel.restype = ct.c_uint
     for demo in (True, False):
-        compare(args.research, args.dosbox, demo)
+        compare(args.research, args.dosbox, demo, library)

@@ -50,12 +50,8 @@ void w1_draw_report_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned
     if (side >= 9 || type >= 16 || x > frame->width || 32u > frame->width-x ||
         y > frame->height || 14u > frame->height-y) return;
     for (unsigned row = 0; row < 14; ++row) {
-        size_t source = (side * 14 + row) * sheet->stride + type * 4;
         for (unsigned column = 0; column < 32; ++column) {
-            unsigned color = 0;
-            unsigned source_bit = 0x80u >> (column % 8);
-            for (unsigned p = 0; p < 4; ++p)
-                if (sheet->planes[p][source + column/8] & source_bit) color |= 1u << p;
+            unsigned color = w1_read_picture_pixel(sheet, type * 32 + column, side * 14 + row);
             if (color == transparent) continue;
             size_t offset = (y+row)*frame->stride + (x+column)/8;
             uint8_t bit = (uint8_t)(0x80u >> ((x+column)%8));
@@ -181,16 +177,12 @@ void w1_draw_focus_marker(const W1Picture *sprites, W1Picture *frame, int anchor
     int x = 411 + 2 * anchor_x, y = 7 + anchor_y;
     for (int row = 0; row < 9 && y+row < frame->height; ++row) {
         for (int col = 0; col < 19; ++col) {
-            size_t src = (128+row)*sprites->stride + (96+col)/8;
-            uint8_t bit = 128u >> (col & 7);
-            unsigned color = 0;
-            for (int p = 0; p < 4; ++p)
-                if (sprites->planes[p][src] & bit) color |= 1u << p;
+            unsigned color = w1_read_picture_pixel(sprites, 96 + col, 128 + row);
             if (color == transparent) continue;
             /* The original blitter addresses contiguous planes across the right edge. */
             size_t byte = (size_t)(y+row)*frame->stride + (x+col)/8;
             if (byte >= (size_t)frame->height * frame->stride) continue;
-            bit = 128u >> ((x+col) & 7);
+            uint8_t bit = 128u >> ((x+col) & 7);
             for (int p = 0; p < 4; ++p) {
                 uint8_t *dst = &frame->planes[p][byte];
                 if (color & (1u << p)) *dst |= bit;

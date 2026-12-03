@@ -3,6 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+unsigned w1_read_picture_pixel(const W1Picture *picture, unsigned x, unsigned y)
+{
+    size_t offset = (size_t)y * picture->stride + x / 8;
+    unsigned mask = 0x80u >> (x % 8);
+    unsigned color = 0;
+    for (unsigned plane = 0; plane < 4; ++plane)
+        if (picture->planes[plane][offset] & mask)
+            color |= 1u << plane;
+    return color;
+}
+
 void w1_release_picture(W1Picture *picture)
 {
     unsigned plane;

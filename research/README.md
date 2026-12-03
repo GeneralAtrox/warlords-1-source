@@ -23,7 +23,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Army report caller names](army-report-caller-names.tsv) | Original army and hero report windows, selection updates and board status panels |
 | [Battle and city caller names](battle-city-caller-names.tsv) | Original board keys, confirmed razing and retail production vector review |
 | [Calls](calls.tsv) | Calls from the analysis export, including unresolved sites. For a corrected near call, the evidence column preserves the exported target and gives the original instruction bytes. |
-| [Calls within the compiled modules](call-map.tsv) | Direct calls between reconstructed routines |
+| [Calls within the compiled modules](call-map.tsv) | Calls between reconstructed routines, with any mode-specific indirect targets marked in the evidence column |
 | [Callers still to reconstruct](callers.tsv) | Unported game routines that call a recovered function |
 
 A generated address label or a name from a community listing is a starting point for investigation. The per-module name maps record which names were verified through symbols, Warlords III source, runtime behavior or original instructions. A blank compiled-name column means that entry has no corresponding reconstructed C function in this build. Function-entry counts are per edition and include repeated code.

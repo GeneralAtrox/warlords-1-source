@@ -103,6 +103,8 @@ warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a	1fb6:9c63	1000:4086	w1_draw_war_noti
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:ba70	1fb6:88ce	w1_send_selected_city_unit	Ghidra call site
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:bae0	1fb6:559a	w1_pick_player_army	Ghidra call site
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:baf5	1fb6:7420	w1_inspect_tile	Ghidra call site
+warlords1	demo-1.02	2fac:0d70	FUN_2fac_0d70	2fac:0d81	2fac:0eae	w1_read_picture_pixel	EGA mode indirect far CALL through DS:aa0c; original setup replay
+warlords1	demo-1.02	2fac:194a	FUN_2fac_194a	2fac:1960	2fac:0eae	w1_read_picture_pixel	EGA mode indirect far CALL through DS:aa0c; original setup replay
 warlords1	demo-1.02	2fac:295e	FUN_2fac_295e	2fac:29c1	2fac:39ac	w1_select_ega_write_plane	Ghidra call site
 warlords1	retail-2.10	1000:0000	caseD_37	1000:0084	1000:008e	w1_scan_saved_game_slots	Ghidra call site
 warlords1	retail-2.10	1000:03bc	FUN_1000_03bc	1000:0434	16e8:0504	w1_edit_board_text	Ghidra call site
@@ -252,3 +254,5 @@ warlords1	retail-2.10	2f0e:041e	FUN_2f0e_041e	2f0e:065a	2f0e:1196	w1_draw_city_p
 warlords1	retail-2.10	3232:019a	FUN_3232_019a	3232:01c2	2f0e:0002	w1_send_selected_city_unit	Ghidra call site
 warlords1	retail-2.10	3232:019a	FUN_3232_019a	3232:0232	2b32:036a	w1_pick_player_army	Ghidra call site
 warlords1	retail-2.10	3232:019a	FUN_3232_019a	3232:0247	2d3c:088e	w1_inspect_tile	Ghidra call site
+warlords1	retail-2.10	36f1:0c66	FUN_36f1_0c66	36f1:0c77	37bd:00e4	w1_read_picture_pixel	EGA mode indirect far CALL through DS:b7e0; original setup replay
+warlords1	retail-2.10	3845:02fa	FUN_3845_02fa	3845:0310	37bd:00e4	w1_read_picture_pixel	EGA mode indirect far CALL through DS:b7e0; original setup replay
