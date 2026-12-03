@@ -8,6 +8,8 @@ import re
 import struct
 import sys
 
+from match_interrupt_symbols import game_labels
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH = ROOT / "research"
@@ -101,6 +103,7 @@ def main():
         if set(names) - set(index):
             raise ValueError(f"Unknown entry addresses in {folder}: {set(names) - set(index)}")
         labels = evidence_labels(folder)
+        labels.update(game_labels(folder))
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,

@@ -528,13 +528,13 @@ warlords1	demo-1.02	1fb6:f819	FUN_1fb6_f819				18
 warlords1	demo-1.02	1fb6:f82b	FUN_1fb6_f82b				149
 warlords1	demo-1.02	1fb6:f8c0	FUN_1fb6_f8c0				129
 warlords1	demo-1.02	1fb6:f941	FUN_1fb6_f941				116
-warlords1	demo-1.02	1fb6:f9c6	FUN_1fb6_f9c6				16
-warlords1	demo-1.02	1fb6:f9f9	FUN_1fb6_f9f9				37
-warlords1	demo-1.02	1fb6:fa1e	FUN_1fb6_fa1e				34
-warlords1	demo-1.02	1fb6:fa41	FUN_1fb6_fa41				51
-warlords1	demo-1.02	1fb6:fa74	FUN_1fb6_fa74				47
-warlords1	demo-1.02	1fb6:faa6	FUN_1fb6_faa6				38
-warlords1	demo-1.02	1fb6:facc	FUN_1fb6_facc				34
+warlords1	demo-1.02	1fb6:f9c6	FUN_1fb6_f9c6	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
+warlords1	demo-1.02	1fb6:f9f9	FUN_1fb6_f9f9	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		37
+warlords1	demo-1.02	1fb6:fa1e	FUN_1fb6_fa1e	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
+warlords1	demo-1.02	1fb6:fa41	FUN_1fb6_fa41	_initBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		51
+warlords1	demo-1.02	1fb6:fa74	FUN_1fb6_fa74	_rmBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		47
+warlords1	demo-1.02	1fb6:faa6	FUN_1fb6_faa6	_initErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		38
+warlords1	demo-1.02	1fb6:facc	FUN_1fb6_facc	_rmErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
 warlords1	demo-1.02	1fb6:faee	FUN_1fb6_faee				83
 warlords1	demo-1.02	1fb6:fb5c	FUN_1fb6_fb5c				284
 warlords1	demo-1.02	1fb6:fc7c	FUN_1fb6_fc7c				26
@@ -1431,13 +1431,13 @@ warlords1	retail-2.10	366c:0043	FUN_366c_0043				18
 warlords1	retail-2.10	366c:0055	FUN_366c_0055				149
 warlords1	retail-2.10	366c:00ea	FUN_366c_00ea				129
 warlords1	retail-2.10	366c:016b	FUN_366c_016b				116
-warlords1	retail-2.10	368a:0010	FUN_368a_0010				16
-warlords1	retail-2.10	368a:0043	FUN_368a_0043				37
-warlords1	retail-2.10	368a:0068	FUN_368a_0068				34
-warlords1	retail-2.10	368a:008b	FUN_368a_008b				51
-warlords1	retail-2.10	368a:00be	FUN_368a_00be				47
-warlords1	retail-2.10	368a:00f0	FUN_368a_00f0				38
-warlords1	retail-2.10	368a:0116	FUN_368a_0116				34
+warlords1	retail-2.10	368a:0010	FUN_368a_0010	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
+warlords1	retail-2.10	368a:0043	FUN_368a_0043	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		37
+warlords1	retail-2.10	368a:0068	FUN_368a_0068	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
+warlords1	retail-2.10	368a:008b	FUN_368a_008b	_initBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		51
+warlords1	retail-2.10	368a:00be	FUN_368a_00be	_rmBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		47
+warlords1	retail-2.10	368a:00f0	FUN_368a_00f0	_initErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		38
+warlords1	retail-2.10	368a:0116	FUN_368a_0116	_rmErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
 warlords1	retail-2.10	369d:0008	FUN_369d_0008				83
 warlords1	retail-2.10	369d:0085	FUN_369d_0085				330
 warlords1	retail-2.10	369d:01ab	FUN_369d_01ab				26

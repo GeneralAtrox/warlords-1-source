@@ -7,6 +7,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Editions](editions.tsv) | Identity and research location of the original binaries |
 | [Coverage](coverage.tsv) | Indexed, compiled and remaining function entries by edition, plus the number of unported direct callers of the reconstructed routines |
 | [Functions](functions.tsv) | Every indexed entry with its original listing label, available naming evidence and C name where reconstructed |
+| [DOS interrupt functions](dos-interrupt-symbols.tsv) | Seven shared library names recovered in retail 2.10 and demo 1.02, with the original Warlords I addresses and hashes. The [companion program index](dos-interrupt-donors.tsv) identifies the seven Warlords II files that preserve these names. |
 | [Calls](calls.tsv) | Calls from the analysis export, including unresolved sites. For a corrected near call, the evidence column preserves the exported target and gives the original instruction bytes. |
 | [Calls within the compiled modules](call-map.tsv) | Direct calls between reconstructed routines |
 | [Callers still to reconstruct](callers.tsv) | Unported game routines that call a recovered function |
@@ -18,3 +19,7 @@ To check the maps, run `python tools/verify_maps.py PATH_TO_ResearchFiles` from 
 The initial retail address work was compared with [the pinned Warlords I research](https://github.com/ateska/warlords/tree/949194416780d9d8c34d38f66add30dea29a267a).
 
 The map checker decodes direct near calls from the hash-verified unpacked executables. These calls keep the current code segment. This corrects six retail and nine demo export entries, including three retail calls from the production turn to the unit allocator's caller. For example, at `2f0e:0c7d` the bytes `e8 90 03` call `2f0e:1010` in the same segment.
+
+Both Warlords I editions contain the same 296-byte interrupt module as the Warlords II scenario editors, installers and diagnostic tools listed above. Each tool's embedded Borland debug table names the vector setter and the three install/restore pairs. All instructions, handler offsets, calls and branch destinations agree after accounting for the placement of four saved vectors and three installed flags. Run `python tools/match_interrupt_symbols.py PATH_TO_ResearchFiles` to reproduce the comparison. It stops at the last return in the shared module.
+
+With Python Unicorn 2 installed, run `python tools/replay_interrupt_handlers.py PATH_TO_ResearchFiles` to execute the original Warlords I instructions from both editions. The replay supplies the DOS vector service and keyboard port, verifies that installation and removal preserve the previous handlers, and checks Ctrl+C filtering, Ctrl+Break and critical-error handling. These names identify the library code used by Warlords I. The function index records C reconstruction separately.
