@@ -223,6 +223,38 @@ def compare(version, lib, research, dosbox, fixture):
                 observed_recruits = sum(unit.owner != -1 for unit in pool) - original_count
                 assert observed_recruits == 2, f"Expected two newly occupied slots, got {observed_recruits}"
 
+        # Run the original row editor and writer together. Only the keyboard
+        # editor and redraw are substituted; selection and disk I/O are original.
+        occupied = slot + 2
+        mode = 0x8ac0 if demo else 0x95fa
+        edit = (0, 0x61e0) if demo else (0x6e8, 0x0504)
+        select = (0, 0x0382) if demo else (0, 0x03bc)
+        refresh = (0, 0x0454) if demo else (0, 0x048e)
+        save_selected = (0, 0x0a49) if demo else (0x9f, 0x0108)
+        edit_buffer = 0x8aac if demo else 0x95e6
+        trace.write(mode, words([1]))
+        trace.command(1, *refresh, 1, b"\xcb")
+        for index, used, confirm in ((1, False, False), (2, True, False), (7, False, True),
+                                     (0, True, True)):
+            old_label = b"Previous label\0X" if used else b"not used\0XXXXXXX"
+            trace.write(slot_name + 16 * index, old_label)
+            trace.write(occupied + 2 * index, words([used]))
+            # The text editor enters a one-character label, including its NUL,
+            # then returns the same key as accepting or cancelling the dialog.
+            stub = b"\xc7\x06" + words([edit_buffer, ord("A")]) + b"\xb8" + words([13 if confirm else 27]) + b"\xcb"
+            trace.command(1, *edit, len(stub), stub)
+            trace.command(3, *select, 2, words([index]))
+            trace.checks.append(("row selected", None))
+            trace.expect(slot, words([index if used or confirm else -1]))
+            label = b"A\0" + old_label[2:] if confirm else old_label
+            trace.expect(slot_name + 16 * index, label)
+            if confirm:
+                trace.invoke(save_selected, (), 1)
+                trace.expect(occupied + 2 * index, words([1]))
+                loaded.name[:] = label
+                assert lib.w1_test_save(bytes(file), demo, ct.byref(loaded)) == 1
+                expected_files[f"war{index + 1}.sav"] = file.read_bytes()
+
         trace.write(filename, b"ABSENT.SAV\0")
         trace.invoke(read, (), 0)
         if not demo:
