@@ -88,6 +88,8 @@ static W1Picture menu_background;
 static int menu_heading, menu_row, last_menu_heading, last_menu_row;
 enum W1QuitChoice { W1_QUIT_CLOSED, W1_QUIT_EXIT, W1_QUIT_CANCEL };
 static enum W1QuitChoice quit_choice;
+static int showing_about;
+static const W1Rectangle about_cancel = {273, 140, 64, 13};
 static const char *const quit_labels[] = {"", " Exit ", "Cancel"};
 static W1HeroReport hero_report;
 static W1Picture minimap;
@@ -317,7 +319,8 @@ int w1_board_showing_vector_arrival(void)
 
 int w1_board_uses_dialog_focus(void)
 {
-    return menu_background.height || w1_board_showing_vector_arrival() || vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
+    return showing_about || menu_background.height || w1_board_showing_vector_arrival() ||
+           vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
 }
 
 static W1Rectangle quit_button(enum W1QuitChoice choice)
@@ -349,6 +352,36 @@ static void draw_quit_dialog(W1GameBoard *board)
         if (choice == quit_choice)
             w1_draw_beveled_frame(&board->frame, button.x-2,button.y-1,button.width+4,button.height+2,15,15);
     }
+}
+
+static void draw_about_dialog(W1GameBoard *board)
+{
+    static const char *const credits[] = {
+        "Design, art and code by Steve Fawkner",
+        "AI by Roger Keating",
+        "DOS port by Stephen Hart",
+        "DOS tools by Simon Hayes",
+        "Produced by Gregor Whiley",
+        "Ideas from Janeen Andrews,",
+        "Karl-Peter Baum, Phillip Grinstein,",
+        "Mark Hill, Justin Weaver and TIM"
+    };
+    const char *edition = active_edition == W1_DEMO_102 ? "Demo 1.02" : "Retail 2.10";
+    W1Picture *frame = &board->frame;
+    W1Rectangle panel = {28, 15, 320, 140};
+
+    w1_draw_dialog_border(frame, &panel, 1);
+    w1_fill_rectangle(frame, panel.x, panel.y, panel.width, panel.height, 3);
+    w1_fill_rectangle(frame, panel.x + 8, panel.y + 29, panel.width - 16, 1, 11);
+    w1_draw_board_text(frame, &font_sheet, 0, 5, 22, "About this Warlords build", 25);
+    w1_draw_board_text(frame, &font_sheet, 0, 5, 34, edition, 11);
+    for (unsigned i = 0; i < sizeof credits / sizeof credits[0]; ++i)
+        w1_draw_board_text(frame, &font_sheet, 0, 5, 49 + 11 * i, credits[i], (unsigned)strlen(credits[i]));
+    w1_fill_rectangle(frame, panel.x + 8, 136, panel.width - 16, 1, 11);
+    w1_draw_beveled_frame(frame, about_cancel.x, about_cancel.y,
+                          about_cancel.width, about_cancel.height, 15, 15);
+    w1_draw_label_field(frame, &font_sheet, 0, about_cancel.x + 7, about_cancel.y + 2,
+                        "Cancel", about_cancel.width - 14, 1);
 }
 
 static void draw_stack_report(W1GameBoard *board)
@@ -716,6 +749,10 @@ static void draw_turn_panel(W1GameBoard *board)
     const char *action = "", *second = "", *third = "";
     int side = game.production.player;
     if (!font_sheet.height) return;
+    if (showing_about) {
+        draw_about_dialog(board);
+        return;
+    }
     if (quit_choice != W1_QUIT_CLOSED) {
         draw_quit_dialog(board);
         return;
@@ -1353,6 +1390,18 @@ static int open_campaign_picker(W1GameBoard *board, int saving, int original_sho
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (showing_about) {
+        if (key == 13) {
+            showing_about = 0;
+            draw_board(board);
+        }
+        return 1;
+    }
+    if (key == '?' && font_sheet.height && turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()) {
+        showing_about = 1;
+        draw_board(board);
+        return 1;
+    }
     if (menu_background.height) {
         if (key == 13 || key == 27) return close_board_menu(board, key == 13, 1);
         if (key == 0x14b || key == 0x14d) {
@@ -1724,6 +1773,12 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
+    if (showing_about) {
+        if (pixel_x >= about_cancel.x && pixel_x < about_cancel.x + about_cancel.width &&
+            pixel_y >= about_cancel.y && pixel_y < about_cancel.y + about_cancel.height)
+            return w1_board_answer(board, 13);
+        return 1;
+    }
     if (menu_background.height) {
         if (pixel_x >= menu_x() && pixel_x < menu_x() + menu_background.width) {
             for (int row = 0; row < board_menus[menu_heading].count; ++row) {
@@ -2441,6 +2496,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         last_menu_heading = -1;
         last_menu_row = 0;
         quit_choice = W1_QUIT_CLOSED;
+        showing_about = 0;
         disband = W1_DISBAND_IDLE;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;

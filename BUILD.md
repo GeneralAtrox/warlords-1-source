@@ -65,6 +65,8 @@ Click **End turn** or press **Alt+E** to hand control to the next side. The pane
 
 Press **W** or click **Winning** to see all eight sides on the original score chart. Click or press a key to return to the map. Each end-of-war message appears in the panel and waits for input. After victory you can inspect Illuria. After defeat the demo transfers control to the player. Retail continues the computer turns automatically. Press **Escape** to interrupt after the current computer finishes. Press **Escape** again to take control, or click to keep watching. Regenerate the scenario tables and provide the local FANT picture for the original messages and proportional title lettering.
 
+Press **?** for the About panel and edition credits. Select **Cancel** or press **Enter** to return to the board.
+
 Escape exits. Supply an unused output filename to save the current human turn on exit, or omit it to play without saving. Finish any pending decision before saving. To resume, use the new file as input. The DOS program takes the same arguments using DOS paths. For a reproducible session append `--seed 71`. The default uses the clock when opening the board, as the original game does.
 
 ## Comparing with the original games
