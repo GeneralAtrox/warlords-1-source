@@ -1,5 +1,9 @@
 #ifndef WARLORDS1_ALERT_SOUND_H
 #define WARLORDS1_ALERT_SOUND_H
+#include <stdint.h>
+
+/* Returns the next available sound menu action. */
+const char *w1_toggle_sound(int16_t *enabled);
 
 /* The original timer interrupt stops this speaker note on its second tick. */
 enum {

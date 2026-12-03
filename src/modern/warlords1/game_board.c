@@ -1,4 +1,5 @@
 #include "game_board.h"
+#include "alert_sound.h"
 #include "army_dispatch.h"
 #include "army_cycle.h"
 #include "army_commands.h"
@@ -33,12 +34,13 @@ static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
 static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
+static int16_t sound_enabled;
 
 int w1_take_board_alert(void)
 {
     int pending = orders.blocked_move_alert;
     orders.blocked_move_alert = 0;
-    return pending;
+    return pending && sound_enabled;
 }
 static W1ArmyCycle cycle;
 static W1StackReport stack_report;
@@ -1026,6 +1028,12 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         return 1;
     }
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
+        if (key == 0x132) {
+            w1_toggle_sound(&sound_enabled);
+            board_feedback = sound_enabled ? "Sound on." : "Sound off.";
+            draw_board(board);
+            return 1;
+        }
         if (key == 0x147 || key == 0x149 || key == 0x14f || key == 0x151) {
             if (orders.selection.leader) return 0;
             W1MapPage direction;
@@ -1400,6 +1408,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     board->mouse_present = 0;
     game.production.armies = armies;
     board->finished = 0;
+    sound_enabled = 1;
     war_notices.index = war_notices.count = 0;
     have_notice_text = 0;
     game.production.tiles = tiles;

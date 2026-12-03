@@ -2,6 +2,12 @@
 #include <stdint.h>
 #include <string.h>
 
+const char *w1_toggle_sound(int16_t *enabled)
+{
+    *enabled = !*enabled;
+    return *enabled ? " Sound Off" : " Sound On ";
+}
+
 static void write_le32(unsigned char *out, uint32_t value)
 {
     for (unsigned i = 0; i < 4; ++i) out[i] = (unsigned char)(value >> (8 * i));

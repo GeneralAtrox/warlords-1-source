@@ -107,13 +107,19 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             board->mouse_present = x >= area.left && x < area.right && y >= area.top && y < area.bottom;
         }
         return 0;
+    } else if (message == WM_SYSKEYDOWN && key == 'M' && (data & (1L << 29)) && board) {
+        if (!(data & (1L << 30)) && !w1_board_prompt_active() && w1_board_answer(board, 0x132)) {
+            update_bitmap(board);
+            InvalidateRect(window, NULL, FALSE);
+        }
+        return 0;
     } else if (message == WM_SYSKEYDOWN && key == 'E' && (data & (1L << 29)) && board) {
         if (!(data & (1L << 30)) && w1_board_end_turn(board)) {
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
-    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E')) {
+    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E' || key == 'm' || key == 'M')) {
         return 0;
     } else if ((message == WM_CHAR || (message == WM_SYSCHAR &&
                (key == '+' || key == '=' || key == '*'))) && board) {

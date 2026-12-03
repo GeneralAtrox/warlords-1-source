@@ -297,3 +297,5 @@ Both editions play a short speaker note when a selected army is ordered onto imp
 ### Cities report and strategic map
 
 Press **S** during a human turn or click **Cities** to see each faction's share of Illuria's 80 cities. **Z** searches the selected tile. The strategic map shows the faction that owns each city and uses a neutral marker for an unowned city still present on the terrain. The city chart, map markers and Search key were verified against both original editions. [Report graphics](tests/compare_war_report.py) | [Strategic map graphics](tests/compare_city_map.py) | [Search replay](tests/compare_board_search.py)
+
+**Alt+M** toggles sound during a human turn. Both original editions start with sound enabled. Muting suppresses new blocked-movement alerts, and the setting carries over to the next turn. [Original keyboard comparison](tests/compare_sound_toggle.py)
