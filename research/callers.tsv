@@ -21,6 +21,7 @@ warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	1000:2b8e	1000:98aa	w1_center_select
 warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	1000:2b96	1000:ae06	w1_next_group	Ghidra call site
 warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	1000:3360	1000:358a	w1_handle_hero_input	Ghidra call site
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	1000:3ff0	1fb6:b3ce	w1_player_pointer_tile	Ghidra call site
+warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	1000:4010	1000:a8d4	w1_center_board_focus	Ghidra call site
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	1000:4029	1fb6:b8e8	w1_order_player_pixel	Ghidra call site
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	1000:4064	1fb6:8ee8	w1_choose_city_unit	Ghidra call site
 warlords1	demo-1.02	1000:413e	FUN_1000_413e	1000:41b2	1000:86a6	w1_suggest_hero_name	Ghidra call site
@@ -49,6 +50,7 @@ warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:895d	1fb6:e5d0	w1_draw_beveled_
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:8988	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	1000:89b3	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:8b86	FUN_1000_8b86	1000:8bba	1000:8bd0	w1_draw_selection_cursor	Ghidra call site
+warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f34	1000:a8d4	w1_center_board_focus	Ghidra call site
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f3b	1000:96b4	w1_draw_viewport_terrain	Ghidra call site
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f44	1000:95ea	w1_draw_ground_items	Ghidra call site
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	1000:8f50	1000:9246	w1_draw_visible_armies	Ghidra call site
@@ -159,6 +161,7 @@ warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:1348	34ef:023a	w1_draw_bevele
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	1888:1373	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	1888:13fe	2b32:09c2	w1_open_stack_report	Ghidra call site
 warlords1	retail-2.10	19d8:0172	FUN_19d8_0172	19d8:01a6	19d8:01bc	w1_draw_selection_cursor	Ghidra call site
+warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	1a12:0222	1b90:0aee	w1_center_board_focus	Ghidra call site
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	1a12:022b	1a12:09a4	w1_draw_viewport_terrain	Ghidra call site
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	1a12:0234	1a12:08da	w1_draw_ground_items	Ghidra call site
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	1a12:0240	1a12:0536	w1_draw_visible_armies	Ghidra call site

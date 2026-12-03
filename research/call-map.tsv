@@ -26,6 +26,7 @@ warlords1	demo-1.02	w1_apply_battle_result	1000:dff3	1000:e5a1	w1_relocate_captu
 warlords1	demo-1.02	w1_apply_game_palette	1000:23e4	1000:241b	w1_set_vga_dac_color	1000:2456	Ghidra call site
 warlords1	demo-1.02	w1_attack_ai_target	1000:e79b	1000:e7cd	w1_prepare_battle	1000:ea30	Ghidra call site
 warlords1	demo-1.02	w1_attack_ai_target	1000:e79b	1000:e7e3	w1_move_attacking_stack	1000:dacb	Ghidra call site
+warlords1	demo-1.02	w1_attack_ai_target	1000:e79b	1000:e832	w1_center_board_focus	1000:a8d4	Ghidra call site
 warlords1	demo-1.02	w1_attack_ai_target	1000:e79b	1000:e859	w1_show_timed_map_message	1fb6:51de	Ghidra call site
 warlords1	demo-1.02	w1_attack_ai_target	1000:e79b	1000:e863	w1_resolve_battle	1000:dcdf	Ghidra call site
 warlords1	demo-1.02	w1_attack_ai_target	1000:e79b	1000:e894	w1_wait_for_input_or_timeout	1000:acf0	Ghidra call site
@@ -569,6 +570,7 @@ warlords1	retail-2.10	w1_assign_warlord_strike	1d88:1f5a	1d88:2111	w1_dice	1b90:
 warlords1	retail-2.10	w1_assign_warlord_strike	1d88:1f5a	1d88:2126	w1_city_region_strength	27ed:19d8	Ghidra call site
 warlords1	retail-2.10	w1_attack_ai_target	2289:119e	2289:11b9	w1_prepare_battle	23cd:000c	Ghidra call site
 warlords1	retail-2.10	w1_attack_ai_target	2289:119e	2289:11d1	w1_move_attacking_stack	2289:0466	Ghidra call site
+warlords1	retail-2.10	w1_attack_ai_target	2289:119e	2289:121e	w1_center_board_focus	1b90:0aee	Ghidra call site
 warlords1	retail-2.10	w1_attack_ai_target	2289:119e	2289:1247	w1_show_timed_map_message	29b2:0a6a	Ghidra call site
 warlords1	retail-2.10	w1_attack_ai_target	2289:119e	2289:1251	w1_resolve_battle	2289:067a	Ghidra call site
 warlords1	retail-2.10	w1_attack_ai_target	2289:119e	2289:1280	w1_wait_for_input_or_timeout	1c65:01bf	Ghidra call site
