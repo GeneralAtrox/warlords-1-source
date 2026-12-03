@@ -46,7 +46,7 @@ warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches k
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0				37
 warlords1	demo-1.02	1000:2de6	FUN_1000_2de6				31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06				1147
-warlords1	demo-1.02	1000:3286	FUN_1000_3286				91
+warlords1	demo-1.02	1000:3286	FUN_1000_3286	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		91
 warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	demo-1.02	1000:336c	FUN_1000_336c				76
 warlords1	demo-1.02	1000:33ba	FUN_1000_33ba				63
@@ -60,7 +60,7 @@ warlords1	demo-1.02	1000:3b2a	FUN_1000_3b2a				97
 warlords1	demo-1.02	1000:3b8c	FUN_1000_3b8c				79
 warlords1	demo-1.02	1000:3bdc	FUN_1000_3bdc				88
 warlords1	demo-1.02	1000:3c34	FUN_1000_3c34				89
-warlords1	demo-1.02	1000:3c8e	FUN_1000_3c8e				141
+warlords1	demo-1.02	1000:3c8e	FUN_1000_3c8e	set_board_button_state	Finds the button by ID in the current table, records its new state and redraws it. The state is skipped only when its value is unchanged and the button is already initialized.		141
 warlords1	demo-1.02	1000:3d1c	FUN_1000_3d1c				91
 warlords1	demo-1.02	1000:3d78	FUN_1000_3d78				166
 warlords1	demo-1.02	1000:3e20	FUN_1000_3e20				146
@@ -131,7 +131,7 @@ warlords1	demo-1.02	1000:5e66	FUN_1000_5e66				57
 warlords1	demo-1.02	1000:5ea0	FUN_1000_5ea0				101
 warlords1	demo-1.02	1000:5f06	FUN_1000_5f06				71
 warlords1	demo-1.02	1000:5f4e	FUN_1000_5f4e				647
-warlords1	demo-1.02	1000:61e0	FUN_1000_61e0				800
+warlords1	demo-1.02	1000:61e0	FUN_1000_61e0	edit_board_text_field	Edits a bounded text field with a blinking cursor. Enter copies the working buffer back to the caller. Escape and Shift+Tab leave the caller buffer as it was. Hero naming uses this same editor. The later newheroEvent in src/modern/game/ui/armies/new_hero_dialog.cpp:107 handles the hero offer with a separate UI framework.		800
 warlords1	demo-1.02	1000:650a	FUN_1000_650a				15
 warlords1	demo-1.02	1000:651a	FUN_1000_651a				25
 warlords1	demo-1.02	1000:6534	FUN_1000_6534				64
@@ -157,7 +157,7 @@ warlords1	demo-1.02	1000:72b0	FUN_1000_72b0				42
 warlords1	demo-1.02	1000:72da	FUN_1000_72da				45
 warlords1	demo-1.02	1000:7308	FUN_1000_7308				78
 warlords1	demo-1.02	1000:7356	FUN_1000_7356				13
-warlords1	demo-1.02	1000:7364	FUN_1000_7364				41
+warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	demo-1.02	1000:738e	FUN_1000_738e				21
 warlords1	demo-1.02	1000:73a4	FUN_1000_73a4				21
 warlords1	demo-1.02	1000:73be	FUN_1000_73be				421
@@ -895,7 +895,7 @@ warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6				64
 warlords1	retail-2.10	1312:0a36	FUN_1312_0a36				31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56				1149
-warlords1	retail-2.10	1312:0ed8	FUN_1312_0ed8				93
+warlords1	retail-2.10	1312:0ed8	FUN_1312_0ed8	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		93
 warlords1	retail-2.10	1312:0f36	FUN_1312_0f36	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	retail-2.10	1312:0fc0	FUN_1312_0fc0				76
 warlords1	retail-2.10	1312:100e	FUN_1312_100e				63
@@ -909,7 +909,7 @@ warlords1	retail-2.10	1312:19aa	FUN_1312_19aa				97
 warlords1	retail-2.10	1312:1a0c	FUN_1312_1a0c				79
 warlords1	retail-2.10	1312:1a5c	FUN_1312_1a5c				88
 warlords1	retail-2.10	1312:1ab4	FUN_1312_1ab4				89
-warlords1	retail-2.10	1312:1b0e	FUN_1312_1b0e				141
+warlords1	retail-2.10	1312:1b0e	FUN_1312_1b0e	set_board_button_state	Finds the button by ID in the current table, records its new state and redraws it. The state is skipped only when its value is unchanged and the button is already initialized.		141
 warlords1	retail-2.10	1312:1b9c	FUN_1312_1b9c				91
 warlords1	retail-2.10	1312:1bf8	FUN_1312_1bf8				166
 warlords1	retail-2.10	1312:1ca0	FUN_1312_1ca0				148
@@ -982,7 +982,7 @@ warlords1	retail-2.10	16e8:018a	FUN_16e8_018a				57
 warlords1	retail-2.10	16e8:01c4	FUN_16e8_01c4				101
 warlords1	retail-2.10	16e8:022a	FUN_16e8_022a				71
 warlords1	retail-2.10	16e8:0272	FUN_16e8_0272				647
-warlords1	retail-2.10	16e8:0504	FUN_16e8_0504				800
+warlords1	retail-2.10	16e8:0504	FUN_16e8_0504	edit_board_text_field	Edits a bounded text field with a blinking cursor. Enter copies the working buffer back to the caller. Escape and Shift+Tab leave the caller buffer as it was. Hero naming uses this same editor. The later newheroEvent in src/modern/game/ui/armies/new_hero_dialog.cpp:107 handles the hero offer with a separate UI framework.		800
 warlords1	retail-2.10	16e8:082e	FUN_16e8_082e				15
 warlords1	retail-2.10	16e8:083e	FUN_16e8_083e				25
 warlords1	retail-2.10	16e8:0858	FUN_16e8_0858				64
@@ -1008,7 +1008,7 @@ warlords1	retail-2.10	17f0:0554	FUN_17f0_0554				42
 warlords1	retail-2.10	17f0:057e	FUN_17f0_057e				45
 warlords1	retail-2.10	17f0:05ac	FUN_17f0_05ac				78
 warlords1	retail-2.10	17f0:05fa	FUN_17f0_05fa				13
-warlords1	retail-2.10	17f0:0608	FUN_17f0_0608				41
+warlords1	retail-2.10	17f0:0608	FUN_17f0_0608	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	retail-2.10	17f0:0632	FUN_17f0_0632				21
 warlords1	retail-2.10	17f0:0648	FUN_17f0_0648				21
 warlords1	retail-2.10	17f0:065e	FUN_17f0_065e				4
