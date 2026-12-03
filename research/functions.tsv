@@ -1,7 +1,7 @@
 family	edition	entry	listing_label	evidence_label	naming_evidence	compiled_name	indexed_bytes
 warlords1	demo-1.02	1000:0000	FUN_1000_0000	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
 warlords1	demo-1.02	1000:008e	FUN_1000_008e			w1_scan_saved_game_slots	282
-warlords1	demo-1.02	1000:01aa	FUN_1000_01aa				47
+warlords1	demo-1.02	1000:01aa	FUN_1000_01aa	format_current_drive_prefix	Calls the one-based drive query, adds 0x60 to its low byte, then writes the colon and terminator. compare_saves.py observes c: and its terminator between two unchanged guards on the mounted C drive.		47
 warlords1	demo-1.02	1000:01da	FUN_1000_01da	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
 warlords1	demo-1.02	1000:032e	FUN_1000_032e				84
 warlords1	demo-1.02	1000:0382	FUN_1000_0382	select_saved_game_slot	In save mode requests a 15-character label. Enter copies through the first NUL and preserves the trailing bytes in the 16-byte slot label. Cancelling leaves an occupied slot selected and clears selection for an empty slot. compare_saves.py checks all four outcomes in the original routine. The playable picker handles these transitions in w1_picker_key; compare_board_slots.py checks cancellation and a shorter replacement label on both platforms.		208
@@ -784,7 +784,7 @@ warlords1	demo-1.02	2fac:7e58	FUN_2fac_7e58				178
 warlords1	demo-1.02	2fac:7f0c	FUN_2fac_7f0c				13
 warlords1	demo-1.02	2fac:7f1a	FUN_2fac_7f1a				20
 warlords1	demo-1.02	2fac:7f2e	FUN_2fac_7f2e				46
-warlords1	demo-1.02	2fac:7f5c	FUN_2fac_7f5c				19
+warlords1	demo-1.02	2fac:7f5c	FUN_2fac_7f5c	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	demo-1.02	2fac:7f70	FUN_2fac_7f70				156
 warlords1	demo-1.02	2fac:800c	FUN_2fac_800c				52
 warlords1	demo-1.02	2fac:8040	FUN_2fac_8040				11
@@ -828,7 +828,7 @@ warlords1	demo-1.02	2fac:9015	FUN_2fac_9015				66
 warlords1	demo-1.02	43c3:4e6e	FUN_43c3_4e6e				34
 warlords1	retail-2.10	1000:0000	caseD_37	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
 warlords1	retail-2.10	1000:008e	FUN_1000_008e			w1_scan_saved_game_slots	339
-warlords1	retail-2.10	1000:01e4	FUN_1000_01e4				47
+warlords1	retail-2.10	1000:01e4	FUN_1000_01e4	format_current_drive_prefix	Calls the one-based drive query, adds 0x60 to its low byte, then writes the colon and terminator. compare_saves.py observes c: and its terminator between two unchanged guards on the mounted C drive.		47
 warlords1	retail-2.10	1000:0214	FUN_1000_0214	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
 warlords1	retail-2.10	1000:0368	FUN_1000_0368				72
 warlords1	retail-2.10	1000:03bc	FUN_1000_03bc	select_saved_game_slot	In save mode requests a 15-character label. Enter copies through the first NUL and preserves the trailing bytes in the 16-byte slot label. Cancelling leaves an occupied slot selected and clears selection for an empty slot. compare_saves.py checks all four outcomes in the original routine. The playable picker handles these transitions in w1_picker_key; compare_board_slots.py checks cancellation and a shorter replacement label on both platforms.		208
@@ -1640,7 +1640,7 @@ warlords1	retail-2.10	39e5:2e1c	FUN_39e5_2e1c				178
 warlords1	retail-2.10	39e5:2ed0	FUN_39e5_2ed0				13
 warlords1	retail-2.10	39e5:2ede	FUN_39e5_2ede				20
 warlords1	retail-2.10	39e5:2ef2	FUN_39e5_2ef2				46
-warlords1	retail-2.10	39e5:2f20	FUN_39e5_2f20				19
+warlords1	retail-2.10	39e5:2f20	FUN_39e5_2f20	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	retail-2.10	39e5:2f34	FUN_39e5_2f34				25
 warlords1	retail-2.10	39e5:2f4e	FUN_39e5_2f4e				156
 warlords1	retail-2.10	39e5:2fea	FUN_39e5_2fea				52

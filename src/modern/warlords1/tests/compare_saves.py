@@ -331,6 +331,15 @@ def compare_slots(version, lib, research, dosbox):
     slots = (SaveSlot * 8)()
     slots[3].compatible = 1  # An occupied wrong-version slot on a rescan.
     trace = Trace()
+    # Trace.execute mounts C: as the current drive. Reuse the first slot label
+    # before scanning and check both ends of the caller's output buffer.
+    drive = (0x1fac, 0x7f5c) if demo else (0x29e5, 0x2f20)
+    trace.write(labels, b"!!!!!")
+    trace.invoke(drive, [labels + 1], 0)
+    trace.expect(labels, b"!\x03\x00!!")
+    trace.command(3, 0, 0x01aa if demo else 0x01e4, 2, words([labels + 1]))
+    trace.checks.append(("format drive prefix", None))
+    trace.expect(labels, b"!c:\x00!")
     trace.write(0xa56e if demo else 0xb2e8, b"\0")
     if not demo:
         trace.write(occupied + 16, words(slot.compatible for slot in slots))
