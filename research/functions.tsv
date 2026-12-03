@@ -294,13 +294,13 @@ warlords1	demo-1.02	1fb6:000c	FUN_1fb6_000c			w1_choose_war_opponent	656
 warlords1	demo-1.02	1fb6:02a2	FUN_1fb6_02a2			w1_organize_city_garrison	2174
 warlords1	demo-1.02	1fb6:0b26	FUN_1fb6_0b26			w1_demo_assess_city_threat	200
 warlords1	demo-1.02	1fb6:0bee	FUN_1fb6_0bee			w1_find_demo_frontier_assault	2583
-warlords1	demo-1.02	1fb6:160e	FUN_1fb6_160e				692
-warlords1	demo-1.02	1fb6:18c4	FUN_1fb6_18c4				198
-warlords1	demo-1.02	1fb6:198c	FUN_1fb6_198c				130
+warlords1	demo-1.02	1fb6:160e	FUN_1fb6_160e	open_faction_setup_menu	Loads the palette-specific setup picture, draws the eight faction rows and waits for either a new game or a continue request when a saved game is available. The later openStartup in src/modern/game/ui/setup/startup_dialog.cpp:58 opens the startup menu.		692
+warlords1	demo-1.02	1fb6:18c4	FUN_1fb6_18c4	cycle_faction_setup_control	Cycles a faction from human to computer control, through the four computer levels and back to human. It redraws the affected row and updates the combined computer difficulty figure.		198
+warlords1	demo-1.02	1fb6:198c	FUN_1fb6_198c	draw_faction_setup_row	Draws the human or computer marker at the chosen faction row. The computer marker and label are indexed by difficulty. The demo shares the label painter through a tail jump at 1fb6:19cc.		130
 warlords1	demo-1.02	1fb6:1a0e	FUN_1fb6_1a0e				20
-warlords1	demo-1.02	1fb6:1a22	FUN_1fb6_1a22				159
-warlords1	demo-1.02	1fb6:1ac4	FUN_1fb6_1ac4				212
-warlords1	demo-1.02	1fb6:1b9a	FUN_1fb6_1b9a				165
+warlords1	demo-1.02	1fb6:1a22	FUN_1fb6_1a22	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
+warlords1	demo-1.02	1fb6:1ac4	FUN_1fb6_1ac4	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.		212
+warlords1	demo-1.02	1fb6:1b9a	FUN_1fb6_1b9a	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.		165
 warlords1	demo-1.02	1fb6:1c48	FUN_1fb6_1c48				222
 warlords1	demo-1.02	1fb6:1d28	FUN_1fb6_1d28			w1_begin_computer_strategy	135
 warlords1	demo-1.02	1fb6:1db0	FUN_1fb6_1db0			w1_initialize_ai_hostility	251
@@ -1189,12 +1189,12 @@ warlords1	retail-2.10	24ef:164c	FUN_24ef_164c			w1_score_enemy_cities	464
 warlords1	retail-2.10	24ef:181e	FUN_24ef_181e			w1_assign_flying_assault	547
 warlords1	retail-2.10	24ef:1a46	FUN_24ef_1a46			w1_update_conquest_priorities	288
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68			w1_reconsider_staging_target	764
-warlords1	retail-2.10	26d5:0008	FUN_26d5_0008				770
-warlords1	retail-2.10	26d5:030c	FUN_26d5_030c				199
-warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4				150
-warlords1	retail-2.10	26d5:046a	FUN_26d5_046a				159
-warlords1	retail-2.10	26d5:050c	FUN_26d5_050c				212
-warlords1	retail-2.10	26d5:05e2	FUN_26d5_05e2				165
+warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	open_faction_setup_menu	Loads the palette-specific setup picture, draws the eight faction rows and waits for either a new game or a continue request when a saved game is available. The later openStartup in src/modern/game/ui/setup/startup_dialog.cpp:58 opens the startup menu.		770
+warlords1	retail-2.10	26d5:030c	FUN_26d5_030c	cycle_faction_setup_control	Cycles a faction from human to computer control, through the four computer levels and back to human. It redraws the affected row and updates the combined computer difficulty figure.		199
+warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4	draw_faction_setup_row	Draws the human or computer marker at the chosen faction row. The computer marker and label are indexed by that faction difficulty.		150
+warlords1	retail-2.10	26d5:046a	FUN_26d5_046a	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
+warlords1	retail-2.10	26d5:050c	FUN_26d5_050c	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.		212
+warlords1	retail-2.10	26d5:05e2	FUN_26d5_05e2	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.		165
 warlords1	retail-2.10	26d5:0690	FUN_26d5_0690				222
 warlords1	retail-2.10	274c:0000	FUN_274c_0000			w1_begin_computer_strategy	135
 warlords1	retail-2.10	274c:0088	FUN_274c_0088			w1_initialize_ai_hostility	240
