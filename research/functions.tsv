@@ -187,7 +187,7 @@ warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Refreshes the 
 warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
-warlords1	demo-1.02	1000:8a68	FUN_1000_8a68				30
+warlords1	demo-1.02	1000:8a68	FUN_1000_8a68	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
 warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa				69
 warlords1	demo-1.02	1000:8af0	FUN_1000_8af0				74
@@ -213,24 +213,24 @@ warlords1	demo-1.02	1000:99c4	FUN_1000_99c4	dispatch_map_navigation_key	Maps key
 warlords1	demo-1.02	1000:9a60	FUN_1000_9a60	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.		131
 warlords1	demo-1.02	1000:9ae4	FUN_1000_9ae4	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.		405
 warlords1	demo-1.02	1000:9c7c	FUN_1000_9c7c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.		688
-warlords1	demo-1.02	1000:9f32	FUN_1000_9f32				6
+warlords1	demo-1.02	1000:9f32	FUN_1000_9f32	prepare_battle_backdrop	Runs before drawing formations during standard and neutral battles. The demo entry returns one immediately. The retail entry composes the battle scenery and faction artwork using the center terrain and adjacent tiles, then blits the backdrop to the board.		6
 warlords1	demo-1.02	1000:9f38	FUN_1000_9f38			w1_start_new_game	22
 warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e			w1_initialize_world_state	9
 warlords1	demo-1.02	1000:9f58	FUN_1000_9f58			w1_dice	111
 warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.		31
-warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8				95
+warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8	find_city_footprint	Scans all 80 city records in descending order for a coordinate within a two-by-two footprint. Returns the city record pointer or zero. The player attack caller uses this lookup before opening captured-city production review. The later getCityAt in src/modern/game/rules/game_state_access.cpp:443 matches the same four coordinates, scans in ascending order and returns a city index.		95
 warlords1	demo-1.02	1000:a048	FUN_1000_a048			w1_finish_war_round	716
 warlords1	demo-1.02	1000:a314	FUN_1000_a314			w1_count_owned_cities	66
 warlords1	demo-1.02	1000:a358	FUN_1000_a358			offer_surrender	233
 warlords1	demo-1.02	1000:a442	FUN_1000_a442				201
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		584
-warlords1	demo-1.02	1000:a756	FUN_1000_a756				15
+warlords1	demo-1.02	1000:a756	FUN_1000_a756	clear_attack_selection_marker	Clears the visible tactical selection marker and zeroes its animation phase. Human attack calls this before changing focus.		15
 warlords1	demo-1.02	1000:a786	FUN_1000_a786	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
 warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
 warlords1	demo-1.02	1000:a802	FUN_1000_a802				209
 warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
-warlords1	demo-1.02	1000:aa90	FUN_1000_aa90				49
-warlords1	demo-1.02	1000:aac2	FUN_1000_aac2				127
+warlords1	demo-1.02	1000:aa90	FUN_1000_aa90	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
+warlords1	demo-1.02	1000:aac2	FUN_1000_aac2	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
 warlords1	demo-1.02	1000:ab42	FUN_1000_ab42				22
 warlords1	demo-1.02	1000:ab58	FUN_1000_ab58				104
 warlords1	demo-1.02	1000:abc0	FUN_1000_abc0				107
@@ -1043,7 +1043,7 @@ warlords1	retail-2.10	1888:144a	FUN_1888_144a				63
 warlords1	retail-2.10	1888:148a	FUN_1888_148a	open_hero_report_window	Allocates the retail Heroes report window, enables its exit control and calls the report panel renderer. The later openHeroListDialog in src/modern/game/ui/armies/hero_list_dialog.cpp:81 provides the corresponding hero list.		79
 warlords1	retail-2.10	1888:14da	FUN_1888_14da				47
 warlords1	retail-2.10	19d8:001a	FUN_19d8_001a				29
-warlords1	retail-2.10	19d8:0038	FUN_19d8_0038				30
+warlords1	retail-2.10	19d8:0038	FUN_19d8_0038	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
 warlords1	retail-2.10	19d8:0056	FUN_19d8_0056	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	retail-2.10	19d8:007a	FUN_19d8_007a				1
 warlords1	retail-2.10	19d8:00c0	FUN_19d8_00c0				74
@@ -1069,24 +1069,24 @@ warlords1	retail-2.10	1a12:0cb4	FUN_1a12_0cb4	dispatch_map_navigation_key	Maps k
 warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.		131
 warlords1	retail-2.10	1ae7:0084	FUN_1ae7_0084	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.		405
 warlords1	retail-2.10	1ae7:021c	FUN_1ae7_021c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.		688
-warlords1	retail-2.10	1ae7:04d2	FUN_1ae7_04d2				1470
+warlords1	retail-2.10	1ae7:04d2	FUN_1ae7_04d2	prepare_battle_backdrop	Runs before drawing formations during standard and neutral battles. The demo entry returns one immediately. The retail entry composes the battle scenery and faction artwork using the center terrain and adjacent tiles, then blits the backdrop to the board.		1470
 warlords1	retail-2.10	1b90:0006	FUN_1b90_0006			w1_start_new_game	22
 warlords1	retail-2.10	1b90:001c	FUN_1b90_001c			w1_initialize_world_state	9
 warlords1	retail-2.10	1b90:0026	FUN_1b90_0026			w1_dice	111
 warlords1	retail-2.10	1b90:0096	FUN_1b90_0096	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.		31
-warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6				95
+warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6	find_city_footprint	Scans all 80 city records in descending order for a coordinate within a two-by-two footprint. Returns the city record pointer or zero. The player attack caller uses this lookup before opening captured-city production review. The later getCityAt in src/modern/game/rules/game_state_access.cpp:443 matches the same four coordinates, scans in ascending order and returns a city index.		95
 warlords1	retail-2.10	1b90:0116	FUN_1b90_0116			w1_finish_war_round	729
 warlords1	retail-2.10	1b90:03f0	FUN_1b90_03f0			w1_count_owned_cities	66
 warlords1	retail-2.10	1b90:0434	FUN_1b90_0434			offer_surrender	560
 warlords1	retail-2.10	1b90:0666	FUN_1b90_0666			w1_answer_surrender	201
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		575
-warlords1	retail-2.10	1b90:0970	FUN_1b90_0970				15
+warlords1	retail-2.10	1b90:0970	FUN_1b90_0970	clear_attack_selection_marker	Clears the visible tactical selection marker and zeroes its animation phase. Human attack calls this before changing focus.		15
 warlords1	retail-2.10	1b90:09a0	FUN_1b90_09a0	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
 warlords1	retail-2.10	1b90:09de	FUN_1b90_09de	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
 warlords1	retail-2.10	1b90:0a1c	FUN_1b90_0a1c				209
 warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
-warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa				49
-warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc				127
+warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
+warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
 warlords1	retail-2.10	1c65:000c	FUN_1c65_000c				22
 warlords1	retail-2.10	1c65:0022	FUN_1c65_0022				109
 warlords1	retail-2.10	1c65:008f	FUN_1c65_008f				107
