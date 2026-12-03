@@ -600,6 +600,7 @@ warlords1	retail-2.10	w1_deliver_vectored_units	277d:0286	277d:0545	w1_mark_army
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1acf	w1_build_object_list	2e03:0000	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1b63	w1_lords_distance	3257:1b8f	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1c74	sort_stack_rows	2b32:0eea	Ghidra call site
+warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1e4b	w1_draw_hero_report_map	200c:1e64	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1e53	w1_scroll_hero_items	200c:1fd2	Ghidra call site
 warlords1	retail-2.10	w1_deselect_player_army	2b32:0918	2b32:097b	attack_cursor_direction	31e1:0042	Ghidra call site
 warlords1	retail-2.10	w1_dice	1b90:0026	1b90:0062	w1_ms_rand	39e5:2c92	Ghidra call site

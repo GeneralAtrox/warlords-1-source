@@ -1157,7 +1157,7 @@ warlords1	retail-2.10	200c:13f4	FUN_200c_13f4			w1_set_production_order	158
 warlords1	retail-2.10	200c:1492	FUN_200c_1492			w1_list_report_heroes	461
 warlords1	retail-2.10	200c:1662	FUN_200c_1662				1047
 warlords1	retail-2.10	200c:1a7a	FUN_200c_1a7a			w1_describe_report_hero	998
-warlords1	retail-2.10	200c:1e64	FUN_200c_1e64				265
+warlords1	retail-2.10	200c:1e64	FUN_200c_1e64			w1_draw_hero_report_map	265
 warlords1	retail-2.10	200c:1f6e	FUN_200c_1f6e			w1_cycle_report_hero	99
 warlords1	retail-2.10	200c:1fd2	FUN_200c_1fd2			w1_scroll_hero_items	404
 warlords1	retail-2.10	200c:2168	FUN_200c_2168			w1_pick_report_hero	332

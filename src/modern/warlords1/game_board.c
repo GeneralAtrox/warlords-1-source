@@ -241,24 +241,7 @@ static void draw_hero_report(W1GameBoard *board)
     w1_draw_board_text(&board->frame, &font_sheet, 0, 9, 117, hero_report.count > 1 ? "Next" : "", 6);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 18, 117, hero_report.count > 1 ? "Prev" : "", 6);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 27, 117, "OK", 4);
-    put_picture(&minimap, &board->frame, 408, 5);
-    for (int i = hero_report.count - 1; i >= -1; --i) {
-        const W1Army *marker = &armies[hero_report.slots[i < 0 ? hero_report.selected : i]];
-        int x = 410 + 2 * marker->x, y = 7 + marker->y;
-        if (x < 408 || x + 6 > 632 || y < 5 || y + 3 > 165) continue;
-        for (int dy = 0; dy < 3; ++dy) {
-            for (int dx = 0; dx < 6; ++dx) {
-                unsigned mask = 128u >> ((x + dx) & 7);
-                size_t offset = (size_t)(y + dy)*board->frame.stride + (x + dx)/8;
-                int color = i < 0 ? 15 : 12;
-                for (int plane = 0; plane < 4; ++plane) {
-                    uint8_t *pixel = &board->frame.planes[plane][offset];
-                    if (color & (1 << plane)) *pixel |= mask;
-                    else *pixel &= ~mask;
-                }
-            }
-        }
-    }
+    w1_draw_hero_report_map(&hero_report, armies, &minimap, &army_sheet, &board->frame, 408, 5);
 }
 
 static void draw_hero_items(W1GameBoard *board)

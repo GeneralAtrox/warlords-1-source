@@ -1,6 +1,7 @@
 #include "hero_report.h"
 #include "stack_report.h"
 #include "warlords1.h"
+#include <string.h>
 
 void w1_describe_report_hero(W1PlayerOrders *orders, W1HeroReport *report)
 {
@@ -86,4 +87,33 @@ int w1_scroll_hero_items(const W1Inventory *inventory, W1HeroReport *report, int
     if (next < 0 || next >= inventory->list.count) return 0;
     report->item = (int16_t)next;
     return 1;
+}
+
+void w1_draw_hero_report_map(const W1HeroReport *report, const W1Army *units, const W1Picture *map,
+                             const W1Picture *sprites, W1Picture *frame, int left, int top)
+{
+    for (int plane = 0; plane < 4; ++plane) {
+        for (int y = 0; y < map->height; ++y)
+            memcpy(frame->planes[plane] + (size_t)(y+top)*frame->stride + left/8,
+                   map->planes[plane] + (size_t)y*map->stride, map->width/8);
+    }
+    for (int row = report->count - 1; row >= -1; --row) {
+        int selected = row < 0;
+        const W1Army *unit = &units[report->slots[selected ? report->selected : row]];
+        int x = 2 + 2*unit->x, y = 2 + unit->y;
+        if (x < 0 || x+6 > map->width || y < 0 || y+3 > map->height) continue;
+        for (int dy = 0; dy < 3; ++dy) {
+            for (int dx = 0; dx < 6; ++dx) {
+                int sx = 392+dx, sy = (selected ? 112 : 121)+dy;
+                int tx = left+x+dx, ty = top+y+dy;
+                for (int plane = 0; plane < 4; ++plane) {
+                    uint8_t *pixel = frame->planes[plane] + (size_t)ty*frame->stride + tx/8;
+                    uint8_t mask = 128u >> (tx & 7);
+                    uint8_t source = sprites->planes[plane][(size_t)sy*sprites->stride+sx/8];
+                    if (source & (128u >> (sx & 7))) *pixel |= mask;
+                    else *pixel &= ~mask;
+                }
+            }
+        }
+    }
 }
