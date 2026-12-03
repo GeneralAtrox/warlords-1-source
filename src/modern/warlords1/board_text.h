@@ -17,6 +17,8 @@ void w1_draw_save_slot_rows(W1Picture *screen, const W1Picture *font,
 void w1_draw_fantasy_text(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
                           unsigned x, unsigned y, const char *text);
 W1Rectangle w1_save_button_bounds(unsigned id, const uint8_t widths[96]);
+void w1_draw_text_button(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
+                         const W1Rectangle *button, const char *label, int enabled, int vga);
 void w1_draw_save_button(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
                          unsigned id, int enabled, int vga, unsigned left, unsigned top);
 #endif

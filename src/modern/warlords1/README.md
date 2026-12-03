@@ -355,3 +355,5 @@ Hero recruitment uses the same overwrite editor. The original demo accepts 15 ch
 During a retail human turn, press **O** for faction options. Click a control or use the arrow keys and Enter. Changes apply immediately. Select **OK** to return to the board. [Control map and original comparisons](../../../research/retail-board-options.md)
 
 Retail supports **Alt+S** to save and **Alt+L** to load during a human turn. Choose a slot, then activate Save or Load. Click Cancel or press C to return to the board. Escape leaves the original shortcut dialogs open. [Control map](../../../research/board-file-shortcuts.md)
+
+In either edition, press **Ctrl+Q** during a human turn to open the quit confirmation. Exit starts focused. Select Cancel with the mouse or press Tab and Enter to return to the campaign. [Original controls and replay](../../../research/board-quit.md)

@@ -203,7 +203,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if ((message == WM_CHAR || (message == WM_SYSCHAR &&
                (key == '+' || key == '=' || key == '*'))) && board) {
         sample_pick(board, alt_held || (message == WM_SYSCHAR && (data & (1L << 29))));
-        if (key == 9 && w1_board_faction_options_active() && GetKeyState(VK_SHIFT) < 0)
+        if (key == 9 && w1_board_uses_dialog_focus() && GetKeyState(VK_SHIFT) < 0)
             key = 0x10f;
         if (w1_board_answer(board, (unsigned)key)) {
             if (board->finished) { DestroyWindow(window); return 0; }
@@ -215,7 +215,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
                (key == VK_F9 || key == VK_F10))) && board) {
         sample_pick(board, alt_held || (message == WM_SYSKEYDOWN && (data & (1L << 29))));
         if (w1_board_naming_hero() && key == VK_ESCAPE) return 0; /* WM_CHAR cancels the edit. */
-        if (w1_board_faction_options_active() && (key == VK_UP || key == VK_DOWN ||
+        if (w1_board_uses_dialog_focus() && (key == VK_UP || key == VK_DOWN ||
             key == VK_LEFT || key == VK_RIGHT)) {
             w1_board_answer(board, 0x100 + ((data >> 16) & 0xff));
             present_observed_frame(board, window);

@@ -130,10 +130,18 @@ void w1_draw_save_button(W1Picture *screen, const W1Picture *font, const uint8_t
 {
     W1Rectangle button = w1_save_button_bounds(id, widths);
     if (!button.width) return;
-    unsigned x = left + button.x, y = top + button.y;
+    button.x += left;
+    button.y += top;
+    w1_draw_text_button(screen, font, widths, &button, save_button_label(id), enabled, vga);
+}
+
+void w1_draw_text_button(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
+                         const W1Rectangle *button, const char *label, int enabled, int vga)
+{
+    unsigned x = button->x, y = button->y;
     unsigned light = vga ? 2 : 15, dark = vga ? 5 : 8;
-    w1_fill_rectangle(screen, x, y, button.width, button.height, vga ? 3 : 7);
-    w1_draw_beveled_frame(screen, x, y, button.width, button.height,
+    w1_fill_rectangle(screen, x, y, button->width, button->height, vga ? 3 : 7);
+    w1_draw_beveled_frame(screen, x, y, button->width, button->height,
                           enabled ? light : dark, enabled ? dark : light);
-    w1_draw_fantasy_text(screen, font, widths, x+2, y+2, save_button_label(id));
+    w1_draw_fantasy_text(screen, font, widths, x+2, y+2, label);
 }

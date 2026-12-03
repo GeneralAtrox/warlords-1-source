@@ -116,7 +116,7 @@ static int board_key(W1GameBoard *board, int key)
     if (key == 0 || key == 0xe0) {
         key = getch();
         if (key == 0x1f || key == 0x26) return w1_board_answer(board, 0x100u + key);
-        if (w1_board_naming_hero() || w1_board_faction_options_active())
+        if (w1_board_naming_hero() || w1_board_uses_dialog_focus())
             return w1_board_answer(board, 0x100u + key);
         if (key >= 0x3f && key <= 0x42) return w1_board_answer(board, 0x100u + key);
         if ((key == 0x32 || key == 0x18) && !w1_board_prompt_active())

@@ -48,6 +48,9 @@ static W1ArmyCycle cycle;
 static W1StackReport stack_report;
 static int showing_stack, showing_heroes;
 static W1FactionOptions faction_options;
+enum W1QuitChoice { W1_QUIT_CLOSED, W1_QUIT_EXIT, W1_QUIT_CANCEL };
+static enum W1QuitChoice quit_choice;
+static const char *const quit_labels[] = {"", " Exit ", "Cancel"};
 static W1HeroReport hero_report;
 static W1Picture minimap;
 static W1Disband disband;
@@ -198,9 +201,40 @@ static void clear_order_list(W1GameBoard *board)
         w1_draw_board_text(&board->frame, &font_sheet, 0, 2, y, "", 42);
 }
 
-int w1_board_faction_options_active(void)
+int w1_board_uses_dialog_focus(void)
 {
-    return faction_options.active;
+    return faction_options.active || quit_choice != W1_QUIT_CLOSED;
+}
+
+static W1Rectangle quit_button(enum W1QuitChoice choice)
+{
+    W1Rectangle rect = {76, 97, 4, 13};
+    if (choice == W1_QUIT_CANCEL) rect.x = 256;
+    for (const char *s = quit_labels[choice]; *s; ++s)
+        rect.width += fantasy_font.height ? report_text.glyph_width[(unsigned char)*s-32] : 8;
+    return rect;
+}
+
+static void draw_quit_dialog(W1GameBoard *board)
+{
+    W1Rectangle panel = {56,49,264,72};
+    w1_draw_dialog_border(&board->frame, &panel, 1);
+    w1_fill_rectangle(&board->frame, panel.x, panel.y, panel.width, panel.height, 3);
+    if (fantasy_font.height)
+        w1_draw_fantasy_text(&board->frame, &fantasy_font, report_text.glyph_width, 120,69,"Exit to DOS?");
+    else
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 15,69,"Exit to DOS?",12);
+    for (int choice = W1_QUIT_EXIT; choice <= W1_QUIT_CANCEL; ++choice) {
+        W1Rectangle button = quit_button(choice);
+        if (fantasy_font.height)
+            w1_draw_text_button(&board->frame, &fantasy_font, report_text.glyph_width, &button,
+                                quit_labels[choice], 1, 1);
+        else
+            w1_draw_label_field(&board->frame, &font_sheet, 0, button.x,button.y+2,
+                                quit_labels[choice],button.width,3);
+        if (choice == quit_choice)
+            w1_draw_beveled_frame(&board->frame, button.x-2,button.y-1,button.width+4,button.height+2,15,15);
+    }
 }
 
 static void draw_stack_report(W1GameBoard *board)
@@ -471,6 +505,10 @@ static void draw_turn_panel(W1GameBoard *board)
     const char *action = "", *second = "", *third = "";
     int side = game.production.player;
     if (!font_sheet.height) return;
+    if (quit_choice != W1_QUIT_CLOSED) {
+        draw_quit_dialog(board);
+        return;
+    }
     if (war_notices.index<war_notices.count || (turns.phase==W1_TURN_OBSERVER_CONFIRM && have_notice_text)) {
         const char *notice=war_notices.index<war_notices.count ? war_notices.messages[war_notices.index] : notice_text.line[15];
         w1_draw_war_notice(&board->frame,&fantasy_font,&report_text,notice,1);
@@ -778,7 +816,7 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return faction_options.active || disband != W1_DISBAND_IDLE || showing_heroes || showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+    return w1_board_uses_dialog_focus() || disband != W1_DISBAND_IDLE || showing_heroes || showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
            construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
            advice.mode != W1_ADVICE_CLOSED;
 }
@@ -1068,6 +1106,21 @@ static int open_campaign_picker(W1GameBoard *board, int saving, int original_sho
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (quit_choice != W1_QUIT_CLOSED) {
+        if (key == 9 || key == 0x14d) quit_choice = W1_QUIT_CANCEL;
+        else if (key == 0x10f || key == 0x14b) quit_choice = W1_QUIT_EXIT;
+        else if (key == 13) {
+            board->finished = quit_choice == W1_QUIT_EXIT;
+            quit_choice = W1_QUIT_CLOSED;
+        } else return 1;
+        draw_board(board);
+        return 1;
+    }
+    if (key == 17 && font_sheet.height && turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()) {
+        quit_choice = W1_QUIT_EXIT;
+        draw_board(board);
+        return 1;
+    }
     if (faction_options.active) {
         if (key == 13) {
             w1_apply_faction_option(&faction_options, &game, faction_options.focus);
@@ -1365,6 +1418,17 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
+    if (quit_choice != W1_QUIT_CLOSED) {
+        for (int choice = W1_QUIT_EXIT; choice <= W1_QUIT_CANCEL; ++choice) {
+            W1Rectangle button = quit_button(choice);
+            if (pixel_x >= button.x && pixel_x < button.x+button.width &&
+                pixel_y >= button.y && pixel_y < button.y+button.height) {
+                quit_choice = choice;
+                return w1_board_answer(board, 13);
+            }
+        }
+        return 1;
+    }
     if (faction_options.active) {
         unsigned control = w1_faction_option_at(pixel_x, pixel_y);
         if (control) {
@@ -2043,6 +2107,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         showing_scores = W1_NO_CHART;
         showing_stack = showing_heroes = 0;
         faction_options.active = 0;
+        quit_choice = W1_QUIT_CLOSED;
         disband = W1_DISBAND_IDLE;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;
