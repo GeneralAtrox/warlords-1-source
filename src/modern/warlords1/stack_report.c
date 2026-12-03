@@ -1,7 +1,7 @@
 #include "stack_report.h"
 #include <string.h>
 
-static void sort_stack_rows(const W1Army *pool, int16_t *slots, int count)
+void sort_stack_rows(const W1Army *pool, int16_t *slots, int count)
 {
     for (int i = 1; i < count; ++i) {
         int16_t slot = slots[i];

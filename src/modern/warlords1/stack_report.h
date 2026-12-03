@@ -8,6 +8,7 @@ typedef struct {
     uint8_t kind[8], checked, count;
 } W1StackReport;
 
+void sort_stack_rows(const W1Army *pool, int16_t *slots, int count);
 int w1_open_stack_report(W1PlayerOrders *orders, W1StackReport *report);
 int w1_toggle_stack_member(W1StackReport *report, int row);
 void w1_apply_stack_report(W1PlayerOrders *orders, const W1StackReport *report);
