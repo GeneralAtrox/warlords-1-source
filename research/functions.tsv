@@ -48,24 +48,24 @@ warlords1	demo-1.02	1000:2de6	FUN_1000_2de6				31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1147
 warlords1	demo-1.02	1000:3286	FUN_1000_3286	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		91
 warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
-warlords1	demo-1.02	1000:336c	FUN_1000_336c				76
+warlords1	demo-1.02	1000:336c	FUN_1000_336c	update_pressed_board_button	Compares the hovered descriptor index with the recorded pressed index. Keeps the button depressed and returns one on a match. Restores its raised state and returns zero when the pointer moves away.		76
 warlords1	demo-1.02	1000:33ba	FUN_1000_33ba				63
-warlords1	demo-1.02	1000:33fa	FUN_1000_33fa				111
-warlords1	demo-1.02	1000:346a	FUN_1000_346a				78
-warlords1	demo-1.02	1000:34b8	FUN_1000_34b8				69
-warlords1	demo-1.02	1000:34fe	FUN_1000_34fe				140
+warlords1	demo-1.02	1000:33fa	FUN_1000_33fa	clear_board_controls	Clears the state and visibility words of all buttons, then clears the active word of each pointer area. The descriptor strides are 22 bytes for buttons and 12 in demo or 14 in retail for pointer areas.		111
+warlords1	demo-1.02	1000:346a	FUN_1000_346a	hide_board_button	Clears the visibility word of the first button descriptor with the requested ID.		78
+warlords1	demo-1.02	1000:34b8	FUN_1000_34b8	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.		69
+warlords1	demo-1.02	1000:34fe	FUN_1000_34fe	reset_tactical_board_controls	Clears the current descriptors, reactivates pointer areas one through three, and sets buttons one through seven to their raised state.		140
 warlords1	demo-1.02	1000:358a	FUN_1000_358a			w1_handle_hero_input	1220
-warlords1	demo-1.02	1000:3ad2	FUN_1000_3ad2				87
-warlords1	demo-1.02	1000:3b2a	FUN_1000_3b2a				97
-warlords1	demo-1.02	1000:3b8c	FUN_1000_3b8c				79
-warlords1	demo-1.02	1000:3bdc	FUN_1000_3bdc				88
-warlords1	demo-1.02	1000:3c34	FUN_1000_3c34				89
+warlords1	demo-1.02	1000:3ad2	FUN_1000_3ad2	find_board_button_index	Returns the zero-based index of the first button descriptor with the supplied ID, or zero if it is absent.		87
+warlords1	demo-1.02	1000:3b2a	FUN_1000_3b2a	set_board_button_variant	Changes the button descriptor variant and clears its visibility word when the variant changes. An identical value leaves the descriptor alone.		97
+warlords1	demo-1.02	1000:3b8c	FUN_1000_3b8c	get_board_button_variant	Returns the variant word in AX for the first button ID match. An absent ID in a nonempty table leaves its entry count in AX. The analysis listing gives this routine a void return type.		79
+warlords1	demo-1.02	1000:3bdc	FUN_1000_3bdc	set_board_button_state_without_redraw	Writes the supplied button state and sets visibility without calling the painter.		88
+warlords1	demo-1.02	1000:3c34	FUN_1000_3c34	get_board_button_state	Returns the first matching button state or the 255 sentinel if the ID is absent.		89
 warlords1	demo-1.02	1000:3c8e	FUN_1000_3c8e	set_board_button_state	Finds the button by ID in the current table, records its new state and redraws it. The state is skipped only when its value is unchanged and the button is already initialized.		141
-warlords1	demo-1.02	1000:3d1c	FUN_1000_3d1c				91
-warlords1	demo-1.02	1000:3d78	FUN_1000_3d78				166
-warlords1	demo-1.02	1000:3e20	FUN_1000_3e20				146
-warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4				72
-warlords1	demo-1.02	1000:3efc	FUN_1000_3efc				72
+warlords1	demo-1.02	1000:3d1c	FUN_1000_3d1c	redraw_board_button_by_id	Scans the active button table in ascending order and paints the first descriptor with the requested ID, including a descriptor whose visibility flag is clear.		91
+warlords1	demo-1.02	1000:3d78	FUN_1000_3d78	find_board_button_under_pointer	With mouse support active, tests visible buttons in reverse order against the pointer. On a match, records the hovered button ID and highlight color, then returns its index.		166
+warlords1	demo-1.02	1000:3e20	FUN_1000_3e20	find_board_area_under_pointer	Returns the ID of the last active pointer area containing the cursor, or zero if the mouse is unavailable or the pointer misses.		146
+warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4	enable_board_pointer_area	Finds the last pointer area with the requested ID and sets its active word to one.		72
+warlords1	demo-1.02	1000:3efc	FUN_1000_3efc	disable_board_pointer_area	Finds the last pointer area with the requested ID and clears its active word.		72
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		295
 warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
 warlords1	demo-1.02	1000:413e	FUN_1000_413e	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The demo jump table begins at CS:4236.		297
@@ -121,7 +121,7 @@ warlords1	demo-1.02	1000:57d2	FUN_1000_57d2				134
 warlords1	demo-1.02	1000:5858	FUN_1000_5858			w1_toggle_observe	35
 warlords1	demo-1.02	1000:587c	FUN_1000_587c			w1_toggle_sound	35
 warlords1	demo-1.02	1000:58a0	FUN_1000_58a0				65
-warlords1	demo-1.02	1000:58e2	FUN_1000_58e2				500
+warlords1	demo-1.02	1000:58e2	FUN_1000_58e2	draw_board_button	Draws an icon button or a measured text button. Text updates the descriptor size and keyboard pointer target before drawing the frame. Retail preserves existing dimensions that are large enough for the label.		500
 warlords1	demo-1.02	1000:5ad8	FUN_1000_5ad8			w1_initialize_world_state	324
 warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
 warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8				49
@@ -897,26 +897,26 @@ warlords1	retail-2.10	1312:0a36	FUN_1312_0a36				31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1149
 warlords1	retail-2.10	1312:0ed8	FUN_1312_0ed8	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		93
 warlords1	retail-2.10	1312:0f36	FUN_1312_0f36	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
-warlords1	retail-2.10	1312:0fc0	FUN_1312_0fc0				76
+warlords1	retail-2.10	1312:0fc0	FUN_1312_0fc0	update_pressed_board_button	Compares the hovered descriptor index with the recorded pressed index. Keeps the button depressed and returns one on a match. Restores its raised state and returns zero when the pointer moves away.		76
 warlords1	retail-2.10	1312:100e	FUN_1312_100e				63
-warlords1	retail-2.10	1312:104e	FUN_1312_104e				113
-warlords1	retail-2.10	1312:10c0	FUN_1312_10c0				78
-warlords1	retail-2.10	1312:110e	FUN_1312_110e				69
-warlords1	retail-2.10	1312:1154	FUN_1312_1154				140
+warlords1	retail-2.10	1312:104e	FUN_1312_104e	clear_board_controls	Clears the state and visibility words of all buttons, then clears the active word of each pointer area. The descriptor strides are 22 bytes for buttons and 12 in demo or 14 in retail for pointer areas.		113
+warlords1	retail-2.10	1312:10c0	FUN_1312_10c0	hide_board_button	Clears the visibility word of the first button descriptor with the requested ID.		78
+warlords1	retail-2.10	1312:110e	FUN_1312_110e	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.		69
+warlords1	retail-2.10	1312:1154	FUN_1312_1154	reset_tactical_board_controls	Clears the current descriptors, reactivates pointer areas one through three, and sets buttons one through seven to their raised state.		140
 warlords1	retail-2.10	1312:11e0	FUN_1312_11e0			w1_handle_hero_input	175
-warlords1	retail-2.10	1312:1952	FUN_1312_1952				87
-warlords1	retail-2.10	1312:19aa	FUN_1312_19aa				97
-warlords1	retail-2.10	1312:1a0c	FUN_1312_1a0c				79
-warlords1	retail-2.10	1312:1a5c	FUN_1312_1a5c				88
-warlords1	retail-2.10	1312:1ab4	FUN_1312_1ab4				89
+warlords1	retail-2.10	1312:1952	FUN_1312_1952	find_board_button_index	Returns the zero-based index of the first button descriptor with the supplied ID, or zero if it is absent.		87
+warlords1	retail-2.10	1312:19aa	FUN_1312_19aa	set_board_button_variant	Changes the button descriptor variant and clears its visibility word when the variant changes. An identical value leaves the descriptor alone.		97
+warlords1	retail-2.10	1312:1a0c	FUN_1312_1a0c	get_board_button_variant	Returns the variant word in AX for the first button ID match. An absent ID in a nonempty table leaves its entry count in AX. The analysis listing gives this routine a void return type.		79
+warlords1	retail-2.10	1312:1a5c	FUN_1312_1a5c	set_board_button_state_without_redraw	Writes the supplied button state and sets visibility without calling the painter.		88
+warlords1	retail-2.10	1312:1ab4	FUN_1312_1ab4	get_board_button_state	Returns the first matching button state or the 255 sentinel if the ID is absent.		89
 warlords1	retail-2.10	1312:1b0e	FUN_1312_1b0e	set_board_button_state	Finds the button by ID in the current table, records its new state and redraws it. The state is skipped only when its value is unchanged and the button is already initialized.		141
-warlords1	retail-2.10	1312:1b9c	FUN_1312_1b9c				91
-warlords1	retail-2.10	1312:1bf8	FUN_1312_1bf8				166
-warlords1	retail-2.10	1312:1ca0	FUN_1312_1ca0				148
-warlords1	retail-2.10	1312:1d36	FUN_1312_1d36				74
-warlords1	retail-2.10	1312:1d80	FUN_1312_1d80				74
+warlords1	retail-2.10	1312:1b9c	FUN_1312_1b9c	redraw_board_button_by_id	Scans the active button table in ascending order and paints the first descriptor with the requested ID, including a descriptor whose visibility flag is clear.		91
+warlords1	retail-2.10	1312:1bf8	FUN_1312_1bf8	find_board_button_under_pointer	With mouse support active, tests visible buttons in reverse order against the pointer. On a match, records the hovered button ID and highlight color, then returns its index.		166
+warlords1	retail-2.10	1312:1ca0	FUN_1312_1ca0	find_board_area_under_pointer	Returns the ID of the last active pointer area containing the cursor, or zero if the mouse is unavailable or the pointer misses.		148
+warlords1	retail-2.10	1312:1d36	FUN_1312_1d36	enable_board_pointer_area	Finds the last pointer area with the requested ID and sets its active word to one.		74
+warlords1	retail-2.10	1312:1d80	FUN_1312_1d80	disable_board_pointer_area	Finds the last pointer area with the requested ID and clears its active word.		74
 warlords1	retail-2.10	1312:1dca	FUN_1312_1dca	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		225
-warlords1	retail-2.10	1312:1f84	FUN_1312_1f84				144
+warlords1	retail-2.10	1312:1f84	FUN_1312_1f84	dispatch_held_tactical_pointer	For the held pointer event types one and three passed by the retail board, checks enabled pointer areas and forwards the event to tactical ordering when the pointer is inside area two.		144
 warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
 warlords1	retail-2.10	1312:20d8	FUN_1312_20d8	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The retail jump table at CS:21d0 reaches the three handlers through calls at 1312:214a, 1312:217a and 1312:21c8.		186
 warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
@@ -972,7 +972,7 @@ warlords1	retail-2.10	1583:10ca	FUN_1583_10ca				1
 warlords1	retail-2.10	1583:10cc	FUN_1583_10cc				134
 warlords1	retail-2.10	1698:0002	FUN_1698_0002			w1_toggle_observe	35
 warlords1	retail-2.10	1698:0026	FUN_1698_0026			w1_toggle_sound	35
-warlords1	retail-2.10	169c:004c	FUN_169c_004c				544
+warlords1	retail-2.10	169c:004c	FUN_169c_004c	draw_board_button	Draws an icon button or a measured text button. Text updates the descriptor size and keyboard pointer target before drawing the frame. Retail preserves existing dimensions that are large enough for the label.		544
 warlords1	retail-2.10	169c:026e	FUN_169c_026e				78
 warlords1	retail-2.10	16c7:000c	FUN_16c7_000c			w1_initialize_world_state	324
 warlords1	retail-2.10	16c7:0150	FUN_16c7_0150	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
