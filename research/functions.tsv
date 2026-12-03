@@ -71,12 +71,12 @@ warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
 warlords1	demo-1.02	1000:413e	FUN_1000_413e	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The demo jump table begins at CS:4236.		297
 warlords1	demo-1.02	1000:428a	FUN_1000_428a	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	demo-1.02	1000:42d0	FUN_1000_42d0	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
-warlords1	demo-1.02	1000:4322	FUN_1000_4322				102
+warlords1	demo-1.02	1000:4322	FUN_1000_4322	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.		102
 warlords1	demo-1.02	1000:4388	FUN_1000_4388	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.		76
 warlords1	demo-1.02	1000:43d4	FUN_1000_43d4	open_paid_hero_offer	Installs the paid recruitment control table, forwards the chosen city and price to the offer renderer, and sets the modal state. The later openNewhero in src/modern/game/ui/armies/new_hero_dialog.cpp:60 opens a hero offer using a different dialog and data model.		73
 warlords1	demo-1.02	1000:441e	FUN_1000_441e	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		32
 warlords1	demo-1.02	1000:443e	FUN_1000_443e				43
-warlords1	demo-1.02	1000:446a	FUN_1000_446a				168
+warlords1	demo-1.02	1000:446a	FUN_1000_446a	wait_for_second_board_press	Waits for the previous press to clear, then checks for another left or right press. Sets the result word and returns one on success. The demo allows three clock ticks and retail allows five.		168
 warlords1	demo-1.02	1000:4512	FUN_1000_4512				1
 warlords1	demo-1.02	1000:4514	FUN_1000_4514	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.		28
 warlords1	demo-1.02	1000:4530	FUN_1000_4530	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.		28
@@ -159,7 +159,7 @@ warlords1	demo-1.02	1000:7308	FUN_1000_7308	draw_board_pointer	Uses the low thre
 warlords1	demo-1.02	1000:7356	FUN_1000_7356				13
 warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	demo-1.02	1000:738e	FUN_1000_738e				21
-warlords1	demo-1.02	1000:73a4	FUN_1000_73a4				21
+warlords1	demo-1.02	1000:73a4	FUN_1000_73a4	read_board_pointer_position	Copies the current on-screen pointer coordinates to the supplied record and returns its pointer. Event construction uses this to record where the event occurred.		21
 warlords1	demo-1.02	1000:73be	FUN_1000_73be	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
 warlords1	demo-1.02	1000:7568	FUN_1000_7568				233
 warlords1	demo-1.02	1000:7652	FUN_1000_7652				40
@@ -373,7 +373,7 @@ warlords1	demo-1.02	1fb6:7420	FUN_1fb6_7420			w1_inspect_tile	407
 warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680			w1_place_ruin_contents	409
 warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
 warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
-warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e				311
+warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e	browse_hero_object_list	Moves the highlighted hero object back or forward without wrapping, then formats and redraws its neighboring labels. Both editions use this for Previous and Next in the hero item menus.		311
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.		83
 warlords1	demo-1.02	1fb6:7bfe	FUN_1fb6_7bfe			w1_winning_scores	387
 warlords1	demo-1.02	1fb6:7d82	FUN_1fb6_7d82			w1_settle_turn_treasury	87
@@ -455,20 +455,20 @@ warlords1	demo-1.02	1fb6:d930	FUN_1fb6_d930				27
 warlords1	demo-1.02	1fb6:d94c	FUN_1fb6_d94c				51
 warlords1	demo-1.02	1fb6:d980	FUN_1fb6_d980				92
 warlords1	demo-1.02	1fb6:d9dc	FUN_1fb6_d9dc				71
-warlords1	demo-1.02	1fb6:da24	FUN_1fb6_da24				25
-warlords1	demo-1.02	1fb6:da3e	FUN_1fb6_da3e				24
-warlords1	demo-1.02	1fb6:da56	FUN_1fb6_da56				42
-warlords1	demo-1.02	1fb6:da82	FUN_1fb6_da82				147
-warlords1	demo-1.02	1fb6:db16	FUN_1fb6_db16				177
-warlords1	demo-1.02	1fb6:dbca	FUN_1fb6_dbca				78
-warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18				235
+warlords1	demo-1.02	1fb6:da24	FUN_1fb6_da24	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.		25
+warlords1	demo-1.02	1fb6:da3e	FUN_1fb6_da3e	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.		24
+warlords1	demo-1.02	1fb6:da56	FUN_1fb6_da56	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.		42
+warlords1	demo-1.02	1fb6:da82	FUN_1fb6_da82	find_window_event	Collects input, then scans the event list using the supplied mask. Copies the first matching 16-byte record or builds an empty event on a miss. Consuming mode removes skipped entries and the match.		147
+warlords1	demo-1.02	1fb6:db16	FUN_1fb6_db16	collect_window_events	Compares stored and current mouse button states to enqueue press and release events. Reads one pending key and enqueues its character or extended scan code.		177
+warlords1	demo-1.02	1fb6:dbca	FUN_1fb6_dbca	post_window_event	Builds an input event and appends its 16-byte record. When more than 30 events are queued, rejects event values with any bit of mask 039Eh set.		78
+warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.		235
 warlords1	demo-1.02	1fb6:dd06	FUN_1fb6_dd06				251
 warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e				49
 warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40				49
 warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72				34
-warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94				61
-warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2				170
-warlords1	demo-1.02	1fb6:df7e	FUN_1fb6_df7e				89
+warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
+warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
+warlords1	demo-1.02	1fb6:df7e	FUN_1fb6_df7e	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
 warlords1	demo-1.02	1fb6:dfd8	FUN_1fb6_dfd8				74
 warlords1	demo-1.02	1fb6:e024	FUN_1fb6_e024				92
 warlords1	demo-1.02	1fb6:e080	FUN_1fb6_e080				296
@@ -478,21 +478,21 @@ warlords1	demo-1.02	1fb6:e22a	FUN_1fb6_e22a				4
 warlords1	demo-1.02	1fb6:e22e	FUN_1fb6_e22e				57
 warlords1	demo-1.02	1fb6:e268	FUN_1fb6_e268				19
 warlords1	demo-1.02	1fb6:e2ce	FUN_1fb6_e2ce				78
-warlords1	demo-1.02	1fb6:e31e	FUN_1fb6_e31e				25
+warlords1	demo-1.02	1fb6:e31e	FUN_1fb6_e31e	window_point_to_screen	Adds the active window origin to a point in place. The human board uses it to translate the focused button location into screen coordinates.		25
 warlords1	demo-1.02	1fb6:e338	FUN_1fb6_e338				25
-warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352				25
+warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
 warlords1	demo-1.02	1fb6:e36c	FUN_1fb6_e36c				25
 warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386				15
 warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396				29
 warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4				45
 warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2				35
-warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406				59
+warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
 warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442				397
 warlords1	demo-1.02	1fb6:e5d0	FUN_1fb6_e5d0			w1_draw_beveled_frame	232
 warlords1	demo-1.02	1fb6:e6ba	FUN_1fb6_e6ba				78
 warlords1	demo-1.02	1fb6:e708	FUN_1fb6_e708				77
 warlords1	demo-1.02	1fb6:e756	FUN_1fb6_e756				57
-warlords1	demo-1.02	1fb6:e790	FUN_1fb6_e790				6
+warlords1	demo-1.02	1fb6:e790	FUN_1fb6_e790	refresh_window_input_cursor	Calls the pointer-position update from the human board, menu and event wait loops.		6
 warlords1	demo-1.02	1fb6:e796	FUN_1fb6_e796				52
 warlords1	demo-1.02	1fb6:e7ca	FUN_1fb6_e7ca				69
 warlords1	demo-1.02	1fb6:e8c0	FUN_1fb6_e8c0				272
@@ -921,11 +921,11 @@ warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
 warlords1	retail-2.10	1312:20d8	FUN_1312_20d8	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The retail jump table at CS:21d0 reaches the three handlers through calls at 1312:214a, 1312:217a and 1312:21c8.		186
 warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	retail-2.10	1312:226a	FUN_1312_226a	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
-warlords1	retail-2.10	1312:22bc	FUN_1312_22bc				102
+warlords1	retail-2.10	1312:22bc	FUN_1312_22bc	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.		102
 warlords1	retail-2.10	1312:2322	FUN_1312_2322	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.		76
 warlords1	retail-2.10	1312:236e	FUN_1312_236e	open_paid_hero_offer	Installs the paid recruitment control table, forwards the chosen city and price to the offer renderer, and sets the modal state. The later openNewhero in src/modern/game/ui/armies/new_hero_dialog.cpp:60 opens a hero offer using a different dialog and data model.		73
 warlords1	retail-2.10	1312:23b8	FUN_1312_23b8	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		75
-warlords1	retail-2.10	1312:2404	FUN_1312_2404				168
+warlords1	retail-2.10	1312:2404	FUN_1312_2404	wait_for_second_board_press	Waits for the previous press to clear, then checks for another left or right press. Sets the result word and returns one on success. The demo allows three clock ticks and retail allows five.		168
 warlords1	retail-2.10	1312:24ac	FUN_1312_24ac				1
 warlords1	retail-2.10	155c:000e	FUN_155c_000e	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.		28
 warlords1	retail-2.10	155c:002a	FUN_155c_002a	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.		28
@@ -1010,7 +1010,7 @@ warlords1	retail-2.10	17f0:05ac	FUN_17f0_05ac	draw_board_pointer	Uses the low th
 warlords1	retail-2.10	17f0:05fa	FUN_17f0_05fa				13
 warlords1	retail-2.10	17f0:0608	FUN_17f0_0608	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	retail-2.10	17f0:0632	FUN_17f0_0632				21
-warlords1	retail-2.10	17f0:0648	FUN_17f0_0648				21
+warlords1	retail-2.10	17f0:0648	FUN_17f0_0648	read_board_pointer_position	Copies the current on-screen pointer coordinates to the supplied record and returns its pointer. Event construction uses this to record where the event occurred.		21
 warlords1	retail-2.10	17f0:065e	FUN_17f0_065e				4
 warlords1	retail-2.10	17f0:0662	FUN_17f0_0662	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
 warlords1	retail-2.10	1870:000c	FUN_1870_000c				233
@@ -1280,7 +1280,7 @@ warlords1	retail-2.10	2d3c:088e	FUN_2d3c_088e			w1_inspect_tile	398
 warlords1	retail-2.10	2de9:0004	FUN_2de9_0004			w1_place_ruin_contents	409
 warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450
 warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143
-warlords1	retail-2.10	2e03:0252	FUN_2e03_0252				311
+warlords1	retail-2.10	2e03:0252	FUN_2e03_0252	browse_hero_object_list	Moves the highlighted hero object back or forward without wrapping, then formats and redraws its neighboring labels. Both editions use this for Previous and Next in the hero item menus.		311
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.		83
 warlords1	retail-2.10	2e41:0002	FUN_2e41_0002			w1_winning_scores	387
 warlords1	retail-2.10	2e41:0186	FUN_2e41_0186			w1_settle_turn_treasury	87
@@ -1361,19 +1361,19 @@ warlords1	retail-2.10	3435:013a	FUN_3435_013a				27
 warlords1	retail-2.10	3435:0156	FUN_3435_0156				51
 warlords1	retail-2.10	3435:018a	FUN_3435_018a				92
 warlords1	retail-2.10	3435:01e6	FUN_3435_01e6				71
-warlords1	retail-2.10	3457:000e	FUN_3457_000e				25
-warlords1	retail-2.10	3457:0028	FUN_3457_0028				24
-warlords1	retail-2.10	3457:0040	FUN_3457_0040				42
-warlords1	retail-2.10	3457:006c	FUN_3457_006c				147
-warlords1	retail-2.10	3457:0100	FUN_3457_0100				177
-warlords1	retail-2.10	3457:01b4	FUN_3457_01b4				78
-warlords1	retail-2.10	3457:0202	FUN_3457_0202				235
+warlords1	retail-2.10	3457:000e	FUN_3457_000e	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.		25
+warlords1	retail-2.10	3457:0028	FUN_3457_0028	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.		24
+warlords1	retail-2.10	3457:0040	FUN_3457_0040	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.		42
+warlords1	retail-2.10	3457:006c	FUN_3457_006c	find_window_event	Collects input, then scans the event list using the supplied mask. Copies the first matching 16-byte record or builds an empty event on a miss. Consuming mode removes skipped entries and the match.		147
+warlords1	retail-2.10	3457:0100	FUN_3457_0100	collect_window_events	Compares stored and current mouse button states to enqueue press and release events. Reads one pending key and enqueues its character or extended scan code.		177
+warlords1	retail-2.10	3457:01b4	FUN_3457_01b4	post_window_event	Builds an input event and appends its 16-byte record. When more than 30 events are queued, rejects event values with any bit of mask 039Eh set.		78
+warlords1	retail-2.10	3457:0202	FUN_3457_0202	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.		235
 warlords1	retail-2.10	3486:0108	FUN_3486_0108				49
 warlords1	retail-2.10	3486:013a	FUN_3486_013a				49
 warlords1	retail-2.10	3486:016c	FUN_3486_016c				34
-warlords1	retail-2.10	349e:000e	FUN_349e_000e				61
-warlords1	retail-2.10	349e:004c	FUN_349e_004c				170
-warlords1	retail-2.10	349e:00f8	FUN_349e_00f8				89
+warlords1	retail-2.10	349e:000e	FUN_349e_000e	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
+warlords1	retail-2.10	349e:004c	FUN_349e_004c	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
+warlords1	retail-2.10	349e:00f8	FUN_349e_00f8	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
 warlords1	retail-2.10	349e:0152	FUN_349e_0152				74
 warlords1	retail-2.10	34b7:000e	FUN_34b7_000e				92
 warlords1	retail-2.10	34b7:006a	FUN_34b7_006a				296
@@ -1383,21 +1383,21 @@ warlords1	retail-2.10	34b7:0214	FUN_34b7_0214				4
 warlords1	retail-2.10	34b7:0218	FUN_34b7_0218				57
 warlords1	retail-2.10	34b7:0252	FUN_34b7_0252				19
 warlords1	retail-2.10	34b7:02b8	FUN_34b7_02b8				78
-warlords1	retail-2.10	34b7:0308	FUN_34b7_0308				25
+warlords1	retail-2.10	34b7:0308	FUN_34b7_0308	window_point_to_screen	Adds the active window origin to a point in place. The human board uses it to translate the focused button location into screen coordinates.		25
 warlords1	retail-2.10	34b7:0322	FUN_34b7_0322				25
-warlords1	retail-2.10	34b7:033c	FUN_34b7_033c				25
+warlords1	retail-2.10	34b7:033c	FUN_34b7_033c	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
 warlords1	retail-2.10	34b7:0356	FUN_34b7_0356				25
 warlords1	retail-2.10	34b7:0370	FUN_34b7_0370				15
 warlords1	retail-2.10	34ef:0000	FUN_34ef_0000				29
 warlords1	retail-2.10	34ef:001e	FUN_34ef_001e				45
 warlords1	retail-2.10	34ef:004c	FUN_34ef_004c				35
-warlords1	retail-2.10	34ef:0070	FUN_34ef_0070				59
+warlords1	retail-2.10	34ef:0070	FUN_34ef_0070	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
 warlords1	retail-2.10	34ef:00ac	FUN_34ef_00ac				397
 warlords1	retail-2.10	34ef:023a	FUN_34ef_023a			w1_draw_beveled_frame	232
 warlords1	retail-2.10	34ef:0324	FUN_34ef_0324				78
 warlords1	retail-2.10	34ef:0372	FUN_34ef_0372				77
 warlords1	retail-2.10	352b:0000	FUN_352b_0000				57
-warlords1	retail-2.10	352b:003a	FUN_352b_003a				6
+warlords1	retail-2.10	352b:003a	FUN_352b_003a	refresh_window_input_cursor	Calls the pointer-position update from the human board, menu and event wait loops.		6
 warlords1	retail-2.10	352b:0040	FUN_352b_0040				52
 warlords1	retail-2.10	3532:00fa	FUN_3532_00fa				272
 warlords1	retail-2.10	3552:000c	FUN_3552_000c				346
