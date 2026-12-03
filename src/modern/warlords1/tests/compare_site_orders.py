@@ -85,6 +85,14 @@ def replay(lib, edition, research, dosbox):
             for i in range(3,3+(k%7)):
                 pool[i].x,pool[i].y=ix,iy
             if k%4==1: pool[3].owner=(side+1)%8
+            if action == "city" and k % 4 == 2:
+                # Mode two scans in reverse. Exercise both sides of the threat
+                # threshold and a lone enemy at either end of the army pool.
+                variant = (k // 4) % 5
+                if variant:
+                    enemy = pool[0 if variant <= 2 else 11]
+                    enemy.owner = (side + 1) % 8
+                    enemy.x, enemy.y = ix + (11 if variant % 2 else 12), iy
             g.inv.active[:]=[1]*40
             g.inv.count=4
             g.prod.upkeep[:]=[63+i for i in range(8)]

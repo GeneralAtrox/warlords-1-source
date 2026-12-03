@@ -18,10 +18,11 @@ int16_t w1_select_ai_city(W1Edition edition, const W1DemoHeroAI *ai, int16_t sid
     if (mode == 2) {
         for (int i = map->army_count - 1; i >= 0; --i) {
             const W1Army *unit = &map->armies[i];
+            if (unit->owner == side) continue;
             int16_t dx = (int16_t)((uint16_t)unit->x - (uint16_t)x);
             int16_t dy = (int16_t)((uint16_t)unit->y - (uint16_t)y);
             int16_t distance = (int16_t)((uint16_t)w1_ms_abs(dx) + (uint16_t)w1_ms_abs(dy));
-            if (unit->owner != side && distance < 12) return 0;
+            if (distance < 12) return 0;
         }
     }
     int16_t neighbors[W1_CITY_LINKS], neighbor_count = 0;
