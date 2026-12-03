@@ -63,6 +63,40 @@ def evidence_labels(folder):
             for r in read_table(folder.parent / "verified-names.tsv") if r["edition"] == folder.name}
 
 
+def verify_board_caller_labels(rows, unpacked, header, index, calls):
+    labels = {}
+    for row in rows:
+        entry = row["entry"]
+        segment, ip = (int(part, 16) for part in entry.split(":"))
+        start = header + (segment - 0x1000) * 16 + ip
+        size = int(row["bytes"])
+        if (int(index[entry]["body_bytes"]) != size or
+                hashlib.sha256(unpacked[start:start+size]).hexdigest() != row["sha256"]):
+            raise ValueError(f"Incorrect board caller at {row['edition']} {entry}")
+
+        for reference in row["calls"].split():
+            site, target = reference.split("=")
+            code_segment, ip = (int(part, 16) for part in site.split(":"))
+            at = header + (code_segment - 0x1000) * 16 + ip
+            opcode = unpacked[at]
+            if opcode == 0xe8:
+                displacement = struct.unpack_from("<h", unpacked, at + 1)[0]
+                actual = f"{code_segment:04x}:{(ip + 3 + displacement) & 0xffff:04x}"
+            elif opcode == 0x9a:
+                offset, paragraph = struct.unpack_from("<HH", unpacked, at + 1)
+                actual = f"{paragraph + 0x1000:04x}:{offset:04x}"
+            else:
+                raise ValueError(f"Expected a direct DOS CALL at {row['edition']} {site}")
+            if target != actual or calls.get((entry, site)) != actual:
+                raise ValueError(f"Incorrect board caller target at {row['edition']} {site}")
+
+        basis = row["evidence"]
+        if row["w3_context"] != "-":
+            basis += " " + row["w3_context"]
+        labels[entry] = row["name"], basis
+    return labels
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path, help="Local ResearchFiles directory")
@@ -87,6 +121,7 @@ def main():
                 raise ValueError(f"Invalid or duplicate entry {entry} {address}")
             maps[entry][address] = row
 
+    board_callers = read_table(RESEARCH / "board-caller-names.tsv")
     inventory, graph, ported, callers, coverage = [], [], [], [], []
     for edition in editions:
         family, version = edition["family"], edition["edition"]
@@ -125,11 +160,14 @@ def main():
                     hashlib.sha256(unpacked[start:start+size]).hexdigest() != row["sha256"]):
                 raise ValueError(f"Incorrect DOS routine at {version} {address}")
             labels[address] = row["name"], row["evidence"] + f" Verified by {replay}."
+        calls = list(original_calls(folder, index, version))
+        targets = {(caller, site): target for caller, site, target, _ in calls}
+        labels.update(verify_board_caller_labels(
+            (row for row in board_callers if row["edition"] == version), unpacked, header, index, targets))
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,
                               names.get(address, ""), item["body_bytes"]))
-        calls = original_calls(folder, index, version)
         incoming = set()
         for caller, site, callee, evidence in calls:
             caller, callee = caller.lower(), callee.lower()

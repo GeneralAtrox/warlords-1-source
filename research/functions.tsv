@@ -42,12 +42,12 @@ warlords1	demo-1.02	1000:23e4	FUN_1000_23e4			w1_apply_game_palette	111
 warlords1	demo-1.02	1000:2456	FUN_1000_2456				56
 warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
-warlords1	demo-1.02	1000:29c6	FUN_1000_29c6				972
+warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0				37
 warlords1	demo-1.02	1000:2de6	FUN_1000_2de6				31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06				1147
 warlords1	demo-1.02	1000:3286	FUN_1000_3286				91
-warlords1	demo-1.02	1000:32e2	FUN_1000_32e2				137
+warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	demo-1.02	1000:336c	FUN_1000_336c				76
 warlords1	demo-1.02	1000:33ba	FUN_1000_33ba				63
 warlords1	demo-1.02	1000:33fa	FUN_1000_33fa				111
@@ -123,7 +123,7 @@ warlords1	demo-1.02	1000:587c	FUN_1000_587c			w1_toggle_sound	35
 warlords1	demo-1.02	1000:58a0	FUN_1000_58a0				65
 warlords1	demo-1.02	1000:58e2	FUN_1000_58e2				500
 warlords1	demo-1.02	1000:5ad8	FUN_1000_5ad8			w1_initialize_world_state	324
-warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c				155
+warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
 warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8				49
 warlords1	demo-1.02	1000:5cea	FUN_1000_5cea				316
 warlords1	demo-1.02	1000:5e28	FUN_1000_5e28				60
@@ -179,7 +179,7 @@ warlords1	demo-1.02	1000:7f60	FUN_1000_7f60				485
 warlords1	demo-1.02	1000:8146	FUN_1000_8146			w1_draw_hatreds_report	521
 warlords1	demo-1.02	1000:8350	FUN_1000_8350				306
 warlords1	demo-1.02	1000:8482	FUN_1000_8482				242
-warlords1	demo-1.02	1000:8574	FUN_1000_8574				79
+warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
 warlords1	demo-1.02	1000:85c4	FUN_1000_85c4				202
 warlords1	demo-1.02	1000:868e	FUN_1000_868e				23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
@@ -197,9 +197,9 @@ warlords1	demo-1.02	1000:8bd0	FUN_1000_8bd0				317
 warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e				44
 warlords1	demo-1.02	1000:8d3c	FUN_1000_8d3c			w1_refresh_side_movement	109
 warlords1	demo-1.02	1000:8daa	FUN_1000_8daa			w1_begin_side_turn	376
-warlords1	demo-1.02	1000:8f24	FUN_1000_8f24				186
+warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	redraw_tactical_view	Draws terrain, ground items and armies, copies the 360 by 160 view to (8,5), then draws the keyboard focus or selected army marker. War3/mapdisp.cpp:464 cMapDisplay::Redraw is the later map redraw.		186
 warlords1	demo-1.02	1000:8fe0	FUN_1000_8fe0			w1_keyboard_focus_action	320
-warlords1	demo-1.02	1000:9122	FUN_1000_9122				291
+warlords1	demo-1.02	1000:9122	FUN_1000_9122	redraw_visible_tile	Rejects coordinates outside the viewport. Replaces the 40 by 20 tile from the scenery sheet, redraws items and armies at that coordinate and copies only that rectangle to the board. War3/mapdisp.cpp:3184 redrawSquare similarly refreshes map coordinates, with additional centering and display rules.		291
 warlords1	demo-1.02	1000:9246	FUN_1000_9246			w1_draw_visible_armies	616
 warlords1	demo-1.02	1000:94b0	FUN_1000_94b0			w1_draw_army_stack	314
 warlords1	demo-1.02	1000:95ea	FUN_1000_95ea			w1_draw_ground_items	201
@@ -891,12 +891,12 @@ warlords1	retail-2.10	1304:0070	FUN_1304_0070	read	AH=3Fh receives the count and
 warlords1	retail-2.10	1304:008f	FUN_1304_008f	seekDosFile	AH=42h forwards origin, handle and signed 32-bit displacement. Descriptive name. Verified by replay_file_services.py.		29
 warlords1	retail-2.10	1304:00ac	FUN_1304_00ac	filelength	Three seeks obtain the current position and end position, then restore the current position. Verified by replay_file_services.py.		65
 warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
-warlords1	retail-2.10	1312:0540	FUN_1312_0540				1110
+warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6				64
 warlords1	retail-2.10	1312:0a36	FUN_1312_0a36				31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56				1149
 warlords1	retail-2.10	1312:0ed8	FUN_1312_0ed8				93
-warlords1	retail-2.10	1312:0f36	FUN_1312_0f36				137
+warlords1	retail-2.10	1312:0f36	FUN_1312_0f36	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	retail-2.10	1312:0fc0	FUN_1312_0fc0				76
 warlords1	retail-2.10	1312:100e	FUN_1312_100e				63
 warlords1	retail-2.10	1312:104e	FUN_1312_104e				113
@@ -975,7 +975,7 @@ warlords1	retail-2.10	1698:0026	FUN_1698_0026			w1_toggle_sound	35
 warlords1	retail-2.10	169c:004c	FUN_169c_004c				544
 warlords1	retail-2.10	169c:026e	FUN_169c_026e				78
 warlords1	retail-2.10	16c7:000c	FUN_16c7_000c			w1_initialize_world_state	324
-warlords1	retail-2.10	16c7:0150	FUN_16c7_0150				155
+warlords1	retail-2.10	16c7:0150	FUN_16c7_0150	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
 warlords1	retail-2.10	16c7:01ec	FUN_16c7_01ec				49
 warlords1	retail-2.10	16e8:014c	FUN_16e8_014c				60
 warlords1	retail-2.10	16e8:018a	FUN_16e8_018a				57
@@ -1030,7 +1030,7 @@ warlords1	retail-2.10	1888:0878	FUN_1888_0878				485
 warlords1	retail-2.10	1888:0a5e	FUN_1888_0a5e			w1_draw_hatreds_report	556
 warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c				306
 warlords1	retail-2.10	1888:0dbe	FUN_1888_0dbe				242
-warlords1	retail-2.10	1888:0eb0	FUN_1888_0eb0				79
+warlords1	retail-2.10	1888:0eb0	FUN_1888_0eb0	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
 warlords1	retail-2.10	1888:0f00	FUN_1888_0f00				202
 warlords1	retail-2.10	1888:0fca	FUN_1888_0fca				23
 warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
@@ -1053,9 +1053,9 @@ warlords1	retail-2.10	19d8:01bc	FUN_19d8_01bc				435
 warlords1	retail-2.10	19d8:0372	FUN_19d8_0372				44
 warlords1	retail-2.10	1a12:0000	FUN_1a12_0000			w1_refresh_side_movement	124
 warlords1	retail-2.10	1a12:007e	FUN_1a12_007e			w1_begin_side_turn	403
-warlords1	retail-2.10	1a12:0214	FUN_1a12_0214				186
+warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	redraw_tactical_view	Draws terrain, ground items and armies, copies the 360 by 160 view to (8,5), then draws the keyboard focus or selected army marker. War3/mapdisp.cpp:464 cMapDisplay::Redraw is the later map redraw.		186
 warlords1	retail-2.10	1a12:02d0	FUN_1a12_02d0			w1_keyboard_focus_action	320
-warlords1	retail-2.10	1a12:0412	FUN_1a12_0412				291
+warlords1	retail-2.10	1a12:0412	FUN_1a12_0412	redraw_visible_tile	Rejects coordinates outside the viewport. Replaces the 40 by 20 tile from the scenery sheet, redraws items and armies at that coordinate and copies only that rectangle to the board. War3/mapdisp.cpp:3184 redrawSquare similarly refreshes map coordinates, with additional centering and display rules.		291
 warlords1	retail-2.10	1a12:0536	FUN_1a12_0536			w1_draw_visible_armies	616
 warlords1	retail-2.10	1a12:07a0	FUN_1a12_07a0			w1_draw_army_stack	314
 warlords1	retail-2.10	1a12:08da	FUN_1a12_08da			w1_draw_ground_items	201

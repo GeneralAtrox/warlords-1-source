@@ -8,6 +8,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Coverage](coverage.tsv) | Indexed, compiled and remaining function entries by edition, plus the number of unported direct callers of the reconstructed routines |
 | [Functions](functions.tsv) | Every indexed entry with its original listing label, available naming evidence and C name where reconstructed |
 | [DOS interrupt functions](dos-interrupt-symbols.tsv) | Seven shared library names recovered in retail 2.10 and demo 1.02, with the original Warlords I addresses and hashes. The [companion program index](dos-interrupt-donors.tsv) identifies the seven Warlords II files that preserve these names. |
+| [Board caller names](board-caller-names.tsv) | Descriptive names for paired demo and retail board routines, with original call sites and unpacked byte hashes |
 | [Calls](calls.tsv) | Calls from the analysis export, including unresolved sites. For a corrected near call, the evidence column preserves the exported target and gives the original instruction bytes. |
 | [Calls within the compiled modules](call-map.tsv) | Direct calls between reconstructed routines |
 | [Callers still to reconstruct](callers.tsv) | Unported game routines that call a recovered function |
@@ -25,3 +26,5 @@ Both Warlords I editions contain the same 296-byte interrupt module as the Warlo
 With Python Unicorn 2 installed, run `python tools/replay_interrupt_handlers.py PATH_TO_ResearchFiles` to execute the original Warlords I instructions from both editions. The replay supplies the DOS vector service and keyboard port, verifies that installation and removal preserve the previous handlers, and checks Ctrl+C filtering, Ctrl+Break and critical-error handling. These names identify the library code used by Warlords I. The function index records C reconstruction separately.
 
 The [timed-message routines](timed-messages.tsv) have descriptive names derived from the original battle callers. The [replay](../src/modern/warlords1/tests/compare_timed_message.py) executes both DOS routines together and checks centering, color, null text, input dismissal, timeout, a clock-word rollover and a backwards clock step in each edition.
+
+The board caller names were assigned from observed control flow and draw arguments in both editions. The map verifier checks the original code hashes and decodes each cited near or far call. Warlords III names identify later routines with a comparable role where the source supports that comparison.
