@@ -65,10 +65,14 @@ static int decode_picture_plane(FILE *stream, uint8_t *pixels, size_t size)
             } else if (distance == 1) {
                 memset(out, out[-1], count);
             } else {
-                /* Each byte becomes available to later reads in the same run. */
-                for (size_t i = 0; i < count; ++i) {
-                    *out = *(out - distance);
-                    ++out;
+                /* Repeat the seed. Each copy reads only the completed prefix. */
+                size_t filled = distance;
+                memcpy(out, out - distance, distance);
+                while (filled < count) {
+                    size_t remaining = count - filled;
+                    size_t chunk = remaining < filled ? remaining : filled;
+                    memcpy(out + filled, out, chunk);
+                    filled += chunk;
                 }
             }
             used += count;
