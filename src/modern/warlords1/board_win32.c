@@ -116,6 +116,7 @@ static void sample_pick(W1GameBoard *board, int alt)
 static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM data)
 {
     W1GameBoard *board = (W1GameBoard *)GetWindowLongPtr(window, GWLP_USERDATA);
+    if (waiting_for_battle_input && message == WM_TIMER) return 0;
     if (waiting_for_battle_input && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN ||
         message == WM_CHAR || message == WM_SYSCHAR || message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN)) {
         battle_dismissed = 1;

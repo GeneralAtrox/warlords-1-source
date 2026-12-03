@@ -31,7 +31,7 @@
 static W1SavedGame game;
 static W1Army armies[W1_ARMY_SLOTS];
 static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
-static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
+static W1Picture scenery, army_sheet, cursor_sheet, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
 static int16_t sound_enabled;
@@ -153,7 +153,6 @@ void w1_close_board(W1GameBoard *board)
     w1_release_picture(&cursor_sheet);
     w1_release_picture(&font_sheet);
     w1_release_picture(&fantasy_font);
-    w1_release_picture(&terrain);
 }
 
 static void draw_selection(W1GameBoard *board)
@@ -638,6 +637,13 @@ static void draw_turn_panel(W1GameBoard *board)
 static void draw_board(W1GameBoard *board)
 {
     W1BoardSprites sprites;
+    /* The 360x160 map occupies a byte-aligned rectangle of the board's own planes. */
+    W1Picture terrain;
+    terrain.width = W1_TERRAIN_VIEW_WIDTH;
+    terrain.height = W1_TERRAIN_VIEW_HEIGHT;
+    terrain.stride = board->frame.stride;
+    for (int plane = 0; plane < 4; ++plane)
+        terrain.planes[plane] = board->frame.planes[plane] + 5 * terrain.stride + 1;
     if (allow_orders && !orders.selection.leader && !w1_board_menu_active())
         keyboard_focus = w1_keyboard_focus_action(&game, 0);
     sprites.army_sheet = &army_sheet;
@@ -646,7 +652,6 @@ static void draw_board(W1GameBoard *board)
     w1_draw_viewport_terrain(tiles, game.view.left, game.view.top, &scenery, &terrain);
     w1_draw_ground_items(&game, &sprites, -1, -1);
     w1_draw_visible_armies(&game, &sprites, orders.selection.leader, !orders.selection.group_active, -1, -1);
-    put_picture(&terrain, &board->frame, 8, 5);
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
     if (showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
@@ -1592,8 +1597,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
              load_sheet(&scenery, edition, pictures, "SCENERY") && scenery.width == 640 && scenery.height == 200 &&
              load_sheet(&army_sheet, edition, pictures, "ARMIES") && army_sheet.width == 640 && army_sheet.height == 200 &&
              (!allow_orders || (load_sheet(&cursor_sheet, edition, pictures, "CURS") &&
-                                cursor_sheet.width == 240 && cursor_sheet.height == 40)) &&
-             w1_create_picture(&terrain, W1_TERRAIN_VIEW_WIDTH, W1_TERRAIN_VIEW_HEIGHT);
+                                cursor_sheet.width == 240 && cursor_sheet.height == 40));
     if (loaded) {
         active_edition = edition;
         showing_search_items = 0;

@@ -8,20 +8,35 @@ static void draw_masked_sprite(const W1BoardSprites *sprites, W1Picture *destina
 {
     const W1Picture *sheet = sprites->army_sheet;
     int line, byte, plane;
-    size_t target_size = (size_t)destination->stride * destination->height;
+    unsigned packed_stride = (destination->width + 15u) / 16u * 2u;
+    size_t target_size = (size_t)packed_stride * destination->height;
     for (line = 0; line < height; ++line) {
         size_t from = (size_t)(sy + line) * sheet->stride + sx / 8;
-        size_t to = (size_t)(dy + line) * destination->stride + dx / 8;
+        size_t to = (size_t)(dy + line) * packed_stride + dx / 8;
         for (byte = 0; byte < width / 8; ++byte) {
             uint8_t keep = 0xff;
             if (to >= target_size || (size_t)byte >= target_size - to)
                 break;
+            size_t offset = to + byte;
+            if (destination->stride != packed_stride) {
+                /* On the DOS scratch picture a sprite at the right edge may cross
+                 * its padding and wrap onto the next row. Preserve those visible bytes
+                 * without writing to the surrounding frame or its border. */
+                unsigned column = dx / 8 + byte;
+                unsigned row = dy + line;
+                if (column >= packed_stride) {
+                    column -= packed_stride;
+                    ++row;
+                }
+                if (column >= destination->width / 8) continue;
+                offset = (size_t)row * destination->stride + column;
+            }
             for (plane = 0; plane < 4; ++plane) {
                 uint8_t bits = sheet->planes[plane][from + byte];
                 keep &= (sprites->transparent_color & (1 << plane)) ? bits : (uint8_t)~bits;
             }
             for (plane = 0; plane < 4; ++plane) {
-                uint8_t *pixel = destination->planes[plane] + to + byte;
+                uint8_t *pixel = destination->planes[plane] + offset;
                 *pixel = (uint8_t)((*pixel & keep) | (sheet->planes[plane][from + byte] & ~keep));
             }
         }

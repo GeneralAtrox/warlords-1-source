@@ -278,6 +278,8 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
             do {
                 W1Army *a = s->leader;
                 int previous_moves = a->moves;
+                /* A captured city now belongs to this side when the next order is chosen. */
+                w1_refresh_computer_context(context, rules, p, g);
                 if (a->destination_x == -1 && !w1_select_ai_city(edition, &context->ai, g->production.player, 2,
                     context->movement[a->type] == 5, a->x, a->y, &state->last_followup_city))
                     a->flags &= (uint8_t)~0x80u;

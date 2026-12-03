@@ -325,3 +325,5 @@ Click **?** on the command bar to see your armies on the strategic map. Red mark
 ### Battle announcements
 
 Visible computer battles announce the attack and its result on the map. Each caption stays for up to 30 BIOS clock ticks and accepts a key or mouse click to dismiss it. Retail can name a victorious hero. Refresh the local scenario table with the existing asset preparation script to add the battle text to older installations. [Original battle comparisons](tests/compare_marches.py) | [Display comparisons](tests/compare_war_report.py) | [Timing comparisons](tests/compare_timed_message.py)
+
+On demo turn 28 the Sirians capture Elvallie’s last city. Their marching army can then choose a new target using the updated city ownership. Windows and DOS both reproduced the complete original turn-28 save. The Windows replay also checks the four displayed captions and dismisses them by timeout, keyboard and mouse. [Graphical battle replay](tests/compare_board_battle_messages.py)

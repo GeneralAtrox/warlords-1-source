@@ -107,16 +107,37 @@ def compare(lib, demo, key, research, installation, dosbox, folder):
             initial = bytes((i * 11 + plane * 73 + trial) % 256 for i in range(7360))
             ct.memmove(view.planes[plane], initial, len(initial))
             trace.write(0, initial, viewport + 10 + plane * 2)
+        # Also draw into the map rectangle of a patterned 640x200 board. Its visible
+        # bytes must equal the original scratch picture, including right-edge wrap.
+        background = bytearray([0x76])*(16000*4)
+        def composite(packed):
+            frame = background.copy()
+            for plane in range(4):
+                for row in range(160):
+                    src = plane*7360 + row*46
+                    dst = plane*16000 + (row+5)*80 + 1
+                    frame[dst:dst+45] = packed[src:src+45]
+            return frame
+        frame = composite(bytes_of(view))
+        storage = (B*len(frame)).from_buffer(frame)
+        inset = Picture(360,160,80)
+        for plane in range(4):
+            inset.planes[plane] = ct.cast(ct.byref(storage,16000*plane+401),ct.POINTER(B))
+        direct = Sprites(ct.pointer(sheet),ct.pointer(inset),key)
         query = (-1, -1) if trial % 3 == 0 else ((x + 8, y + 7) if trial % 3 == 1 else (x, y + trial % 8))
         trace.group = f"{version} key {key} items {trial}"
         before = bytes_of(view)
         assert lib.w1_draw_ground_items(ct.byref(game), ct.byref(sprites), *query)
+        assert lib.w1_draw_ground_items(ct.byref(game),ct.byref(direct),*query)
         item_pixels = bytes_of(view)
+        assert frame == composite(item_pixels)
         changed_items += item_pixels != before
         trace.invoke(items, query, 1)
         check_planes(trace, viewport, item_pixels)
         trace.group = f"{version} key {key} armies {trial}"
         assert lib.w1_draw_visible_armies(ct.byref(game), ct.byref(sprites), focus, not (trial % 2), *query)
+        assert lib.w1_draw_visible_armies(ct.byref(game),ct.byref(direct),focus,not (trial%2),*query)
+        assert frame == composite(bytes_of(view))
         changed_armies += bytes_of(view) != item_pixels
         trace.invoke(armies, query, 1)
         check_planes(trace, viewport, bytes_of(view))
