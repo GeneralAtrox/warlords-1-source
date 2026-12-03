@@ -54,3 +54,5 @@ The original window-event and board transition replay checked 36 cases per DOS e
 The original campaign resource replay checked 46 calls per DOS edition for display setup, aligned picture allocation, plane filling and release, resource streams, and valid and missing picture files. The [terrain replay](../src/modern/warlords1/tests/compare_terrain_view.py) compared 28 complete original picture loads and 24 terrain windows, and the [world start replay](../src/modern/warlords1/tests/compare_world_start.py) compared seven new campaigns per edition and reloaded their saves in DOS.
 
 Both original editions were also exercised directly for campaign cursor setup and screen-edge clamping, the two DOS mouse movement scaling branches, one-plane mask allocation, display stride and pixel packing, and the eight campaign font descriptors under each palette setting.
+
+The [demo truce item-order aliases](demo-truce-item-aliases.md) trace item orders 204–213 to their original DOS memory writers and verify the order outcomes on saved Illuria boards.
