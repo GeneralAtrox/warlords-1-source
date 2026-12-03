@@ -24,6 +24,9 @@ if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "DOS")
         target_link_libraries(warlords PRIVATE user32 gdi32 winmm)
     else()
         target_sources(warlords PRIVATE board_dos.c)
+        # The debug executable shares conventional memory with four-plane board artwork.
+        # Keep full symbols for the board and source line numbers for the compact core.
+        target_compile_options(warlords1_core PRIVATE "$<$<CONFIG:Debug>:-d1;-os>")
         # The player controller loads movement rules and builds routes on the
         # stack. Open Watcom's 2 KiB default cannot read the complete table.
         target_link_options(warlords PRIVATE "SHELL:option stack=16384")

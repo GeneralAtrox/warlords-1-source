@@ -33,6 +33,8 @@ cmake --build build/dos16
 ctest --test-dir build/dos16 --output-on-failure
 ```
 
+For a DOS Debug build use `-DCMAKE_BUILD_TYPE=Debug`. The board has full debug symbols. The core library uses source line numbers and size optimization so gameplay and its artwork fit in conventional memory.
+
 ## Recruit a hero and open the board
 
 The first-turn option opens the chosen side's hero offer. Side numbers run from 0 to 7. Use `human` to enter a name or `computer` to use the game's choice. The name at the end of this example is optional. Use a fresh output filename for each run.
