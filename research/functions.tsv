@@ -219,8 +219,8 @@ warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e			w1_initialize_world_state	9
 warlords1	demo-1.02	1000:9f58	FUN_1000_9f58			w1_dice	111
 warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8				31
 warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8				95
-warlords1	demo-1.02	1000:a048	FUN_1000_a048			finish_round	716
-warlords1	demo-1.02	1000:a314	FUN_1000_a314			recount_cities	66
+warlords1	demo-1.02	1000:a048	FUN_1000_a048			w1_finish_war_round	716
+warlords1	demo-1.02	1000:a314	FUN_1000_a314			w1_count_owned_cities	66
 warlords1	demo-1.02	1000:a358	FUN_1000_a358			offer_surrender	233
 warlords1	demo-1.02	1000:a442	FUN_1000_a442				201
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c				584
@@ -375,7 +375,7 @@ warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
 warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
 warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e				311
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8				83
-warlords1	demo-1.02	1fb6:7bfe	FUN_1fb6_7bfe				387
+warlords1	demo-1.02	1fb6:7bfe	FUN_1fb6_7bfe			w1_winning_scores	387
 warlords1	demo-1.02	1fb6:7d82	FUN_1fb6_7d82			w1_settle_turn_treasury	87
 warlords1	demo-1.02	1fb6:7dda	FUN_1fb6_7dda			w1_recalculate_side_finances	183
 warlords1	demo-1.02	1fb6:7e92	FUN_1fb6_7e92				149
@@ -1075,8 +1075,8 @@ warlords1	retail-2.10	1b90:001c	FUN_1b90_001c			w1_initialize_world_state	9
 warlords1	retail-2.10	1b90:0026	FUN_1b90_0026			w1_dice	111
 warlords1	retail-2.10	1b90:0096	FUN_1b90_0096				31
 warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6				95
-warlords1	retail-2.10	1b90:0116	FUN_1b90_0116			finish_round	729
-warlords1	retail-2.10	1b90:03f0	FUN_1b90_03f0			recount_cities	66
+warlords1	retail-2.10	1b90:0116	FUN_1b90_0116			w1_finish_war_round	729
+warlords1	retail-2.10	1b90:03f0	FUN_1b90_03f0			w1_count_owned_cities	66
 warlords1	retail-2.10	1b90:0434	FUN_1b90_0434			offer_surrender	560
 warlords1	retail-2.10	1b90:0666	FUN_1b90_0666			w1_answer_surrender	201
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730				575
@@ -1282,7 +1282,7 @@ warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450
 warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143
 warlords1	retail-2.10	2e03:0252	FUN_2e03_0252				311
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c				83
-warlords1	retail-2.10	2e41:0002	FUN_2e41_0002				387
+warlords1	retail-2.10	2e41:0002	FUN_2e41_0002			w1_winning_scores	387
 warlords1	retail-2.10	2e41:0186	FUN_2e41_0186			w1_settle_turn_treasury	87
 warlords1	retail-2.10	2e41:01de	FUN_2e41_01de			w1_recalculate_side_finances	183
 warlords1	retail-2.10	2e41:0296	FUN_2e41_0296				149

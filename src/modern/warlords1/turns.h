@@ -1,6 +1,7 @@
 #ifndef WARLORDS1_TURNS_H
 #define WARLORDS1_TURNS_H
 #include "hero_recruitment.h"
+#include "endgame.h"
 #include "production_dialog.h"
 
 enum W1TurnPhase {
@@ -18,6 +19,7 @@ typedef struct {
     W1HeroOffer offer;
     enum W1TurnPhase phase;
     W1HumanProduction *production;
+    W1WarEnding ending;
 } W1TurnController;
 
 /* Attach to an existing human's gameplay checkpoint. */

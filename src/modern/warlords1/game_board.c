@@ -44,6 +44,7 @@ static W1SeerAdvice advice;
 static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
+static int showing_scores, confirm_stop_computers;
 static struct { char gold[64], transfer[3][40]; } city_text;
 static char city_result[160];
 static int have_city_text;
@@ -205,6 +206,62 @@ static void describe_ruin(void)
     }
 }
 
+static int watching_computers(void)
+{
+    return turns.ending.observe_computers && turns.phase == W1_TURN_COMPUTER;
+}
+
+static int can_show_scores(void)
+{
+    return font_sheet.height && (turns.phase == W1_TURN_FINISHED || watching_computers() ||
+                                 (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()));
+}
+
+static void draw_winning_report(W1GameBoard *board)
+{
+    int16_t scores[8];
+    w1_winning_scores(&game, scores);
+    clear_order_list(board);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 12, "Winning", 42);
+    for (int side = 0; side < 8; ++side) {
+        char line[44], label[21];
+        if (advice_names.factions[side][0])
+            snprintf(label, sizeof label, "%.19s", advice_names.factions[side]);
+        else snprintf(label, sizeof label, "Side %d", side + 1);
+        snprintf(line, sizeof line, "%-19s %3d", label, scores[side]);
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 28 + 15*side, line, 42);
+        /* The DOS report plots each side's score as a bar, in side order. */
+        static const uint8_t colors[8] = {1, 15, 14, 13, 12, 9, 8, 2};
+        unsigned width = (unsigned)scores[side] / 4;
+        if (scores[side] && !width) width = 1;
+        for (unsigned x = 0; x < width; ++x) {
+            unsigned pixel = 209 + x;
+            for (int y = 30 + 15*side; y < 34 + 15*side; ++y)
+                for (unsigned plane = 0; plane < 4; ++plane) {
+                    uint8_t *byte = board->frame.planes[plane] + (size_t)y * board->frame.stride + pixel/8;
+                    uint8_t mask = (uint8_t)(0x80u >> (pixel % 8));
+                    if (colors[side] & (1u << plane)) *byte |= mask;
+                    else *byte &= (uint8_t)~mask;
+                }
+        }
+    }
+}
+
+static const char *war_result_message(void)
+{
+    switch (turns.ending.outcome) {
+    case W1_WAR_WON:
+        snprintf(search_message, sizeof search_message, "Player %d won the war. You may inspect Illuria.",
+                 turns.ending.winner + 1);
+        return search_message;
+    case W1_HUMANS_DEFEATED: return "The last human side has fallen.";
+    case W1_DOMINATION_ACCEPTED: return "The other sides surrendered. You may inspect Illuria.";
+    case W1_DEMO_LIMIT: return "The demo has ended at turn 40. You may inspect Illuria.";
+    case W1_NO_SURVIVORS: return "No side remains in Illuria.";
+    default: return game.war_over ? "The war is over. You may inspect Illuria." : NULL;
+    }
+}
+
 static void draw_turn_panel(W1GameBoard *board)
 {
     char status[79], message[79] = "";
@@ -218,6 +275,7 @@ static void draw_turn_panel(W1GameBoard *board)
         if (turns.production) second = "City production (P)";
         third = have_city_rules ? "Hero items (I)  Build (B)  Raze (R)" : "Hero items (I)";
         if (board_feedback) snprintf(message, sizeof message, "%s", board_feedback);
+        else if (war_result_message()) snprintf(message, sizeof message, "%s", war_result_message());
         if (advice.mode != W1_ADVICE_CLOSED) {
             w1_show_advice_choices(&game.inventory, &advice, message, &action, &second, &third);
         } else if (ruin_choice_active()) {
@@ -332,7 +390,24 @@ static void draw_turn_panel(W1GameBoard *board)
         strcpy(message, "The game has ended.");
         break;
     }
+    if (watching_computers()) {
+        strcpy(message, confirm_stop_computers ? "Stop computer play and inspect Illuria?" :
+                                                 "The last human side has fallen. The computers continue the war.");
+        action = confirm_stop_computers ? "Inspect (Esc)" : "Continue (Enter)";
+        second = confirm_stop_computers ? "Continue (Enter)" : "Stop (Esc)";
+        third = "";
+    }
+    if (turns.phase == W1_TURN_FINISHED && war_result_message())
+        snprintf(message, sizeof message, "%s", war_result_message());
+    if (showing_scores) {
+        draw_winning_report(board);
+        message[0] = 0;
+        action = "Close (Enter)";
+        second = third = "";
+    }
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
+    if (!showing_scores && can_show_scores())
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 51, 169, "Winning (W)", 14);
     if (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active())
         w1_draw_board_text(&board->frame, &font_sheet, 0, 66, 169, "Search (S)", 12);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 179, message, 78);
@@ -388,7 +463,7 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+    return showing_scores || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
            construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
            advice.mode != W1_ADVICE_CLOSED;
 }
@@ -526,12 +601,8 @@ static int city_key(W1GameBoard *board, unsigned key)
     return 1;
 }
 
-int w1_board_end_turn(W1GameBoard *board)
+static void run_computer_sides(int watching)
 {
-    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
-    board_feedback = NULL;
-    entered_name[0] = 0;
-    w1_end_human_turn(&turns);
     while (turns.phase == W1_TURN_COMPUTER) {
         int previous_side = game.production.player;
         if (have_computer_rules && have_march_rules)
@@ -552,8 +623,12 @@ int w1_board_end_turn(W1GameBoard *board)
         if (turns.phase == W1_TURN_COMPUTER_SPECIAL_ORDERS)
             w1_complete_computer_marches(&turns, &computer_context, &computer_rules, &player_rules,
                                           &march_state, &march_rules, &city_supply, NULL);
-        if (game.production.player == previous_side) break;
+        if (watching || watching_computers() || game.production.player == previous_side) break;
     }
+}
+
+static void redraw_handoff(W1GameBoard *board)
+{
     if (turns.phase != W1_TURN_SURRENDER) {
         w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
         cursor_phase = 0;
@@ -561,6 +636,16 @@ int w1_board_end_turn(W1GameBoard *board)
     board->focus_x = game.view.x;
     board->focus_y = game.view.y;
     draw_board(board);
+}
+
+int w1_board_end_turn(W1GameBoard *board)
+{
+    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
+    board_feedback = NULL;
+    entered_name[0] = 0;
+    w1_end_human_turn(&turns);
+    if (!watching_computers()) run_computer_sides(0);
+    redraw_handoff(board);
     return 1;
 }
 
@@ -606,6 +691,30 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
+    if (showing_scores) {
+        if (key != 13 && key != 27 && key != 'w' && key != 'W') return 0;
+        showing_scores = 0;
+        draw_board(board);
+        return 1;
+    }
+    if ((key == 'w' || key == 'W') && can_show_scores()) {
+        showing_scores = 1;
+        draw_board(board);
+        return 1;
+    }
+    if (watching_computers()) {
+        if (key == 27 && !confirm_stop_computers) {
+            confirm_stop_computers = 1;
+            draw_board(board);
+            return 1;
+        }
+        if (key != 13 && key != 27) return 0;
+        turns.ending.stop_computers = key == 27;
+        confirm_stop_computers = 0;
+        run_computer_sides(1);
+        redraw_handoff(board);
+        return 1;
+    }
     if (advice.mode != W1_ADVICE_CLOSED) {
         if (!w1_handle_advice_key(&orders, &advice, key, &advice_names, search_message)) return 0;
         board_feedback = search_message;
@@ -704,6 +813,20 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
+    if (showing_scores) {
+        if (pixel_y >= 188 && pixel_y < 199 && pixel_x >= 8 && pixel_x < 152)
+            return w1_board_answer(board, 13);
+        return 0;
+    }
+    if (pixel_y >= 168 && pixel_y < 178 && pixel_x >= 408 && pixel_x < 520 && can_show_scores())
+        return w1_board_answer(board, 'w');
+    if (watching_computers()) {
+        if (pixel_y >= 188 && pixel_y < 199) {
+            if (pixel_x >= 8 && pixel_x < 152) return w1_board_answer(board, confirm_stop_computers ? 27 : 13);
+            if (pixel_x >= 160 && pixel_x < 312) return w1_board_answer(board, confirm_stop_computers ? 13 : 27);
+        }
+        return 0;
+    }
     if (advice.mode != W1_ADVICE_CLOSED)
         return w1_board_answer(board, w1_advice_click(advice.mode, pixel_x, pixel_y));
     if (ruin_choice_active()) {
@@ -909,6 +1032,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (loaded) {
         active_edition = edition;
         showing_search_items = 0;
+        showing_scores = confirm_stop_computers = 0;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;
         advice.mode = W1_ADVICE_CLOSED;

@@ -1,0 +1,317 @@
+"""Generate legal late-game positions with original DOS orders and replay their final turns."""
+import argparse
+import csv
+import ctypes as ct
+from pathlib import Path
+import struct
+import zipfile
+
+from compare_armies import Army
+from compare_city_orders import address
+from compare_construction import original_commands
+from compare_dos import EDITIONS
+from compare_endgame import hook
+from compare_gameplay import Trace, words
+from compare_recruitment import LAYOUT as HERO
+from compare_saves import LAYOUT, SavedGame
+from compare_turns import enter, setup_trace
+from compare_world_start import STARTS, Setup, extract
+
+
+class OriginalTurn:
+    def __init__(self,args,work):
+        self.args,self.work=args,work
+        ed=self.ed=args.edition
+        self.demo=ed=="demo-1.02"
+        self.image=(args.research/ed/EDITIONS[ed][0]).read_bytes()
+        self.tables=work/"SCEN.DAT"
+        self.tables.write_bytes(extract(args.research/ed/EDITIONS[ed][0])[1])
+        self.load,self.save,self.filename,self.slot,self.label,ptr,_,_,ds=LAYOUT[ed]
+        q=Trace()
+        q.capture("segment",ptr,2)
+        q.execute(args.dosbox,args.research,ed)
+        self.base=struct.unpack("<H",q.captures["segment"])[0]-struct.unpack_from("<H",self.image,ds+ptr)[0]
+        self.lib=ct.CDLL(str(args.library))
+        self.game,self.units,self.tiles=SavedGame(),(Army*2000)(),(ct.c_uint16*17004)()
+        self.game.prod.pool,self.game.prod.tiles=self.units,self.tiles
+        setup,edition=Setup(),ct.c_int()
+        assert self.lib.w1_test_read_tables(bytes(self.tables),ct.byref(edition),ct.byref(self.game),ct.byref(setup))
+        self.trace=Trace()
+        self.install_turn()
+
+    def install_turn(self):
+        self.seg,self.main,self.start,self.signal,self.reports,self.key=setup_trace(
+            self.trace,self.ed,self.base,self.image,production_choices=True)
+        self.trace.command(1,*address("1000:d19c" if self.demo else "12ab:0048"),4,bytes.fromhex("b8 01 00 cb"))
+        if self.demo:
+            # Combat's ten-tick animation delay polls and consumes pending keyboard bytes.
+            self.trace.command(1,0,0xacf0,4,bytes.fromhex("b8 01 00 cb"))
+        self.trace.command(1,*address("1fb6:51de" if self.demo else "29b2:0a6a"),4,bytes.fromhex("b8 01 00 cb"))
+
+    def init(self, single_human=False):
+        refs=self.args.research.parent/"references"
+        if self.demo:
+            with zipfile.ZipFile(refs/"WARLRD.ZIP") as z: world=z.read("ILLURIA.MAP")
+        else: world=(refs/"local-builds/retail-dos-2.10/ILLURIA.MAP").read_bytes()
+        t=self.trace
+        self.files={"ILLURIA.MAP":world}
+        t.invoke(STARTS[self.ed][0],[],1)
+        if self.demo:
+            # These are the two setup-screen presets written by the shipped demo.
+            t.write(0x7358,words([0,0,0,0,1,0,0,0]))
+            t.write(0x7368,words([1,0,3,1,3,3,3,3]))
+        elif single_human:
+            # Valid setup choice: one human (side 0) and seven computer opponents.
+            t.write(0x7e86,words([1,0,0,0,0,0,0,0]))
+        t.write(EDITIONS[self.ed][-1],words([71,0]))
+        t.command(10,*STARTS[self.ed][3],0)
+        side=4 if self.demo else 0
+        if self.demo:
+            # Enter the normal first-round loop. All seven CPU sides really play before side four.
+            enter(t,self.seg,self.main,self.start,0x2544)
+        elif single_human:
+            enter(t,self.seg,self.main,self.start,0x84)
+        else:
+            t.invoke(HERO[self.ed][4],[side],1)
+        self.name_hero(side)
+        enter(t,self.seg,self.main,self.start,self.reports)
+        self.checkpoint("MIXED.SAV" if single_human else "OPEN.SAV")
+
+    def name_hero(self,side):
+        t=self.trace
+        t.write(HERO[self.ed][8],f"Player{side+1}".encode()+b"\0")
+        t.command(10,*HERO[self.ed][3],2,words([0x1e]))
+
+    def checkpoint(self,filename):
+        t=self.trace
+        t.write(self.label,b"Illuria\0"+bytes(8))
+        t.write(self.filename,filename.encode()+b"\0")
+        t.write(self.slot,words([0]))
+        t.invoke(self.save,[],1)
+        self.outputs.append(filename)
+
+    def resume(self, filename, seed):
+        self.trace = Trace()
+        self.outputs = []
+        self.install_turn()
+        self.files = {filename: (self.work / filename).read_bytes()}
+        self.trace.write(self.filename,filename.encode()+b"\0")
+        self.trace.invoke(self.load,[],1)
+        self.trace.write(EDITIONS[self.ed][-1],words([seed,0]))
+
+    def finish_turn(self):
+        t=self.trace
+        t.write(0x958 if self.demo else 0xb8c,words([1]))
+        t.write(0x20c8 if self.demo else 0x2a04,bytes(2))
+        t.write(0x960 if self.demo else 0xb94,bytes(2))
+        t.command(10,*self.key,4,words([0x112,0]))
+        enter(t,self.seg,self.main,self.start,self.signal)
+
+    def collect(self):
+        actual=self.trace.execute(self.args.dosbox,self.args.research,self.ed,files=self.files,output_files=self.outputs)
+        for name,data in actual.items(): (self.work/name).write_bytes(data)
+
+    def read(self,name):
+        assert self.lib.w1_test_load(bytes(self.work/name),self.demo,ct.byref(self.game))
+        return self.game
+
+
+def original_demo(args,work):
+    game=OriginalTurn(args,work)
+    game.outputs=[]
+    game.init()
+    game.collect()
+    g=game.read("OPEN.SAV")
+    assert g.turn==1 and g.prod.player==4 and g.dip.human[4]
+    for turn in range(1,29):
+        previous="OPEN.SAV" if turn==1 else f"T{turn:02}.SAV"
+        game.resume(previous,turn+70)
+        t=game.trace
+        # The original paid-hire window receives button 54 (decline), if called.
+        decline=bytes.fromhex("b8 36 00 50 9a")+words([0x358a,game.base])+bytes.fromhex("83 c4 02 cb")
+        t.command(1,0,0x43d4,len(decline),decline)
+        game.finish_turn()
+        enter(t,game.seg,game.main,game.start,game.reports)
+        game.checkpoint(f"T{turn+1:02}.SAV")
+        game.collect()
+        g=game.read(f"T{turn+1:02}.SAV")
+        assert g.turn==turn+1 and (g.war_over!=0)==(turn==28)
+    assert g.prod.player==0 and not g.alive[4] and list(g.dip.human)==[1]*8
+    print("The original demo's seven computer opponents defeated the last human on turn 28.",flush=True)
+    demo_limit(game)
+
+
+def demo_limit(game):
+    # All surviving sides became human on defeat. Pass each side until the last
+    # player of round 39, then use a separately reloadable final checkpoint.
+    game.resume("T29.SAV",99)
+    players=[i for i in range(8) if game.game.alive[i]]
+    for turn in range(29,40):
+        for side in players:
+            if turn==39 and side==players[-1]: break
+            game.trace.expect(0xa8f6,words([turn]))
+            game.trace.expect(0x7378,words([side]))
+            game.finish_turn()
+            enter(game.trace,game.seg,game.main,game.start,game.reports)
+    game.checkpoint("L39.SAV")
+    game.collect()
+    g=game.read("L39.SAV")
+    assert g.turn==39 and g.prod.player==players[-1] and not g.surrender
+    game.resume("L39.SAV",110)
+    game.finish_turn()
+    enter(game.trace,game.seg,game.main,game.start,game.reports)
+    game.trace.expect(0x2a6e,words([1]))
+    game.checkpoint("T40.SAV")
+    game.collect()
+    g=game.read("T40.SAV")
+    assert g.turn==40 and g.prod.player==players[0] and g.surrender and g.war_over
+    print("The original demo reached its turn-40 limit after continued inspection.",flush=True)
+
+
+def raze_capital(game,side):
+    g,t=game.game,game.trace
+    u=next(u for u in game.units[:g.prod.high] if u.owner==side and u.type==15)
+    hero=(ct.addressof(u)-ct.addressof(game.units))//ct.sizeof(Army)
+    _,_,raze,destroy=original_commands(t,game.ed)
+    t.write(0x4516,words([-1,-1]))
+    t.expect(0xaf00,words([u.x]))
+    t.expect(0xaf04,words([u.y]))
+    t.expect(0x7ea6,words([side]))
+    t.expect(0xacc8,words([g.prod.high]))
+    t.expect(24*hero,bytes(u),LAYOUT[game.ed][5])
+    # The production fixture temporarily enables the mouse at the same physical address.
+    t.command(1,0x6e8,0x1086,4,bytes.fromhex("b8 00 00 cb"))
+    t.invoke((0x1b32,0x36a),[0],1)
+    t.invoke(raze,[],1)
+    t.command(10,*destroy,6,words([u.x,u.y,10]))
+    # Restore the authentic hero naming and map centering callbacks.
+    game.install_turn()
+    off=16*struct.unpack_from("<H",game.image,8)[0]+16*0x29e5+0x24c2
+    t.command(1,0x29e5,0x24c2,4,game.image[off:off+4])
+
+
+def retail(args,work):
+    game=OriginalTurn(args,work)
+    game.outputs=[]
+    game.init()
+    game.collect()
+    g=game.read("OPEN.SAV")
+    assert g.turn==1 and g.prod.player==0 and list(g.dip.human)==[1]*8
+    for side in range(8):
+        src="OPEN.SAV" if side==0 else f"C{side-1}.SAV"
+        g=game.read(src)
+        game.resume(src,139+side)
+        t=game.trace
+        if side<7: raze_capital(game,side)
+        game.finish_turn()
+        if side<7:
+            game.name_hero(side+1)
+        enter(t,game.seg,game.main,game.start,game.reports)
+        game.checkpoint(f"C{side}.SAV")
+        game.collect()
+        after=game.read(f"C{side}.SAV")
+        assert [c.owner for c in after.prod.cities].count(side)==(1 if side==7 else 0)
+    assert g.turn==2 and g.war_over and list(g.alive)==[0]*7+[1]
+    print("Original retail victory: Illuria started with eight living kingdoms. Seven players razed their own capitals.")
+    retail_observer(args,work)
+
+
+def retail_observer(args,work):
+    game=OriginalTurn(args,work)
+    game.outputs=[]
+    game.init(single_human=True)
+    game.collect()
+    g=game.read("MIXED.SAV")
+    assert g.turn==1 and g.prod.player==0 and list(g.dip.human)==[1]+[0]*7
+    game.resume("MIXED.SAV",139)
+    raze_capital(game,0)
+    t=game.trace
+    # The original polls Escape when a computer side finishes and invites
+    # a second press before converting the opponents to human control.
+    hook(t,"16e8:0858","mov word ptr [0x8c6],1; mov ax,1; .byte 0xcb")
+    hook(t,"1312:2016","push bp; mov bp,sp; cmp word ptr [bp+6],0xb6c; jne done; mov word ptr [0x8c6],1; inc word ptr [0x67e]; done: pop bp; mov ax,1; .byte 0xcb")
+    t.write(0x67e,bytes(2))
+    game.finish_turn()
+    enter(t,game.seg,game.main,game.start,game.reports)
+    t.expect(0x67e,words([1]))
+    t.expect(0x2086,words([1]))
+    game.checkpoint("WATCH.SAV")
+    game.collect()
+    g=game.read("WATCH.SAV")
+    assert g.war_over and not g.alive[0] and g.prod.player==1 and list(g.dip.human)==[1]*8
+    print("The original retail observer accepted Escape twice after the first surviving computer turn.")
+
+
+def replay_orders(args):
+    demo=args.edition=="demo-1.02"
+    if demo:
+        orders=[("T28.SAV","T29.SAV",98,None,"last human defeated"),
+                ("L39.SAV","T40.SAV",110,None,"demo turn limit")]
+    else:
+        orders=[("OPEN.SAV" if side==0 else f"C{side-1}.SAV",f"C{side}.SAV",139+side,
+                 f"Player{side+2}" if side<7 else None,
+                 "next human" if side<7 else "last living human wins") for side in range(8)]
+        orders.append(("MIXED.SAV","WATCH.SAV",139,None,"retail observer"))
+    with (args.output/"orders.tsv").open("w",newline="") as f:
+        out=csv.writer(f,delimiter="\t")
+        out.writerow(["original_start","original_finish","session_seed","player_orders","outcome"])
+        for before,after,seed,name,outcome in orders:
+            action="open Winning, close, "
+            if name or outcome=="retail observer": action+="select capital hero, raze city, confirm, "
+            action+="Alt+E"
+            if name: action+=", name "+name
+            if outcome=="retail observer": action+=", Escape, Escape"
+            if not name: action+=", open Winning, close"
+            out.writerow([before,after,seed,action,outcome])
+    if not args.windows: return
+    import win32gui, win32con
+    from check_board_window import click, capture
+    from replay_board_saves import replay
+    cases=[]
+    for before,after,seed,name,outcome in orders:
+        keys=b"w\r"+(b"\rry" if name or outcome=="retail observer" else b"")+b"\0\x12"
+        if outcome=="retail observer": keys+=b"\x1b\x1b"
+        if name: keys+=name.encode()+b"\r"
+        else: keys+=b"w\r"
+        cases.append((args.output/before,(args.output/after).read_bytes(),seed,keys))
+
+    def inspect(window):
+        # Check that the report is visible and can be dismissed without altering the map.
+        image=capture(window)
+        click(window,458,172)
+        assert capture(window).tobytes()!=image.tobytes(), "Winning report did not open"
+        click(window,42,193)
+        assert capture(window).tobytes()==image.tobytes(), "Closing Winning did not restore the board"
+
+    def inputs(window,i):
+        name=orders[i][3]
+        inspect(window)
+        if name or orders[i][4]=="retail observer":
+            win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_RETURN,0)
+            click(window,575,193)
+            click(window,42,193)
+        click(window,38,193)
+        if orders[i][4]=="retail observer":
+            click(window,200,193)
+            click(window,42,193)
+        if name:
+            for char in name+"\r": win32gui.SendMessage(window,win32con.WM_CHAR,ord(char),0)
+        else: inspect(window)
+
+    replay(args.windows,args.dos,args.output/"SCEN.DAT",args.pictures,args.dosbox,cases,inputs)
+    print(f"{args.edition}: {len(cases)} original saves matched both Windows and 16-bit DOS boards.")
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    for s in ("library","research","dosbox"):p.add_argument(s,type=lambda x:Path(x).resolve())
+    p.add_argument("--edition",choices=EDITIONS,required=True)
+    p.add_argument("--output",type=lambda x:Path(x).resolve(),required=True)
+    for s in ("windows","dos","pictures"): p.add_argument("--"+s,type=lambda x:Path(x).resolve())
+    p.add_argument("--replay-only",action="store_true",help="Reuse the original saves already in --output")
+    args=p.parse_args()
+    if any((args.windows,args.dos,args.pictures)) and not all((args.windows,args.dos,args.pictures)):
+        p.error("--windows, --dos and --pictures must be supplied together")
+    args.output.mkdir(parents=True,exist_ok=True)
+    if not args.replay_only:
+        (original_demo if args.edition=="demo-1.02" else retail)(args,args.output)
+    replay_orders(args)

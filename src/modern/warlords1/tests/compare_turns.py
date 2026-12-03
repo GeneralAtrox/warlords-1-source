@@ -18,9 +18,14 @@ from compare_saves import LAYOUT as SAVES, SavedGame, mirror
 from compare_world_start import Setup, extract
 
 
+class Ending(ct.Structure):
+    _fields_=[("outcome",ct.c_int),("winner",ct.c_int16),("eliminated",ct.c_uint8),
+              ("observe",ct.c_uint8),("stop",ct.c_uint8),("demo_limit_shown",ct.c_uint8)]
+
+
 class Turns(ct.Structure):
     _fields_=[("edition",ct.c_int),("game",ct.POINTER(SavedGame)),("heroes",ct.POINTER(Rules)),
-              ("rng",ct.POINTER(ct.c_uint32)),("offer",Offer),("phase",ct.c_int),("production",ct.c_void_p)]
+              ("rng",ct.POINTER(ct.c_uint32)),("offer",Offer),("phase",ct.c_int),("production",ct.c_void_p),("ending",Ending)]
 
 
 class ProductionDialog(ct.Structure):

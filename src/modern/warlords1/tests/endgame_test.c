@@ -1,0 +1,80 @@
+#include "turns.h"
+#include <string.h>
+
+static W1SavedGame game;
+static W1HeroRules heroes;
+static W1Army units[8];
+static uint16_t tiles[W1_MAP_HEIGHT*W1_MAP_WIDTH];
+
+static void start(void)
+{
+    memset(&game, 0, sizeof game);
+    memset(units, 0, sizeof units);
+    game.production.armies = units;
+    game.production.tiles = tiles;
+    for (int i = 0; i < W1_CITY_COUNT; ++i) game.production.cities[i].owner = 15;
+    for (int i = 0; i < 2; ++i) {
+        game.alive[i] = game.diplomacy.human[i] = 1;
+        game.production.cities[i].owner = (int8_t)i;
+    }
+}
+
+static int scores_match(void)
+{
+    int16_t scores[8];
+    start();
+    game.player_records[0].gold = 165;
+    game.production.upkeep[0] = 15;
+    game.income[0] = 24;
+    game.production.cities[0].defense = 4;
+    game.production.cities[0].income = 15;
+    game.player_records[1].gold = 32767;
+    game.production.upkeep[1] = 1;
+    w1_winning_scores(&game, scores);
+    if (scores[0] != 12 || scores[1] != 1 || scores[2]) return 0;
+    game.production.cities[0].defense = 100;
+    game.production.cities[0].income = 400;
+    game.income[1] = 22000;
+    w1_winning_scores(&game, scores);
+    return scores[0] == 1 && scores[1] == 500;
+}
+
+int main(void)
+{
+    uint32_t rng = 71;
+    if (!scores_match()) return 1;
+    for (int edition = 0; edition < 2; ++edition) {
+        W1TurnController t;
+        start();
+        w1_open_turns(&t, (W1Edition)edition, &game, &heroes, &rng);
+        game.production.cities[0].owner = 15;
+        if (!w1_finish_war_round(t.edition, &game, &t.ending) || !game.war_over ||
+            t.ending.outcome != W1_WAR_WON || t.ending.winner != 1 || t.ending.eliminated != 1) return 2;
+        game.production.cities[1].owner = 15;
+        if (w1_finish_war_round(t.edition, &game, &t.ending) || t.ending.outcome != W1_NO_SURVIVORS) return 3;
+        start();
+        game.turn = 2;
+        game.diplomacy.human[1] = 0;
+        game.production.cities[0].owner = 15;
+        w1_open_turns(&t, (W1Edition)edition, &game, &heroes, &rng);
+        w1_end_human_turn(&t);
+        if (t.ending.outcome != W1_HUMANS_DEFEATED || t.ending.winner != -1 || !game.war_over) return 4;
+        if (edition == W1_RETAIL_210) {
+            if (!t.ending.observe_computers || t.phase != W1_TURN_COMPUTER || game.diplomacy.human[1]) return 5;
+            t.ending.stop_computers = 1;
+            t.phase = W1_TURN_COMPUTER_STRATEGY;
+            w1_finish_computer_turn(&t);
+        }
+        if (t.phase != W1_TURN_HUMAN || t.ending.observe_computers != (edition == W1_RETAIL_210) ||
+            t.ending.stop_computers || game.production.player != 1) return 6;
+        for (int side = 0; side < 8; ++side)
+            if (game.diplomacy.human[side] != 1) return 7;
+        if (edition == W1_DEMO_102) {
+            game.turn = 39;
+            w1_end_human_turn(&t);
+            if (game.turn != 40 || t.ending.outcome != W1_DEMO_LIMIT ||
+                !t.ending.demo_limit_shown || !game.surrender_offered) return 8;
+        }
+    }
+    return 0;
+}

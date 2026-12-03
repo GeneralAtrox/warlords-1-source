@@ -1,20 +1,11 @@
 #include "turns.h"
 #include <string.h>
 
-static void recount_cities(W1SavedGame *g)
-{
-    memset(g->city_counts, 0, sizeof(g->city_counts));
-    for (int i = 0; i < W1_CITY_COUNT; ++i) {
-        int side = g->production.cities[i].owner;
-        if ((unsigned)side < 8) ++g->city_counts[side];
-    }
-}
-
 static int offer_surrender(W1TurnController *t)
 {
     W1SavedGame *g = t->game;
     if (g->surrender_offered) return 0;
-    recount_cities(g);
+    w1_count_owned_cities(g);
     int humans = 0, cities = 0, largest_opponent = 0;
     for (int i = 0; i < 8; ++i) {
         if (!g->alive[i]) continue;
@@ -28,38 +19,6 @@ static int offer_surrender(W1TurnController *t)
         return 1;
     }
     return 0;
-}
-
-static int finish_round(W1TurnController *t)
-{
-    W1SavedGame *g = t->game;
-    W1Production *w = &g->production;
-    int human_slots = 0, humans = 0, computers = 0;
-    recount_cities(g);
-    for (int side = 0; side < 8; ++side) {
-        if (g->alive[side] && !g->city_counts[side]) {
-            for (int j = w->high_water-1; j >= 0; --j) {
-                W1Army *u = &w->armies[j];
-                if (u->owner != side) continue;
-                if (u->type == 15)
-                    w1_drop_fallen_hero_items(&g->inventory,w->armies,w->high_water,u,u->x,u->y);
-                w1_release_army_slot(u,w->upkeep);
-            }
-            g->alive[side] = g->player_records[side].gold = 0;
-        }
-        if (g->diplomacy.human[side] == 1) {
-            ++human_slots;
-            if (g->alive[side]) ++humans;
-        } else if (g->alive[side]) ++computers;
-    }
-    if (!humans && !computers) return 0;
-    if (!humans && human_slots) {
-        g->war_over = 1;
-        if (t->edition == W1_DEMO_102)
-            for (int i = 0; i < 8; ++i) g->diplomacy.human[i] = 1;
-    }
-    if (humans == 1 && !computers) g->war_over = 1;
-    return 1;
 }
 
 static enum W1TurnPhase finish_human_setup(W1TurnController *t)
@@ -99,6 +58,11 @@ static enum W1TurnPhase next_human(W1TurnController *t, int start)
         if (!g->alive[i] || g->diplomacy.human[i] != 1) continue;
         memset(&t->offer,0,sizeof(t->offer));
         w1_begin_side_turn(t->edition,g,t->heroes,&t->offer,(int16_t)i,NULL,t->rng);
+        if (t->edition == W1_DEMO_102 && g->turn == 40 && !t->ending.demo_limit_shown) {
+            t->ending.outcome = W1_DEMO_LIMIT;
+            t->ending.winner = -1;
+            t->ending.demo_limit_shown = 1;
+        }
         /* The side opener redraws immediately. Apply the original visible-map clamp. */
         W1Viewport *v = &g->view;
         if (v->left < 0) v->left = 0;
@@ -127,7 +91,7 @@ static enum W1TurnPhase next_computer(W1TurnController *t, int start)
 static enum W1TurnPhase start_next_round(W1TurnController *t)
 {
     W1SavedGame *g = t->game;
-    if (!finish_round(t)) return t->phase = W1_TURN_FINISHED;
+    if (!w1_finish_war_round(t->edition, g, &t->ending)) return t->phase = W1_TURN_FINISHED;
     g->turn = g->turn == INT16_MAX ? INT16_MIN : (int16_t)(g->turn+1);
     for (int i = 0; i < 8; ++i) {
         g->player_records[i].reserved10[0] = g->war_over != 0;
@@ -143,6 +107,7 @@ void w1_open_turns(W1TurnController *t, W1Edition edition, W1SavedGame *game,
     t->edition = edition;
     t->game = game;
     t->heroes = heroes;
+    t->ending.winner = -1;
     t->rng = rng;
     if ((unsigned)game->production.player >= 8) t->phase = W1_TURN_FINISHED;
     else t->phase = game->diplomacy.human[game->production.player] ? W1_TURN_HUMAN : W1_TURN_COMPUTER;
@@ -197,6 +162,10 @@ enum W1TurnPhase w1_finish_computer_turn(W1TurnController *t)
 {
     if (t->phase != W1_TURN_COMPUTER_STRATEGY) return t->phase;
     t->game->selected_army_offset = 0;
+    if (t->ending.observe_computers && t->ending.stop_computers) {
+        for (int i = 0; i < 8; ++i) t->game->diplomacy.human[i] = 1;
+        t->ending.stop_computers = 0;
+    }
     if (next_computer(t,t->game->production.player+1) != W1_TURN_FINISHED) return t->phase;
     return start_next_round(t);
 }
@@ -213,6 +182,8 @@ enum W1TurnPhase w1_answer_surrender(W1TurnController *t, int accept)
 {
     if (t->phase != W1_TURN_SURRENDER) return t->phase;
     if (accept) {
+        t->ending.outcome = W1_DOMINATION_ACCEPTED;
+        t->ending.winner = t->game->production.player;
         t->game->war_over = 1;
         for (int i = 0; i < 8; ++i) t->game->diplomacy.human[i] = 1;
     }
