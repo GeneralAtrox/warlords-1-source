@@ -944,7 +944,7 @@ warlords1	retail-2.10	155c:017a	FUN_155c_017a				28
 warlords1	retail-2.10	155c:0196	FUN_155c_0196				28
 warlords1	retail-2.10	155c:01b2	FUN_155c_01b2				28
 warlords1	retail-2.10	155c:01ce	FUN_155c_01ce				28
-warlords1	retail-2.10	155c:01ea	FUN_155c_01ea				28
+warlords1	retail-2.10	155c:01ea	FUN_155c_01ea	get_retail_options_control_table	The plain O board shortcut installs this descriptor. The 27 entries include a sentinel, OK, eight Observe controls, eight Player controls, Intense Combat and eight Enhance controls.		28
 warlords1	retail-2.10	155c:0206	FUN_155c_0206				28
 warlords1	retail-2.10	155c:0222	FUN_155c_0222	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	retail-2.10	155c:023e	FUN_155c_023e				28
@@ -1038,10 +1038,10 @@ warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 35c5:01d4 expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
 warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	open_stack_report_window	Allocates the retail Stack report window, clears the button states and invokes the stack roster builder. The compare_stack_report.py replay checks the original keyboard entry and all 256 eight-army selections. The demo M key leaves the game state unchanged. The later openStack in src/modern/game/ui/armies/stack_dialog.cpp:54 opens a stack dialog.		63
-warlords1	retail-2.10	1888:140a	FUN_1888_140a				63
+warlords1	retail-2.10	1888:140a	FUN_1888_140a	open_retail_board_options	Called by the retail plain O shortcut after switching the active control descriptor and setting its modal flag. Opens a 332 by 146 client at board position 22,12 and initializes all options controls.		63
 warlords1	retail-2.10	1888:144a	FUN_1888_144a				63
 warlords1	retail-2.10	1888:148a	FUN_1888_148a	open_hero_report_window	Allocates the retail Heroes report window, enables its exit control and calls the report panel renderer. The later openHeroListDialog in src/modern/game/ui/armies/hero_list_dialog.cpp:81 provides the corresponding hero list.		79
-warlords1	retail-2.10	1888:14da	FUN_1888_14da				47
+warlords1	retail-2.10	1888:14da	FUN_1888_14da	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Options opener passes 332 by 146.		47
 warlords1	retail-2.10	19d8:001a	FUN_19d8_001a				29
 warlords1	retail-2.10	19d8:0038	FUN_19d8_0038	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
 warlords1	retail-2.10	19d8:0056	FUN_19d8_0056	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
@@ -1162,11 +1162,11 @@ warlords1	retail-2.10	200c:1f6e	FUN_200c_1f6e			w1_cycle_report_hero	99
 warlords1	retail-2.10	200c:1fd2	FUN_200c_1fd2			w1_scroll_hero_items	404
 warlords1	retail-2.10	200c:2168	FUN_200c_2168			w1_pick_report_hero	332
 warlords1	retail-2.10	200c:22b6	FUN_200c_22b6	show_special_location_status_map	Copies the strategic map and marks the forty special locations. Site class and explored state choose each marker. It displays the report caption and restores the normal board map after acknowledgement.		347
-warlords1	retail-2.10	200c:2414	FUN_200c_2414				267
-warlords1	retail-2.10	200c:2520	FUN_200c_2520				137
-warlords1	retail-2.10	200c:25ac	FUN_200c_25ac				367
-warlords1	retail-2.10	200c:271c	FUN_200c_271c				120
-warlords1	retail-2.10	200c:2796	FUN_200c_2796				61
+warlords1	retail-2.10	200c:2414	FUN_200c_2414	initialize_retail_options_controls	Records each live or eliminated faction difficulty, using level three for each human side, then draws the option columns and refreshes the immediate controls. The snapshot is used when changing a side from human to computer.		267
+warlords1	retail-2.10	200c:2520	FUN_200c_2520	toggle_retail_side_observe	Toggles the selected side Observe bit and refreshes its controls. The Observe control is disabled for human and eliminated sides. Argument -1 refreshes without changing the bits. War3/Setup.cpp:873 initializes the later per-player fObserve field.		137
+warlords1	retail-2.10	200c:25ac	FUN_200c_25ac	toggle_retail_side_player_control	Toggles human control of the selected side and restores its opening difficulty when it becomes computer-controlled. Refreshes the Player and Observe columns and disables the Player control for eliminated factions.		367
+warlords1	retail-2.10	200c:271c	FUN_200c_271c	toggle_retail_side_enhancement	Toggles the selected side Enhance bit and updates the column controls. It is available to both live human and live computer sides. Argument -1 refreshes without changing the bits. War3/Setup.cpp:1027 updates the later per-player fEnhanced field.		120
+warlords1	retail-2.10	200c:2796	FUN_200c_2796	toggle_retail_intense_combat	Toggles the global Intense Combat bit from control 53h and refreshes its checkbox. Argument -1 refreshes without changing the bit. War3/Combopt.cpp:52 opens the later combat options dialog.		61
 warlords1	retail-2.10	2289:0004	FUN_2289_0004			w1_attack_player_tile	1122
 warlords1	retail-2.10	2289:0466	FUN_2289_0466			w1_move_attacking_stack	493
 warlords1	retail-2.10	2289:0653	FUN_2289_0653	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39

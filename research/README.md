@@ -56,3 +56,5 @@ The original campaign resource replay checked 46 calls per DOS edition for displ
 Both original editions were also exercised directly for campaign cursor setup and screen-edge clamping, the two DOS mouse movement scaling branches, one-plane mask allocation, display stride and pixel packing, and the eight campaign font descriptors under each palette setting.
 
 The [demo truce item-order aliases](demo-truce-item-aliases.md) trace item orders 204–213 to their original DOS memory writers and verify the order outcomes on saved Illuria boards.
+
+The [retail board Options command](retail-board-options.md) records its original keyboard and button paths, the controls, and each setting's immediate effect.
