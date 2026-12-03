@@ -122,6 +122,11 @@ static int demo_truce_order_owner(const W1Production *world, int16_t order, cons
     if (data) return data[offset];
     if (offset >= 0x612au && offset - 0x612au < sizeof(world->serials))
         return ((const uint8_t *)world->serials)[offset - 0x612au];
+    /* These ruin orders index fixed library and encounter text. Order 129
+     * reads a string terminator (side zero). The other bytes exceed seven
+     * and therefore cannot designate either participant in the truce. */
+    if (order >= 123 && order <= 139)
+        return order == 129 ? 0 : 15;
     return -1;
 }
 
