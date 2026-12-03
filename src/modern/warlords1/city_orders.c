@@ -116,7 +116,8 @@ static int queue_selected(W1CityOrders *orders, W1Edition edition, W1SavedGame *
 
 enum W1CityOrderResult w1_build_selected_city_unit(W1CityOrders *orders, W1Edition edition, W1SavedGame *game)
 {
-    if (orders->mode != W1_REVIEW_CITY || orders->slot < 0) return W1_CITY_NO_CHANGE;
+    if ((orders->mode != W1_REVIEW_CITY && orders->mode != W1_PICK_VECTOR) ||
+        orders->slot < 0) return W1_CITY_NO_CHANGE;
     int placed = queue_selected(orders, edition, game, -1);
     w1_close_city_orders(orders);
     return placed ? W1_CITY_ORDER_PLACED : W1_CITY_TOO_EXPENSIVE;
@@ -145,7 +146,7 @@ enum W1CityOrderResult w1_send_selected_city_unit(W1CityOrders *orders, W1Editio
 
 void w1_stop_city_order(W1CityOrders *orders, W1Production *world)
 {
-    if (orders->mode != W1_REVIEW_CITY) return;
+    if (orders->mode != W1_REVIEW_CITY && orders->mode != W1_PICK_VECTOR) return;
     W1ProductionCity *city = &world->cities[orders->city];
     city->remaining = 0;
     city->vector_enabled = 0;

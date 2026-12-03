@@ -414,10 +414,15 @@ int w1_board_showing_vector_arrival(void)
     return turns.phase == W1_TURN_VECTOR_ARRIVAL && war_notices.index >= war_notices.count;
 }
 
+static int city_review_controls_active(void)
+{
+    return city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_PICK_VECTOR;
+}
+
 int w1_board_uses_dialog_focus(void)
 {
     return showing_about || menu_background.height || w1_board_showing_vector_arrival() ||
-           vector_review.active || city_orders.mode == W1_REVIEW_CITY ||
+           vector_review.active || city_review_controls_active() ||
            faction_options.active || quit_choice != W1_QUIT_CLOSED;
 }
 
@@ -976,15 +981,21 @@ static void draw_turn_panel(W1GameBoard *board)
             action = "Pick up (G)";
             second = "Drop (D)";
             third = "Inventory (I)   Exit (X)";
-        } else if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO) {
-            draw_city_orders(board);
-            if (!board_feedback) strcpy(message, "Choose a unit by number or click its name.");
+        } else if (city_review_controls_active() || city_orders.mode == W1_CITY_UNIT_INFO) {
+            if (city_orders.mode == W1_PICK_VECTOR) {
+                strcpy(status, "Choose a friendly city to receive the unit.");
+                if (!board_feedback && highlighted_city >= 0)
+                    snprintf(message, sizeof message, "%.20s    Click a city or press F9.",
+                             game.production.cities[highlighted_city].name);
+            } else {
+                draw_city_orders(board);
+                if (!board_feedback) strcpy(message, "Choose a unit by number or click its name.");
+            }
             action = "Build (B)";
             second = "Send to city (V)";
             third = "Stop (S)       Exit (X)";
-        } else if (city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR) {
-            strcpy(status, city_orders.mode == W1_PICK_CITY ? "Choose a city for production." :
-                   "Choose a friendly city to receive the unit.");
+        } else if (city_orders.mode == W1_PICK_CITY) {
+            strcpy(status, "Choose a city for production.");
             if (!board_feedback && highlighted_city >= 0)
                 snprintf(message, sizeof message, "%.20s    Click a city or press Enter.",
                          game.production.cities[highlighted_city].name);
@@ -1088,7 +1099,7 @@ static void draw_turn_panel(W1GameBoard *board)
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 189, action, 19);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 20, 189, second, 20);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 40, 189, third, 39);
-    if (city_orders.mode == W1_REVIEW_CITY) {
+    if (city_review_controls_active()) {
         static const uint8_t column[] = {1, 20, 40, 55};
         static const uint8_t length[] = {9, 16, 8, 8};
         invert_menu_rectangle(&board->frame, 8*column[city_review_focus], 188,
@@ -1402,7 +1413,8 @@ static int page_tactical_view(W1GameBoard *board, unsigned key)
 
 static int city_key(W1GameBoard *board, unsigned key)
 {
-    if (city_orders.mode == W1_REVIEW_CITY) {
+    int controls = city_review_controls_active();
+    if (controls) {
         if (key == 9 || key == 0x14d || key == 0x10f || key == 0x14b ||
             key == 0x148 || key == 0x150) {
             if ((key == 9 || key == 0x14d) && city_review_focus < W1_CITY_REVIEW_EXIT) {
@@ -1414,11 +1426,15 @@ static int city_key(W1GameBoard *board, unsigned key)
             } else orders.blocked_move_alert = 1;
             return 1;
         }
-        if (key == 13) {
+        /* Bracket cycling also offers Enter on the highlighted destination. */
+        if (key == 13 && !(city_orders.mode == W1_PICK_VECTOR &&
+                           city_review_focus == W1_CITY_REVIEW_SEND &&
+                           highlighted_city >= 0 && highlighted_city != city_orders.city)) {
             static const char shortcuts[] = "bvsx";
             if ((city_review_focus <= W1_CITY_REVIEW_SEND && city_orders.slot < 0) ||
                 (city_review_focus == W1_CITY_REVIEW_SEND &&
-                 (city_orders.types[city_orders.slot] == W1_PORT_UNIT ||
+                 (city_orders.mode == W1_PICK_VECTOR ||
+                  city_orders.types[city_orders.slot] == W1_PORT_UNIT ||
                   game.city_counts[game.production.player] == 1))) {
                 orders.blocked_move_alert = 1;
                 return 1;
@@ -1444,6 +1460,24 @@ static int city_key(W1GameBoard *board, unsigned key)
             w1_load_city_unit_art(&city_unit_art, active_edition, city_picture_path, city_orders.types[slot]);
         }
         board_feedback = NULL;
+    } else if (controls && (key == 'b' || key == 'B')) {
+        enum W1CityOrderResult result = w1_build_selected_city_unit(&city_orders, active_edition, &game);
+        board_feedback = NULL;
+        if (result == W1_CITY_TOO_EXPENSIVE)
+            board_feedback = have_city_text ? city_text.gold : production_dialog.insufficient_gold;
+        if (result == W1_CITY_NO_CHANGE) board_feedback = "Choose a unit first.";
+    } else if (controls && (key == 'v' || key == 'V')) {
+        board_feedback = NULL;
+        if (city_orders.mode == W1_PICK_VECTOR) orders.blocked_move_alert = 1;
+        else if (!w1_choose_city_vector(&city_orders, &game))
+            board_feedback = "Sending requires a non-naval unit and at least two owned cities.";
+        else {
+            city_review_focus = W1_CITY_REVIEW_SEND;
+            highlighted_city = city_orders.city;
+        }
+    } else if (controls && (key == 's' || key == 'S')) {
+        w1_stop_city_order(&city_orders, &game.production);
+        board_feedback = NULL;
     } else if (choosing_city_on_map()) {
         if (key == '[' || key == ']') {
             next_owned_city(key == '[' ? -1 : 1);
@@ -1460,20 +1494,6 @@ static int city_key(W1GameBoard *board, unsigned key)
             W1ProductionCity *city = &game.production.cities[highlighted_city];
             choose_city_at(city->x, city->y, 0);
         } else return 0;
-    } else if (key == 'b' || key == 'B') {
-        enum W1CityOrderResult result = w1_build_selected_city_unit(&city_orders, active_edition, &game);
-        board_feedback = NULL;
-        if (result == W1_CITY_TOO_EXPENSIVE)
-            board_feedback = have_city_text ? city_text.gold : production_dialog.insufficient_gold;
-        if (result == W1_CITY_NO_CHANGE) board_feedback = "Choose a unit first.";
-    } else if (key == 'v' || key == 'V') {
-        board_feedback = NULL;
-        if (!w1_choose_city_vector(&city_orders, &game))
-            board_feedback = "Sending requires a non-naval unit and at least two owned cities.";
-        else highlighted_city = city_orders.city;
-    } else if (key == 's' || key == 'S') {
-        w1_stop_city_order(&city_orders, &game.production);
-        board_feedback = NULL;
     } else return 0;
     draw_board(board);
     return 1;
@@ -2178,10 +2198,10 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
             return 0;
         }
         if (pixel_y >= 188 && pixel_y < 199) {
-            int review = city_orders.mode == W1_REVIEW_CITY;
-            if (pixel_x >= 8 && pixel_x < 144) return city_key(board, review ? 'b' : '[');
-            if (pixel_x >= 160 && pixel_x < 296) return city_key(board, review ? 'v' : ']');
-            if (pixel_x >= 320 && pixel_x < 432) return city_key(board, review ? 's' : 13);
+            int controls = city_review_controls_active();
+            if (pixel_x >= 8 && pixel_x < 144) return city_key(board, controls ? 'b' : '[');
+            if (pixel_x >= 160 && pixel_x < 296) return city_key(board, controls ? 'v' : ']');
+            if (pixel_x >= 320 && pixel_x < 432) return city_key(board, controls ? 's' : 13);
             if (pixel_x >= 432 && pixel_x < 544) return city_key(board, 'x');
         }
         if (city_orders.mode == W1_REVIEW_CITY) {

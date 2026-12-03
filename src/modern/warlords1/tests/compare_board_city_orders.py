@@ -242,6 +242,25 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
                      words([next(i for i,v in enumerate(source.unused26[:10]) if v)]))
         trace.expect(source_address + City.vector.offset, words([0]))
         order_keys = [0x13f, confirm, 0x14b, 13]
+    elif index in (8, 9):
+        trace.group = "Enter leaves the pressed Loc control and its order unchanged"
+        event(trace, keyboard, [13, 0])
+        trace.expect(loc + 4, words([0]))
+        trace.expect(source_address + City.remaining.offset, words([source.remaining]))
+        trace.expect(source_address + City.vector.offset, words([0]))
+        stop = index == 8
+        next_control = 9 if stop else 0x14b
+        trace.group = "Stop and Prod remain available during destination selection"
+        event(trace, keyboard, [next_control, 0])
+        trace.expect(focus_index, words([3 if stop else 1]))
+        event(trace, keyboard, [13, 0])
+        if stop:
+            trace.expect(source_address + City.remaining.offset, words([0]))
+        else:
+            roster_types = [i for i,v in enumerate(source.unused26[:10]) if v]
+            trace.expect(source_address + City.type.offset, words([roster_types[1]]))
+        trace.expect(source_address + City.vector.offset, words([0]))
+        order_keys = [13, next_control, 13]
     else:
         trace.group = "page and keypad movement send the unit to the focused city"
         camera = View(x=source.x, y=source.y)
@@ -281,13 +300,15 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
                     0x147: win32con.VK_HOME, 0x149: win32con.VK_PRIOR,
                     0x14f: win32con.VK_END, 0x151: win32con.VK_NEXT}
     with game_window([args.windows, folder/"SCEN.DAT", folder, folder/"START.SAV", output, "--seed", "71"]) as (window, process):
-        for key in commands:
+        for key in (commands[:-1] if index in (8, 9) else commands):
             if key == 0x10f:
                 continue  # The DOS replay uses the BIOS code for Shift+Tab.
             if key in windows_keys:
                 win32gui.SendMessage(window, win32con.WM_KEYDOWN, windows_keys[key], (key & 255) << 16)
             else:
                 win32gui.SendMessage(window, win32con.WM_CHAR, key, 0)
+        if index in (8, 9):
+            click(window, 345 if index == 8 else 36, 193)
         win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_ESCAPE,0)
         assert process.wait(timeout=10)==0, process.stderr.read()
     verify(output,result)
@@ -321,6 +342,7 @@ def compare(args, edition, folder):
     src=next(i for i,c in enumerate(game.prod.cities) if c.owner==0)
     dest=next(i for i,c in enumerate(game.prod.cities) if c.owner==15 and tiles[c.y*109+c.x]&127 in range(0x56,0x7a))
     city,target=game.prod.cities[src],game.prod.cities[dest]
+    city.remaining,city.elapsed=3,1
     target.owner,game.city_counts[0],game.enhance[0]=0,2,1-demo
     struct.pack_into("<h",game.players,2,200)
     initial=folder/"START.SAV"
@@ -371,7 +393,7 @@ def compare(args, edition, folder):
     else:
         raise AssertionError("The city needs a neighboring non-city tile.")
     keyboard_expected = {i: keyboard_route(args, folder, edition, before, city, target, src, i, invalid)
-                         for i in (0, 1, 7)}
+                         for i in (0, 1, 7, 8, 9)}
     rejected = keyboard_route(args, folder, edition, before, city, target, src, 2, invalid)
     assert rejected != before
     for i in (3, 4, 5):
