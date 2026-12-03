@@ -1072,6 +1072,7 @@ warlords1	retail-2.10	w1_settle_hero_hire	2cad:030e	2cad:040a	w1_mark_army_tile_
 warlords1	retail-2.10	w1_settle_hero_hire	2cad:030e	2cad:042a	w1_assign_hero_errand	1d88:1c60	Ghidra call site
 warlords1	retail-2.10	w1_settle_turn_treasury	2e41:0186	2e41:018d	w1_recalculate_side_finances	2e41:01de	Ghidra call site
 warlords1	retail-2.10	w1_settle_turn_treasury	2e41:0186	2e41:01cf	w1_draw_war_notice	1312:2016	Ghidra call site
+warlords1	retail-2.10	w1_show_special_location_status_map	200c:22b6	200c:23f0	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_show_timed_map_message	29b2:0a6a	29b2:0aba	w1_wait_for_input_or_timeout	1c65:01bf	Ghidra call site
 warlords1	retail-2.10	w1_sit_on_throne	307e:09d4	307e:09ed	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_sit_on_throne	307e:09d4	307e:0ac7	w1_draw_war_notice	1312:2016	Ghidra call site

@@ -52,6 +52,13 @@ static W1ArmyCycle cycle;
 static W1StackReport stack_report;
 static int showing_stack, showing_heroes;
 static W1FactionOptions faction_options;
+static W1Picture settings_background;
+static int settings_row, last_settings_row;
+static const char *const settings_labels[] = {
+    " Stack       - M", " Production  - L", " Heroes      - K", " Ruins       - J", " Control     - O"
+};
+static const char settings_keys[] = "mlkjo";
+enum { SETTINGS_X = 336, SETTINGS_Y = 10, SETTINGS_WIDTH = 136, SETTINGS_HEIGHT = 54 };
 enum W1QuitChoice { W1_QUIT_CLOSED, W1_QUIT_EXIT, W1_QUIT_CANCEL };
 static enum W1QuitChoice quit_choice;
 static const char *const quit_labels[] = {"", " Exit ", "Cancel"};
@@ -83,7 +90,7 @@ static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
 enum { W1_NO_CHART, W1_WINNING_CHART, W1_GOLD_CHART, W1_CITIES_CHART, W1_ARMIES_CHART,
-       W1_PRODUCTION_CHART, W1_HATREDS_REPORT, W1_FIND_HEROES, W1_ARMY_INFO_REPORT };
+       W1_PRODUCTION_CHART, W1_HATREDS_REPORT, W1_FIND_HEROES, W1_ARMY_INFO_REPORT, W1_SPECIAL_LOCATIONS };
 static int showing_scores, have_report_text;
 static W1Picture fantasy_font;
 static W1WarReportText report_text;
@@ -174,6 +181,7 @@ static int campaign_picker_open(const W1GameBoard *board);
 void w1_close_board(W1GameBoard *board)
 {
     if (campaign_picker_open(board)) close_save_picker(board);
+    w1_release_picture(&settings_background);
     free(city_picture_path);
     city_picture_path = NULL;
     w1_release_picture(&city_unit_art);
@@ -205,6 +213,46 @@ static void clear_order_list(W1GameBoard *board)
         w1_draw_board_text(&board->frame, &font_sheet, 0, 2, y, "", 42);
 }
 
+static int settings_row_top(int row)
+{
+    return SETTINGS_Y + 2 + row * 10 + (row == 4 ? 2 : 0);
+}
+
+static void draw_settings_menu(W1GameBoard *board)
+{
+    w1_fill_rectangle(&board->frame, SETTINGS_X, SETTINGS_Y, SETTINGS_WIDTH, SETTINGS_HEIGHT, 3);
+    for (int row = 0; row < 5; ++row) {
+        unsigned y = settings_row_top(row);
+        w1_draw_board_text(&board->frame, &font_sheet, row == settings_row ? 1 : 0,
+                           SETTINGS_X / 8, y, settings_labels[row], 17);
+    }
+    w1_fill_rectangle(&board->frame, SETTINGS_X+2, settings_row_top(4)-2, SETTINGS_WIDTH-4, 1, 0);
+}
+
+static int open_settings_menu(W1GameBoard *board)
+{
+    if (!w1_create_picture(&settings_background, SETTINGS_WIDTH, SETTINGS_HEIGHT)) return 0;
+    for (unsigned plane = 0; plane < 4; ++plane)
+        for (unsigned y = 0; y < SETTINGS_HEIGHT; ++y)
+            memcpy(settings_background.planes[plane] + y * settings_background.stride,
+                   board->frame.planes[plane] + (y + SETTINGS_Y) * board->frame.stride + SETTINGS_X/8,
+                   SETTINGS_WIDTH/8);
+    settings_row = last_settings_row;
+    draw_settings_menu(board);
+    return 1;
+}
+
+static int close_settings_menu(W1GameBoard *board, int accept)
+{
+    put_picture(&settings_background, &board->frame, SETTINGS_X, SETTINGS_Y);
+    w1_release_picture(&settings_background);
+    if (accept) {
+        last_settings_row = settings_row;
+        w1_board_answer(board, settings_keys[settings_row]);
+    }
+    return 1;
+}
+
 int w1_board_showing_vector_arrival(void)
 {
     return turns.phase == W1_TURN_VECTOR_ARRIVAL && war_notices.index >= war_notices.count;
@@ -212,7 +260,7 @@ int w1_board_showing_vector_arrival(void)
 
 int w1_board_uses_dialog_focus(void)
 {
-    return w1_board_showing_vector_arrival() || vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
+    return settings_background.height || w1_board_showing_vector_arrival() || vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
 }
 
 static W1Rectangle quit_button(enum W1QuitChoice choice)
@@ -541,12 +589,14 @@ static void collect_war_notices(W1GameBoard *board)
 static void draw_report_chart(W1GameBoard *board)
 {
     if (showing_scores == W1_HATREDS_REPORT || showing_scores == W1_FIND_HEROES ||
-        showing_scores == W1_ARMY_INFO_REPORT) {
+        showing_scores == W1_ARMY_INFO_REPORT || showing_scores == W1_SPECIAL_LOCATIONS) {
         const char *prompt;
         if (showing_scores == W1_HATREDS_REPORT) {
             w1_draw_hatreds_report(&board->frame, &fantasy_font, &font_sheet, &army_sheet, &scenery,
                                    &report_text, &game, advice_names.factions, active_edition, 1);
             prompt = "How the other leaders view you";
+        } else if (showing_scores == W1_SPECIAL_LOCATIONS) {
+            prompt = w1_show_special_location_status_map(&board->frame, &army_sheet, &game);
         } else if (showing_scores == W1_FIND_HEROES) {
             prompt = w1_draw_find_heroes(&board->frame, &game.production, 1);
         } else {
@@ -871,7 +921,8 @@ static void draw_board(W1GameBoard *board)
     else if (city_orders.mode == W1_PICK_VECTOR)
         w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
     else if (showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
-             showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT)
+             showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT &&
+             showing_scores != W1_SPECIAL_LOCATIONS)
         w1_draw_strategic_cities(&game.production, &army_sheet, &board->frame, 408, 5);
     draw_turn_panel(board);
     if (city_orders.mode == W1_CITY_UNIT_INFO) {
@@ -1245,6 +1296,16 @@ static int open_campaign_picker(W1GameBoard *board, int saving, int original_sho
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (settings_background.height) {
+        if (key == 13 || key == 27) return close_settings_menu(board, key == 13);
+        if (key == 0x148 && settings_row > 0) --settings_row;
+        if (key == 0x150 && settings_row < 4) ++settings_row;
+        draw_settings_menu(board);
+        return 1;
+    }
+    if (key == 0x12f && active_edition == W1_RETAIL_210 && allow_orders && font_sheet.height &&
+        turns.phase == W1_TURN_HUMAN && !w1_board_menu_active())
+        return open_settings_menu(board);
     if (w1_board_showing_vector_arrival()) {
         w1_answer_vector_arrival(&turns, w1_decode_vector_arrival_key(key));
         redraw_handoff(board);
@@ -1358,6 +1419,8 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         draw_board(board);
         return 1;
     }
+    if ((key == 'j' || key == 'J') && active_edition == W1_RETAIL_210 && can_show_scores())
+        return open_board_report(board, W1_SPECIAL_LOCATIONS);
     int gold_requested = (key == 'g' || key == 'G') && turns.phase == W1_TURN_HUMAN;
     int cities_requested = (key == 's' || key == 'S') && turns.phase == W1_TURN_HUMAN;
     int armies_requested = (key == 'a' || key == 'A') && turns.phase == W1_TURN_HUMAN;
@@ -1589,6 +1652,18 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
+    if (settings_background.height) {
+        if (pixel_x >= SETTINGS_X && pixel_x < SETTINGS_X + SETTINGS_WIDTH) {
+            for (int row = 0; row < 5; ++row) {
+                int top = settings_row_top(row);
+                if (pixel_y >= top && pixel_y < top + 9) {
+                    settings_row = row;
+                    return close_settings_menu(board, 1);
+                }
+            }
+        }
+        return close_settings_menu(board, 0);
+    }
     if (w1_board_showing_vector_arrival()) {
         int choice = w1_hit_test_vector_arrival_buttons(pixel_x, pixel_y);
         if (choice >= 0) return w1_board_answer(board, choice ? 13 : 27);
@@ -2290,6 +2365,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         showing_stack = showing_heroes = 0;
         vector_review.active = 0;
         faction_options.active = 0;
+        last_settings_row = 0;
         quit_choice = W1_QUIT_CLOSED;
         disband = W1_DISBAND_IDLE;
         ruin.outcome = W1_RUIN_UNAVAILABLE;

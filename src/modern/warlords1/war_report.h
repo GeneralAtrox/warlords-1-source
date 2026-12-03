@@ -37,6 +37,7 @@ void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1War
                            const int16_t cities[8], int vga);
 int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga);
 const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, int vga);
+const char *w1_show_special_location_status_map(W1Picture *screen, const W1Picture *sprites, const W1SavedGame *game);
 const char *w1_draw_army_info(W1Picture *screen, const W1Production *world, int vga);
 void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                           const W1Production *world, int vga);

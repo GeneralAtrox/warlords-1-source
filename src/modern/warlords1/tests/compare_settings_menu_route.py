@@ -55,8 +55,7 @@ def compare_demo(research, dosbox):
     print("Demo: original board menu has no Alt+V Settings heading.")
 
 
-def compare_retail(research, dosbox):
-    trace, keyboard = prepare_retail_panel(research, dosbox)
+def prepare_settings_menu(trace):
     state = prepare_menu(trace, False)
     hook(trace, "1583:057c", f"""
         push bp; mov bp,sp; mov ax,[bp+6]; mov [0x712],ax;
@@ -65,6 +64,12 @@ def compare_retail(research, dosbox):
         mov word ptr [{state+0x3c:#x}],42;
         pop bp; .byte 0xcb
     """)
+    return state
+
+
+def compare_retail(research, dosbox):
+    trace, keyboard = prepare_retail_panel(research, dosbox)
+    state = prepare_settings_menu(trace)
     hook(trace, "1224:0004", "inc word ptr [0x714]; .byte 0xcb")
     hook(trace, "1b90:0970", ".byte 0xcb")
     hook(trace, "2b32:09c2", "inc word ptr [0x716]; .byte 0xcb")

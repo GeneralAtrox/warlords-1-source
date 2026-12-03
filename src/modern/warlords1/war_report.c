@@ -200,6 +200,22 @@ const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, in
         ? "Your heroes..." : "You have no heroes!";
 }
 
+const char *w1_show_special_location_status_map(W1Picture *screen, const W1Picture *sprites, const W1SavedGame *game)
+{
+    for (int i = W1_RUIN_COUNT - 1; i >= 0; --i) {
+        const W1SiteRecord *site = &game->inventory.sites[i];
+        if ((unsigned)site->x >= W1_MAP_WIDTH || (unsigned)site->y >= W1_MAP_HEIGHT) continue;
+        int marker = 0;
+        if (site->type == 3) marker = 4;
+        else if (site->type == 1) marker = 7;
+        else if (site->type == 2) {
+            if ((i == 1 && game->seer_used) || (i == 7 && game->oracle_used)) marker = 3;
+        } else if (game->production.tiles[site->y * W1_MAP_WIDTH + site->x] & 0x8000) marker = 3;
+        w1_draw_strategic_marker(sprites, screen, 408, 5, site->x, site->y, marker);
+    }
+    return "Status of special locations";
+}
+
 const char *w1_draw_army_info(W1Picture *screen, const W1Production *world, int vga)
 {
     draw_report_army_markers(screen, world, world->player, MOVEMENT_MARKERS, vga);

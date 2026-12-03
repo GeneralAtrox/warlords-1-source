@@ -4,7 +4,7 @@ from pathlib import Path
 
 import win32con
 import win32gui
-from check_board_window import click
+from check_board_window import click, capture
 from compare_board_options import RETAIL, address, event, prepare_retail_panel
 from compare_gameplay import words
 from compare_saves import LAYOUT
@@ -28,8 +28,28 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
                              output_files=["NEXT.SAV"])["NEXT.SAV"]
     assert expected != initial
 
-    def windows_inputs(window, _):
-        win32gui.SendMessage(window, win32con.WM_CHAR, ord("o"), 0)
+    def windows_inputs(window, use_menu):
+        if use_menu:
+            before = capture(window).tobytes()
+            win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord("V"), 1 << 29)
+            assert capture(window).tobytes() != before
+            win32gui.SendMessage(window, win32con.WM_CHAR, 27, 0)
+            assert capture(window).tobytes() == before
+            win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord("V"), 1 << 29)
+            for _ in range(3):
+                win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_DOWN, 0x50 << 16)
+            win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
+            ruins = capture(window).tobytes()
+            assert ruins != before
+            win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
+            win32gui.SendMessage(window, win32con.WM_CHAR, ord("J"), 0)
+            assert capture(window).tobytes() == ruins
+            win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
+            win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord("V"), 1 << 29)
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_DOWN, 0x50 << 16)
+            win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
+        else:
+            win32gui.SendMessage(window, win32con.WM_CHAR, ord("o"), 0)
         click(window, 205, 25)  # Player/Human
         win32gui.SendMessage(window, win32con.WM_CHAR, 27, 0)  # remains open
         click(window, 318, 25)  # Enhance
@@ -38,7 +58,10 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
 
     down, right = b"\0\x50", b"\0\x4d"
     keys = b"o" + down + right + b"\r\x1b" + right + b"\r" + 8*down + b"\r" + down + b"\r"
-    replay(windows, dos, tables, pictures, dosbox, [(save, expected, 1, keys)], windows_inputs)
+    alt_v = b"\0\x2f"
+    menu_keys = alt_v + b"\x1b" + alt_v + 3*down + b"\r\r" + alt_v + down + b"\r" + keys[1:]
+    replay(windows, dos, tables, pictures, dosbox,
+           [(save, expected, 1, keys), (save, expected, 1, menu_keys)], windows_inputs)
     print("Retail options matched the complete original save through Windows clicks and DOS keys.")
 
 

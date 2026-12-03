@@ -183,9 +183,9 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             board->mouse_present = x >= area.left && x < area.right && y >= area.top && y < area.bottom;
         }
         return 0;
-    } else if (message == WM_SYSKEYDOWN && (key == 'M' || key == 'O' || key == 'L' || key == 'S') &&
+    } else if (message == WM_SYSKEYDOWN && (key == 'M' || key == 'O' || key == 'L' || key == 'S' || key == 'V') &&
                (data & (1L << 29)) && board) {
-        unsigned command = key == 'M' ? 0x132 : key == 'O' ? 0x118 : key == 'L' ? 0x126 : 0x11f;
+        unsigned command = key == 'M' ? 0x132 : key == 'O' ? 0x118 : key == 'L' ? 0x126 : key == 'V' ? 0x12f : 0x11f;
         if (!(data & (1L << 30)) && !w1_board_prompt_active() && w1_board_answer(board, command)) {
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
@@ -198,7 +198,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         }
         return 0;
     } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E' || key == 'm' || key == 'M' ||
-               key == 'o' || key == 'O' || key == 's' || key == 'S' || key == 'l' || key == 'L')) {
+               key == 'o' || key == 'O' || key == 's' || key == 'S' || key == 'l' || key == 'L' || key == 'v' || key == 'V')) {
         return 0;
     } else if ((message == WM_CHAR || (message == WM_SYSCHAR &&
                (key == '+' || key == '=' || key == '*'))) && board) {

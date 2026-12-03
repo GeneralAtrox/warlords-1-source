@@ -221,7 +221,6 @@ warlords1	retail-2.10	200c:1662	FUN_200c_1662	200c:17ed	34ef:023a	w1_draw_bevele
 warlords1	retail-2.10	200c:1662	FUN_200c_1662	200c:1818	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:1662	FUN_200c_1662	200c:1a55	200c:0d7c	w1_draw_report_army_icon	Ghidra call site
 warlords1	retail-2.10	200c:1662	FUN_200c_1662	200c:1a6a	200c:2168	w1_pick_report_hero	Ghidra call site
-warlords1	retail-2.10	200c:22b6	FUN_200c_22b6	200c:23f0	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:0086	12ea:000a	w1_load_packed_picture	Ghidra call site
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:0100	1260:03d0	w1_apply_game_palette	Ghidra call site
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:027e	1698:0002	w1_toggle_observe	Ghidra call site
