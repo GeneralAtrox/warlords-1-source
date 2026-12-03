@@ -14,6 +14,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Player input caller names](player-input-caller-names.tsv) | Names for pointer and field selection, selection markers and city review dispatch |
 | [Dialog caller names](dialog-caller-names.tsv) | Names for construction confirmations, paid hero offers and shared dialog dispatch |
 | [Save caller names](save-caller-names.tsv) | Names for slot scanning, the save/load dialog, save/load dispatch and removable-media prompts |
+| [Resource caller names](resource-caller-names.tsv) | Names for DOS startup, disk probes and interface and world picture loading |
 | [Calls](calls.tsv) | Calls from the analysis export, including unresolved sites. For a corrected near call, the evidence column preserves the exported target and gives the original instruction bytes. |
 | [Calls within the compiled modules](call-map.tsv) | Direct calls between reconstructed routines |
 | [Callers still to reconstruct](callers.tsv) | Unported game routines that call a recovered function |

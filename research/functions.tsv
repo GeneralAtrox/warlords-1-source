@@ -1,8 +1,8 @@
 family	edition	entry	listing_label	evidence_label	naming_evidence	compiled_name	indexed_bytes
-warlords1	demo-1.02	1000:0000	FUN_1000_0000				141
+warlords1	demo-1.02	1000:0000	FUN_1000_0000	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
 warlords1	demo-1.02	1000:008e	FUN_1000_008e	scan_saved_game_slots	Clears the selected slot, checks the eight save filenames and loads each readable slot label from its header. Failed opens mark empty slots. Retail also records whether each occupied file matches its expected format. The later load_game_dialog.cpp enumerates saves from its directory.		282
 warlords1	demo-1.02	1000:01aa	FUN_1000_01aa				47
-warlords1	demo-1.02	1000:01da	FUN_1000_01da				340
+warlords1	demo-1.02	1000:01da	FUN_1000_01da	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
 warlords1	demo-1.02	1000:032e	FUN_1000_032e				84
 warlords1	demo-1.02	1000:0382	FUN_1000_0382	select_saved_game_slot	Records the selected slot. In save mode it edits the slot label with the board text editor, copies the edited text back on Enter and refreshes the rows.		208
 warlords1	demo-1.02	1000:0454	FUN_1000_0454	refresh_save_slot_controls	Draws all eight saved-game labels, highlights the current row and enables the controls for save or load mode. Load mode filters absent slots and, in retail, incompatible saves.		255
@@ -17,10 +17,10 @@ warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	save_selected_game_slot	Builds the s
 warlords1	demo-1.02	1000:0ae6	FUN_1000_0ae6			w1_read_saved_game	1371
 warlords1	demo-1.02	1000:1041	FUN_1000_1041			w1_write_saved_game	1788
 warlords1	demo-1.02	1000:173d	FUN_1000_173d			w1_load_illuria_map	220
-warlords1	demo-1.02	1000:181a	FUN_1000_181a				42
+warlords1	demo-1.02	1000:181a	FUN_1000_181a	abort_on_resource_error	Signals a resource error, displays the supplied message, waits for acknowledgement and enters the DOS shutdown path.		42
 warlords1	demo-1.02	1000:1844	FUN_1000_1844				39
-warlords1	demo-1.02	1000:186c	FUN_1000_186c				174
-warlords1	demo-1.02	1000:191a	FUN_1000_191a				551
+warlords1	demo-1.02	1000:186c	FUN_1000_186c	load_interface_pictures	Loads cursor, control-panel and font pictures, builds the cursor mask and passes the panel image to the board setup helper. Retail loads the mouse and scenery resources in the same startup routine.		174
+warlords1	demo-1.02	1000:191a	FUN_1000_191a	load_world_resources	Prepares the board pictures and loads the world map. The demo loads scenery, combat and army pictures directly. Retail runs faction setup and delegates combat-picture loading to its own function.		551
 warlords1	demo-1.02	1000:1b46	FUN_1000_1b46				660
 warlords1	demo-1.02	1000:1ddc	FUN_1000_1ddc	playFeedbackTone	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence. Verified by replay_move_alert.py.		53
 warlords1	demo-1.02	1000:1e11	FUN_1000_1e11				92
@@ -34,7 +34,7 @@ warlords1	demo-1.02	1000:1f8d	FUN_1000_1f8d				29
 warlords1	demo-1.02	1000:1faa	FUN_1000_1faa				56
 warlords1	demo-1.02	1000:1fe2	FUN_1000_1fe2				60
 warlords1	demo-1.02	1000:201e	FUN_1000_201e				168
-warlords1	demo-1.02	1000:20c6	FUN_1000_20c6				612
+warlords1	demo-1.02	1000:20c6	FUN_1000_20c6	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		612
 warlords1	demo-1.02	1000:2356	FUN_1000_2356				10
 warlords1	demo-1.02	1000:2360	FUN_1000_2360				83
 warlords1	demo-1.02	1000:23b4	FUN_1000_23b4				47
@@ -160,7 +160,7 @@ warlords1	demo-1.02	1000:7356	FUN_1000_7356				13
 warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
 warlords1	demo-1.02	1000:738e	FUN_1000_738e				21
 warlords1	demo-1.02	1000:73a4	FUN_1000_73a4				21
-warlords1	demo-1.02	1000:73be	FUN_1000_73be				421
+warlords1	demo-1.02	1000:73be	FUN_1000_73be	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
 warlords1	demo-1.02	1000:7568	FUN_1000_7568				233
 warlords1	demo-1.02	1000:7652	FUN_1000_7652				40
 warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
@@ -826,10 +826,10 @@ warlords1	demo-1.02	2fac:8e46	FUN_2fac_8e46				42
 warlords1	demo-1.02	2fac:8e70	FUN_2fac_8e70				173
 warlords1	demo-1.02	2fac:9015	FUN_2fac_9015				66
 warlords1	demo-1.02	43c3:4e6e	FUN_43c3_4e6e				34
-warlords1	retail-2.10	1000:0000	caseD_37				141
+warlords1	retail-2.10	1000:0000	caseD_37	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
 warlords1	retail-2.10	1000:008e	FUN_1000_008e	scan_saved_game_slots	Clears the selected slot, checks the eight save filenames and loads each readable slot label from its header. Failed opens mark empty slots. Retail also records whether each occupied file matches its expected format. The later load_game_dialog.cpp enumerates saves from its directory.		339
 warlords1	retail-2.10	1000:01e4	FUN_1000_01e4				47
-warlords1	retail-2.10	1000:0214	FUN_1000_0214				340
+warlords1	retail-2.10	1000:0214	FUN_1000_0214	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
 warlords1	retail-2.10	1000:0368	FUN_1000_0368				72
 warlords1	retail-2.10	1000:03bc	FUN_1000_03bc	select_saved_game_slot	Records the selected slot. In save mode it edits the slot label with the board text editor, copies the edited text back on Enter and refreshes the rows.		208
 warlords1	retail-2.10	1000:048e	FUN_1000_048e	refresh_save_slot_controls	Draws all eight saved-game labels, highlights the current row and enables the controls for save or load mode. Load mode filters absent slots and, in retail, incompatible saves.		266
@@ -844,10 +844,10 @@ warlords1	retail-2.10	109f:0108	FUN_109f_0108	save_selected_game_slot	Builds the
 warlords1	retail-2.10	109f:01a5	FUN_109f_01a5			w1_read_saved_game	1551
 warlords1	retail-2.10	109f:07b4	FUN_109f_07b4			w1_write_saved_game	2024
 warlords1	retail-2.10	109f:0f9c	FUN_109f_0f9c			w1_load_illuria_map	220
-warlords1	retail-2.10	11a6:0008	FUN_11a6_0008				42
+warlords1	retail-2.10	11a6:0008	FUN_11a6_0008	abort_on_resource_error	Signals a resource error, displays the supplied message, waits for acknowledgement and enters the DOS shutdown path.		42
 warlords1	retail-2.10	11a6:0032	FUN_11a6_0032				39
-warlords1	retail-2.10	11a6:005a	FUN_11a6_005a				391
-warlords1	retail-2.10	11a6:01e2	FUN_11a6_01e2				418
+warlords1	retail-2.10	11a6:005a	FUN_11a6_005a	load_interface_pictures	Loads cursor, control-panel and font pictures, builds the cursor mask and passes the panel image to the board setup helper. Retail loads the mouse and scenery resources in the same startup routine.		391
+warlords1	retail-2.10	11a6:01e2	FUN_11a6_01e2	load_world_resources	Prepares the board pictures and loads the world map. The demo loads scenery, combat and army pictures directly. Retail runs faction setup and delegates combat-picture loading to its own function.		418
 warlords1	retail-2.10	11a6:0388	FUN_11a6_0388				201
 warlords1	retail-2.10	11a6:0452	FUN_11a6_0452				40
 warlords1	retail-2.10	11a6:047a	FUN_11a6_047a				509
@@ -866,7 +866,7 @@ warlords1	retail-2.10	1224:01d2	FUN_1224_01d2				56
 warlords1	retail-2.10	1224:020a	FUN_1224_020a				60
 warlords1	retail-2.10	1224:0246	FUN_1224_0246				165
 warlords1	retail-2.10	1224:02eb	FUN_1224_02eb			w1_measure_cpu_speed	217
-warlords1	retail-2.10	1260:0004	FUN_1260_0004				692
+warlords1	retail-2.10	1260:0004	FUN_1260_0004	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		692
 warlords1	retail-2.10	1260:0332	FUN_1260_0332				10
 warlords1	retail-2.10	1260:033c	FUN_1260_033c				100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
@@ -1012,7 +1012,7 @@ warlords1	retail-2.10	17f0:0608	FUN_17f0_0608	move_pointer_into_rectangle	Tests 
 warlords1	retail-2.10	17f0:0632	FUN_17f0_0632				21
 warlords1	retail-2.10	17f0:0648	FUN_17f0_0648				21
 warlords1	retail-2.10	17f0:065e	FUN_17f0_065e				4
-warlords1	retail-2.10	17f0:0662	FUN_17f0_0662				421
+warlords1	retail-2.10	17f0:0662	FUN_17f0_0662	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
 warlords1	retail-2.10	1870:000c	FUN_1870_000c				233
 warlords1	retail-2.10	1870:00f6	FUN_1870_00f6				40
 warlords1	retail-2.10	1881:000e	FUN_1881_000e	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
