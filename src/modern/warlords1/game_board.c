@@ -1286,11 +1286,17 @@ static void next_owned_city(int step)
     highlighted_city = -1;
 }
 
-static int choose_city_at(int x, int y)
+static int choose_city_at(int x, int y, int tactical_click)
 {
     board_feedback = NULL;
     int16_t city = w1_owned_city_on_tile(&game.production, x, y);
-    if (city < 0) { board_feedback = "Choose a city owned by this side."; return 1; }
+    if (city < 0) {
+        if (tactical_click && city_orders.mode == W1_PICK_CITY) {
+            w1_close_city_orders(&city_orders);
+            orders.blocked_move_alert = 1;
+        }
+        return 1;
+    }
     highlighted_city = city;
     if (city_orders.mode == W1_PICK_CITY) {
         city_review_focus = W1_CITY_REVIEW_BUILD;
@@ -1432,7 +1438,7 @@ static int city_key(W1GameBoard *board, unsigned key)
             next_owned_city(key == '[' ? -1 : 1);
             board_feedback = NULL;
         } else if (key == 0x143 || key == '+') {
-            choose_city_at(game.view.x, game.view.y);
+            choose_city_at(game.view.x, game.view.y, 0);
         } else if (page_tactical_view(board, key)) {
             return 1;
         } else if (key >= '1' && key <= '9' && key != '5') {
@@ -1441,7 +1447,7 @@ static int city_key(W1GameBoard *board, unsigned key)
             return 1;
         } else if (key == 13 && highlighted_city >= 0) {
             W1ProductionCity *city = &game.production.cities[highlighted_city];
-            choose_city_at(city->x, city->y);
+            choose_city_at(city->x, city->y, 0);
         } else return 0;
     } else if ((key >= '1' && key <= '6') || (key >= 0x13f && key <= 0x142)) {
         int slot = (int)(key >= 0x13f ? key-0x13f : key-'1');
@@ -2180,9 +2186,9 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
             return 0;
         }
         if (pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164)
-            choose_city_at(game.view.left + (pixel_x-8)/40, game.view.top + (pixel_y-5)/20);
+            choose_city_at(game.view.left + (pixel_x-8)/40, game.view.top + (pixel_y-5)/20, 1);
         else if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163)
-            choose_city_at((pixel_x-411)/2, pixel_y-7);
+            choose_city_at((pixel_x-411)/2, pixel_y-7, 0);
         else return 0;
         draw_board(board);
         return 1;

@@ -25,7 +25,51 @@ from compare_saves import LAYOUT as SAVES, SavedGame
 from compare_world_start import Setup, extract
 
 
-def keyboard_route(args, folder, edition, before, source, target, source_index, index):
+
+def rejected_city_click(args, folder, edition, before, trace, keyboard, button_state, active, desc,
+                        choice_mode, invalid):
+    from board_pick_input import dos_input
+    from replay_board_saves import replay
+
+    if edition == "demo-1.02":
+        tactical, read_pointer = "1fb6:b8e8", "1fb6:b3ce"
+    else:
+        tactical, read_pointer = "3232:000e", "31e1:0004"
+    px, py, _, _ = invalid
+    # Feed the tactical handler the original cursor's adjusted pixels.
+    hook(trace, read_pointer, f"push bp; mov bp,sp; mov bx,[bp+6]; mov word ptr [bx],{px}; "
+                              f"mov bx,[bp+8]; mov word ptr [bx],{py}; pop bp; .byte 0xcb")
+    trace.group = "An invalid tactical press releases the city-pick button"
+    trace.invoke(address(tactical), [1], 1)
+    trace.expect(button_state, words([1]))
+    trace.expect(active, words([desc]))
+    trace.expect(choice_mode, words([0]))
+    trace.group = "Next selects an army after the rejected city click"
+    for _ in range(2):
+        event(trace, keyboard, [ord("n"), 0])
+    _, save, filename, slot, label, *_ = SAVES[edition]
+    trace.write(filename, b"REJECT.SAV\0")
+    trace.write(slot, words([0]))
+    trace.write(label, before[:16])
+    trace.invoke(save, [], 1)
+    original = trace.execute(args.dosbox, args.research, edition, files={"START.SAV": before},
+                             output_files=("REJECT.SAV",))["REJECT.SAV"]
+
+    def play(window, _):
+        win32gui.SendMessage(window, win32con.WM_CHAR, ord("u"), 0)
+        click(window, px, py)
+        for _ in range(2):
+            win32gui.SendMessage(window, win32con.WM_CHAR, ord("n"), 0)
+
+    inputs = [(15, 0x1675, 0, 0), (18, 0, 1, 0), (20, 0, 0, 0),
+              (23, 0x316e, 0, 0), (26, 0x316e, 0, 0), (33, 0x011b, 0, 0)]
+    replay(args.windows, args.dos, folder/"SCEN.DAT", folder, args.dosbox,
+           [(folder/"START.SAV", original, 71, b"")], play,
+           dos_mouse={0: dos_input(inputs, (px, py))})
+    return original
+
+
+def keyboard_route(args, folder, edition, before, source, target, source_index, index, invalid):
     demo = edition == "demo-1.02"
     confirm = 0x143 if index == 0 else ord("+")
     pages = () if index == 0 else (0x14f, 0x151, 0x147, 0x149, 0x14f)
@@ -74,7 +118,19 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
 
     trace.group = "The confirmation key opens City Orders at the focused city"
     trace.expect(buttons + 22 * 2, words([2]))
-    trace.write(buttons + 22 * 2 + 4, words([0]))
+    button_state = buttons + 22 * 2 + 4
+    trace.write(button_state, words([0]))
+    if index == 2:
+        return rejected_city_click(args, folder, edition, before, trace, keyboard, button_state,
+                                   active, desc, choice_mode, invalid)
+    _, _, away, toward = invalid
+    rejected_keys = [ord(away), confirm, ord(toward)] if index == 1 else []
+    if rejected_keys:
+        trace.group = "An invalid keyboard selection leaves the city-pick button pressed"
+        for key in rejected_keys:
+            event(trace, keyboard, [key, 0])
+            trace.expect(button_state, words([0]))
+            trace.expect(choice_mode, words([0]))
     event(trace, keyboard, [confirm, 0])
     trace.expect(choice_mode, words([1]))
     trace.expect(current_city, words([base + 100 * source_index]))
@@ -97,6 +153,12 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     trace.expect(pointer, words([503, 174]))
     event(trace, keyboard, [13, 0])
     trace.expect(loc + 4, words([0]))
+    if rejected_keys:
+        trace.group = "An invalid destination leaves Loc pressed"
+        for key in rejected_keys:
+            event(trace, keyboard, [key, 0])
+            trace.expect(loc + 4, words([0]))
+            trace.expect(choice_mode, words([1]))
     trace.group = "page and keypad movement send the unit to the focused city"
     camera = View(x=source.x, y=source.y)
     if pages:
@@ -122,8 +184,8 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     trace.invoke(save, [], 1)
     result = trace.execute(args.dosbox, args.research, edition, files={"START.SAV": before},
                            output_files=("KEYBOARD.SAV",))["KEYBOARD.SAV"]
-    commands = [ord("u"), confirm, 0x10f, 9, 13, 0x14d, 0x150, 0x14b,
-                ord("2"), 13, *pages, *map(ord, keys), confirm]
+    commands = [ord("u"), *rejected_keys, confirm, 0x10f, 9, 13, 0x14d, 0x150, 0x14b,
+                ord("2"), 13, *rejected_keys, *pages, *map(ord, keys), confirm]
     dos_keys = bytearray()
     for key in commands:
         dos_keys.extend((0, key & 255) if key > 255 else (key,))
@@ -215,7 +277,17 @@ def compare(args, edition, folder):
         (folder/f"K{i}.BIN").write_bytes(keys.encode()+b"\x1b")
         dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV D{i}.SAV --seed 71 <K{i}.BIN","if errorlevel 1 goto done"])
     original=trace.execute(args.dosbox,args.research,edition,files={"START.SAV":before},output_files=expected)
-    keyboard_expected = [keyboard_route(args, folder, edition, before, city, target, src, i) for i in range(2)]
+    nearby = ((-1, 0, "4", "6"), (0, -1, "8", "2"))
+    for dx, dy, away, toward in nearby:
+        x, y = city.x + dx, city.y + dy
+        if 0 <= x < 109 and 0 <= y < 156 and not 0x56 <= tiles[y*109+x] & 127 <= 0x79:
+            invalid = (28+40*(x-game.view.left), 15+20*(y-game.view.top), away, toward)
+            break
+    else:
+        raise AssertionError("The city needs a neighboring non-city tile.")
+    keyboard_expected = [keyboard_route(args, folder, edition, before, city, target, src, i, invalid) for i in range(2)]
+    rejected = keyboard_route(args, folder, edition, before, city, target, src, 2, invalid)
+    assert rejected != before
     for i in range(len(keyboard_expected)):
         dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV KEYDOS{i}.SAV --seed 71 <KBD{i}.BIN",
                           "if errorlevel 1 goto done"])
@@ -252,7 +324,7 @@ def compare(args, edition, folder):
     for i, save_bytes in enumerate(keyboard_expected):
         verify(folder/f"KEYDOS{i}.SAV", save_bytes)
     assert before==initial.read_bytes()
-    print(f"{edition}: all {len(sequences)+len(keyboard_expected)} original city-order saves matched both boards, including F9 and + routes.")
+    print(f"{edition}: all {len(sequences)+len(keyboard_expected)+1} original city-order saves matched both boards, including rejected selections and F9 and + routes.")
 
 
 if __name__=="__main__":
