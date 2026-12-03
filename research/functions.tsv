@@ -234,7 +234,7 @@ warlords1	demo-1.02	1000:aac2	FUN_1000_aac2	draw_strategic_focus_marker	Saves th
 warlords1	demo-1.02	1000:ab42	FUN_1000_ab42				22
 warlords1	demo-1.02	1000:ab58	FUN_1000_ab58	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.		104
 warlords1	demo-1.02	1000:abc0	FUN_1000_abc0				107
-warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b				66
+warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.		66
 warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d				28
 warlords1	demo-1.02	1000:ac89	FUN_1000_ac89				53
 warlords1	demo-1.02	1000:acbe	FUN_1000_acbe				50
@@ -454,7 +454,7 @@ warlords1	demo-1.02	1fb6:d8fc	FUN_1fb6_d8fc				51
 warlords1	demo-1.02	1fb6:d930	FUN_1fb6_d930				27
 warlords1	demo-1.02	1fb6:d94c	FUN_1fb6_d94c				51
 warlords1	demo-1.02	1fb6:d980	FUN_1fb6_d980				92
-warlords1	demo-1.02	1fb6:d9dc	FUN_1fb6_d9dc				71
+warlords1	demo-1.02	1fb6:d9dc	FUN_1fb6_d9dc	fill_context_rectangle	Draws one horizontal context span for each row of a rectangle. A zero-height rectangle leaves the destination unchanged. Vector review backgrounds and the caption strip share it.		71
 warlords1	demo-1.02	1fb6:da24	FUN_1fb6_da24	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.		25
 warlords1	demo-1.02	1fb6:da3e	FUN_1fb6_da3e	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.		24
 warlords1	demo-1.02	1fb6:da56	FUN_1fb6_da56	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.		42
@@ -463,8 +463,8 @@ warlords1	demo-1.02	1fb6:db16	FUN_1fb6_db16	collect_window_events	Compares store
 warlords1	demo-1.02	1fb6:dbca	FUN_1fb6_dbca	post_window_event	Builds an input event and appends its 16-byte record. When more than 30 events are queued, rejects event values with any bit of mask 039Eh set.		78
 warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.		235
 warlords1	demo-1.02	1fb6:dd06	FUN_1fb6_dd06				251
-warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e				49
-warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40				49
+warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.		49
+warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
 warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72				34
 warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
 warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
@@ -483,7 +483,7 @@ warlords1	demo-1.02	1fb6:e338	FUN_1fb6_e338				25
 warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
 warlords1	demo-1.02	1fb6:e36c	FUN_1fb6_e36c				25
 warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
-warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396				29
+warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
 warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4				45
 warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2				35
 warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
@@ -594,8 +594,8 @@ warlords1	demo-1.02	2fac:200c	FUN_2fac_200c				19
 warlords1	demo-1.02	2fac:2020	FUN_2fac_2020				29
 warlords1	demo-1.02	2fac:203e	FUN_2fac_203e	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.		19
 warlords1	demo-1.02	2fac:2052	FUN_2fac_2052	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.		335
-warlords1	demo-1.02	2fac:21a2	FUN_2fac_21a2				681
-warlords1	demo-1.02	2fac:2450	FUN_2fac_2450				542
+warlords1	demo-1.02	2fac:21a2	FUN_2fac_21a2	draw_picture_horizontal_span	Writes a horizontal span in the supplied picture. The planar path masks partial first and last bytes per plane, fills the intervening bytes and preserves the remaining pixels. The replay checks all four EGA planes.		681
+warlords1	demo-1.02	2fac:2450	FUN_2fac_2450	draw_picture_vertical_span	Writes a vertical span by applying one horizontal bit mask at the picture row stride. The replay compares all four planar color planes and the neighboring pixels.		542
 warlords1	demo-1.02	2fac:289e	FUN_2fac_289e	decode_demo_lbm_stream	Builds the callbacks for IFF picture decoding and passes the opened stream to the container reader.		107
 warlords1	demo-1.02	2fac:290a	FUN_2fac_290a	load_demo_lbm_picture	Opens the demo picture by filename, invokes the IFF loader, and returns zero on success or FFF7h on failure. Retail uses the separately mapped PCK loader.		84
 warlords1	demo-1.02	2fac:295e	FUN_2fac_295e				263
@@ -1090,7 +1090,7 @@ warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc	draw_strategic_focus_marker	Saves 
 warlords1	retail-2.10	1c65:000c	FUN_1c65_000c				22
 warlords1	retail-2.10	1c65:0022	FUN_1c65_0022	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.		109
 warlords1	retail-2.10	1c65:008f	FUN_1c65_008f				107
-warlords1	retail-2.10	1c65:00fa	FUN_1c65_00fa				66
+warlords1	retail-2.10	1c65:00fa	FUN_1c65_00fa	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.		66
 warlords1	retail-2.10	1c65:013c	FUN_1c65_013c				28
 warlords1	retail-2.10	1c65:0158	FUN_1c65_0158				53
 warlords1	retail-2.10	1c65:018d	FUN_1c65_018d				50
@@ -1360,7 +1360,7 @@ warlords1	retail-2.10	3435:0106	FUN_3435_0106				51
 warlords1	retail-2.10	3435:013a	FUN_3435_013a				27
 warlords1	retail-2.10	3435:0156	FUN_3435_0156				51
 warlords1	retail-2.10	3435:018a	FUN_3435_018a				92
-warlords1	retail-2.10	3435:01e6	FUN_3435_01e6				71
+warlords1	retail-2.10	3435:01e6	FUN_3435_01e6	fill_context_rectangle	Draws one horizontal context span for each row of a rectangle. A zero-height rectangle leaves the destination unchanged. Vector review backgrounds and the caption strip share it.		71
 warlords1	retail-2.10	3457:000e	FUN_3457_000e	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.		25
 warlords1	retail-2.10	3457:0028	FUN_3457_0028	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.		24
 warlords1	retail-2.10	3457:0040	FUN_3457_0040	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.		42
@@ -1368,8 +1368,8 @@ warlords1	retail-2.10	3457:006c	FUN_3457_006c	find_window_event	Collects input, 
 warlords1	retail-2.10	3457:0100	FUN_3457_0100	collect_window_events	Compares stored and current mouse button states to enqueue press and release events. Reads one pending key and enqueues its character or extended scan code.		177
 warlords1	retail-2.10	3457:01b4	FUN_3457_01b4	post_window_event	Builds an input event and appends its 16-byte record. When more than 30 events are queued, rejects event values with any bit of mask 039Eh set.		78
 warlords1	retail-2.10	3457:0202	FUN_3457_0202	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.		235
-warlords1	retail-2.10	3486:0108	FUN_3486_0108				49
-warlords1	retail-2.10	3486:013a	FUN_3486_013a				49
+warlords1	retail-2.10	3486:0108	FUN_3486_0108	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.		49
+warlords1	retail-2.10	3486:013a	FUN_3486_013a	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
 warlords1	retail-2.10	3486:016c	FUN_3486_016c				34
 warlords1	retail-2.10	349e:000e	FUN_349e_000e	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
 warlords1	retail-2.10	349e:004c	FUN_349e_004c	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
@@ -1388,7 +1388,7 @@ warlords1	retail-2.10	34b7:0322	FUN_34b7_0322				25
 warlords1	retail-2.10	34b7:033c	FUN_34b7_033c	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
 warlords1	retail-2.10	34b7:0356	FUN_34b7_0356				25
 warlords1	retail-2.10	34b7:0370	FUN_34b7_0370	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
-warlords1	retail-2.10	34ef:0000	FUN_34ef_0000				29
+warlords1	retail-2.10	34ef:0000	FUN_34ef_0000	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
 warlords1	retail-2.10	34ef:001e	FUN_34ef_001e				45
 warlords1	retail-2.10	34ef:004c	FUN_34ef_004c				35
 warlords1	retail-2.10	34ef:0070	FUN_34ef_0070	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
@@ -1489,8 +1489,8 @@ warlords1	retail-2.10	3845:09c0	FUN_3845_09c0				19
 warlords1	retail-2.10	3845:09d4	FUN_3845_09d4				29
 warlords1	retail-2.10	3845:09f2	FUN_3845_09f2	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.		19
 warlords1	retail-2.10	3845:0a06	FUN_3845_0a06	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.		335
-warlords1	retail-2.10	3845:0b56	FUN_3845_0b56				681
-warlords1	retail-2.10	3845:0e04	FUN_3845_0e04				542
+warlords1	retail-2.10	3845:0b56	FUN_3845_0b56	draw_picture_horizontal_span	Writes a horizontal span in the supplied picture. The planar path masks partial first and last bytes per plane, fills the intervening bytes and preserves the remaining pixels. The replay checks all four EGA planes.		681
+warlords1	retail-2.10	3845:0e04	FUN_3845_0e04	draw_picture_vertical_span	Writes a vertical span by applying one horizontal bit mask at the picture row stride. The replay compares all four planar color planes and the neighboring pixels.		542
 warlords1	retail-2.10	3947:0008	FUN_3947_0008				12
 warlords1	retail-2.10	3947:0014	FUN_3947_0014				22
 warlords1	retail-2.10	3947:0036	FUN_3947_0036				18

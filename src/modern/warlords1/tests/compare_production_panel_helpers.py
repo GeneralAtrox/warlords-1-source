@@ -7,6 +7,7 @@ from compare_city_orders import address, event
 from compare_dos import EDITIONS
 from compare_endgame import hook
 from compare_gameplay import Trace, words
+from compare_terrain_view import addresses, check_planes
 
 
 def compare(research, dosbox, edition):
@@ -114,6 +115,77 @@ def compare(research, dosbox, edition):
     print(f"{edition}: original production panels, captions, text measurement and CRT formatting matched.")
 
 
+
+def compare_fill_geometry(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    setup, _, allocate, release, *_ = addresses(demo)
+    if demo:
+        ink, bounds, fill, horizontal, vertical, planar_horizontal, planar_vertical = (
+            "1fb6:e396", "1000:ac2b", "1fb6:d9dc", "1fb6:de0e", "1fb6:de40", "2fac:21a2", "2fac:2450")
+        hide, show = "1000:7222", "1000:71e2"
+        context = 0xA0C6
+    else:
+        ink, bounds, fill, horizontal, vertical, planar_horizontal, planar_vertical = (
+            "34ef:0000", "1c65:00fa", "3435:01e6", "3486:0108", "3486:013a", "3845:0b56", "3845:0e04")
+        hide, show = "17f0:04c6", "17f0:0486"
+        context = 0xAE2E
+    trace = Trace()
+    surface, context_data, rectangle = 0x500, 0x540, 0x590
+    width, height = 64, 32
+    event(trace, setup, [1])
+    trace.write(0x7BD8 if demo else 0x8712, words([1]))
+    trace.write(surface, bytes(30))
+    trace.invoke(allocate, [surface, width, height], 1)
+    for target in (hide, show):
+        hook(trace, target, ".byte 0xcb")
+    trace.write(context, words([context_data]))
+    trace.write(context_data, words([surface, 3, 4]))
+    trace.write(context_data + 0x38, words([21, 0, 23]))
+    trace.group = "select drawing ink without changing neighboring context state"
+    trace.invoke(address(ink), [5], 0)
+    trace.invoke(address(ink), [10], 5)
+    trace.expect(context_data + 0x38, words([21, 10, 23]))
+
+    stride = width // 8
+    expected = [bytearray([0x55 ^ (plane * 0x15)] * (stride * height)) for plane in range(4)]
+    for plane, data in enumerate(expected):
+        trace.write(0, data, surface + 10 + 2 * plane)
+
+    def pixels(x, y, columns, rows, color):
+        for row in range(y, y + rows):
+            for col in range(x, x + columns):
+                mask = 0x80 >> (col & 7)
+                byte = row * stride + col // 8
+                for plane, data in enumerate(expected):
+                    data[byte] = (data[byte] & ~mask) | (mask if color & (1 << plane) else 0)
+        check_planes(trace, surface, b"".join(expected))
+
+    trace.group = "rectangle from endpoint arguments and drawing context"
+    event(trace, address(bounds), [context_data, 5, 2, 21, 9])
+    pixels(8, 6, 16, 7, 10)
+    trace.group = "offset context rectangle with partial byte masks"
+    trace.write(rectangle, words([11, 7, 13, 5]))
+    trace.invoke(address(ink), [5], 10)
+    event(trace, address(fill), [rectangle])
+    pixels(14, 11, 13, 5, 5)
+    trace.group = "draw context spans with nonzero origin"
+    event(trace, address(horizontal), [4, 2, 21])
+    pixels(7, 6, 21, 1, 5)
+    event(trace, address(vertical), [8, 5, 14])
+    pixels(11, 9, 1, 14, 5)
+    trace.group = "draw explicit planar spans without a drawing context"
+    event(trace, address(planar_horizontal), [surface, 23, 22, 11, 13])
+    pixels(23, 22, 11, 1, 13)
+    event(trace, address(planar_vertical), [surface, 24, 3, 21, 6])
+    pixels(24, 3, 1, 21, 6)
+    trace.group = "zero-height rectangle leaves all planes intact"
+    trace.write(rectangle, words([7, 8, 11, 0]))
+    event(trace, address(fill), [rectangle])
+    check_planes(trace, surface, b"".join(expected))
+    trace.invoke(release, [surface], 1)
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: all four planes matched after rectangle, horizontal and vertical drawing.")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--research", required=True, type=Path, help="Warlords 1 decompilation directory")
@@ -121,6 +193,7 @@ def main():
     args = parser.parse_args()
     for edition in EDITIONS:
         compare(args.research, args.dosbox, edition)
+        compare_fill_geometry(args.research, args.dosbox, edition)
 
 
 if __name__ == "__main__":
