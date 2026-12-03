@@ -14,6 +14,8 @@ The normal control table stores these areas in the same order in both editions. 
 
 At y=1–4, the strategic cursor has shape 9 across x=405–623. Within x=405–622 the press goes to the strategic map. At x=623 both menu activation and strategic dispatch are suppressed. At y=0 the last heading is available in that span. At x=624–638 it is available across all five activation rows. At y=5 the tactical-map rectangle starts. The demo idle branch routes that rectangle to tactical orders. Retail processes tactical presses in its separate held-pointer dispatcher `1312:1f84`, called for the primary and secondary press events.
 
+The strategic dispatch tests the raw pointer position, reads the active cursor hotspot offset, then calls the focus routine with `(pointer_x + hotspot_x - 411) / 2` and `pointer_y + hotspot_y - 7`. This uses signed division with truncation toward zero. Shape 9 adds `(13,7)` in both editions, so a normal press at `(405,1)` centers on map coordinates `(3,1)`, and the last strategic pixel at `(622,156)` centers on `(112,156)`. The focus routine clamps the tactical viewport's top-left tile after subtracting four from each coordinate.
+
 ## Heading and row geometry
 
 The menu resolves headings back to front using y=0–8, so the next heading's x origin wins wherever two heading rectangles overlap. An initial press at x=0–7 reaches the menu controller and finds no heading. After activation, the moving pointer can reach the last heading beyond the activation area's right edge because heading lookup uses its own rectangles.

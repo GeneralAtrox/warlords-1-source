@@ -52,7 +52,11 @@ def compare(research, dosbox, edition):
     for helper in (paint, picture_reserve):
         hook(trace, helper, "mov ax,1; .byte 0xcb")
     hook(trace, driver, "mov ax,[0x542]; .byte 0xcb")
-    hook(trace, center, "inc word ptr [0x544]; xor ax,ax; .byte 0xcb")
+    hook(trace, center, """
+        push bp; mov bp,sp; mov ax,[bp+6]; mov [0x54A],ax;
+        mov ax,[bp+8]; mov [0x54C],ax; inc word ptr [0x544];
+        xor ax,ax; pop bp; .byte 0xcb
+    """)
     hook(trace, tactical, "inc word ptr [0x546]; .byte 0xcb")
     hook(trace, key_ready, "xor ax,ax; .byte 0xcb")
     hook(trace, allocate, """
@@ -102,7 +106,7 @@ def compare(research, dosbox, edition):
         trace.expect(state + 0x32, words([255, *rows] + [255] * (30 - len(rows))))
 
     def replay(label, initial, samples, expected_result, heading, row=255, *,
-               initial_button=1, inferred_cursor=True, cursor=0, map_calls=0,
+               initial_button=1, inferred_cursor=True, cursor=0, map_target=None,
                tactical_calls=0, held=False, board_busy=False):
         trace.group = label
         trace.write(0x540, words([0x5B0, initial_button, 0, 0, 0x680]))
@@ -122,7 +126,9 @@ def compare(research, dosbox, edition):
         else:
             trace.invoke(address(dispatch), [0], expected_result)
         trace.expect(0x540, words([0x5B0 + 6 * len(samples)]))
-        trace.expect(0x544, words([map_calls, tactical_calls]))
+        trace.expect(0x544, words([int(map_target is not None), tactical_calls]))
+        if map_target is not None:
+            trace.expect(0x54A, words(map_target))
         trace.expect(state + 0x26, words([heading, row]))
 
     for heading, x in enumerate(heading_starts):
@@ -145,8 +151,14 @@ def compare(research, dosbox, edition):
         replay("retail handles tactical presses on their separate path", (8, 5), [], 0, 254,
                held=True, tactical_calls=1)
     replay("strategic area wins over the strip when the cursor changes shape", (405, 1), [], 0, 254,
-           map_calls=1)
-    replay("last strategic pixel still wins over the strip", (622, 4), [], 0, 254, map_calls=1)
+           map_target=(3, 1))
+    replay("last strategic pixel still wins over the strip", (622, 4), [], 0, 254, map_target=(112, 4))
+    replay("adjacent strategic pixels round down in map coordinates", (407, 80), [], 0, 254,
+           map_target=(4, 80))
+    replay("last row of strategic area still centers the map", (622, 156), [], 0, 254, map_target=(112, 156))
+    replay("first row below the strategic area leaves the map alone", (622, 157), [], 0, 254)
+    replay("strategic input uses the actual cursor hotspot and signed division", (406, 5), [], 0, 254,
+           inferred_cursor=False, map_target=(-2, -2))
     replay("one pixel left of strategic area opens the last heading", (404, 4), [(0, 404, 4)], 0, last)
     replay("one pixel above strategic area opens the last heading", (405, 0), [(0, 405, 0)], 0, last)
     replay("strategic cursor still blocks the heading beyond the strategic hit region", (623, 1), [], 0, 254)
