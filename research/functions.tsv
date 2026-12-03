@@ -35,7 +35,7 @@ warlords1	demo-1.02	1000:1faa	FUN_1000_1faa				56
 warlords1	demo-1.02	1000:1fe2	FUN_1000_1fe2				60
 warlords1	demo-1.02	1000:201e	FUN_1000_201e				168
 warlords1	demo-1.02	1000:20c6	FUN_1000_20c6	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		612
-warlords1	demo-1.02	1000:2356	FUN_1000_2356				10
+warlords1	demo-1.02	1000:2356	FUN_1000_2356	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
 warlords1	demo-1.02	1000:2360	FUN_1000_2360				83
 warlords1	demo-1.02	1000:23b4	FUN_1000_23b4				47
 warlords1	demo-1.02	1000:23e4	FUN_1000_23e4			w1_apply_game_palette	111
@@ -124,7 +124,7 @@ warlords1	demo-1.02	1000:58a0	FUN_1000_58a0				65
 warlords1	demo-1.02	1000:58e2	FUN_1000_58e2	draw_board_button	Draws an icon button or a measured text button. Text updates the descriptor size and keyboard pointer target before drawing the frame. Retail preserves existing dimensions that are large enough for the label.		500
 warlords1	demo-1.02	1000:5ad8	FUN_1000_5ad8			w1_initialize_world_state	324
 warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
-warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8				49
+warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8	present_strategic_map_buffer	Removes the strategic focus marker, copies the 224 by 160 scratch picture to (408,5), and redraws the marker. Reports and city vectoring use this after drawing their overlays. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 presents the strategic map and focus marker.		49
 warlords1	demo-1.02	1000:5cea	FUN_1000_5cea				316
 warlords1	demo-1.02	1000:5e28	FUN_1000_5e28				60
 warlords1	demo-1.02	1000:5e66	FUN_1000_5e66				57
@@ -132,10 +132,10 @@ warlords1	demo-1.02	1000:5ea0	FUN_1000_5ea0				101
 warlords1	demo-1.02	1000:5f06	FUN_1000_5f06				71
 warlords1	demo-1.02	1000:5f4e	FUN_1000_5f4e				647
 warlords1	demo-1.02	1000:61e0	FUN_1000_61e0	edit_board_text_field	Edits a bounded text field with a blinking cursor. Enter copies the working buffer back to the caller. Escape and Shift+Tab leave the caller buffer as it was. Hero naming uses this same editor. The later newheroEvent in src/modern/game/ui/armies/new_hero_dialog.cpp:107 handles the hero offer with a separate UI framework.		800
-warlords1	demo-1.02	1000:650a	FUN_1000_650a				15
+warlords1	demo-1.02	1000:650a	FUN_1000_650a	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.		15
 warlords1	demo-1.02	1000:651a	FUN_1000_651a				25
 warlords1	demo-1.02	1000:6534	FUN_1000_6534	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
-warlords1	demo-1.02	1000:6576	FUN_1000_6576				203
+warlords1	demo-1.02	1000:6576	FUN_1000_6576	poll_setup_key_with_feedback	Polls for a setup key until input arrives, the elapsed clock limit is reached, or 20000 iterations pass. Extended scan codes carry bit 8. Escape sets the cancellation word, and Control+F updates the input flag and returns zero after feedback.		203
 warlords1	demo-1.02	1000:6642	FUN_1000_6642				77
 warlords1	demo-1.02	1000:6690	FUN_1000_6690				57
 warlords1	demo-1.02	1000:66d8	FUN_1000_66d8				701
@@ -191,7 +191,7 @@ warlords1	demo-1.02	1000:8a68	FUN_1000_8a68	erase_tactical_selection_marker	Redr
 warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa				69
 warlords1	demo-1.02	1000:8af0	FUN_1000_8af0				74
-warlords1	demo-1.02	1000:8b3a	FUN_1000_8b3a				75
+warlords1	demo-1.02	1000:8b3a	FUN_1000_8b3a	tick_board_marker_animation	On a qualifying clock change, stores the latest clock words and advances the marker tick modulo eight. Demo requires the clock to move forward. Retail accepts changed clock words outside its late-day guard.		75
 warlords1	demo-1.02	1000:8b86	FUN_1000_8b86	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
 warlords1	demo-1.02	1000:8bd0	FUN_1000_8bd0				317
 warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e				44
@@ -222,7 +222,7 @@ warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8	find_city_footprint	Scans all 80 cit
 warlords1	demo-1.02	1000:a048	FUN_1000_a048			w1_finish_war_round	716
 warlords1	demo-1.02	1000:a314	FUN_1000_a314			w1_count_owned_cities	66
 warlords1	demo-1.02	1000:a358	FUN_1000_a358			offer_surrender	233
-warlords1	demo-1.02	1000:a442	FUN_1000_a442				201
+warlords1	demo-1.02	1000:a442	FUN_1000_a442	enter_demo_post_surrender_inspection	Sets the war-over flag and makes all eight factions human-controlled, redraws the board, and shows the three inspection captions. The corresponding retail entry is compiled-mapped as w1_answer_surrender at 1b90:0666.		201
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		584
 warlords1	demo-1.02	1000:a756	FUN_1000_a756	clear_attack_selection_marker	Clears the visible tactical selection marker and zeroes its animation phase. Human attack calls this before changing focus.		15
 warlords1	demo-1.02	1000:a786	FUN_1000_a786	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
@@ -301,7 +301,7 @@ warlords1	demo-1.02	1fb6:1a0e	FUN_1fb6_1a0e				20
 warlords1	demo-1.02	1fb6:1a22	FUN_1fb6_1a22	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
 warlords1	demo-1.02	1fb6:1ac4	FUN_1fb6_1ac4	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.		212
 warlords1	demo-1.02	1fb6:1b9a	FUN_1fb6_1b9a	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.		165
-warlords1	demo-1.02	1fb6:1c48	FUN_1fb6_1c48				222
+warlords1	demo-1.02	1fb6:1c48	FUN_1fb6_1c48	draw_new_game_setup_panel	Runs on the New Game branch of faction setup. Fills the right-hand strategic panel using the active display mode and draws four source rectangles from the setup picture.		222
 warlords1	demo-1.02	1fb6:1d28	FUN_1fb6_1d28			w1_begin_computer_strategy	135
 warlords1	demo-1.02	1fb6:1db0	FUN_1fb6_1db0			w1_initialize_ai_hostility	251
 warlords1	demo-1.02	1fb6:1eac	FUN_1fb6_1eac				110
@@ -348,7 +348,7 @@ warlords1	demo-1.02	1fb6:5a5a	FUN_1fb6_5a5a			w1_disband_selected_armies	111
 warlords1	demo-1.02	1fb6:5aca	FUN_1fb6_5aca			w1_deselect_player_army	106
 warlords1	demo-1.02	1fb6:5b74	FUN_1fb6_5b74			w1_offer_construction	320
 warlords1	demo-1.02	1fb6:5cb6	FUN_1fb6_5cb6			w1_build_fortification	119
-warlords1	demo-1.02	1fb6:5d2e	FUN_1fb6_5d2e				39
+warlords1	demo-1.02	1fb6:5d2e	FUN_1fb6_5d2e	dispatch_deferred_board_action	Consumes the deferred action word at offset BC12h through a 44-entry original jump table at demo 1fb6:5dee or retail 2c5c:00cc. Actions include Find, Army Info, the strategic reports, site orders and disbanding. Each path clears the word and returns one. Original calls through the table were verified directly because the exports provide a partial body. The later main-screen routine mainscrEvent in src/War3/Mainscr.cpp:365 dispatches gameplay actions.		39
 warlords1	demo-1.02	1fb6:5e5a	FUN_1fb6_5e5a			w1_draw_army_info	516
 warlords1	demo-1.02	1fb6:6062	FUN_1fb6_6062			w1_draw_find_heroes	467
 warlords1	demo-1.02	1fb6:6238	FUN_1fb6_6238			w1_offer_hero	819
@@ -867,7 +867,7 @@ warlords1	retail-2.10	1224:020a	FUN_1224_020a				60
 warlords1	retail-2.10	1224:0246	FUN_1224_0246				165
 warlords1	retail-2.10	1224:02eb	FUN_1224_02eb			w1_measure_cpu_speed	217
 warlords1	retail-2.10	1260:0004	FUN_1260_0004	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		692
-warlords1	retail-2.10	1260:0332	FUN_1260_0332				10
+warlords1	retail-2.10	1260:0332	FUN_1260_0332	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
 warlords1	retail-2.10	1260:033c	FUN_1260_033c				100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
 warlords1	retail-2.10	1260:0442	FUN_1260_0442				56
@@ -976,17 +976,17 @@ warlords1	retail-2.10	169c:004c	FUN_169c_004c	draw_board_button	Draws an icon bu
 warlords1	retail-2.10	169c:026e	FUN_169c_026e				78
 warlords1	retail-2.10	16c7:000c	FUN_16c7_000c			w1_initialize_world_state	324
 warlords1	retail-2.10	16c7:0150	FUN_16c7_0150	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
-warlords1	retail-2.10	16c7:01ec	FUN_16c7_01ec				49
+warlords1	retail-2.10	16c7:01ec	FUN_16c7_01ec	present_strategic_map_buffer	Removes the strategic focus marker, copies the 224 by 160 scratch picture to (408,5), and redraws the marker. Reports and city vectoring use this after drawing their overlays. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 presents the strategic map and focus marker.		49
 warlords1	retail-2.10	16e8:014c	FUN_16e8_014c				60
 warlords1	retail-2.10	16e8:018a	FUN_16e8_018a				57
 warlords1	retail-2.10	16e8:01c4	FUN_16e8_01c4				101
 warlords1	retail-2.10	16e8:022a	FUN_16e8_022a				71
 warlords1	retail-2.10	16e8:0272	FUN_16e8_0272				647
 warlords1	retail-2.10	16e8:0504	FUN_16e8_0504	edit_board_text_field	Edits a bounded text field with a blinking cursor. Enter copies the working buffer back to the caller. Escape and Shift+Tab leave the caller buffer as it was. Hero naming uses this same editor. The later newheroEvent in src/modern/game/ui/armies/new_hero_dialog.cpp:107 handles the hero offer with a separate UI framework.		800
-warlords1	retail-2.10	16e8:082e	FUN_16e8_082e				15
+warlords1	retail-2.10	16e8:082e	FUN_16e8_082e	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.		15
 warlords1	retail-2.10	16e8:083e	FUN_16e8_083e				25
 warlords1	retail-2.10	16e8:0858	FUN_16e8_0858	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
-warlords1	retail-2.10	16e8:089a	FUN_16e8_089a				203
+warlords1	retail-2.10	16e8:089a	FUN_16e8_089a	poll_setup_key_with_feedback	Polls for a setup key until input arrives, the elapsed clock limit is reached, or 20000 iterations pass. Extended scan codes carry bit 8. Escape sets the cancellation word, and Control+F updates the input flag and returns zero after feedback.		203
 warlords1	retail-2.10	16e8:0966	FUN_16e8_0966				77
 warlords1	retail-2.10	16e8:09b4	FUN_16e8_09b4				57
 warlords1	retail-2.10	16e8:09fc	FUN_16e8_09fc				701
@@ -1047,7 +1047,7 @@ warlords1	retail-2.10	19d8:0038	FUN_19d8_0038	erase_tactical_selection_marker	Re
 warlords1	retail-2.10	19d8:0056	FUN_19d8_0056	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	retail-2.10	19d8:007a	FUN_19d8_007a				1
 warlords1	retail-2.10	19d8:00c0	FUN_19d8_00c0				74
-warlords1	retail-2.10	19d8:010a	FUN_19d8_010a				103
+warlords1	retail-2.10	19d8:010a	FUN_19d8_010a	tick_board_marker_animation	On a qualifying clock change, stores the latest clock words and advances the marker tick modulo eight. Demo requires the clock to move forward. Retail accepts changed clock words outside its late-day guard.		103
 warlords1	retail-2.10	19d8:0172	FUN_19d8_0172	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
 warlords1	retail-2.10	19d8:01bc	FUN_19d8_01bc				435
 warlords1	retail-2.10	19d8:0372	FUN_19d8_0372				44
@@ -1195,7 +1195,7 @@ warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4	draw_faction_setup_row	Draws the h
 warlords1	retail-2.10	26d5:046a	FUN_26d5_046a	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
 warlords1	retail-2.10	26d5:050c	FUN_26d5_050c	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.		212
 warlords1	retail-2.10	26d5:05e2	FUN_26d5_05e2	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.		165
-warlords1	retail-2.10	26d5:0690	FUN_26d5_0690				222
+warlords1	retail-2.10	26d5:0690	FUN_26d5_0690	draw_new_game_setup_panel	Runs on the New Game branch of faction setup. Fills the right-hand strategic panel using the active display mode and draws four source rectangles from the setup picture.		222
 warlords1	retail-2.10	274c:0000	FUN_274c_0000			w1_begin_computer_strategy	135
 warlords1	retail-2.10	274c:0088	FUN_274c_0088			w1_initialize_ai_hostility	240
 warlords1	retail-2.10	274c:017a	FUN_274c_017a				110
@@ -1255,7 +1255,7 @@ warlords1	retail-2.10	2b32:0f76	FUN_2b32_0f76			w1_apply_stack_report	267
 warlords1	retail-2.10	2b32:1082	FUN_2b32_1082	refresh_retail_attack_selection	Refreshes the command panel when no army is selected. With an army it redraws the selected tile, restores the individual or group marker and updates the attack cursor direction.		111
 warlords1	retail-2.10	2c41:0002	FUN_2c41_0002			w1_offer_construction	320
 warlords1	retail-2.10	2c41:0144	FUN_2c41_0144			w1_build_fortification	119
-warlords1	retail-2.10	2c5c:000c	FUN_2c5c_000c				109
+warlords1	retail-2.10	2c5c:000c	FUN_2c5c_000c	dispatch_deferred_board_action	Consumes the deferred action word at offset BC12h through a 44-entry original jump table at demo 1fb6:5dee or retail 2c5c:00cc. Actions include Find, Army Info, the strategic reports, site orders and disbanding. Each path clears the word and returns one. Original calls through the table were verified directly because the exports provide a partial body. The later main-screen routine mainscrEvent in src/War3/Mainscr.cpp:365 dispatches gameplay actions.		109
 warlords1	retail-2.10	2c6f:0008	FUN_2c6f_0008			w1_draw_army_info	516
 warlords1	retail-2.10	2c6f:0210	FUN_2c6f_0210			w1_draw_find_heroes	467
 warlords1	retail-2.10	2cad:0006	FUN_2cad_0006			w1_offer_hero	768
