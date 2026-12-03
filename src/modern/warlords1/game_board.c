@@ -906,14 +906,15 @@ static int city_key(W1GameBoard *board, unsigned key)
 
 static void run_computer_sides(int watching)
 {
+    const W1DemoOrderMemory board_memory = {NULL, NULL, W1_ARMY_SLOTS};
     while (turns.phase == W1_TURN_COMPUTER) {
         int previous_side = game.production.player;
         if (turns.ending.observe_computers) march_state.observe_all = 1;
         if (have_computer_rules && have_march_rules)
             w1_march_computer_armies(&turns, &computer_context, &computer_rules, &player_rules,
-                                     &march_state, &march_rules, NULL);
+                                     &march_state, &march_rules, &board_memory);
         else if (have_computer_rules)
-            w1_start_computer_orders(&turns, &computer_context, &computer_rules, &player_rules, NULL);
+            w1_start_computer_orders(&turns, &computer_context, &computer_rules, &player_rules, &board_memory);
         else
             w1_begin_computer_strategy(&turns, NULL);
         if (turns.phase == W1_TURN_COMPUTER_CITIES && have_city_rules)
@@ -926,7 +927,7 @@ static void run_computer_sides(int watching)
             w1_issue_computer_production(&turns, &computer_context, &city_rules, &city_plan, &city_supply);
         if (turns.phase == W1_TURN_COMPUTER_SPECIAL_ORDERS)
             w1_complete_computer_marches(&turns, &computer_context, &computer_rules, &player_rules,
-                                          &march_state, &march_rules, &city_supply, NULL);
+                                          &march_state, &march_rules, &city_supply, &board_memory);
         if (watching || watching_computers() || game.production.player == previous_side) break;
     }
 }

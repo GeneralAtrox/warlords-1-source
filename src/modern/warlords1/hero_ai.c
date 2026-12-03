@@ -186,15 +186,15 @@ static uint16_t segment_word(const uint8_t *segment, uint16_t offset)
     return (uint16_t)(segment[offset] | (uint16_t)segment[(uint16_t)(offset + 1u)] << 8);
 }
 
-/* The demo indexes the site table with an item order. For the fixed,
- * unrelocated coordinate words whose wrapped address lands on the board,
- * these are the resulting indices in the live tile array. */
-static int16_t demo_item_order_tile(int16_t order)
+/* Word indices relative to the first tile in the DOS demo. Item 2 reads
+ * the relocated pointer 214e:4c6c in the reference DOSBox launch.
+ * A supplied data segment takes precedence for other DOS load layouts. */
+static int16_t demo_item_order_index(int16_t order)
 {
-    static const int16_t tiles[W1_MAGIC_ITEMS] = {
-        8144, 3522, -1, -1, -1, 6684, -1, -1, 6684, -1, 16998, 6104, 5670, -1
+    static const int16_t indices[W1_MAGIC_ITEMS] = {
+        8144, 3522, 31394, 23568, 31916, 6684, 27230, 19996, 6684, 23676, 16998, 6104, 5670, 32244
     };
-    return order >= 200 && order < 200 + W1_MAGIC_ITEMS ? tiles[order - 200] : -1;
+    return order >= 200 && order < 200 + W1_MAGIC_ITEMS ? indices[order - 200] : -1;
 }
 
 int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *memory, int16_t order)
@@ -211,15 +211,28 @@ int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *m
     if (site >= 0 && site < W1_RUIN_COUNT)
         return ai->exploration->ruins[site].explored ||
             (site == 1 && ai->exploration->seer_used) || (site == 7 && ai->exploration->oracle_used);
-    if (!memory || !memory->data_segment || !memory->map_segment) {
-        int16_t index = demo_item_order_tile(order);
-        return index < 0 ? -1 : (ai->tiles[index] & 0x8000u) != 0;
+    uint16_t offset;
+    if (memory && memory->data_segment) {
+        uint16_t pos = (uint16_t)(0x7398u + 28u * (uint16_t)site);
+        uint16_t x = segment_word(memory->data_segment, pos);
+        uint16_t y = segment_word(memory->data_segment, (uint16_t)(pos + 2u));
+        offset = (uint16_t)(0x42u + 2u * x + 218u * y);
+    } else {
+        int16_t index = demo_item_order_index(order);
+        if (index < 0) return -1;
+        offset = (uint16_t)(0x42u + 2u * (uint16_t)index);
     }
-    uint16_t pos = (uint16_t)(0x7398u + 28u * (uint16_t)site);
-    uint16_t x = segment_word(memory->data_segment, pos);
-    uint16_t y = segment_word(memory->data_segment, (uint16_t)(pos + 2u));
-    uint16_t tile = (uint16_t)(0x42u + 2u * x + 218u * y);
-    return (segment_word(memory->map_segment, tile) & 0x8000u) != 0;
+    if (memory && memory->map_segment) return (segment_word(memory->map_segment, offset) & 0x8000u) != 0;
+    if (offset >= 0x42u && (offset-0x42u)/2u < W1_MAP_WIDTH * W1_MAP_HEIGHT)
+        return (ai->tiles[(offset-0x42u)/2u] & 0x8000u) != 0;
+    /* The demo links the army pool at 33c3:0000, or map segment 2b6c:8570. */
+    if (offset >= 0x8570u) {
+        unsigned byte = offset - 0x8570u;
+        unsigned capacity = memory && memory->army_capacity ? memory->army_capacity : ai->map->army_count;
+        if (byte / sizeof(W1Army) < capacity)
+            return (((const uint8_t *)ai->map->armies)[byte+1] & 0x80u) != 0;
+    }
+    return -1;
 }
 
 int16_t w1_demo_plan_special_army(const W1DemoHeroAI *ai, const int16_t city_unit_types[W1_CITY_COUNT],

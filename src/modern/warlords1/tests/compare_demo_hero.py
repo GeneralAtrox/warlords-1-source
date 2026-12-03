@@ -21,9 +21,9 @@ class HeroAI(ct.Structure):
 
 BytePointer = ct.POINTER(ct.c_uint8)
 class OrderMemory(ct.Structure):
-    _fields_ = [("data", BytePointer), ("map", BytePointer)]
+    _fields_ = [("data", BytePointer), ("map", BytePointer), ("army_capacity", ct.c_uint16)]
 
-def compare_original_item_tiles(lib, root, dosbox):
+def compare_original_item_orders(lib, root, dosbox):
     edition = "demo-1.02"
     image = (root / edition / EDITIONS[edition][0]).read_bytes()
     trace, world, strategy, ai = Trace(), World(), Strategy(), HeroAI()
@@ -31,7 +31,16 @@ def compare_original_item_tiles(lib, root, dosbox):
     ai.map = ct.pointer(strategy)
     tiles = (ct.c_uint16 * (109 * 156))()
     ai.tiles = tiles
-    for item in (0, 1, 5, 8, 10, 11, 12):
+    units = (Army * 2000)()
+    strategy.armies = units
+    strategy.count = 1
+    memory = OrderMemory(army_capacity=len(units))
+    army_segment, map_segment = (struct.unpack_from("<H", image, 0x410f0 + ptr)[0] for ptr in (0x87c6, 0x87c8))
+    army_start = 16 * (army_segment - map_segment)
+    # The stock packed demo and the initialized original CRT both exposed
+    # 214e:4c6c in the reference DOSBox launch. LOADFIX -32 produced 299a:4c6c.
+    trace.expect(0x7ec0, words([0x4c6c, 0x214e]))
+    for item in range(14):
         order = 200 + item
         world.items[item].location = 1
         trace.write(0x187a, bytes(world.items))
@@ -39,15 +48,40 @@ def compare_original_item_tiles(lib, root, dosbox):
         # Leave the original coordinate table untouched. Toggle only the tile
         # reached after its 16-bit byte offset wraps in the map segment.
         x, y = struct.unpack_from("<2H", image, 0x410f0 + 0x7398 + 28 * (order - 100))
+        if item == 2: y = 0x214e
         index = (x + y * 109) % 32768
         for explored in (1, 0):
-            tiles[index] = explored << 15
-            trace.write(0x42 + index * 2, words([tiles[index]]), 0x87c8)
-            result = lib.w1_demo_order_expired(ct.byref(ai), None, order)
+            value = explored << 15
+            offset = (0x42 + 2 * index) & 65535
+            if index < len(tiles):
+                tiles[index] = value
+                trace.write(offset, words([value]), 0x87c8)
+            else:
+                byte = offset - army_start
+                assert 0 <= byte <= ct.sizeof(units) - 2
+                ct.c_uint16.from_buffer(units, byte).value = value
+                trace.write(byte, words([value]), 0x87c6)
+                assert lib.w1_demo_order_expired(ct.byref(ai), None, order) == -1
+            result = lib.w1_demo_order_expired(ct.byref(ai), ct.byref(memory), order)
             assert result == explored, (order, index, result)
             trace.invoke((0, 0xc7ba), [0], result)
+    # Replay the alternative loader value through the original call. The
+    # native lookup can use the supplied coordinates and its own live tiles.
+    data = (ct.c_uint8 * 65536)()
+    x, y = 0x4c6c, 0x299a
+    struct.pack_into("<HH", data, 0x7ec0, x, y)
+    memory.data = data
+    trace.write(0x7ec0, words([x, y]))
+    trace.write(20, words([202]), 0x87c6)
+    index = (x + 109*y) % 32768
+    for explored in (1, 0):
+        tiles[index] = explored << 15
+        trace.write(0x42 + 2*index, words([tiles[index]]), 0x87c8)
+        result = lib.w1_demo_order_expired(ct.byref(ai), ct.byref(memory), 202)
+        assert result == explored
+        trace.invoke((0, 0xc7ba), [0], result)
     trace.execute(dosbox, root, edition)
-    print("Seven original item orders matched with the mapped tile marked and unmarked.")
+    print("All fourteen item orders matched both bit states, including a second load layout for item 2.")
 
 
 def compare(lib, root, dosbox):
@@ -228,5 +262,5 @@ if __name__=="__main__":
     ):
         fn=getattr(lib,"w1_demo_"+name)
         fn.argtypes,fn.restype=args,None if name=="pick_up_tile_items" else I
-    compare_original_item_tiles(lib,a.research.resolve(),a.dosbox.resolve())
+    compare_original_item_orders(lib,a.research.resolve(),a.dosbox.resolve())
     compare(lib,a.research.resolve(),a.dosbox.resolve())

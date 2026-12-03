@@ -68,7 +68,7 @@ int main(void)
     CHECK(item->location == W1_ITEM_CARRIED && item->carrier_slot == 0);
     uint8_t *data = calloc(0x8100u, 1), shadow[128] = {0};
     CHECK(data);
-    W1DemoOrderMemory memory;
+    W1DemoOrderMemory memory = {0};
     memory.data_segment = data;
     memory.map_segment = shadow;
     CHECK(w1_demo_order_expired(&ai, &memory, 200));
@@ -82,7 +82,7 @@ int main(void)
     CHECK(w1_demo_plan_special_and_hero_orders(&ai, &memory, production, &preference, &current, 20, &rng));
     CHECK(preference.use_alternate < 2 && current == -1 && units[0].destination_x == 1);
     CHECK(item->location == W1_ITEM_CARRIED && item->carrier_slot == 0);
-    /* The relocated words for item 2 need the caller's DOS segments. The
+    /* The default item 2 lookup exceeds this three-army test pool. The
      * caller can retry without consuming a roll or picking up another item. */
     units[2].destination_x = 202;
     inventory.items[2].location = W1_ITEM_ON_GROUND;

@@ -23,7 +23,11 @@ int16_t w1_demo_plan_hero_turn(const W1DemoHeroAI *ai, int16_t slot, int16_t cit
 
 /* For item orders, the demo also reads beyond its 40-site coordinate table.
  * These two 64 KiB views supply that lookup, including 16-bit address wrap. */
-typedef struct { const uint8_t *data_segment, *map_segment; } W1DemoOrderMemory;
+typedef struct {
+    const uint8_t *data_segment, *map_segment;
+    /* Capacity of map->armies when the caller also supplies unused DOS slots. */
+    uint16_t army_capacity;
+} W1DemoOrderMemory;
 void w1_demo_pick_up_tile_items(const W1StrategyMap *map, int16_t x, int16_t y);
 /* Returns -1 if the order requires an unavailable DOS segment. */
 int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *memory, int16_t order);
