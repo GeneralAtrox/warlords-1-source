@@ -36,6 +36,14 @@ The panel top is y=10. The original campaign font metrics and menu strings produ
 
 Available row hitboxes span the panel width and nine pixels starting at the row top. A separator adds two pixels to subsequent row offsets. The row highlight starts one pixel right of the panel and one pixel above the row top, with width equal to the panel width minus three and height nine.
 
+## Available rows, check marks and captions
+
+Both DOS builds store separate 32-bit availability and check-mark masks at offsets `0x12` and `0x18` in each heading record. The shipped campaign table enables every listed row and starts with all check marks clear. The human board calls the one-instruction idle hook at demo `1000:57d0` and retail `1583:10ca` before updating its cursor. The hook leaves both masks intact. The original entry inventory has no incoming callers for the row availability and check-mark setters.
+
+The renderer still honors either mask when populated. An unavailable row retains its vertical spacing, receives the sentinel `255` in the hit-test table and uses the disabled font. A nonzero check-mark mask reserves seven pixels before the row label, and selected bits draw the `&` glyph in that column. Labels and accelerator captions use the FONTS band at y=48 for available rows and y=72 for disabled rows. These campaign fonts use eight-pixel glyphs. Their color word is 1 in the normal palette and 15 in the alternate palette. The glyph renderer copies pixels from the selected source band.
+
+Observe and Sound change their caption pointers directly. Both flags start at one with the captions `Observe Off` and `Sound Off`. Turning a flag off changes the caption to `On`, offering the opposite action. Neither command sets a check mark. The [menu display replay](../src/modern/warlords1/tests/compare_board_menu_display.py) verifies the preset masks, both directions of each toggle, and the original drawing coordinates and font bands for normal, disabled and checked rows.
+
 ## Drag and release
 
 The controller resamples the heading and row during each pointer-mode poll. Moving across a heading switches panels. Moving outside all headings keeps the current panel open and recomputes its row from the pointer. The original poll converts primary and secondary button releases into events 2 and 4. Either event ends pointer mode after a last heading and row lookup at the release coordinates. Releasing on an available row returns its command. Releasing on a heading, divider or other non-row position returns zero. The mouse driver's third button bit can start the modal. The event poll creates release events only for the primary and secondary buttons.
