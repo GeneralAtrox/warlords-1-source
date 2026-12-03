@@ -848,11 +848,11 @@ warlords1	retail-2.10	11a6:0008	FUN_11a6_0008	abort_on_resource_error	Signals a 
 warlords1	retail-2.10	11a6:0032	FUN_11a6_0032				39
 warlords1	retail-2.10	11a6:005a	FUN_11a6_005a	load_interface_pictures	Loads cursor, control-panel and font pictures, builds the cursor mask and passes the panel image to the board setup helper. Retail loads the mouse and scenery resources in the same startup routine.		391
 warlords1	retail-2.10	11a6:01e2	FUN_11a6_01e2	load_world_resources	Prepares the board pictures and loads the world map. The demo loads scenery, combat and army pictures directly. Retail runs faction setup and delegates combat-picture loading to its own function.		418
-warlords1	retail-2.10	11a6:0388	FUN_11a6_0388				201
-warlords1	retail-2.10	11a6:0452	FUN_11a6_0452				40
-warlords1	retail-2.10	11a6:047a	FUN_11a6_047a				509
-warlords1	retail-2.10	11a6:067c	FUN_11a6_067c				254
-warlords1	retail-2.10	11a6:077c	FUN_11a6_077c				103
+warlords1	retail-2.10	11a6:0388	FUN_11a6_0388	load_retail_combat_pictures	Loads COMBAT2 and COMBAT1 from the retail picture directory, builds the COMBAT2 mask and remaps the pictures in the alternate palette mode. Demo loads its combat pictures in the world-resource startup routine.		201
+warlords1	retail-2.10	11a6:0452	FUN_11a6_0452	release_retail_combat_pictures	Releases both combat picture descriptors and returns through the resource-disk prompt. Pairs with the separate retail combat picture loader.		40
+warlords1	retail-2.10	11a6:047a	FUN_11a6_047a	remap_planar_picture_colors	Uses a 16-entry lookup table to replace each source color across all four picture planes in place. The word masks are calculated from the original source word before any color is replaced. This leaf has no outgoing calls.		509
+warlords1	retail-2.10	11a6:067c	FUN_11a6_067c	load_retail_dialog_picture	Selects RAZE, WLC, BEG or HEAD by picture ID, loads it into the shared retail dialog-picture descriptor and remaps its palette when required.		254
+warlords1	retail-2.10	11a6:077c	FUN_11a6_077c	duplicate_planar_picture	Releases the destination, allocates an equal-sized picture and copies the entire source rectangle through the active blitter. Allocation failure reports an error and returns zero.		103
 warlords1	retail-2.10	1224:0004	FUN_1224_0004	playFeedbackTone	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence. Verified by replay_move_alert.py.		53
 warlords1	retail-2.10	1224:0039	FUN_1224_0039				92
 warlords1	retail-2.10	1224:0095	FUN_1224_0095				49
