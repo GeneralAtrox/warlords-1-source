@@ -40,6 +40,7 @@ enum { W1_SAVE_ERROR, W1_SAVE_OK, W1_SAVE_WRONG_VERSION };
 
 /* Provide the 2,000 army slots, the 109 x 156 tile map and the scenario city records
  * in production. Loading preserves scenario fields and applies the saved changes. */
+int16_t w1_load_saved_game(const char *path, W1Edition edition, W1SavedGame *state);
 int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state);
 int16_t w1_write_saved_game(FILE *file, W1Edition edition, const W1SavedGame *state);
 int w1_write_new_save(const char *path, W1Edition edition, const W1SavedGame *state);

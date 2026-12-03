@@ -1670,11 +1670,12 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         save = choose_saved_game(edition);
         if (!save) return 0;
     }
-    file = fopen(save, "rb");
-    loaded = file && w1_read_saved_game(file, edition, &game) == W1_SAVE_OK;
-    if (file)
-        fclose(file);
-    if (!loaded || game.production.player < 0 || game.production.player >= 8) {
+    int16_t save_result = w1_load_saved_game(save, edition, &game);
+    if (save_result == W1_SAVE_WRONG_VERSION) {
+        fprintf(stderr, "%s: Not a Version 2 save file.\n", save);
+        return 0;
+    }
+    if (save_result != W1_SAVE_OK || game.production.player < 0 || game.production.player >= 8) {
         fprintf(stderr, "Could not load %s for this game edition.\n", save);
         return 0;
     }

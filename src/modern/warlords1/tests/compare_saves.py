@@ -168,7 +168,24 @@ def compare(version, lib, research, dosbox, fixture):
             assert lib.w1_test_load(bytes(file), demo, ct.byref(loaded)) == 1
             trace.invoke(read, (), 1)
             mirror(trace.expect, loaded, pool, tiles, version)
+            # Exercise the actual board loaders above the file reader. The default
+            # loader must replace a prior selection with zero before opening war1.sav.
+            default = case == 0
+            selected = 0 if default else 7 - case
+            slot_file = f"war{selected + 1}.sav"
+            files[slot_file] = sample
+            trace.write(0xa56e if demo else 0xb2e8, b"\0")
+            trace.write(slot, words([6 if default else selected]))
+            if default:
+                entry = (0, 0x09ae) if demo else (0x9f, 0x000e)
+            else:
+                entry = (0, 0x09cc) if demo else (0x9f, 0x004a)
+            trace.invoke(entry, (), 1)
+            trace.expect(slot, words([selected]))
+            trace.expect(filename, slot_file.encode() + b"\0")
+            mirror(trace.expect, loaded, pool, tiles, version)
             assert bytes(loaded.name) == sample[:16]
+            trace.write(slot, words([0]))
             trace.write(slot_name, bytes(loaded.name))
             output = f"R{case}.SAV"
             trace.write(filename, output.encode() + b"\0")
@@ -212,6 +229,25 @@ def compare(version, lib, research, dosbox, fixture):
             files["VERSION.SAV"] = bytes(16) + words([1999])
             trace.write(filename, b"VERSION.SAV\0")
             trace.invoke(read, (), 2)
+        # The menu always reports the command handled. Capture its separate draw
+        # callback to distinguish an absent save from a retail version mismatch.
+        present = ((0, 0x1ddc), (0xfb6, 0xe386), (0, 0x4086)) if demo else (
+            (0x224, 0x0004), (0x24b7, 0x0370), (0x312, 0x2016))
+        for entry in present:
+            trace.command(1, *entry, 1, b"\xcb")
+        draw = (0xfb6, 0xee4e) if demo else (0x2587, 0x0138)
+        # Far-call frame: [BP+10] is the third argument, the DOS text pointer.
+        record = bytes.fromhex("55 89 e5 8b 46 0a a3") + words([slot_name]) + bytes.fromhex("5d cb")
+        trace.command(1, *draw, len(record), record)
+        failures = [(1, 0x23c if demo else 0x244)]
+        if not demo:
+            files["war3.sav"] = bytes(16) + words([1999])
+            failures.append((2, 0x25d))
+        for index, message in failures:
+            trace.write(slot, words([index]))
+            trace.write(slot_name, words([0]))
+            trace.invoke((0, 0x09cc) if demo else (0x9f, 0x004a), (), 1)
+            trace.expect(slot_name, words([message]))
         captured = trace.execute(dosbox, research, version, files=files, output_files=expected_files)
         for name, expected in expected_files.items():
             actual = captured[name]

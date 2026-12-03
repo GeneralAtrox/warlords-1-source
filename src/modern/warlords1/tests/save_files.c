@@ -3,12 +3,7 @@
 /* Keep the Python comparison independent of the native C library's FILE layout. */
 int16_t w1_test_load(const char *path, W1Edition edition, W1SavedGame *state)
 {
-    FILE *file = fopen(path, "rb");
-    if (!file)
-        return W1_SAVE_ERROR;
-    int16_t result = w1_read_saved_game(file, edition, state);
-    fclose(file);
-    return result;
+    return w1_load_saved_game(path, edition, state);
 }
 
 int16_t w1_test_save(const char *path, W1Edition edition, const W1SavedGame *state)

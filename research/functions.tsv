@@ -11,8 +11,8 @@ warlords1	demo-1.02	1000:05aa	FUN_1000_05aa				138
 warlords1	demo-1.02	1000:0636	FUN_1000_0636				599
 warlords1	demo-1.02	1000:0890	FUN_1000_0890				249
 warlords1	demo-1.02	1000:098a	FUN_1000_098a				35
-warlords1	demo-1.02	1000:09ae	FUN_1000_09ae	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader.		30
-warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	load_selected_save_slot	Appends the selected slot filename to the current disk prefix, calls the saved-game reader and displays an error if the read fails. Retail also displays a separate incompatible-version error. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		125
+warlords1	demo-1.02	1000:09ae	FUN_1000_09ae	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader. compare_saves.py starts on slot seven, verifies war1.sav opens, and compares the loaded game state.		30
+warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	load_selected_save_slot	Appends the slot filename to the disk prefix and reads it. Returns 1 even on failure. compare_saves.py checks three nondefault filenames and their loaded state, and records the original error text pointer from the draw callback. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		125
 warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	save_selected_game_slot	Builds the selected slot filename and calls the writer. On success it flags the slot as occupied. On failure it removes the attempted file, refreshes the slot list and displays an error. The later openSaveas in src/modern/game/ui/turn/save_as_dialog.cpp:51 provides the corresponding save entry point.		157
 warlords1	demo-1.02	1000:0ae6	FUN_1000_0ae6			w1_read_saved_game	1371
 warlords1	demo-1.02	1000:1041	FUN_1000_1041			w1_write_saved_game	1788
@@ -837,9 +837,9 @@ warlords1	retail-2.10	1000:059c	FUN_1000_059c	wait_for_resource_disk	Looks up th
 warlords1	retail-2.10	105f:0090	FUN_105f_0090				507
 warlords1	retail-2.10	105f:02ea	FUN_105f_02ea				58
 warlords1	retail-2.10	105f:03ea	FUN_105f_03ea				35
-warlords1	retail-2.10	109f:000e	FUN_109f_000e	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader.		30
+warlords1	retail-2.10	109f:000e	FUN_109f_000e	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader. compare_saves.py starts on slot seven, verifies war1.sav opens, and compares the loaded game state.		30
 warlords1	retail-2.10	109f:002c	FUN_109f_002c				30
-warlords1	retail-2.10	109f:004a	FUN_109f_004a	load_selected_save_slot	Appends the selected slot filename to the current disk prefix, calls the saved-game reader and displays an error if the read fails. Retail also displays a separate incompatible-version error. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		190
+warlords1	retail-2.10	109f:004a	FUN_109f_004a	load_selected_save_slot	Appends the slot filename to the disk prefix and reads it. Returns 1 even on failure. compare_saves.py checks three nondefault filenames and their loaded state, and records the original error text pointer from the draw callback. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		190
 warlords1	retail-2.10	109f:0108	FUN_109f_0108	save_selected_game_slot	Builds the selected slot filename and calls the writer. On success it flags the slot as occupied. On failure it removes the attempted file, refreshes the slot list and displays an error. The later openSaveas in src/modern/game/ui/turn/save_as_dialog.cpp:51 provides the corresponding save entry point.		157
 warlords1	retail-2.10	109f:01a5	FUN_109f_01a5			w1_read_saved_game	1551
 warlords1	retail-2.10	109f:07b4	FUN_109f_07b4			w1_write_saved_game	2024

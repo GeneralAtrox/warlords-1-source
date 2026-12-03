@@ -47,6 +47,16 @@ void w1_scan_saved_game_slots(W1Edition edition, W1SaveSlot slots[W1_SAVE_SLOT_C
     }
 }
 
+int16_t w1_load_saved_game(const char *path, W1Edition edition, W1SavedGame *state)
+{
+    FILE *file = fopen(path, "rb");
+    if (!file)
+        return W1_SAVE_ERROR;
+    int16_t result = w1_read_saved_game(file, edition, state);
+    fclose(file);
+    return result;
+}
+
 int w1_write_new_save(const char *path, W1Edition edition, const W1SavedGame *state)
 {
     FILE *file;

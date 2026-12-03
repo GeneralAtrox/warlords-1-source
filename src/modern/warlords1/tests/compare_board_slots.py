@@ -21,6 +21,15 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
         for picture in pictures.iterdir():
             if picture.suffix.upper() in (".LBM", ".PCK"):
                 shutil.copyfile(picture, work / picture.name)
+        failures = [("missing.sav", b"Could not load")]
+        if (work / "MAIN.PCK").exists():
+            (work / "old.sav").write_bytes(bytes(16) + b"\xcf\x07")
+            failures.append(("old.sav", b"Not a Version 2 save file"))
+        for filename, diagnostic in failures:
+            result = subprocess.run([windows, "SCEN.DAT", ".", filename], cwd=work,
+                                    capture_output=True, timeout=10,
+                                    creationflags=subprocess.CREATE_NO_WINDOW)
+            assert result.returncode == 1 and diagnostic in result.stderr, result.stderr
         batch = ["@echo off"]
         for idx, (source, move) in enumerate((("war7.sav", False), ("war7.sav", True),
                                               ("--select-slot", True), ("--select-slot", False))):
