@@ -98,10 +98,10 @@ warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds a
 warlords1	demo-1.02	1000:46f0	FUN_1000_46f0				28
 warlords1	demo-1.02	1000:470c	FUN_1000_470c				77
 warlords1	demo-1.02	1000:475a	FUN_1000_475a	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
-warlords1	demo-1.02	1000:4830	FUN_1000_4830				473
-warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e				465
-warlords1	demo-1.02	1000:4be8	FUN_1000_4be8				68
-warlords1	demo-1.02	1000:4c2c	FUN_1000_4c2c				85
+warlords1	demo-1.02	1000:4830	FUN_1000_4830	run_board_pull_down_menu	Runs the board pull-down controller in pointer or keyboard mode. It opens the heading, waits for menu events, restores the display, then finds the command for the heading and row. Original replay verifies both input paths, cancellation, no-selection returns and reverse lookup when two rows match.		473
+warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
+warlords1	demo-1.02	1000:4be8	FUN_1000_4be8	refresh_board_menu_pointer_selection	Updates the open menu heading from the pointer position, then stores and highlights the row under the pointer. The original replay moves between headings before committing the row.		68
+warlords1	demo-1.02	1000:4c2c	FUN_1000_4c2c	switch_board_menu_heading	Clears saved highlight indices, restores the previous pull-down and opens the incoming heading. The original replay counts both panel operations through keyboard and pointer heading changes.		85
 warlords1	demo-1.02	1000:4c82	FUN_1000_4c82				187
 warlords1	demo-1.02	1000:4d3e	FUN_1000_4d3e				708
 warlords1	demo-1.02	1000:5008	FUN_1000_5008				335
@@ -110,7 +110,7 @@ warlords1	demo-1.02	1000:51d6	FUN_1000_51d6	find_board_menu_row	Builds nine-pixe
 warlords1	demo-1.02	1000:5246	FUN_1000_5246				241
 warlords1	demo-1.02	1000:5338	FUN_1000_5338	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
-warlords1	demo-1.02	1000:540a	FUN_1000_540a				88
+warlords1	demo-1.02	1000:540a	FUN_1000_540a	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
 warlords1	demo-1.02	1000:5462	FUN_1000_5462				163
 warlords1	demo-1.02	1000:5506	FUN_1000_5506				163
 warlords1	demo-1.02	1000:55aa	FUN_1000_55aa				199
@@ -951,10 +951,10 @@ warlords1	retail-2.10	155c:023e	FUN_155c_023e				28
 warlords1	retail-2.10	155c:025a	FUN_155c_025a				28
 warlords1	retail-2.10	1583:0006	FUN_1583_0006				78
 warlords1	retail-2.10	1583:0054	FUN_1583_0054	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
-warlords1	retail-2.10	1583:012a	FUN_1583_012a				473
-warlords1	retail-2.10	1583:0308	FUN_1583_0308				465
-warlords1	retail-2.10	1583:04e2	FUN_1583_04e2				68
-warlords1	retail-2.10	1583:0526	FUN_1583_0526				85
+warlords1	retail-2.10	1583:012a	FUN_1583_012a	run_board_pull_down_menu	Runs the board pull-down controller in pointer or keyboard mode. It opens the heading, waits for menu events, restores the display, then finds the command for the heading and row. Original replay verifies both input paths, cancellation, no-selection returns and reverse lookup when two rows match.		473
+warlords1	retail-2.10	1583:0308	FUN_1583_0308	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
+warlords1	retail-2.10	1583:04e2	FUN_1583_04e2	refresh_board_menu_pointer_selection	Updates the open menu heading from the pointer position, then stores and highlights the row under the pointer. The original replay moves between headings before committing the row.		68
+warlords1	retail-2.10	1583:0526	FUN_1583_0526	switch_board_menu_heading	Clears saved highlight indices, restores the previous pull-down and opens the incoming heading. The original replay counts both panel operations through keyboard and pointer heading changes.		85
 warlords1	retail-2.10	1583:057c	FUN_1583_057c				895
 warlords1	retail-2.10	1583:0902	FUN_1583_0902				335
 warlords1	retail-2.10	1583:0a54	FUN_1583_0a54				123
@@ -962,7 +962,7 @@ warlords1	retail-2.10	1583:0ad0	FUN_1583_0ad0	find_board_menu_row	Builds nine-pi
 warlords1	retail-2.10	1583:0b40	FUN_1583_0b40				241
 warlords1	retail-2.10	1583:0c32	FUN_1583_0c32	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
-warlords1	retail-2.10	1583:0d04	FUN_1583_0d04				88
+warlords1	retail-2.10	1583:0d04	FUN_1583_0d04	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
 warlords1	retail-2.10	1583:0d5c	FUN_1583_0d5c				163
 warlords1	retail-2.10	1583:0e00	FUN_1583_0e00				163
 warlords1	retail-2.10	1583:0ea4	FUN_1583_0ea4				199
