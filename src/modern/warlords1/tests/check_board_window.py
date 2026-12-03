@@ -36,11 +36,11 @@ def capture(window):
 
 
 @contextmanager
-def game_window(args):
+def game_window(args, *, cwd=None, stdin=None):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = win32con.SW_HIDE
-    proc = subprocess.Popen(args, startupinfo=startup,
+    proc = subprocess.Popen(args, cwd=cwd, stdin=stdin, startupinfo=startup,
                             creationflags=subprocess.CREATE_NO_WINDOW, stderr=subprocess.PIPE)
     windows = []
 

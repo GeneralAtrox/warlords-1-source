@@ -1565,6 +1565,10 @@ static const char *choose_saved_game(W1Edition edition)
     W1SaveSlot slots[W1_SAVE_SLOT_COUNT] = {0};
     char line[32];
     int available = 0;
+#ifdef __DOS__
+    /* The board reads the remaining DOS input directly through getch(). */
+    setvbuf(stdin, NULL, _IONBF, 0);
+#endif
     w1_scan_saved_game_slots(edition, slots);
     for (unsigned i = 0; i < W1_SAVE_SLOT_COUNT; ++i) {
         printf("%u. %s%s\n", i + 1, slots[i].label,

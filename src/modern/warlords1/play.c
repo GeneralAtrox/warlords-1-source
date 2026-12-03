@@ -23,10 +23,11 @@ int main(int argc, char **argv)
         argc -= 2;
     }
     if (argc < 3 || argc > 5) {
-        fprintf(stderr, "Usage: warlords SCENARIO.DAT PICTURE_DIRECTORY [GAME.SAV [NEW.SAV]] [--seed N]\n");
+        fprintf(stderr, "Usage: warlords SCENARIO.DAT PICTURE_DIRECTORY [GAME.SAV|--select-slot [NEW.SAV]] [--seed N]\n");
         return 1;
     }
-    if (!w1_open_board(&board, argv[1], argv[2], argc >= 4 ? argv[3] : NULL, seed))
+    const char *save = argc >= 4 && strcmp(argv[3], "--select-slot") != 0 ? argv[3] : NULL;
+    if (!w1_open_board(&board, argv[1], argv[2], save, seed))
         return 1;
     result = w1_run_board_window(&board);
     if (result && argc == 5 && !board.finished)
