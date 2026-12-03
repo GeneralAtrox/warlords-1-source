@@ -38,6 +38,13 @@ static int check_orders(W1Edition edition)
     CHECK(!w1_choose_city_vector(&menu, &game));
     game.city_counts[1] = 2;
     CHECK(w1_choose_city_vector(&menu, &game));
+    CHECK(!w1_choose_city_unit(&menu, 2) && menu.mode == W1_PICK_VECTOR);
+    CHECK(w1_choose_city_unit(&menu, 0) && menu.mode == W1_CITY_UNIT_INFO);
+    menu.mode = W1_REVIEW_CITY;
+    CHECK(w1_choose_city_vector(&menu, &game));
+    CHECK(w1_choose_city_unit(&menu, 1) && menu.mode == W1_REVIEW_CITY);
+    CHECK(w1_choose_city_unit(&menu, 0));
+    CHECK(w1_choose_city_vector(&menu, &game));
     for (int i = 2; i < 6; ++i) {
         world->cities[i].vector_enabled = 1;
         world->cities[i].vector_x = target->x;

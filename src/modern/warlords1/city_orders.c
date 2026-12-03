@@ -83,7 +83,9 @@ int w1_open_city_orders(W1CityOrders *orders, const W1Production *world, int16_t
 
 int w1_select_city_unit(W1CityOrders *orders, int slot)
 {
-    if (orders->mode != W1_REVIEW_CITY || slot < 0 || slot >= orders->count) return 0;
+    if ((orders->mode != W1_REVIEW_CITY && orders->mode != W1_PICK_VECTOR) ||
+        slot < 0 || slot >= orders->count) return 0;
+    orders->mode = W1_REVIEW_CITY;
     orders->slot = (int16_t)slot;
     return 1;
 }

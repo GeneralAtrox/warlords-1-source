@@ -126,8 +126,8 @@ def compare_city_overview(args, folder, edition, before, trace, phase, target,
 
 def keyboard_route(args, folder, edition, before, source, target, source_index, index, invalid):
     demo = edition == "demo-1.02"
-    confirm = 0x143 if index == 0 else ord("+")
-    pages = () if index == 0 else (0x14f, 0x151, 0x147, 0x149, 0x14f)
+    confirm = ord("+") if index == 1 else 0x143
+    pages = (0x14f, 0x151, 0x147, 0x149, 0x14f) if index == 1 else ()
     trace, keyboard, executable = prepare(args.research, args.dosbox, edition)
     _, select, _ = setup(trace, edition, keep_focus=True)
     load, save, filename, slot, label, *_ = SAVES[edition]
@@ -146,7 +146,7 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
         focus_index, pointer, window_context = 0x9E70, 0x24A8, 0xAE2E
         warp, draw_button, clear_caption = "36e6:0044", "169c:004c", "2d3c:0000"
         restore = (open_city,)
-    if index >= 2:
+    if 2 <= index <= 6:
         # The keyboard fixture otherwise bypasses pointer coordinate reads and classification.
         restore += (("1fb6:b3ce", "1fb6:b40c") if demo else ("31e1:0004", "31e1:0042"))
     if index in (2, 6):
@@ -228,25 +228,41 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
             event(trace, keyboard, [key, 0])
             trace.expect(loc + 4, words([0]))
             trace.expect(choice_mode, words([1]))
-    trace.group = "page and keypad movement send the unit to the focused city"
-    camera = View(x=source.x, y=source.y)
-    if pages:
-        lib = ct.CDLL(str(args.library))
-        direction = {0x149: 0, 0x151: 1, 0x147: 2, 0x14f: 3}
-        for key in pages:
+    source_address = base + 100 * source_index
+    if index == 7:
+        trace.group = "F5 reselects the first unit and ends the open vector pick"
+        event(trace, keyboard, [0x13f, 0])
+        trace.expect(0x7e, words([0]), 0x8858 if demo else 0x9392)
+        trace.expect(loc + 4, words([1]))
+        trace.expect(choice_mode, words([1]))
+        trace.group = "The reselected unit can be produced locally"
+        for key in (confirm, 0x14b, 13):
             event(trace, keyboard, [key, 0])
-            lib.w1_page_map(ct.byref(camera), direction[key])
-            trace.expect(focus_x, words([camera.x]))
-            trace.expect(focus_y, words([camera.y]))
-        assert camera.x != source.x or camera.y != source.y
-    dx, dy = target.x-camera.x, target.y-camera.y
-    keys = ("6" if dx >= 0 else "4") * abs(dx) + ("2" if dy >= 0 else "8") * abs(dy)
-    for key in keys:
-        event(trace, keyboard, [ord(key), 0])
-    trace.expect(focus_x, words([target.x]))
-    trace.expect(focus_y, words([target.y]))
-    event(trace, keyboard, [confirm, 0])
-    trace.expect(base + 100 * source_index + City.vector.offset, words([1, target.x, target.y]))
+        trace.expect(source_address + City.type.offset,
+                     words([next(i for i,v in enumerate(source.unused26[:10]) if v)]))
+        trace.expect(source_address + City.vector.offset, words([0]))
+        order_keys = [0x13f, confirm, 0x14b, 13]
+    else:
+        trace.group = "page and keypad movement send the unit to the focused city"
+        camera = View(x=source.x, y=source.y)
+        if pages:
+            lib = ct.CDLL(str(args.library))
+            direction = {0x149: 0, 0x151: 1, 0x147: 2, 0x14f: 3}
+            for key in pages:
+                event(trace, keyboard, [key, 0])
+                lib.w1_page_map(ct.byref(camera), direction[key])
+                trace.expect(focus_x, words([camera.x]))
+                trace.expect(focus_y, words([camera.y]))
+            assert camera.x != source.x or camera.y != source.y
+        dx, dy = target.x-camera.x, target.y-camera.y
+        keys = ("6" if dx >= 0 else "4") * abs(dx) + ("2" if dy >= 0 else "8") * abs(dy)
+        for key in keys:
+            event(trace, keyboard, [ord(key), 0])
+        trace.expect(focus_x, words([target.x]))
+        trace.expect(focus_y, words([target.y]))
+        event(trace, keyboard, [confirm, 0])
+        trace.expect(base + 100 * source_index + City.vector.offset, words([1, target.x, target.y]))
+        order_keys = [*pages, *map(ord, keys), confirm]
     trace.write(filename, b"KEYBOARD.SAV\0")
     trace.write(slot, words([0]))
     trace.write(label, before[:16])
@@ -254,13 +270,13 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     result = trace.execute(args.dosbox, args.research, edition, files={"START.SAV": before},
                            output_files=("KEYBOARD.SAV",))["KEYBOARD.SAV"]
     commands = [ord("u"), *rejected_keys, confirm, 0x10f, 9, 13, 0x14d, 0x150, 0x14b,
-                ord("2"), 13, *rejected_keys, *pages, *map(ord, keys), confirm]
+                ord("2"), 13, *rejected_keys, *order_keys]
     dos_keys = bytearray()
     for key in commands:
         dos_keys.extend((0, key & 255) if key > 255 else (key,))
     (folder / f"KBD{index}.BIN").write_bytes(dos_keys + b"\x1b")
     output = folder / f"KEYWIN{index}.SAV"
-    windows_keys = {0x143: win32con.VK_F9, 0x14d: win32con.VK_RIGHT,
+    windows_keys = {0x13f: win32con.VK_F5, 0x143: win32con.VK_F9, 0x14d: win32con.VK_RIGHT,
                     0x150: win32con.VK_DOWN, 0x14b: win32con.VK_LEFT,
                     0x147: win32con.VK_HOME, 0x149: win32con.VK_PRIOR,
                     0x14f: win32con.VK_END, 0x151: win32con.VK_NEXT}
@@ -354,7 +370,8 @@ def compare(args, edition, folder):
             break
     else:
         raise AssertionError("The city needs a neighboring non-city tile.")
-    keyboard_expected = [keyboard_route(args, folder, edition, before, city, target, src, i, invalid) for i in range(2)]
+    keyboard_expected = {i: keyboard_route(args, folder, edition, before, city, target, src, i, invalid)
+                         for i in (0, 1, 7)}
     rejected = keyboard_route(args, folder, edition, before, city, target, src, 2, invalid)
     assert rejected != before
     for i in (3, 4, 5):
@@ -367,7 +384,7 @@ def compare(args, edition, folder):
     assert not 0x56 <= tiles[below] & 127 <= 0x79
     raw = (28+40*(city.x-game.view.left), 12+20*(city.y+1-game.view.top), "", "")
     assert keyboard_route(args, folder, edition, before, city, target, src, 6, raw) == rejected
-    for i in range(len(keyboard_expected)):
+    for i in keyboard_expected:
         dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV KEYDOS{i}.SAV --seed 71 <KBD{i}.BIN",
                           "if errorlevel 1 goto done"])
     # Verify actual mouse hit targets on the map, roster, controls and minimap.
@@ -401,7 +418,7 @@ def compare(args, edition, folder):
                    creationflags=subprocess.CREATE_NO_WINDOW)
     assert (folder/"PASS.TXT").is_file()
     for i,name in enumerate(expected): verify(folder/f"D{i}.SAV",original[name])
-    for i, save_bytes in enumerate(keyboard_expected):
+    for i, save_bytes in keyboard_expected.items():
         verify(folder/f"KEYDOS{i}.SAV", save_bytes)
     assert before==initial.read_bytes()
     print(f"{edition}: all {len(sequences)+len(keyboard_expected)+5} original city-order saves matched both boards, including rejection, overview navigation, and F9 and + routes.")

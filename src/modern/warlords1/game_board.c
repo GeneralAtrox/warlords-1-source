@@ -1433,6 +1433,17 @@ static int city_key(W1GameBoard *board, unsigned key)
     } else if (key == 'x' || key == 'X' || key == 27) {
         w1_close_city_orders(&city_orders);
         board_feedback = NULL;
+    } else if ((city_orders.mode == W1_REVIEW_CITY && key >= '1' && key <= '6') ||
+               (city_orders.mode != W1_PICK_CITY && key >= 0x13f && key <= 0x142)) {
+        int slot = (int)(key >= 0x13f ? key-0x13f : key-'1');
+        if (!w1_choose_city_unit(&city_orders, slot)) return 0;
+        if (city_orders.mode == W1_CITY_UNIT_INFO && city_picture_path) {
+            /* Other modal reports are closed. Reclaim their saved panel for the portrait. */
+            free(report_background);
+            report_background = NULL;
+            w1_load_city_unit_art(&city_unit_art, active_edition, city_picture_path, city_orders.types[slot]);
+        }
+        board_feedback = NULL;
     } else if (choosing_city_on_map()) {
         if (key == '[' || key == ']') {
             next_owned_city(key == '[' ? -1 : 1);
@@ -1449,16 +1460,6 @@ static int city_key(W1GameBoard *board, unsigned key)
             W1ProductionCity *city = &game.production.cities[highlighted_city];
             choose_city_at(city->x, city->y, 0);
         } else return 0;
-    } else if ((key >= '1' && key <= '6') || (key >= 0x13f && key <= 0x142)) {
-        int slot = (int)(key >= 0x13f ? key-0x13f : key-'1');
-        if (!w1_choose_city_unit(&city_orders, slot)) return 0;
-        if (city_orders.mode == W1_CITY_UNIT_INFO && city_picture_path) {
-            /* Other modal reports are closed. Reclaim their saved panel for the portrait. */
-            free(report_background);
-            report_background = NULL;
-            w1_load_city_unit_art(&city_unit_art, active_edition, city_picture_path, city_orders.types[slot]);
-        }
-        board_feedback = NULL;
     } else if (key == 'b' || key == 'B') {
         enum W1CityOrderResult result = w1_build_selected_city_unit(&city_orders, active_edition, &game);
         board_feedback = NULL;
