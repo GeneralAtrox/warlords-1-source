@@ -162,3 +162,44 @@ int w1_load_packed_picture_region(W1Picture *picture, const char *filename,
 {
     return width && height && load_packed_picture(picture, "", filename, x, y, width, height);
 }
+
+void w1_fill_rectangle(W1Picture *screen, unsigned x, unsigned y, unsigned width, unsigned height, unsigned color)
+{
+    if (!width || !height || x >= screen->width || y >= screen->height) return;
+    if (width > screen->width-x) width = screen->width-x;
+    if (height > screen->height-y) height = screen->height-y;
+    unsigned first = x/8, last = (x+width-1)/8;
+    uint8_t left = (uint8_t)(0xffu >> (x%8)), right = (uint8_t)(0xffu << (7-(x+width-1)%8));
+    if (first == last) left &= right;
+    for (unsigned p = 0; p < 4; ++p) {
+        uint8_t fill = (color & (1u<<p)) ? 255 : 0;
+        uint8_t *row = screen->planes[p] + y*screen->stride;
+        for (unsigned j = 0; j < height; ++j, row += screen->stride) {
+            row[first] = (row[first] & ~left) | (fill & left);
+            if (last != first) {
+                memset(row+first+1, fill, last-first-1);
+                row[last] = (row[last] & ~right) | (fill & right);
+            }
+        }
+    }
+}
+
+void w1_draw_beveled_frame(W1Picture *screen, unsigned x, unsigned y, unsigned width,
+                           unsigned height, unsigned top, unsigned bottom)
+{
+    if (!width || !height || x >= screen->width || y >= screen->height)
+        return;
+    unsigned right = x + width - 1;
+    unsigned base = y + height - 1;
+    /* The original draws the higher colour index last, including shared corners. */
+    if (bottom < top) {
+        w1_fill_rectangle(screen, right, y, 1, height, bottom);
+        w1_fill_rectangle(screen, x, base, width, 1, bottom);
+    }
+    w1_fill_rectangle(screen, x, y, width, 1, top);
+    w1_fill_rectangle(screen, x, y, 1, height, top);
+    if (bottom >= top) {
+        w1_fill_rectangle(screen, right, y, 1, height, bottom);
+        w1_fill_rectangle(screen, x, base, width, 1, bottom);
+    }
+}

@@ -183,7 +183,7 @@ warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates t
 warlords1	demo-1.02	1000:85c4	FUN_1000_85c4				202
 warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
-warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Refreshes the slots, opens the saved-game dialog and draws two columns of four row frames. If the saved-game path is on drive A or B, it first prompts for the disk.		492
+warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both.		492
 warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
@@ -445,7 +445,7 @@ warlords1	demo-1.02	1fb6:d62b	direction_between_tiles	direction_between_tiles	62
 warlords1	demo-1.02	1fb6:d6e3	FUN_1fb6_d6e3			w1_step_route_position	118
 warlords1	demo-1.02	1fb6:d759	FUN_1fb6_d759			w1_route_neighbor_terrain	167
 warlords1	demo-1.02	1fb6:d800	FUN_1fb6_d800				21
-warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816				33
+warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.		33
 warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838				21
 warlords1	demo-1.02	1fb6:d84e	FUN_1fb6_d84e				37
 warlords1	demo-1.02	1fb6:d874	FUN_1fb6_d874				23
@@ -488,7 +488,7 @@ warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4				45
 warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2				35
 warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406				59
 warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442				397
-warlords1	demo-1.02	1fb6:e5d0	FUN_1fb6_e5d0				232
+warlords1	demo-1.02	1fb6:e5d0	FUN_1fb6_e5d0			w1_draw_beveled_frame	232
 warlords1	demo-1.02	1fb6:e6ba	FUN_1fb6_e6ba				78
 warlords1	demo-1.02	1fb6:e708	FUN_1fb6_e708				77
 warlords1	demo-1.02	1fb6:e756	FUN_1fb6_e756				57
@@ -1035,7 +1035,7 @@ warlords1	retail-2.10	1888:0f00	FUN_1888_0f00				202
 warlords1	retail-2.10	1888:0fca	FUN_1888_0fca	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
-warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Refreshes the slots, opens the saved-game dialog and draws two columns of four row frames. If the saved-game path is on drive A or B, it first prompts for the disk.		492
+warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both.		492
 warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	open_stack_report_window	Allocates the retail Stack report window, clears the button states and invokes the stack roster builder. The compare_stack_report.py replay checks the original keyboard entry and all 256 eight-army selections. The demo M key leaves the game state unchanged. The later openStack in src/modern/game/ui/armies/stack_dialog.cpp:54 opens a stack dialog.		63
 warlords1	retail-2.10	1888:140a	FUN_1888_140a				63
@@ -1351,7 +1351,7 @@ warlords1	retail-2.10	3257:1b8f	tile_distance	tile_distance	134 bytes through fa
 warlords1	retail-2.10	3257:1c15	direction_between_tiles	direction_between_tiles	625 coordinate tuples executed, all eight directions and equal endpoints	w1_lords_direction	172
 warlords1	retail-2.10	3257:1ccd	FUN_3257_1ccd			w1_step_route_position	118
 warlords1	retail-2.10	3257:1d43	FUN_3257_1d43			w1_route_neighbor_terrain	167
-warlords1	retail-2.10	3435:0020	FUN_3435_0020				33
+warlords1	retail-2.10	3435:0020	FUN_3435_0020	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.		33
 warlords1	retail-2.10	3435:0042	FUN_3435_0042				21
 warlords1	retail-2.10	3435:0058	FUN_3435_0058				37
 warlords1	retail-2.10	3435:007e	FUN_3435_007e				23
@@ -1393,7 +1393,7 @@ warlords1	retail-2.10	34ef:001e	FUN_34ef_001e				45
 warlords1	retail-2.10	34ef:004c	FUN_34ef_004c				35
 warlords1	retail-2.10	34ef:0070	FUN_34ef_0070				59
 warlords1	retail-2.10	34ef:00ac	FUN_34ef_00ac				397
-warlords1	retail-2.10	34ef:023a	FUN_34ef_023a				232
+warlords1	retail-2.10	34ef:023a	FUN_34ef_023a			w1_draw_beveled_frame	232
 warlords1	retail-2.10	34ef:0324	FUN_34ef_0324				78
 warlords1	retail-2.10	34ef:0372	FUN_34ef_0372				77
 warlords1	retail-2.10	352b:0000	FUN_352b_0000				57

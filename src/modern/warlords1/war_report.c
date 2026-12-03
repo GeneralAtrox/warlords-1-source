@@ -83,26 +83,6 @@ void w1_collect_war_notices(W1WarNotices *pages, W1WarEnding *end, const W1WarNo
     end->eliminated=end->eliminated_humans=end->show_demo_limit=0;
 }
 
-static void color_rectangle(W1Picture *screen, unsigned x, unsigned y, unsigned width, unsigned height, unsigned color)
-{
-    if (!width || !height || x >= screen->width || y >= screen->height) return;
-    if (width > screen->width-x) width = screen->width-x;
-    if (height > screen->height-y) height = screen->height-y;
-    unsigned first = x/8, last = (x+width-1)/8;
-    uint8_t left = (uint8_t)(0xffu >> (x%8)), right = (uint8_t)(0xffu << (7-(x+width-1)%8));
-    if (first == last) left &= right;
-    for (unsigned p = 0; p < 4; ++p) {
-        uint8_t fill = (color & (1u<<p)) ? 255 : 0;
-        uint8_t *row = screen->planes[p] + y*screen->stride;
-        for (unsigned j = 0; j < height; ++j, row += screen->stride) {
-            row[first] = (row[first] & ~left) | (fill & left);
-            if (last != first) {
-                memset(row+first+1, fill, last-first-1);
-                row[last] = (row[last] & ~right) | (fill & right);
-            }
-        }
-    }
-}
 
 static void draw_fantasy_text(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
                               unsigned x, unsigned y, const char *s)
@@ -132,10 +112,10 @@ static void draw_fantasy_text(W1Picture *screen, const W1Picture *font, const ui
 void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga)
 {
     unsigned shadow = vga ? 5 : 8;
-    color_rectangle(screen,535,167,1,32,vga ? 2 : 15);
-    color_rectangle(screen,533,167,1,32,shadow);
+    w1_fill_rectangle(screen,535,167,1,32,vga ? 2 : 15);
+    w1_fill_rectangle(screen,533,167,1,32,shadow);
     if (text) draw_fantasy_text(screen,font,text->glyph_width,550,178,text->title);
-    color_rectangle(screen,16,167,2,32,shadow);
+    w1_fill_rectangle(screen,16,167,2,32,shadow);
 }
 
 void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
@@ -146,7 +126,7 @@ void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarRep
         unsigned c=(unsigned char)*s;
         width+=text->glyph_width[c>=32 && c<128 ? c-32 : 0];
     }
-    color_rectangle(screen,8,167,624,32,vga ? 3 : 7);
+    w1_fill_rectangle(screen,8,167,624,32,vga ? 3 : 7);
     draw_fantasy_text(screen,font,text->glyph_width,width<640 ? 320-width/2 : 0,178,message);
 }
 
@@ -155,15 +135,15 @@ void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga)
     if (side>=8 || score<0 || score>500) return;
     unsigned y=168+4*side;
     unsigned shadow=vga ? (side==7 ? 13 : 5) : 8;
-    color_rectangle(screen,19,y,(unsigned)score,2,report_colors[vga!=0][side]);
-    color_rectangle(screen,18,y,1,2,shadow);
-    color_rectangle(screen,18,y+2,score>2 ? (unsigned)score-2 : 1,1,shadow);
+    w1_fill_rectangle(screen,19,y,(unsigned)score,2,report_colors[vga!=0][side]);
+    w1_fill_rectangle(screen,18,y,1,2,shadow);
+    w1_fill_rectangle(screen,18,y+2,score>2 ? (unsigned)score-2 : 1,1,shadow);
 }
 
 void w1_draw_war_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                         const int16_t scores[8], int vga)
 {
-    color_rectangle(screen,8,167,624,32,vga ? 3 : 7);
+    w1_fill_rectangle(screen,8,167,624,32,vga ? 3 : 7);
     w1_draw_war_report_heading(screen,font,text,vga);
     for (unsigned side=0;side<8;++side) w1_draw_war_bar(screen,side,scores[side],vga);
 }
@@ -208,8 +188,8 @@ static int16_t draw_report_army_markers(W1Picture *screen, const W1Production *w
             const W1Army *unit = &world->armies[i];
             if (unit->owner != side || (mode == HERO_MARKERS ? unit->type != 15 : unit->x == -1)) continue;
             unsigned x = 411 + 2*unit->x, y = 7 + unit->y;
-            color_rectangle(screen, x+3, y, 1, 1, shadow);
-            color_rectangle(screen, x, y+1, 4, 1, shadow);
+            w1_fill_rectangle(screen, x+3, y, 1, 1, shadow);
+            w1_fill_rectangle(screen, x, y+1, 4, 1, shadow);
         }
     }
     for (int i = world->high_water - 1; i >= 0; --i) {
@@ -220,7 +200,7 @@ static int16_t draw_report_army_markers(W1Picture *screen, const W1Production *w
         unsigned color = white;
         if (mode == FACTION_MARKERS) color = report_colors[vga != 0][side];
         else if (mode == MOVEMENT_MARKERS && unit->moves && (unit->flags & 0x41) == 1) color = red;
-        color_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, color);
+        w1_fill_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, color);
     }
     return count;
 }
@@ -350,19 +330,19 @@ void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W
 static void draw_report_dialog(W1Picture *screen, unsigned top, unsigned height, int vga)
 {
     unsigned light = vga ? 2 : 15, shade = vga ? 4 : 8, fill = vga ? 3 : 7;
-    color_rectangle(screen, 14, top-7, 348, height+14, light);
-    color_rectangle(screen, 18, top-5, 340, height+10, fill);
-    color_rectangle(screen, 358, top-6, 4, height+11, shade);
-    color_rectangle(screen, 360, top-7, 2, 1, shade);
-    color_rectangle(screen, 16, top+height+5, 346, 1, shade);
-    color_rectangle(screen, 14, top+height+6, 348, 1, shade);
-    color_rectangle(screen, 24, top-2, 328, height+4, shade);
-    color_rectangle(screen, 28, top, 320, height, fill);
-    color_rectangle(screen, 348, top, 1, 1, light);
-    color_rectangle(screen, 348, top+1, 3, 1, light);
-    color_rectangle(screen, 348, top+2, 4, height-2, light);
-    color_rectangle(screen, 29, top+height, 323, 1, light);
-    color_rectangle(screen, 30, top+height+1, 322, 1, light);
+    w1_fill_rectangle(screen, 14, top-7, 348, height+14, light);
+    w1_fill_rectangle(screen, 18, top-5, 340, height+10, fill);
+    w1_fill_rectangle(screen, 358, top-6, 4, height+11, shade);
+    w1_fill_rectangle(screen, 360, top-7, 2, 1, shade);
+    w1_fill_rectangle(screen, 16, top+height+5, 346, 1, shade);
+    w1_fill_rectangle(screen, 14, top+height+6, 348, 1, shade);
+    w1_fill_rectangle(screen, 24, top-2, 328, height+4, shade);
+    w1_fill_rectangle(screen, 28, top, 320, height, fill);
+    w1_fill_rectangle(screen, 348, top, 1, 1, light);
+    w1_fill_rectangle(screen, 348, top+1, 3, 1, light);
+    w1_fill_rectangle(screen, 348, top+2, 4, height-2, light);
+    w1_fill_rectangle(screen, 29, top+height, 323, 1, light);
+    w1_fill_rectangle(screen, 30, top+height+1, 322, 1, light);
 }
 
 static const uint16_t art_rect[10][6] = {

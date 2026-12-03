@@ -88,8 +88,91 @@ class SaveSlot(ct.Structure):
     _fields_ = [("label", ct.c_char * 17), ("occupied", ct.c_int), ("compatible", ct.c_int)]
 
 
+def compare_frame_pixels(version, lib, research, dosbox):
+    from compare_board_overlays import Picture, bytes_of
+    from compare_terrain_view import addresses, check_planes
+
+    demo = version == "demo-1.02"
+    t = Trace()
+    configure, _, allocate, *_ = addresses(demo)
+    screen, context, rect = 0x1e00, 0x1e40, 0x1f00
+    t.command(10, *configure, 2, words([1]))
+    t.write(screen, bytes(30))
+    t.invoke(allocate, (screen, 400, 104), 1)
+    t.command(10, *((0, 0x7568) if demo else (0x870, 0x0c)), 0)
+    t.write(0x7bd8 if demo else 0x8712, words([1]))  # Four-plane destination.
+    t.write(0x1baa if demo else 0x24b0, words([1]))
+    t.write(0xa0c6 if demo else 0xae2e, words([context]))
+    t.write(context, words([screen, 0, 0]))
+    picture = Picture()
+    assert lib.w1_create_picture(ct.byref(picture), 400, 104)
+    try:
+        for plane in range(4):
+            pixels = random.Random(536 + plane).randbytes(picture.stride * picture.height)
+            ct.memmove(picture.planes[plane], pixels, len(pixels))
+            t.write(0, pixels, screen + 10 + 2 * plane)
+        for top, bottom in ((8, 15), (5, 2), (6, 6)):
+            for x in (67, 258):
+                for y in (26, 46, 66, 86):
+                    t.write(rect, words([x, y, 125, 11]))
+                    t.command(3, *((0xfb6, 0xe5d0) if demo else (0x24ef, 0x23a)),
+                              6, words([rect, top, bottom]))
+                    t.checks.append(("draw frame", None))
+                    lib.w1_draw_beveled_frame(ct.byref(picture), x, y, 125, 11, top, bottom)
+            check_planes(t, screen, bytes_of(picture))
+        t.execute(dosbox, research, version)
+        print(f"{version}: all four pixel planes matched after 24 bevel draws.")
+    finally:
+        lib.w1_release_picture(ct.byref(picture))
+
+
 class SaveControls(ct.Structure):
     _fields_ = [(name, I) for name in ("selected", "rows", "button", "enabled", "button32")]
+
+
+def compare_slot_frames(version, research, dosbox):
+    from compare_endgame import hook
+
+    demo = version == "demo-1.02"
+    t = Trace()
+    # Leave the original dialog, rectangle construction and bevel renderer running.
+    # Record device-level line draws and peripheral requests in a private scratch area.
+    bypass = (("1000:7222", "1000:71e2", "1fb6:eca8", "1fb6:e9d2", "1000:33fa") if demo
+              else ("17f0:04c6", "17f0:0486", "3552:02e2", "3552:000c", "1312:104e"))
+    for target in bypass:
+        hook(t, target, "xor ax,ax; .byte 0xcb")
+    color, horizontal, vertical = (("1fb6:e396", "1fb6:de0e", "1fb6:de40") if demo
+                                   else ("34ef:0000", "3486:0108", "3486:013a"))
+    hook(t, color, "push bp; mov bp,sp; mov ax,[bp+6]; mov [0x5002],ax; pop bp; .byte 0xcb")
+    for kind, target in enumerate((horizontal, vertical)):
+        hook(t, target, f"push bp; mov bp,sp; push bx; mov bx,[0x5000]; mov word ptr [bx],{kind};"
+             "mov ax,[bp+6]; mov [bx+2],ax; mov ax,[bp+8]; mov [bx+4],ax;"
+             "mov ax,[bp+10]; mov [bx+6],ax; mov ax,[0x5002]; mov [bx+8],ax;"
+             "add bx,10; mov [0x5000],bx; pop bx; pop bp; .byte 0xcb")
+    prompt, refresh = (("1000:4086", "1000:0454") if demo else ("1312:2016", "1000:048e"))
+    for target, scratch in ((prompt, 0x5004), (refresh, 0x5008)):
+        hook(t, target, f"push bp; mov bp,sp; mov ax,[bp+6]; mov [{scratch}],ax; pop bp; .byte 0xcb")
+    hook(t, "1000:008e", "inc word ptr [0x5006]; .byte 0xcb")
+    for vga in (0, 1):
+        for mode, drive in enumerate(("A", "B", "C")):
+            t.write(0x5000, words([0x5010, 0, 0, 0, 0xffff]))
+            t.write(0x7bdc if demo else 0x8716, words([vga]))
+            t.write(0xa56e if demo else 0xb2e8, drive.encode() + b":\0")
+            t.command(3, *((0, 0x87e8) if demo else (0x888, 0x11a8)), 2, words([mode]))
+            t.checks.append(("dialog open", None))
+            t.expect(0x5000, words([0x5010 + 32 * 10]))
+            message = (0x2644 if demo else 0x2f96) if drive in ("A", "B") else 0
+            t.expect(0x5004, words([message, int(bool(message)), mode]))
+            edges = []
+            for x in (67, 258):
+                for y in (26, 46, 66, 86):
+                    top = [0, x, y, 125, 5 if vga else 8, 1, x, y, 11, 5 if vga else 8]
+                    bottom = [1, x + 124, y, 11, 2 if vga else 15,
+                              0, x, y + 10, 125, 2 if vga else 15]
+                    edges.extend(bottom + top if vga else top + bottom)
+            t.expect(0x5010, words(edges))
+    t.execute(dosbox, research, version)
+    print(f"{version}: 192 dialog edge draws matched, including both palette modes and disk prompts.")
 
 
 def compare_controls(version, lib, research, dosbox):
@@ -367,6 +450,8 @@ if __name__ == "__main__":
     lib.w1_set_production_order.argtypes = (ct.POINTER(Production), I, I, I, ct.POINTER(I))
     lib.w1_set_production_order.restype = None
     for edition in LAYOUT:
+        compare_frame_pixels(edition, lib, research, options.dosbox.resolve())
+        compare_slot_frames(edition, research, options.dosbox.resolve())
         compare_controls(edition, lib, research, options.dosbox.resolve())
         compare_slots(edition, lib, research, options.dosbox.resolve())
         compare(edition, lib, research, options.dosbox.resolve(), fixture)
