@@ -18,6 +18,9 @@ from compare_turns import branch, enter, setup_trace
 from compare_world_start import STARTS, Setup, extract
 
 
+RETAIL_DECLINE_HIRE = {14, 19, 24, 26, 27, 28, 29, 33, 41}
+
+
 class OriginalTurn:
     def __init__(self,args,work):
         self.args,self.work=args,work
@@ -264,19 +267,37 @@ def retail_observer(args,work):
         g=game.read(checkpoint)
         assert g.war_over and not g.alive[0] and g.prod.player==1 and list(g.dip.human)==[1]*8
     print("Four retail spectator replays accepted or declined interruptions after different computer turns.")
-    for turn in range(1, 24):
+    retail_campaign(game)
+
+
+def retail_campaign(game):
+    for turn in range(1, 49):
         previous = "MIXED.SAV" if turn == 1 else f"R{turn:02}.SAV"
         game.resume(previous, 138 + turn)
-        # Send the decline button to the original paid-hire event handler.
-        decline = bytes.fromhex("b8 36 00 50 9a") + words([0x11e0, game.base+0x312]) + bytes.fromhex("83 c4 02 cb")
-        game.trace.command(1, 0x312, 0x236e, len(decline), decline)
+        t = game.trace
+        # Record an actual paid-hire dialog and send its decline button.
+        offer_flag = 0x239a  # unused body of the intercepted dialog
+        decline = (bytes.fromhex("2e c6 06") + words([offer_flag]) + bytes.fromhex("01 b8 36 00 50 9a")
+                   + words([0x11e0, game.base+0x312]) + bytes.fromhex("83 c4 02 cb"))
+        t.command(1, 0x312, 0x236e, len(decline), decline)
+        t.command(1, 0x312, offer_flag, 1, bytes(1))
+        if turn == 48:
+            # The sole human lost their final city in round 48. Interrupt
+            # spectator play after the first surviving computer takes its turn.
+            hook(t, "16e8:0858", "cmp word ptr [0x2086],0; je done; cmp word ptr [0x7ea6],1; jl done; mov word ptr [0x8c6],1; done: mov ax,1; .byte 0xcb")
+            hook(t, "1312:2016", "push bp; mov bp,sp; cmp word ptr [bp+6],0xb6c; jne done; mov word ptr [0x8c6],1; done: pop bp; mov ax,1; .byte 0xcb")
         game.finish_turn()
-        enter(game.trace, game.seg, game.main, game.start, game.reports)
+        enter(t, game.seg, game.main, game.start, game.reports)
+        t.command(2, 0x312, offer_flag, 1)
+        t.checks.append((f"retail turn {turn} hire dialog", bytes([turn in RETAIL_DECLINE_HIRE])))
         checkpoint = f"R{turn+1:02}.SAV"
         game.checkpoint(checkpoint)
         game.collect()
         after = game.read(checkpoint)
-        assert after.turn == turn+1 and after.prod.player == 0 and not after.war_over
+        assert after.turn == turn+1 and bool(after.war_over) == (turn == 48)
+        assert after.prod.player == (1 if turn == 48 else 0)
+    assert not after.alive[0] and list(after.dip.human) == [1]*8
+    print("Original retail Illuria defeat reached observer play and the round-49 handoff.", flush=True)
 
 
 def replay_orders(args):
@@ -295,12 +316,13 @@ def replay_orders(args):
         for end in ("WATCH.SAV","WATCH3.SAV","WATCHC.SAV","WATCH7.SAV"):
             orders.append(("MIXED.SAV",end,139,None,"retail observer"))
         orders.append(("C6.SAV",None,146,None,"no survivors"))
-        for turn in range(1, 24):
+        for turn in range(1, 49):
             before = "MIXED.SAV" if turn == 1 else f"R{turn:02}.SAV"
-            outcome = "decline paid hero" if turn in (14, 19) else "next retail turn"
+            outcome = "decline paid hero" if turn in RETAIL_DECLINE_HIRE else "next retail turn"
+            if turn == 48: outcome = "retail campaign defeat"
             orders.append((before, f"R{turn+1:02}.SAV", 138+turn, None, outcome))
-    spectator_steps={"WATCH.SAV":(0,False),"WATCH3.SAV":(2,False),"WATCHC.SAV":(1,True),"WATCH7.SAV":(6,False)}
-    page_counts={"next retail turn":0,"decline paid hero":0,"next demo turn":0,"next human":0,"last living human wins":10,"last human defeated":4,
+    spectator_steps={"R49.SAV":(0,False),"WATCH.SAV":(0,False),"WATCH3.SAV":(2,False),"WATCHC.SAV":(1,True),"WATCH7.SAV":(6,False)}
+    page_counts={"retail campaign defeat":6,"next retail turn":0,"decline paid hero":0,"next demo turn":0,"next human":0,"last living human wins":10,"last human defeated":4,
                  "retail observer":6,"demo turn limit":2,"no survivors":11}
     with (args.output/"orders.tsv").open("w",newline="") as f:
         out=csv.writer(f,delimiter="\t")
@@ -312,7 +334,7 @@ def replay_orders(args):
             if outcome=="decline paid hero": action+=", decline hire"
             if page_counts[outcome]: action+=f", acknowledge {page_counts[outcome]} ending messages"
             if name: action+=", name "+name
-            if outcome=="retail observer":
+            if outcome in ("retail observer","retail campaign defeat"):
                 steps,cancel=spectator_steps[after]
                 action+=f", watch {steps} complete sides, Escape"
                 if cancel: action+=", continue, Escape"
@@ -328,7 +350,7 @@ def replay_orders(args):
         keys=b"w\r"+(b"\rry" if name or outcome in ("retail observer","no survivors") else b"")+b"\0\x12"
         if outcome=="decline paid hero": keys+=b"n"
         keys+=b" "*page_counts[outcome]
-        if outcome=="retail observer":
+        if outcome in ("retail observer","retail campaign defeat"):
             steps,cancel=spectator_steps[after]
             keys+=b"\r"*steps+b"\x1b"+(b"\r\x1b" if cancel else b"")+b"\x1b"
         if name: keys+=name.encode()+b"\r"
@@ -357,7 +379,7 @@ def replay_orders(args):
             click(window,320,178)
             if orders[i][1] or page_index+1 < page_counts[orders[i][4]]:
                 assert capture(window).tobytes()!=page.tobytes(), "Ending message did not advance"
-        if orders[i][4]=="retail observer":
+        if orders[i][4] in ("retail observer","retail campaign defeat"):
             steps,cancel=spectator_steps[orders[i][1]]
             # Deliver real Windows timer events so these turns advance without
             # any player order. DOS uses Enter to advance deterministically.
