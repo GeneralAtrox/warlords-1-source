@@ -1088,14 +1088,12 @@ static void draw_turn_panel(W1GameBoard *board)
 static void focus_backing(W1Picture *frame, W1FocusMarker marker, int restore)
 {
     int x = (411 + 2 * marker.x) / 8, y = 7 + marker.y;
-    int bytes = frame->stride - x;
-    if (bytes > 4) bytes = 4;
-    if (bytes <= 0) return;
+    /* This 32-pixel backing strip follows the same linear addressing as the sprite. */
     for (int p = 0; p < 4; ++p) {
         for (int row = 0; row < 9; ++row) {
             uint8_t *dest = frame->planes[p] + (y+row)*frame->stride + x;
-            if (restore) memcpy(dest, focus_background[p][row], bytes);
-            else memcpy(focus_background[p][row], dest, bytes);
+            if (restore) memcpy(dest, focus_background[p][row], 4);
+            else memcpy(focus_background[p][row], dest, 4);
         }
     }
 }
