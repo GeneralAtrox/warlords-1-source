@@ -42,7 +42,7 @@ warlords1	demo-1.02	1000:23e4	FUN_1000_23e4			w1_apply_game_palette	111
 warlords1	demo-1.02	1000:2456	FUN_1000_2456				56
 warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
-warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
+warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. Alt+L and Alt+S display separate unavailable notices and refresh the command panel. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		37
 warlords1	demo-1.02	1000:2de6	FUN_1000_2de6	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1147
@@ -891,7 +891,7 @@ warlords1	retail-2.10	1304:0070	FUN_1304_0070	read	AH=3Fh receives the count and
 warlords1	retail-2.10	1304:008f	FUN_1304_008f	seekDosFile	AH=42h forwards origin, handle and signed 32-bit displacement. Descriptive name. Verified by replay_file_services.py.		29
 warlords1	retail-2.10	1304:00ac	FUN_1304_00ac	filelength	Three seeks obtain the current position and end position, then restore the current position. Verified by replay_file_services.py.		65
 warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
-warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
+warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. Alt+L opens the file-slot dialog in load mode zero and Alt+S opens it in save mode one. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		64
 warlords1	retail-2.10	1312:0a36	FUN_1312_0a36	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1149
