@@ -143,12 +143,12 @@ warlords1	demo-1.02	1000:699e	FUN_1000_699e				181
 warlords1	demo-1.02	1000:6a54	FUN_1000_6a54				407
 warlords1	demo-1.02	1000:6bec	FUN_1000_6bec				356
 warlords1	demo-1.02	1000:6d62	FUN_1000_6d62	get_board_mouse_available	Returns the stored mouse-availability word. The board checks it before reading button state and setting keyboard pointer fallback.		4
-warlords1	demo-1.02	1000:6d66	FUN_1000_6d66				23
-warlords1	demo-1.02	1000:6d7e	FUN_1000_6d7e				263
-warlords1	demo-1.02	1000:6e88	FUN_1000_6e88				153
+warlords1	demo-1.02	1000:6d66	FUN_1000_6d66	set_cursor_picture_source	The interface picture loader stores the cursor source descriptor, its transparent color and the video-memory preference.		23
+warlords1	demo-1.02	1000:6d7e	FUN_1000_6d7e	initialize_campaign_pointer	Campaign launch allocates the saved background, shifted cursor picture and one-plane mask. Then it optionally resets the DOS mouse and shows the cursor, using the origin when a driver is unavailable or disabled.		263
+warlords1	demo-1.02	1000:6e88	FUN_1000_6e88	configure_board_pointer_motion	Sets DOS mouse motion ratios and bounds from the active display and cursor dimensions. The display aspect flag controls vertical coordinate scaling.		153
 warlords1	demo-1.02	1000:6f22	FUN_1000_6f22	set_keyboard_pointer_position	Records both fallback screen coordinates used when the board pointer is moved by keyboard focus.		17
 warlords1	demo-1.02	1000:6f34	FUN_1000_6f34	update_board_pointer_position	Samples the mouse or uses the keyboard fallback coordinates. On a visible position change, restores the old cursor background, saves the new one, draws the pointer and updates its current position.		176
-warlords1	demo-1.02	1000:6fe6	FUN_1000_6fe6				507
+warlords1	demo-1.02	1000:6fe6	FUN_1000_6fe6	build_shifted_board_cursor	Copies the chosen source rectangle at eight horizontal pixel alignments, builds its transparency mask, and clamps the cursor position so the new shape fits within the display.		507
 warlords1	demo-1.02	1000:71e2	FUN_1000_71e2	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
 warlords1	demo-1.02	1000:7222	FUN_1000_7222	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
 warlords1	demo-1.02	1000:7254	FUN_1000_7254				37
@@ -158,10 +158,10 @@ warlords1	demo-1.02	1000:72da	FUN_1000_72da				45
 warlords1	demo-1.02	1000:7308	FUN_1000_7308	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
 warlords1	demo-1.02	1000:7356	FUN_1000_7356				13
 warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
-warlords1	demo-1.02	1000:738e	FUN_1000_738e				21
+warlords1	demo-1.02	1000:738e	FUN_1000_738e	read_board_pointer_position	Writes the stored board cursor coordinates through two near output pointers.		21
 warlords1	demo-1.02	1000:73a4	FUN_1000_73a4	read_board_pointer_position	Copies the current on-screen pointer coordinates to the supplied record and returns its pointer. Event construction uses this to record where the event occurred.		21
 warlords1	demo-1.02	1000:73be	FUN_1000_73be	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
-warlords1	demo-1.02	1000:7568	FUN_1000_7568				233
+warlords1	demo-1.02	1000:7568	FUN_1000_7568	initialize_campaign_bitmap_fonts	Campaign launch builds seven font descriptors from 24-pixel picture bands and an eighth from the 54-pixel title-font picture. The display palette selects each descriptor color table.		233
 warlords1	demo-1.02	1000:7652	FUN_1000_7652				40
 warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
 warlords1	demo-1.02	1000:76ac	FUN_1000_76ac	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
@@ -507,7 +507,7 @@ warlords1	demo-1.02	1fb6:ec7c	FUN_1fb6_ec7c				16
 warlords1	demo-1.02	1fb6:ec8c	FUN_1fb6_ec8c				22
 warlords1	demo-1.02	1fb6:eca8	FUN_1fb6_eca8			w1_position_dialog	117
 warlords1	demo-1.02	1fb6:ed1e	FUN_1fb6_ed1e				1
-warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20				151
+warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.		151
 warlords1	demo-1.02	1fb6:edb8	FUN_1fb6_edb8				150
 warlords1	demo-1.02	1fb6:ee4e	FUN_1fb6_ee4e				48
 warlords1	demo-1.02	1fb6:ee80	FUN_1fb6_ee80				57
@@ -575,11 +575,11 @@ warlords1	demo-1.02	2fac:0eae	FUN_2fac_0eae				213
 warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84				782
 warlords1	demo-1.02	2fac:1298	FUN_2fac_1298				610
 warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc				341
-warlords1	demo-1.02	2fac:1652	FUN_2fac_1652				91
+warlords1	demo-1.02	2fac:1652	FUN_2fac_1652	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
 warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		205
-warlords1	demo-1.02	2fac:1872	FUN_2fac_1872				124
+warlords1	demo-1.02	2fac:1872	FUN_2fac_1872	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124
 warlords1	demo-1.02	2fac:18ee	FUN_2fac_18ee	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
-warlords1	demo-1.02	2fac:191e	FUN_2fac_191e				43
+warlords1	demo-1.02	2fac:191e	FUN_2fac_191e	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.		43
 warlords1	demo-1.02	2fac:194a	FUN_2fac_194a				99
 warlords1	demo-1.02	2fac:19ae	FUN_2fac_19ae				17
 warlords1	demo-1.02	2fac:19c0	FUN_2fac_19c0				76
@@ -994,12 +994,12 @@ warlords1	retail-2.10	16e8:0cc2	FUN_16e8_0cc2				181
 warlords1	retail-2.10	16e8:0d78	FUN_16e8_0d78				407
 warlords1	retail-2.10	16e8:0f10	FUN_16e8_0f10				356
 warlords1	retail-2.10	16e8:1086	FUN_16e8_1086	get_board_mouse_available	Returns the stored mouse-availability word. The board checks it before reading button state and setting keyboard pointer fallback.		4
-warlords1	retail-2.10	17f0:000a	FUN_17f0_000a				23
-warlords1	retail-2.10	17f0:0022	FUN_17f0_0022				263
-warlords1	retail-2.10	17f0:012c	FUN_17f0_012c				153
+warlords1	retail-2.10	17f0:000a	FUN_17f0_000a	set_cursor_picture_source	The interface picture loader stores the cursor source descriptor, its transparent color and the video-memory preference.		23
+warlords1	retail-2.10	17f0:0022	FUN_17f0_0022	initialize_campaign_pointer	Campaign launch allocates the saved background, shifted cursor picture and one-plane mask. Then it optionally resets the DOS mouse and shows the cursor, using the origin when a driver is unavailable or disabled.		263
+warlords1	retail-2.10	17f0:012c	FUN_17f0_012c	configure_board_pointer_motion	Sets DOS mouse motion ratios and bounds from the active display and cursor dimensions. The display aspect flag controls vertical coordinate scaling.		153
 warlords1	retail-2.10	17f0:01c6	FUN_17f0_01c6	set_keyboard_pointer_position	Records both fallback screen coordinates used when the board pointer is moved by keyboard focus.		17
 warlords1	retail-2.10	17f0:01d8	FUN_17f0_01d8	update_board_pointer_position	Samples the mouse or uses the keyboard fallback coordinates. On a visible position change, restores the old cursor background, saves the new one, draws the pointer and updates its current position.		176
-warlords1	retail-2.10	17f0:028a	FUN_17f0_028a				507
+warlords1	retail-2.10	17f0:028a	FUN_17f0_028a	build_shifted_board_cursor	Copies the chosen source rectangle at eight horizontal pixel alignments, builds its transparency mask, and clamps the cursor position so the new shape fits within the display.		507
 warlords1	retail-2.10	17f0:0486	FUN_17f0_0486	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
 warlords1	retail-2.10	17f0:04c6	FUN_17f0_04c6	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
 warlords1	retail-2.10	17f0:04f8	FUN_17f0_04f8				37
@@ -1009,11 +1009,11 @@ warlords1	retail-2.10	17f0:057e	FUN_17f0_057e				45
 warlords1	retail-2.10	17f0:05ac	FUN_17f0_05ac	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
 warlords1	retail-2.10	17f0:05fa	FUN_17f0_05fa				13
 warlords1	retail-2.10	17f0:0608	FUN_17f0_0608	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
-warlords1	retail-2.10	17f0:0632	FUN_17f0_0632				21
+warlords1	retail-2.10	17f0:0632	FUN_17f0_0632	read_board_pointer_position	Writes the stored board cursor coordinates through two near output pointers.		21
 warlords1	retail-2.10	17f0:0648	FUN_17f0_0648	read_board_pointer_position	Copies the current on-screen pointer coordinates to the supplied record and returns its pointer. Event construction uses this to record where the event occurred.		21
 warlords1	retail-2.10	17f0:065e	FUN_17f0_065e				4
 warlords1	retail-2.10	17f0:0662	FUN_17f0_0662	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
-warlords1	retail-2.10	1870:000c	FUN_1870_000c				233
+warlords1	retail-2.10	1870:000c	FUN_1870_000c	initialize_campaign_bitmap_fonts	Campaign launch builds seven font descriptors from 24-pixel picture bands and an eighth from the 54-pixel title-font picture. The display palette selects each descriptor color table.		233
 warlords1	retail-2.10	1870:00f6	FUN_1870_00f6				40
 warlords1	retail-2.10	1881:000e	FUN_1881_000e	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
 warlords1	retail-2.10	1881:0040	FUN_1881_0040	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
@@ -1411,7 +1411,7 @@ warlords1	retail-2.10	3552:02b6	FUN_3552_02b6				16
 warlords1	retail-2.10	3552:02c6	FUN_3552_02c6				22
 warlords1	retail-2.10	3552:02e2	FUN_3552_02e2			w1_position_dialog	117
 warlords1	retail-2.10	3552:0358	FUN_3552_0358				1
-warlords1	retail-2.10	3587:000a	FUN_3587_000a				151
+warlords1	retail-2.10	3587:000a	FUN_3587_000a	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.		151
 warlords1	retail-2.10	3587:00a2	FUN_3587_00a2				150
 warlords1	retail-2.10	3587:0138	FUN_3587_0138				48
 warlords1	retail-2.10	3587:016a	FUN_3587_016a				57
@@ -1470,11 +1470,11 @@ warlords1	retail-2.10	37bd:00e4	FUN_37bd_00e4				3
 warlords1	retail-2.10	37bd:01ba	FUN_37bd_01ba				782
 warlords1	retail-2.10	37bd:04ce	FUN_37bd_04ce				610
 warlords1	retail-2.10	37bd:0732	FUN_37bd_0732				54
-warlords1	retail-2.10	3845:0008	FUN_3845_0008				91
+warlords1	retail-2.10	3845:0008	FUN_3845_0008	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
 warlords1	retail-2.10	3845:0064	FUN_3845_0064	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		211
-warlords1	retail-2.10	3845:0222	FUN_3845_0222				124
+warlords1	retail-2.10	3845:0222	FUN_3845_0222	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124
 warlords1	retail-2.10	3845:029e	FUN_3845_029e	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
-warlords1	retail-2.10	3845:02ce	FUN_3845_02ce				43
+warlords1	retail-2.10	3845:02ce	FUN_3845_02ce	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.		43
 warlords1	retail-2.10	3845:02fa	FUN_3845_02fa				99
 warlords1	retail-2.10	3845:035e	FUN_3845_035e				17
 warlords1	retail-2.10	3845:0370	FUN_3845_0370				76
