@@ -146,3 +146,14 @@ void w1_draw_gold_report(W1Picture *screen, const W1Picture *font, const W1WarRe
     }
     w1_draw_war_report(screen, font, &heading, bars, vga);
 }
+
+void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                           const int16_t cities[8], int vga)
+{
+    W1WarReportText heading = *text;
+    int16_t bars[8];
+    strcpy(heading.title, "Cities");
+    for (int side = 0; side < 8; ++side)
+        bars[side] = (int16_t)((int32_t)cities[side] * 500 / W1_CITY_COUNT);
+    w1_draw_war_report(screen, font, &heading, bars, vga);
+}

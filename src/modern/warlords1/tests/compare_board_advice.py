@@ -63,7 +63,7 @@ def compare(args, work):
         if not demo: trace.write(0x4516,words([-1,-1]))
         trace.invoke((0xfb6,0x559a) if demo else (0x1b32,0x36a),[0],1)
         trace.invoke(search,[],1)
-        keys=b"\rs"
+        keys=b"\rz"
         mouse=[(28+40*(hero.x-game.view.left),15+20*(hero.y-game.view.top)),(560,172)]
         # A map click / Alt+E must leave the pending advice choice intact.
         mouse.append((100,60))

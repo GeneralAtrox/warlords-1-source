@@ -52,7 +52,7 @@ def compare(args, folder):
             trace.write(0x4516, words([-1, -1]))
         trace.invoke((0xfb6, 0x559a) if demo else (0x1b32, 0x36a), (0,), 1)
         keys = bytearray(b"c\r")  # center on capital and select its hero
-        keys.extend(b"g\r")  # viewing Gold keeps the field selection
+        keys.extend(b"g\rs\r")  # viewing Gold keeps the field selection
         for mode, row in path:
             trace.invoke(menu["open"][mode - 3], (), 1)
             trace.command(10, *menu["dispatch"], 2, words([row]))
@@ -77,13 +77,14 @@ def compare(args, folder):
                 image = capture(window)
                 return image.crop((0, image.height*166//200, image.width, image.height)).tobytes()
             field = panel()
-            if index % 2:
-                click(window, 460, 182)
-            else:
-                win32gui.SendMessage(window, win32con.WM_CHAR, ord("g"), 0)
-            assert panel() != field, "Gold did not open"
-            win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
-            assert panel() == field, "Gold did not restore the field panel"
+            for key, x in (("g",460), ("s",362)):
+                if index % 2:
+                    click(window, x, 182)
+                else:
+                    win32gui.SendMessage(window, win32con.WM_CHAR, ord(key), 0)
+                assert panel() != field, f"{key} report did not open"
+                win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
+                assert panel() == field, f"{key} report did not restore the field panel"
             for mode, row in path:
                 click(window, 359, 193)  # hero's carried items
                 if mode == 3:

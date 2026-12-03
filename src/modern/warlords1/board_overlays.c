@@ -122,3 +122,39 @@ int16_t w1_draw_visible_armies(const W1SavedGame *game, const W1BoardSprites *sp
     }
     return 1;
 }
+
+void w1_draw_strategic_marker(const W1Picture *sprites, W1Picture *frame, int left, int top,
+                              int tile_x, int tile_y, int marker)
+{
+    if ((unsigned)tile_x >= W1_MAP_WIDTH || (unsigned)tile_y >= W1_MAP_HEIGHT || (unsigned)marker > 8)
+        return;
+    int x = left + 2 + 2*tile_x, y = top + 2 + tile_y;
+    for (int dy = 0; dy < 3; ++dy) {
+        for (int dx = 0; dx < 6; ++dx) {
+            int sx = 392+dx, sy = 112+3*marker+dy;
+            int tx = x+dx, ty = y+dy;
+            for (int plane = 0; plane < 4; ++plane) {
+                uint8_t *pixel = frame->planes[plane] + (size_t)ty*frame->stride + tx/8;
+                uint8_t mask = 128u >> (tx & 7);
+                uint8_t source = sprites->planes[plane][(size_t)sy*sprites->stride+sx/8];
+                if (source & (128u >> (sx & 7))) *pixel |= mask;
+                else *pixel &= ~mask;
+            }
+        }
+    }
+}
+
+void w1_draw_strategic_cities(const W1Production *world, const W1Picture *sprites,
+                              W1Picture *frame, int left, int top)
+{
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const W1ProductionCity *city = &world->cities[i];
+        int marker = city->owner;
+        if (marker == 15) {
+            if ((unsigned)city->x >= W1_MAP_WIDTH || (unsigned)city->y >= W1_MAP_HEIGHT) continue;
+            if ((world->tiles[city->y*W1_MAP_WIDTH + city->x] & 127) != 12) continue;
+            marker = 8;
+        }
+        w1_draw_strategic_marker(sprites, frame, left, top, city->x, city->y, marker);
+    }
+}

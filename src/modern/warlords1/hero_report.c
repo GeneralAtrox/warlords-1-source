@@ -1,4 +1,5 @@
 #include "hero_report.h"
+#include "board_overlays.h"
 #include "stack_report.h"
 #include "warlords1.h"
 #include <string.h>
@@ -100,20 +101,6 @@ void w1_draw_hero_report_map(const W1HeroReport *report, const W1Army *units, co
     for (int row = report->count - 1; row >= -1; --row) {
         int selected = row < 0;
         const W1Army *unit = &units[report->slots[selected ? report->selected : row]];
-        int x = 2 + 2*unit->x, y = 2 + unit->y;
-        if (x < 0 || x+6 > map->width || y < 0 || y+3 > map->height) continue;
-        for (int dy = 0; dy < 3; ++dy) {
-            for (int dx = 0; dx < 6; ++dx) {
-                int sx = 392+dx, sy = (selected ? 112 : 121)+dy;
-                int tx = left+x+dx, ty = top+y+dy;
-                for (int plane = 0; plane < 4; ++plane) {
-                    uint8_t *pixel = frame->planes[plane] + (size_t)ty*frame->stride + tx/8;
-                    uint8_t mask = 128u >> (tx & 7);
-                    uint8_t source = sprites->planes[plane][(size_t)sy*sprites->stride+sx/8];
-                    if (source & (128u >> (sx & 7))) *pixel |= mask;
-                    else *pixel &= ~mask;
-                }
-            }
-        }
+        w1_draw_strategic_marker(sprites, frame, left, top, unit->x, unit->y, selected ? 0 : 3);
     }
 }

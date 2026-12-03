@@ -70,7 +70,7 @@ def compare(args, work):
         trace.write(filename, output.encode() + b"\0")
         trace.invoke(save, [], 1)
         close = site in (-2, 3, 4)
-        keys = b"\r" + (b"s\r" if close else b"s") * visits
+        keys = b"\r" + (b"z\r" if close else b"z") * visits
         cases.append((source, output, seed, keys))
         clicks = [(28 + 40*(unit.x - game.view.left), 15 + 20*(unit.y - game.view.top))]
         for _ in range(visits):

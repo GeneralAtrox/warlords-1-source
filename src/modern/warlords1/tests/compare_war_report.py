@@ -109,8 +109,16 @@ def compare(lib,root,installation,dosbox,demo):
                     native_players = (ct.c_ubyte * len(players)).from_buffer_copy(players)
                     lib.w1_draw_gold_report(ct.byref(canvas),ct.byref(font),ct.byref(info),native_players,vga)
                     check_planes(t,screen,bytes_of(canvas))
+                for counts in ((0,1,2,3,4,5,6,7),(80,0,0,0,0,0,0,0),(9,10,11,12,13,14,10,1)):
+                    t.write(0x17aa if demo else 0x20ae, words(counts))
+                    event(t, address("1000:29c6" if demo else "1312:0540"), [ord("s"),0])
+                    t.expect(0xbc12, words([0x23]), 0x878e if demo else 0x92b8)
+                    t.invoke(address("1fb6:5d2e" if demo else "2c5c:000c"), [], 1)
+                    city_counts = (ct.c_int16*8)(*counts)
+                    lib.w1_draw_cities_report(ct.byref(canvas),ct.byref(font),ct.byref(info),city_counts,vga)
+                    check_planes(t,screen,bytes_of(canvas))
             t.execute(dosbox,root/"decompilation",ed,files={name:raw})
-            print(f"{ed}: all four planes matched in six complete Winning reports, four Gold reports and {2*len(messages)} end messages")
+            print(f"{ed}: all four planes matched in six complete Winning reports, four Gold reports, six Cities reports and {2*len(messages)} end messages")
         finally:
             lib.w1_release_picture(ct.byref(canvas))
             lib.w1_release_picture(ct.byref(font))
