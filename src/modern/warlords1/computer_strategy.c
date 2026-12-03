@@ -114,6 +114,17 @@ static int truce_with_rival(W1Edition edition, const W1SavedGame *g, int side, i
         abs(a-max_cities) > 4 && abs(b-max_cities) > 4;
 }
 
+/* A demo truce uses the city owner byte even for a site order. Orders
+ * 100..114 land in the live city production serial numbers at DS:612a. */
+static int demo_truce_order_owner(const W1Production *world, int16_t order, const uint8_t *data)
+{
+    uint16_t offset = (uint16_t)(0x3aa9u + 100u * (uint16_t)order);
+    if (data) return data[offset];
+    if (offset >= 0x612au && offset - 0x612au < sizeof(world->serials))
+        return ((const uint8_t *)world->serials)[offset - 0x612au];
+    return -1;
+}
+
 static void cancel_rival_orders(W1Edition edition, W1SavedGame *g, int side, int rival,
                                 const uint8_t *demo_data)
 {
@@ -140,7 +151,7 @@ static void cancel_rival_orders(W1Edition edition, W1SavedGame *g, int side, int
         int owner;
         if ((unsigned)order < W1_CITY_COUNT) owner = w->cities[order].owner;
         else if (edition == W1_DEMO_102)
-            owner = demo_data[(uint16_t)(0x3aa9u + 100u * (uint16_t)order)];
+            owner = demo_truce_order_owner(w, (int16_t)order, demo_data);
         else continue;
         if (owner != (a->owner == side ? rival : side)) continue;
         if (edition == W1_RETAIL_210) a->destination_x = a->destination_y;
@@ -162,7 +173,8 @@ int w1_consider_ai_truce(W1Edition edition, W1SavedGame *g, const W1ComputerRule
         for (int i = 0; i < g->production.high_water; ++i) {
             W1Army *a = &g->production.armies[i];
             if ((a->owner == side || a->owner == rival) && a->x != -1 && a->destination_x != -1 &&
-                (unsigned)a->destination_x >= W1_CITY_COUNT) return -1;
+                (unsigned)a->destination_x >= W1_CITY_COUNT &&
+                demo_truce_order_owner(&g->production, a->destination_x, NULL) < 0) return -1;
         }
     *rng = next;
     if (edition == W1_RETAIL_210) ++g->player_records[side].reserved10[4];

@@ -51,7 +51,7 @@ def compare(lib,version,research,dosbox):
     truces=set()
     affected=0
     demo_segment=(B*65536)()
-    for case in range(160):
+    for case in range(160 + (30 if demo else 0)):
         side=case%8
         rival=(side+3)%8
         third=(side+4)%8
@@ -70,7 +70,8 @@ def compare(lib,version,research,dosbox):
         g.dip.human[third]=1
         for i in range(8):
             g.dip.hostility[i][:]=[rng.randrange(-16,40) for _ in range(8)]
-        mode=case%13
+        serial_case = demo and case >= 160
+        mode=0 if serial_case else case%13
         if mode==1: g.difficulty[side]=1
         if mode==2: g.dip.human[rival]=1
         if mode==3: g.city_counts[side]=g.city_counts[third]-1
@@ -100,6 +101,12 @@ def compare(lib,version,research,dosbox):
             u.destination_x=(i^1)%80
             u.destination_y=5+i
             if i in (3,4) and mode!=10:
+                if serial_case:
+                    u.destination_x = 100 + (case-160)%15
+                    pos = (0x3aa9 + 100*u.destination_x - 0x612a)//2
+                    owner_byte = (rival if case < 175 else third)
+                    g.prod.serials[pos//10][pos%10] = owner_byte*256 + 74
+                    continue
                 u.destination_x=200+i
                 alias=(0x3aa9+100*u.destination_x)&65535
                 demo_segment[alias]=(rival if u.owner==side else side)
@@ -107,7 +114,7 @@ def compare(lib,version,research,dosbox):
         context=Context()
         context.movement[:]=[rng.randrange(6) for _ in range(16)]
         seed=ct.c_uint32(rng.getrandbits(32))
-        if mode in (0,4,5,7,8,9,11,12) and case%3: seed.value=1
+        if serial_case or (mode in (0,4,5,7,8,9,11,12) and case%3): seed.value=1
         trace.group=f"{version} strategic turn {case}"
         fields=("prod.player","city_counts","income","prod.upkeep","alive","difficulty","dip.human",
                 "dip.hostility","dip.target","players","inv.items")
@@ -124,18 +131,21 @@ def compare(lib,version,research,dosbox):
             operation(movement,bytes(context.movement))
             operation(seed_addr,bytes(seed))
         board(trace.write)
+        if serial_case: trace.write(0x612a, bytes(g.prod.serials))
         trace.write(high,words((len(units),)))
         outcome=lib.w1_prepare_ai_strategy(demo,ct.byref(g),ct.byref(context),ct.byref(rules),
-                                           demo_segment,ct.byref(seed))
+                                           None if serial_case else demo_segment,ct.byref(seed))
         assert outcome
         traded=g.dip.target[side]==-1
+        if serial_case:
+            assert traded and (units[3].owner == -1) == (case < 175)
         truces.add(traded)
         if traded: affected+=1
         trace.invoke(entry,[],1)
         board(trace.expect)
     trace.execute(dosbox,research,version)
     assert truces=={False,True}
-    print(f"{version}: 160 original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
+    print(f"{version}: {160 + (30 if demo else 0)} original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
 
 
 def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False,
