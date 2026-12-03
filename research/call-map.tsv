@@ -686,6 +686,7 @@ warlords1	retail-2.10	w1_launch_ready_assaults	27ed:11c8	27ed:13f7	w1_dice	1b90:
 warlords1	retail-2.10	w1_launch_ready_assaults	27ed:11c8	27ed:141c	w1_launch_ready_assaults	27ed:1438	Ghidra call site
 warlords1	retail-2.10	w1_list_advice_items	307e:0f6b	307e:0f88	w1_build_object_list	2e03:0000	Ghidra call site
 warlords1	retail-2.10	w1_list_advice_sites	307e:0f34	307e:0f51	w1_build_object_list	2e03:0000	Ghidra call site
+warlords1	retail-2.10	w1_list_report_heroes	200c:1492	200c:1607	w1_lords_distance	3257:1b8f	Ghidra call site
 warlords1	retail-2.10	w1_load_packed_picture	12ea:000a	12ea:0164	w1_decode_picture_planes	12df:0039	Ghidra call site
 warlords1	retail-2.10	w1_locate_magic_item	307e:10c8	307e:10f3	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_locate_magic_item	307e:10c8	307e:11c0	w1_lords_distance	3257:1b8f	Ghidra call site

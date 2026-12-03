@@ -121,7 +121,6 @@ warlords1	retail-2.10	200c:0dda	FUN_200c_0dda	200c:0e20	3257:1b8f	w1_lords_dista
 warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	200c:0f1a	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	200c:1022	200c:13f4	w1_set_production_order	Ghidra call site
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	200c:1335	200c:13f4	w1_set_production_order	Ghidra call site
-warlords1	retail-2.10	200c:1492	FUN_200c_1492	200c:1607	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	200c:1a7a	FUN_200c_1a7a	200c:1acf	2e03:0000	w1_build_object_list	Ghidra call site
 warlords1	retail-2.10	200c:1a7a	FUN_200c_1a7a	200c:1b63	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	200c:1a7a	FUN_200c_1a7a	200c:1c74	2b32:0eea	sort_stack_rows	Ghidra call site
