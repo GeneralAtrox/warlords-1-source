@@ -48,12 +48,18 @@ static void video_mode(unsigned char mode)
     int86(0x10, &regs, &regs);
 }
 
+static uint16_t w1_select_ega_write_plane(unsigned plane)
+{
+    uint16_t reg = (uint16_t)((1u << plane) * 256u + 2u);
+    outpw(0x3c4, reg);
+    return reg;
+}
+
 static void display_frame(const W1GameBoard *board)
 {
     int plane;
     for (plane = 0; plane < 4; ++plane) {
-        outp(0x3c4, 2);
-        outp(0x3c5, 1 << plane);
+        w1_select_ega_write_plane(plane);
         _fmemcpy(MK_FP(0xa000, 0), board->frame.planes[plane], 16000);
     }
     outp(0x3c5, 15);

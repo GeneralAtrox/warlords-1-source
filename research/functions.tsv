@@ -446,11 +446,11 @@ warlords1	demo-1.02	1fb6:d6e3	FUN_1fb6_d6e3			w1_step_route_position	118
 warlords1	demo-1.02	1fb6:d759	FUN_1fb6_d759			w1_route_neighbor_terrain	167
 warlords1	demo-1.02	1fb6:d800	FUN_1fb6_d800				21
 warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.		33
-warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838				21
-warlords1	demo-1.02	1fb6:d84e	FUN_1fb6_d84e				37
+warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838	translate_rectangle	Adds signed horizontal and vertical deltas to the first two words of the rectangle while preserving its dimensions. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		21
+warlords1	demo-1.02	1fb6:d84e	FUN_1fb6_d84e	inset_rectangle	Moves the origin inward by the two margins and subtracts twice each margin from width and height. Direct callers include 1fb6:f0f8 at 1fb6:f1c1. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		37
 warlords1	demo-1.02	1fb6:d874	FUN_1fb6_d874				23
 warlords1	demo-1.02	1fb6:d88c	FUN_1fb6_d88c				111
-warlords1	demo-1.02	1fb6:d8fc	FUN_1fb6_d8fc				51
+warlords1	demo-1.02	1fb6:d8fc	FUN_1fb6_d8fc	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		51
 warlords1	demo-1.02	1fb6:d930	FUN_1fb6_d930				27
 warlords1	demo-1.02	1fb6:d94c	FUN_1fb6_d94c				51
 warlords1	demo-1.02	1fb6:d980	FUN_1fb6_d980				92
@@ -465,7 +465,7 @@ warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18	build_window_event	Fills the supplie
 warlords1	demo-1.02	1fb6:dd06	FUN_1fb6_dd06				251
 warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.		49
 warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
-warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72				34
+warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72	swap_words	Exchanges the two referenced 16-bit values, including aliased references. Direct callers include 1fb6:dd06 at 1fb6:dd1f. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		34
 warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
 warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
 warlords1	demo-1.02	1fb6:df7e	FUN_1fb6_df7e	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
@@ -522,7 +522,7 @@ warlords1	demo-1.02	1fb6:f078	FUN_1fb6_f078				97
 warlords1	demo-1.02	1fb6:f0da	FUN_1fb6_f0da				29
 warlords1	demo-1.02	1fb6:f0f8	FUN_1fb6_f0f8				463
 warlords1	demo-1.02	1fb6:f7dc	FUN_1fb6_f7dc				14
-warlords1	demo-1.02	1fb6:f7ea	FUN_1fb6_f7ea				34
+warlords1	demo-1.02	1fb6:f7ea	FUN_1fb6_f7ea	select_ega_read_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Also selects the same plane through graphics controller register 4. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.		34
 warlords1	demo-1.02	1fb6:f80c	FUN_1fb6_f80c				13
 warlords1	demo-1.02	1fb6:f819	FUN_1fb6_f819				18
 warlords1	demo-1.02	1fb6:f82b	FUN_1fb6_f82b				149
@@ -619,7 +619,7 @@ warlords1	demo-1.02	2fac:34e6	FUN_2fac_34e6				104
 warlords1	demo-1.02	2fac:354e	FUN_2fac_354e				892
 warlords1	demo-1.02	2fac:38ce	FUN_2fac_38ce				209
 warlords1	demo-1.02	2fac:39a0	FUN_2fac_39a0				12
-warlords1	demo-1.02	2fac:39ac	FUN_2fac_39ac				22
+warlords1	demo-1.02	2fac:39ac	FUN_2fac_39ac	select_ega_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Leaves graphics read map register 4 intact. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.	w1_select_ega_write_plane	22
 warlords1	demo-1.02	2fac:39c2	FUN_2fac_39c2				12
 warlords1	demo-1.02	2fac:39ce	FUN_2fac_39ce				18
 warlords1	demo-1.02	2fac:39e0	FUN_2fac_39e0				23
@@ -731,15 +731,15 @@ warlords1	demo-1.02	2fac:6fd2	FUN_2fac_6fd2				33
 warlords1	demo-1.02	2fac:6ff4	FUN_2fac_6ff4				80
 warlords1	demo-1.02	2fac:7046	FUN_2fac_7046				110
 warlords1	demo-1.02	2fac:70b4	FUN_2fac_70b4				86
-warlords1	demo-1.02	2fac:710a	FUN_2fac_710a				63
-warlords1	demo-1.02	2fac:714a	FUN_2fac_714a				50
-warlords1	demo-1.02	2fac:717c	FUN_2fac_717c				27
-warlords1	demo-1.02	2fac:7198	FUN_2fac_7198				40
-warlords1	demo-1.02	2fac:71c0	FUN_2fac_71c0				58
+warlords1	demo-1.02	2fac:710a	FUN_2fac_710a	runtime_strcat	Scans for the destination terminator and appends the source including its terminator. Direct callers include 1000:09cc at 1000:09f7, 1000:0a49 at 1000:0a74. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		63
+warlords1	demo-1.02	2fac:714a	FUN_2fac_714a	runtime_strcpy	Copies the source string and its terminator to the destination, returning the original destination offset in AX. Direct callers include 1000:09cc at 1000:09e1, 1000:0a49 at 1000:0a5e. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		50
+warlords1	demo-1.02	2fac:717c	FUN_2fac_717c	runtime_strlen	Scans to the first zero byte and returns the preceding byte count. Direct callers include 2fac:63e0 at 2fac:64b4, 2fac:67ce at 2fac:6808. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		27
+warlords1	demo-1.02	2fac:7198	FUN_2fac_7198	runtime_strncpy	Copies at most the specified count and pads with zero bytes when the source is shorter. Direct callers include 2fac:7874 at 2fac:78a4, 2fac:7874 at 2fac:790c. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		40
+warlords1	demo-1.02	2fac:71c0	FUN_2fac_71c0	runtime_strncmp	Compares unsigned bytes through the first terminator or the count and returns minus one, zero or one. Direct callers include 2fac:7350 at 2fac:739a. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		58
 warlords1	demo-1.02	2fac:71fa	thunk_FUN_2fac_7246				3
 warlords1	demo-1.02	2fac:71fe	thunk_FUN_2fac_7246				3
 warlords1	demo-1.02	2fac:7202	FUN_2fac_7202				67
-warlords1	demo-1.02	2fac:7246	FUN_2fac_7246				84
+warlords1	demo-1.02	2fac:7246	FUN_2fac_7246	parse_decimal_int16	Skips spaces and tabs, accepts one sign and accumulates decimal digits in a 16-bit word until a non-digit. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		84
 warlords1	demo-1.02	2fac:729a	FUN_2fac_729a				27
 warlords1	demo-1.02	2fac:72b6	FUN_2fac_72b6				115
 warlords1	demo-1.02	2fac:732e	FUN_2fac_732e				10
@@ -770,9 +770,9 @@ warlords1	demo-1.02	2fac:792e	FUN_2fac_792e				200
 warlords1	demo-1.02	2fac:79f8	FUN_2fac_79f8				290
 warlords1	demo-1.02	2fac:7b1a	FUN_2fac_7b1a	read_elapsed_pacing_milliseconds	Returns the low word of elapsed milliseconds from the DOS runtime reference clock. Player and computer movement use it for pacing. Original replay supplies fixed clock samples and checks same-second, carry, backwards and output rollover cases.		81
 warlords1	demo-1.02	2fac:7b7a	FUN_2fac_7b7a				42
-warlords1	demo-1.02	2fac:7ba4	FUN_2fac_7ba4				72
-warlords1	demo-1.02	2fac:7bec	FUN_2fac_7bec				44
-warlords1	demo-1.02	2fac:7c18	FUN_2fac_7c18				45
+warlords1	demo-1.02	2fac:7ba4	FUN_2fac_7ba4	runtime_memmove	Copies the requested byte count and reverses direction when the destination begins inside the source. Direct callers include 2fac:8e46 at 2fac:8e67. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		72
+warlords1	demo-1.02	2fac:7bec	FUN_2fac_7bec	runtime_memcpy	Copies a nonoverlapping byte span, handling unaligned starts and trailing bytes, and returns the destination. Direct callers include 2fac:57f0 at 2fac:597d, 2fac:59e2 at 2fac:5ae7. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		44
+warlords1	demo-1.02	2fac:7c18	FUN_2fac_7c18	runtime_memset	Repeats the low byte of the fill value across the destination span and returns the destination. Direct callers include 2fac:6ff4 at 2fac:7035, 2fac:8c16 at 2fac:8d0a. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		45
 warlords1	demo-1.02	2fac:7c46	FUN_2fac_7c46				12
 warlords1	demo-1.02	2fac:7c52	FUN_2fac_7c52				83
 warlords1	demo-1.02	2fac:7ca6	ms_c_abs	ms_c_abs	entire 21-byte body identical in both editions, signed abs edge cases through RETF	w1_ms_abs	21
@@ -1352,11 +1352,11 @@ warlords1	retail-2.10	3257:1c15	direction_between_tiles	direction_between_tiles	
 warlords1	retail-2.10	3257:1ccd	FUN_3257_1ccd			w1_step_route_position	118
 warlords1	retail-2.10	3257:1d43	FUN_3257_1d43			w1_route_neighbor_terrain	167
 warlords1	retail-2.10	3435:0020	FUN_3435_0020	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.		33
-warlords1	retail-2.10	3435:0042	FUN_3435_0042				21
-warlords1	retail-2.10	3435:0058	FUN_3435_0058				37
+warlords1	retail-2.10	3435:0042	FUN_3435_0042	translate_rectangle	Adds signed horizontal and vertical deltas to the first two words of the rectangle while preserving its dimensions. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		21
+warlords1	retail-2.10	3435:0058	FUN_3435_0058	inset_rectangle	Moves the origin inward by the two margins and subtracts twice each margin from width and height. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		37
 warlords1	retail-2.10	3435:007e	FUN_3435_007e				23
 warlords1	retail-2.10	3435:0096	FUN_3435_0096				111
-warlords1	retail-2.10	3435:0106	FUN_3435_0106				51
+warlords1	retail-2.10	3435:0106	FUN_3435_0106	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		51
 warlords1	retail-2.10	3435:013a	FUN_3435_013a				27
 warlords1	retail-2.10	3435:0156	FUN_3435_0156				51
 warlords1	retail-2.10	3435:018a	FUN_3435_018a				92
@@ -1370,7 +1370,7 @@ warlords1	retail-2.10	3457:01b4	FUN_3457_01b4	post_window_event	Builds an input 
 warlords1	retail-2.10	3457:0202	FUN_3457_0202	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.		235
 warlords1	retail-2.10	3486:0108	FUN_3486_0108	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.		49
 warlords1	retail-2.10	3486:013a	FUN_3486_013a	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
-warlords1	retail-2.10	3486:016c	FUN_3486_016c				34
+warlords1	retail-2.10	3486:016c	FUN_3486_016c	swap_words	Exchanges the two referenced 16-bit values, including aliased references. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		34
 warlords1	retail-2.10	349e:000e	FUN_349e_000e	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
 warlords1	retail-2.10	349e:004c	FUN_349e_004c	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
 warlords1	retail-2.10	349e:00f8	FUN_349e_00f8	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
@@ -1425,7 +1425,7 @@ warlords1	retail-2.10	3587:0308	FUN_3587_0308				90
 warlords1	retail-2.10	3587:0362	FUN_3587_0362				97
 warlords1	retail-2.10	3587:03c4	FUN_3587_03c4				29
 warlords1	retail-2.10	366c:0006	FUN_366c_0006				14
-warlords1	retail-2.10	366c:0014	FUN_366c_0014				34
+warlords1	retail-2.10	366c:0014	FUN_366c_0014	select_ega_read_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Also selects the same plane through graphics controller register 4. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.		34
 warlords1	retail-2.10	366c:0036	FUN_366c_0036				13
 warlords1	retail-2.10	366c:0043	FUN_366c_0043				18
 warlords1	retail-2.10	366c:0055	FUN_366c_0055				149
@@ -1492,7 +1492,7 @@ warlords1	retail-2.10	3845:0a06	FUN_3845_0a06	prepare_planar_picture_storage	Ret
 warlords1	retail-2.10	3845:0b56	FUN_3845_0b56	draw_picture_horizontal_span	Writes a horizontal span in the supplied picture. The planar path masks partial first and last bytes per plane, fills the intervening bytes and preserves the remaining pixels. The replay checks all four EGA planes.		681
 warlords1	retail-2.10	3845:0e04	FUN_3845_0e04	draw_picture_vertical_span	Writes a vertical span by applying one horizontal bit mask at the picture row stride. The replay compares all four planar color planes and the neighboring pixels.		542
 warlords1	retail-2.10	3947:0008	FUN_3947_0008				12
-warlords1	retail-2.10	3947:0014	FUN_3947_0014				22
+warlords1	retail-2.10	3947:0014	FUN_3947_0014	select_ega_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Leaves graphics read map register 4 intact. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.	w1_select_ega_write_plane	22
 warlords1	retail-2.10	3947:0036	FUN_3947_0036				18
 warlords1	retail-2.10	3947:0048	FUN_3947_0048				23
 warlords1	retail-2.10	3947:005f	FUN_3947_005f				66
@@ -1585,15 +1585,15 @@ warlords1	retail-2.10	39e5:1ea4	FUN_39e5_1ea4				33
 warlords1	retail-2.10	39e5:1ec6	FUN_39e5_1ec6				80
 warlords1	retail-2.10	39e5:1f18	FUN_39e5_1f18				110
 warlords1	retail-2.10	39e5:1f86	FUN_39e5_1f86				86
-warlords1	retail-2.10	39e5:1fdc	FUN_39e5_1fdc				63
-warlords1	retail-2.10	39e5:201c	FUN_39e5_201c				50
-warlords1	retail-2.10	39e5:204e	FUN_39e5_204e				27
-warlords1	retail-2.10	39e5:206a	FUN_39e5_206a				40
-warlords1	retail-2.10	39e5:2092	FUN_39e5_2092				58
+warlords1	retail-2.10	39e5:1fdc	FUN_39e5_1fdc	runtime_strcat	Scans for the destination terminator and appends the source including its terminator. Direct callers include 109f:004a at 109f:0075, 109f:0108 at 109f:0133. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		63
+warlords1	retail-2.10	39e5:201c	FUN_39e5_201c	runtime_strcpy	Copies the source string and its terminator to the destination, returning the original destination offset in AX. Direct callers include 109f:004a at 109f:005f, 109f:0108 at 109f:011d. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		50
+warlords1	retail-2.10	39e5:204e	FUN_39e5_204e	runtime_strlen	Scans to the first zero byte and returns the preceding byte count. Direct callers include 39e5:12b2 at 39e5:1386, 39e5:16a0 at 39e5:16da. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		27
+warlords1	retail-2.10	39e5:206a	FUN_39e5_206a	runtime_strncpy	Copies at most the specified count and pads with zero bytes when the source is shorter. Direct callers include 39e5:2838 at 39e5:2868, 39e5:2838 at 39e5:28d0. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		40
+warlords1	retail-2.10	39e5:2092	FUN_39e5_2092	runtime_strncmp	Compares unsigned bytes through the first terminator or the count and returns minus one, zero or one. Direct callers include 39e5:2222 at 39e5:226c. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		58
 warlords1	retail-2.10	39e5:20cc	thunk_FUN_39e5_2118				3
 warlords1	retail-2.10	39e5:20d0	thunk_FUN_39e5_2118				3
 warlords1	retail-2.10	39e5:20d4	FUN_39e5_20d4				67
-warlords1	retail-2.10	39e5:2118	FUN_39e5_2118				84
+warlords1	retail-2.10	39e5:2118	FUN_39e5_2118	parse_decimal_int16	Skips spaces and tabs, accepts one sign and accumulates decimal digits in a 16-bit word until a non-digit. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		84
 warlords1	retail-2.10	39e5:216c	FUN_39e5_216c				27
 warlords1	retail-2.10	39e5:2188	FUN_39e5_2188				115
 warlords1	retail-2.10	39e5:2200	FUN_39e5_2200				10
@@ -1626,9 +1626,9 @@ warlords1	retail-2.10	39e5:28f2	FUN_39e5_28f2				200
 warlords1	retail-2.10	39e5:29bc	FUN_39e5_29bc				290
 warlords1	retail-2.10	39e5:2ade	FUN_39e5_2ade	read_elapsed_pacing_milliseconds	Returns the low word of elapsed milliseconds from the DOS runtime reference clock. Player and computer movement use it for pacing. Original replay supplies fixed clock samples and checks same-second, carry, backwards and output rollover cases.		81
 warlords1	retail-2.10	39e5:2b3e	FUN_39e5_2b3e				42
-warlords1	retail-2.10	39e5:2b68	FUN_39e5_2b68				72
-warlords1	retail-2.10	39e5:2bb0	FUN_39e5_2bb0				44
-warlords1	retail-2.10	39e5:2bdc	FUN_39e5_2bdc				45
+warlords1	retail-2.10	39e5:2b68	FUN_39e5_2b68	runtime_memmove	Copies the requested byte count and reverses direction when the destination begins inside the source. Direct callers include 39e5:3dc8 at 39e5:3de9. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		72
+warlords1	retail-2.10	39e5:2bb0	FUN_39e5_2bb0	runtime_memcpy	Copies a nonoverlapping byte span, handling unaligned starts and trailing bytes, and returns the destination. Direct callers include 39e5:06c2 at 39e5:084f, 39e5:08b4 at 39e5:09b9. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		44
+warlords1	retail-2.10	39e5:2bdc	FUN_39e5_2bdc	runtime_memset	Repeats the low byte of the fill value across the destination span and returns the destination. Direct callers include 39e5:1ec6 at 39e5:1f07. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		45
 warlords1	retail-2.10	39e5:2c0a	FUN_39e5_2c0a				12
 warlords1	retail-2.10	39e5:2c16	FUN_39e5_2c16				83
 warlords1	retail-2.10	39e5:2c6a	ms_c_abs	ms_c_abs	entire 21-byte body identical in both editions, signed abs edge cases through RETF	w1_ms_abs	21
