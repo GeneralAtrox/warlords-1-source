@@ -66,11 +66,11 @@ warlords1	demo-1.02	1000:3d78	FUN_1000_3d78				166
 warlords1	demo-1.02	1000:3e20	FUN_1000_3e20				146
 warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4				72
 warlords1	demo-1.02	1000:3efc	FUN_1000_3efc				72
-warlords1	demo-1.02	1000:3f44	FUN_1000_3f44				295
+warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		295
 warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
 warlords1	demo-1.02	1000:413e	FUN_1000_413e				297
 warlords1	demo-1.02	1000:428a	FUN_1000_428a	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
-warlords1	demo-1.02	1000:42d0	FUN_1000_42d0				81
+warlords1	demo-1.02	1000:42d0	FUN_1000_42d0	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
 warlords1	demo-1.02	1000:4322	FUN_1000_4322				102
 warlords1	demo-1.02	1000:4388	FUN_1000_4388				76
 warlords1	demo-1.02	1000:43d4	FUN_1000_43d4				73
@@ -225,8 +225,8 @@ warlords1	demo-1.02	1000:a358	FUN_1000_a358			offer_surrender	233
 warlords1	demo-1.02	1000:a442	FUN_1000_a442				201
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		584
 warlords1	demo-1.02	1000:a756	FUN_1000_a756				15
-warlords1	demo-1.02	1000:a786	FUN_1000_a786				61
-warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4				61
+warlords1	demo-1.02	1000:a786	FUN_1000_a786	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
+warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
 warlords1	demo-1.02	1000:a802	FUN_1000_a802				209
 warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
 warlords1	demo-1.02	1000:aa90	FUN_1000_aa90				49
@@ -428,7 +428,7 @@ warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a				47
 warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa				57
 warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4				4
 warlords1	demo-1.02	1fb6:b8e8	FUN_1fb6_b8e8			w1_order_player_pixel	345
-warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46				182
+warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
 warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00			w1_move_ai_towards	1191
 warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2			w1_execute_observed_ai_order	879
 warlords1	demo-1.02	1fb6:c334	FUN_1fb6_c334			w1_approach_city_corner	61
@@ -915,12 +915,12 @@ warlords1	retail-2.10	1312:1bf8	FUN_1312_1bf8				166
 warlords1	retail-2.10	1312:1ca0	FUN_1312_1ca0				148
 warlords1	retail-2.10	1312:1d36	FUN_1312_1d36				74
 warlords1	retail-2.10	1312:1d80	FUN_1312_1d80				74
-warlords1	retail-2.10	1312:1dca	FUN_1312_1dca				225
+warlords1	retail-2.10	1312:1dca	FUN_1312_1dca	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		225
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84				144
 warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
 warlords1	retail-2.10	1312:20d8	FUN_1312_20d8				186
 warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
-warlords1	retail-2.10	1312:226a	FUN_1312_226a				81
+warlords1	retail-2.10	1312:226a	FUN_1312_226a	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
 warlords1	retail-2.10	1312:22bc	FUN_1312_22bc				102
 warlords1	retail-2.10	1312:2322	FUN_1312_2322				76
 warlords1	retail-2.10	1312:236e	FUN_1312_236e				73
@@ -1081,8 +1081,8 @@ warlords1	retail-2.10	1b90:0434	FUN_1b90_0434			offer_surrender	560
 warlords1	retail-2.10	1b90:0666	FUN_1b90_0666			w1_answer_surrender	201
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		575
 warlords1	retail-2.10	1b90:0970	FUN_1b90_0970				15
-warlords1	retail-2.10	1b90:09a0	FUN_1b90_09a0				61
-warlords1	retail-2.10	1b90:09de	FUN_1b90_09de				61
+warlords1	retail-2.10	1b90:09a0	FUN_1b90_09a0	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
+warlords1	retail-2.10	1b90:09de	FUN_1b90_09de	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
 warlords1	retail-2.10	1b90:0a1c	FUN_1b90_0a1c				209
 warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
 warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa				49
@@ -1335,7 +1335,7 @@ warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0				47
 warlords1	retail-2.10	31e1:04e0	FUN_31e1_04e0				57
 warlords1	retail-2.10	31e1:051a	FUN_31e1_051a				4
 warlords1	retail-2.10	3232:000e	FUN_3232_000e			w1_order_player_pixel	392
-warlords1	retail-2.10	3232:019a	FUN_3232_019a				182
+warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
 warlords1	retail-2.10	3257:0004	FUN_3257_0004			w1_move_ai_towards	1191
 warlords1	retail-2.10	3257:04c6	FUN_3257_04c6			w1_execute_observed_ai_order	945
 warlords1	retail-2.10	3257:087a	FUN_3257_087a			w1_approach_city_corner	61

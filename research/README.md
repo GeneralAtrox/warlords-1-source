@@ -11,6 +11,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Board caller names](board-caller-names.tsv) | Descriptive names for paired demo and retail board routines, with original call sites and unpacked byte hashes |
 | [Combat caller names](combat-caller-names.tsv) | Names for the battle animation routines in both editions |
 | [Strategic caller names](strategic-caller-names.tsv) | Names for computer-turn display, production dispatch and board focus helpers |
+| [Player input caller names](player-input-caller-names.tsv) | Names for pointer and field selection, selection markers and city review dispatch |
 | [Calls](calls.tsv) | Calls from the analysis export, including unresolved sites. For a corrected near call, the evidence column preserves the exported target and gives the original instruction bytes. |
 | [Calls within the compiled modules](call-map.tsv) | Direct calls between reconstructed routines |
 | [Callers still to reconstruct](callers.tsv) | Unported game routines that call a recovered function |
