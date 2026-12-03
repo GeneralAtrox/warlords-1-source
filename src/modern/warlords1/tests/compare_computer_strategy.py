@@ -45,6 +45,8 @@ def compare(lib,version,research,dosbox):
     entry=(0xfb6,0x2748) if demo else (0x17ed,0x6)
     stub=(0xfb6,0x51de) if demo else (0x19b2,0xa6a)
     trace=Trace()
+    if demo:
+        trace.command(10, 0x1fac, 0x16ae, 2, words([1]))  # original EGA setup
     branch(trace,entry[0],0x28f6 if demo else 0x216,0x2e00 if demo else 0x614)
     trace.command(1,*stub,4,b"\xb8\x01\x00\xcb") # suppress the truce message display
     rng=random.Random(9301)
@@ -57,6 +59,7 @@ def compare(lib,version,research,dosbox):
     # Each tuple sets the order, the side it aliases (if any), and a side
     # to test at each end of the truce for ordinary armies and heroes.
     fixed_orders = [(order, 1 if order == 201 else None, 1) for order in range(200, 204)]
+    fixed_orders += [(order, None if order == 204 else 0, 0) for order in range(204, 214)]
     fixed_orders += [(order, None if order in (116, 121) else 0, 0) for order in range(115, 123)]
     fixed_cases = [(order, owner, (side - 3) % 8 if reverse else side, hero)
                    for order, owner, side in fixed_orders

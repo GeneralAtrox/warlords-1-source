@@ -133,10 +133,14 @@ static int demo_truce_order_owner(const W1Production *world, int16_t order, cons
     /* These ruin orders index fixed library and encounter text. */
     if (order >= 123 && order <= 139)
         return order == 129 ? 0 : 15;
-    /* The first four item orders reach the DOS runtime's error messages
+    /* The first five item orders reach the DOS runtime's error messages
      * and their identifiers. Only the identifier at DS:892d is a side. */
-    if (order >= 200 && order <= 203)
+    if (order >= 200 && order <= 204)
         return order == 201 ? 1 : 15;
+    /* The demo's EGA startup leaves these bytes zero: one beside the save
+     * dialog buffer and eight in the unused packed-display font table. */
+    if (order >= 205 && order < 200 + W1_MAGIC_ITEMS)
+        return 0;
     return -1;
 }
 
