@@ -183,6 +183,13 @@ def extract(source, deark=None):
         library.extend(padded_string(after_sites + 4, 20))
         library.extend(padded_string(pointer, 16))
         append_extension(result, b"W1LIBTXT", library)
+        advice_names = bytearray()
+        for table, count, width in ((0x1b2a if edition else 0x242e, 12, 16),
+                                    (0x737e if edition else 0x7eac, 9, 20)):
+            for i in range(count):
+                offset = struct.unpack_from("<H", image, ds + table + 2*i)[0]
+                advice_names.extend(padded_string(offset, width))
+        append_extension(result, b"W1ADVICE", advice_names)
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

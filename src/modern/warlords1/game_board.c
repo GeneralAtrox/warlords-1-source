@@ -11,6 +11,7 @@
 #include "player_orders.h"
 #include "player_search.h"
 #include "ruin_encounter.h"
+#include "seer_board.h"
 #include "scenario.h"
 #include "scenario_extensions.h"
 #include "terrain_view.h"
@@ -39,6 +40,8 @@ static W1RuinEncounter ruin;
 static W1LibraryText library_text;
 static int have_library_text, showing_library;
 static char library_clue[96];
+static W1SeerAdvice advice;
+static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
 static struct { char gold[64], transfer[3][40]; } city_text;
@@ -215,7 +218,9 @@ static void draw_turn_panel(W1GameBoard *board)
         if (turns.production) second = "City production (P)";
         third = have_city_rules ? "Hero items (I)  Build (B)  Raze (R)" : "Hero items (I)";
         if (board_feedback) snprintf(message, sizeof message, "%s", board_feedback);
-        if (ruin_choice_active()) {
+        if (advice.mode != W1_ADVICE_CLOSED) {
+            w1_show_advice_choices(&game.inventory, &advice, message, &action, &second, &third);
+        } else if (ruin_choice_active()) {
             action = ruin.outcome == W1_RUIN_ALTAR ? "Pray (Y)" : "Sit (Y)";
             second = "Leave (N)";
             third = "";
@@ -384,7 +389,8 @@ int w1_board_prompt_active(void)
 int w1_board_menu_active(void)
 {
     return city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
-           construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active();
+           construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
+           advice.mode != W1_ADVICE_CLOSED;
 }
 
 static void next_owned_city(int step)
@@ -558,10 +564,54 @@ int w1_board_end_turn(W1GameBoard *board)
     return 1;
 }
 
+static int w1_search_selected_tile(void)
+{
+    W1PlayerSearch search;
+    W1SearchResult result = w1_search_player_tile(&orders, &search);
+    switch (result) {
+    case W1_SEARCH_NO_ARMY: board_feedback = "Select an army to search."; break;
+    case W1_SEARCH_EXHAUSTED: board_feedback = "This army has no movement left."; break;
+    case W1_SEARCH_GROUND:
+        showing_search_items = game.inventory.list.count > 0;
+        board_feedback = showing_search_items ? NULL : "Nothing was found here.";
+        break;
+    case W1_SEARCH_TEMPLE:
+        snprintf(search_message, sizeof search_message, "%.20s: %d %s received a blessing.",
+                 game.inventory.sites[search.site].name, search.newly_blessed,
+                 search.newly_blessed == 1 ? "army" : "armies");
+        board_feedback = search_message;
+        break;
+    case W1_SEARCH_HERO_ENCOUNTER:
+        if (game.inventory.sites[search.site].type == 1) {
+            if (have_library_text) {
+                showing_library = w1_search_library(&orders, &library_text, library_clue);
+                board_feedback = showing_library ? NULL : library_text.intro[1];
+            } else {
+                board_feedback = "Reimport the scenario tables for the Library text.";
+            }
+        } else if (w1_visit_seer(&orders, &advice, search.site)) {
+            board_feedback = NULL;
+        } else if (!have_march_rules || !turns.heroes) {
+            board_feedback = "Import the original scenario tables to search this site.";
+        } else {
+            w1_enter_hero_ruin(&orders,search.site,march_rules.guardian_strength,turns.heroes->templates,&ruin);
+            describe_ruin();
+        }
+        break;
+    }
+    return result != W1_SEARCH_NO_ARMY && result != W1_SEARCH_EXHAUSTED;
+}
+
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
+    if (advice.mode != W1_ADVICE_CLOSED) {
+        if (!w1_handle_advice_key(&orders, &advice, key, &advice_names, search_message)) return 0;
+        board_feedback = search_message;
+        draw_board(board);
+        return 1;
+    }
     if (ruin_choice_active()) {
         if (!yes && !no && key != 27) return 0;
         w1_answer_hero_ruin(&orders,&ruin,yes);
@@ -584,36 +634,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
     if (turns.phase == W1_TURN_HUMAN && font_sheet.height && (key == 's' || key == 'S')) {
-        W1PlayerSearch search;
-        switch (w1_search_player_tile(&orders, &search)) {
-        case W1_SEARCH_NO_ARMY: board_feedback = "Select an army to search."; break;
-        case W1_SEARCH_EXHAUSTED: board_feedback = "This army has no movement left."; break;
-        case W1_SEARCH_GROUND:
-            showing_search_items = game.inventory.list.count > 0;
-            board_feedback = showing_search_items ? NULL : "Nothing was found here.";
-            break;
-        case W1_SEARCH_TEMPLE:
-            snprintf(search_message, sizeof search_message, "%.20s: %d %s received a blessing.",
-                     game.inventory.sites[search.site].name, search.newly_blessed,
-                     search.newly_blessed == 1 ? "army" : "armies");
-            board_feedback = search_message;
-            break;
-        case W1_SEARCH_HERO_ENCOUNTER:
-            if (game.inventory.sites[search.site].type == 1) {
-                if (have_library_text) {
-                    showing_library = w1_search_library(&orders, &library_text, library_clue);
-                    board_feedback = showing_library ? NULL : library_text.intro[1];
-                } else {
-                    board_feedback = "Reimport the scenario tables for the Library text.";
-                }
-            } else if (!have_march_rules || !turns.heroes) {
-                board_feedback = "Import the original scenario tables to search this site.";
-            } else {
-                w1_enter_hero_ruin(&orders,search.site,march_rules.guardian_strength,turns.heroes->templates,&ruin);
-                describe_ruin();
-            }
-            break;
-        }
+        w1_search_selected_tile();
         draw_board(board);
         return 1;
     }
@@ -683,6 +704,8 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
+    if (advice.mode != W1_ADVICE_CLOSED)
+        return w1_board_answer(board, w1_advice_click(advice.mode, pixel_x, pixel_y));
     if (ruin_choice_active()) {
         if (pixel_y >= 188 && pixel_y < 199) {
             if (pixel_x >= 8 && pixel_x < 144) return w1_board_answer(board,'y');
@@ -843,6 +866,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         }
     }
     if (loaded && allow_orders) {
+        memset(&advice_names, 0, sizeof advice_names);
+        int have_advice_names = w1_read_scenario_extension(file, "W1ADVICE", &advice_names, sizeof advice_names);
         have_reports = w1_read_scenario_extension(file, "W1REPORT", &production_text, sizeof production_text);
         have_computer_rules = w1_read_computer_rules(file, &computer_rules);
         have_march_rules = w1_read_march_rules(file, &march_rules);
@@ -855,7 +880,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
                 if (!memchr(city_text.transfer[i], 0, sizeof city_text.transfer[i])) have_city_text = -1;
         }
         have_library_text = w1_read_library_text(file, &library_text);
-        loaded = have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
+        loaded = have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
                  have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }
@@ -886,6 +911,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         showing_search_items = 0;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;
+        advice.mode = W1_ADVICE_CLOSED;
         item_menu = W1_ITEMS_CLOSED;
         construction.action = W1_NO_CONSTRUCTION;
         w1_close_city_orders(&city_orders);
