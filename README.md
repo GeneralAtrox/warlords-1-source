@@ -7,6 +7,7 @@ In city production, choose a roster entry twice to see its description. F5 throu
 - [Build and run the tests](BUILD.md)
 - [Warlords I source](src/modern/warlords1/README.md) · [Function naming evidence](src/modern/warlords1/name-map.tsv)
 - [Original executables, functions and call maps](research/README.md)
+- [Reconstruction checklist and remaining work](research/reconstruction-checklist.md)
 - [Verified optimizations](research/optimizations.md)
 
 [Warlords II](https://github.com/GeneralAtrox/warlords-2-source) · [Warlords III](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source)

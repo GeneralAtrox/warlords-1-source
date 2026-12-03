@@ -1,0 +1,27 @@
+# Warlords I and II reconstruction checklist
+
+Snapshot of public source on 3 December 2026. Warlords I was audited at [a276118](https://github.com/GeneralAtrox/warlords-1-source/tree/a276118) and Warlords II at [8550b00](https://github.com/GeneralAtrox/warlords-2-source/tree/8550b00). Both repositories build playable portions for Windows and 16-bit DOS. Full-game reconstruction remains open.
+
+| Family | Editions | Indexed entries | Mapped to compiled source | Still to account for in compiled source | Address-only names |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Warlords I | 2 | 1,666 | 428 | 1,238 | 675 |
+| Warlords II Classic | 3 | 4,834 | 890 | 3,944 | 3,195 |
+| Warlords II Deluxe | 6 | 14,691 | 1,272 | 13,419 | 11,687 |
+
+An entry counts once per original executable. The same gameplay routine can appear in several releases. Some entries are runtime support routines, and some have been identified before their C implementation is mapped. Counts measure traceability, so they cannot estimate the percentage of a playable game or the time remaining. The address-only column counts rows with an address-based listing label and empty compiled-name and evidence-label fields. Other listing names still need a quality review. [Warlords I coverage](coverage.tsv) · [Warlords I names](functions.tsv) · [Warlords II coverage](https://github.com/GeneralAtrox/warlords-2-source/blob/main/research/coverage.tsv) · [Warlords II names](https://github.com/GeneralAtrox/warlords-2-source/blob/main/research/functions.tsv)
+
+## What is in place
+
+- [x] Public repositories for Warlords I and II, with reciprocal links and build instructions. [Warlords I](../README.md) · [Warlords II](https://github.com/GeneralAtrox/warlords-2-source)
+- [x] Original executable inventories, per-edition function indexes, direct-call maps and buildable modern source folders. [Warlords I research](README.md) · [Warlords II research](https://github.com/GeneralAtrox/warlords-2-source/blob/main/research/README.md)
+- [x] The initial 19 routines have documented naming and test evidence across the early-games workspace. The published indexes now track their callers and later discoveries. [Warlords I naming map](../src/modern/warlords1/name-map.tsv) · [Warlords II Classic naming map](https://github.com/GeneralAtrox/warlords-2-source/blob/main/src/modern/warlords2-classic/name-map.tsv) · [Deluxe naming map](https://github.com/GeneralAtrox/warlords-2-source/blob/main/src/modern/warlords2-deluxe/name-map.tsv)
+- [x] Both repositories record individual behavior-preserving optimizations and their original comparisons. [Warlords I changes](optimizations.md) · [Warlords II changes](https://github.com/GeneralAtrox/warlords-2-source/blob/main/research/optimizations.md)
+
+## Work remaining
+
+- [ ] **Warlords I.** Finish the board and computer-turn paths that still differ from the demo and retail originals. Current evidence includes human orders, combat, production, saved-game round trips, menu interaction and strategic-map focus. Continue through whole Illuria matches and verify outcomes and save/resume behavior in both editions. [Playable coverage](../src/modern/warlords1/README.md) · [Pointer and menu evidence](board-pointer-menu.md)
+- [ ] **Warlords II Classic.** Continue from six verified Sorcery rounds in all three editions. Resolve the later scout-to-city reassignment and remaining selection-state differences. Complete missing human controls and scenario gameplay, then replay through end-of-game and resume points in each edition. The playable frontend currently uses text controls. [Classic source and comparisons](https://github.com/GeneralAtrox/warlords-2-source/tree/main/src/modern/warlords2-classic) · [Published temple behavior](https://github.com/GeneralAtrox/warlords-2-source/commit/8550b00)
+- [ ] **Warlords II Deluxe.** Turn 14 is published across six releases. Finish the turn 15 comparison of Ferarth's garrison disband order and verify the turn 16 handoff across releases. Continue through complete matches and remaining human and graphical controls. Compare individual army, map and random-generator state on each turn as well as the final result. [Deluxe source and comparisons](https://github.com/GeneralAtrox/warlords-2-source/tree/main/src/modern/warlords2-deluxe) · [Published turn 14](https://github.com/GeneralAtrox/warlords-2-source/commit/d85da3a)
+- [ ] **Names and connections.** Follow the remaining callers into gameplay, resolve indirect calls and callbacks where evidence permits, and record the original address, naming basis and verification for each recovered routine. Review existing labels for meaningful names. Account explicitly for shared code, compiler helpers and equivalent implementations in the edition indexes. [Warlords I callers](callers.tsv) · [Warlords II callers](https://github.com/GeneralAtrox/warlords-2-source/blob/main/research/callers.tsv)
+- [ ] **Source organization and optimization.** Finish grouping the reconstructed code by subsystem as in Warlords III. Keep old addresses and names traceable through moves. Review the remaining recovered code for behavior-preserving simplifications, recording the proof and comparison for each change.
+- [ ] **Final release audit.** Build both public repositories from clean checkouts for Windows and 16-bit DOS. Run the tests and original replays for all 11 editions, verify the final names and call maps, and publish the verified work on main. Record any remaining divergences before claiming full-game parity.
