@@ -119,7 +119,8 @@ static int board_key(W1GameBoard *board, int key)
         if (w1_board_naming_hero() || w1_board_uses_dialog_focus())
             return w1_board_answer(board, 0x100u + key);
         if (key >= 0x3f && key <= 0x42) return w1_board_answer(board, 0x100u + key);
-        if ((key == 0x32 || key == 0x18 || key == 0x2f) && !w1_board_prompt_active())
+        if ((key == 0x32 || key == 0x18 || key == 0x2f || key == 0x1e || key == 0x22 ||
+             key == 0x2e || key == 0x13 || key == 0x23 || key == 0x14) && !w1_board_prompt_active())
             return w1_board_answer(board, 0x100u + key);
         if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */
         if (w1_board_prompt_active()) return 0;

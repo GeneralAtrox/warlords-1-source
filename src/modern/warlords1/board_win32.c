@@ -10,6 +10,24 @@ typedef struct {
     RGBQUAD colors[256];
 } BoardBitmap;
 
+static unsigned board_alt_shortcut(WPARAM key)
+{
+    switch (key) {
+    case 'A': return 0x11e;
+    case 'G': return 0x122;
+    case 'C': return 0x12e;
+    case 'R': return 0x113;
+    case 'H': return 0x123;
+    case 'V': return 0x12f;
+    case 'T': return 0x114;
+    case 'M': return 0x132;
+    case 'O': return 0x118;
+    case 'L': return 0x126;
+    case 'S': return 0x11f;
+    default: return 0;
+    }
+}
+
 static BoardBitmap bitmap;
 static uint8_t pixels[640 * 200];
 static int alt_held;
@@ -183,9 +201,9 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             board->mouse_present = x >= area.left && x < area.right && y >= area.top && y < area.bottom;
         }
         return 0;
-    } else if (message == WM_SYSKEYDOWN && (key == 'M' || key == 'O' || key == 'L' || key == 'S' || key == 'V') &&
+    } else if (message == WM_SYSKEYDOWN && board_alt_shortcut(key) &&
                (data & (1L << 29)) && board) {
-        unsigned command = key == 'M' ? 0x132 : key == 'O' ? 0x118 : key == 'L' ? 0x126 : key == 'V' ? 0x12f : 0x11f;
+        unsigned command = board_alt_shortcut(key);
         if (!(data & (1L << 30)) && !w1_board_prompt_active() && w1_board_answer(board, command)) {
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
@@ -197,8 +215,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
-    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E' || key == 'm' || key == 'M' ||
-               key == 'o' || key == 'O' || key == 's' || key == 'S' || key == 'l' || key == 'L' || key == 'v' || key == 'V')) {
+    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E' || board_alt_shortcut(key & ~32u))) {
         return 0;
     } else if ((message == WM_CHAR || (message == WM_SYSCHAR &&
                (key == '+' || key == '=' || key == '*'))) && board) {

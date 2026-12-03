@@ -32,7 +32,31 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         if use_menu:
             before = capture(window).tobytes()
             win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord("V"), 1 << 29)
-            assert capture(window).tobytes() != before
+            settings = capture(window).tobytes()
+            assert settings != before
+            def arrow(key, scan):
+                win32gui.SendMessage(window, win32con.WM_KEYDOWN, key, scan << 16)
+
+            arrow(win32con.VK_RIGHT, 0x4d)
+            end_turn = capture(window).tobytes()
+            assert end_turn not in (before, settings)
+            arrow(win32con.VK_RIGHT, 0x4d)
+            assert capture(window).tobytes() == end_turn
+            arrow(win32con.VK_LEFT, 0x4b)
+            assert capture(window).tobytes() == settings
+            headings = [settings]
+            for heading in "HRCGA":
+                arrow(win32con.VK_LEFT, 0x4b)
+                current = capture(window).tobytes()
+                assert current not in headings and current != before, heading
+                headings.append(current)
+            arrow(win32con.VK_LEFT, 0x4b)
+            assert capture(window).tobytes() == headings[-1]
+            for heading, frame in zip("AGCRHVT", headings[::-1] + [end_turn]):
+                win32gui.SendMessage(window, win32con.WM_CHAR, 27, 0)
+                assert capture(window).tobytes() == before
+                win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord(heading), 1 << 29)
+                assert capture(window).tobytes() == frame, heading
             win32gui.SendMessage(window, win32con.WM_CHAR, 27, 0)
             assert capture(window).tobytes() == before
             win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord("V"), 1 << 29)
@@ -59,7 +83,7 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
     down, right = b"\0\x50", b"\0\x4d"
     keys = b"o" + down + right + b"\r\x1b" + right + b"\r" + 8*down + b"\r" + down + b"\r"
     alt_v = b"\0\x2f"
-    menu_keys = alt_v + b"\x1b" + alt_v + 3*down + b"\r\r" + alt_v + down + b"\r" + keys[1:]
+    menu_keys = b"\0\x23" + right + 3*down + b"\r\r" + alt_v + down + b"\r" + keys[1:]
     replay(windows, dos, tables, pictures, dosbox,
            [(save, expected, 1, keys), (save, expected, 1, menu_keys)], windows_inputs)
     print("Retail options matched the complete original save through Windows clicks and DOS keys.")

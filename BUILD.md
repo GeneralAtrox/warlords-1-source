@@ -28,7 +28,7 @@ Use Open Watcom v2, CMake and Ninja for DOS builds. To run the resulting tests, 
 $env:WATCOM = 'C:/WATCOM'
 $env:PATH = "$env:WATCOM/binnt64;$env:PATH"
 $env:DOSBOX = 'C:/DOSBox/DOSBox.exe'
-cmake -S . -B build/dos16 -G Ninja --toolchain cmake/dos16.cmake
+cmake -S . -B build/dos16 -G Ninja --toolchain cmake/dos16.cmake -DCMAKE_BUILD_TYPE=MinSizeRel
 cmake --build build/dos16
 ctest --test-dir build/dos16 --output-on-failure
 ```
@@ -44,6 +44,8 @@ $bin = 'build/native/src/modern/warlords1/Release'
 ```
 
 For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM`, `ARMIES.LBM`, `CURS.LBM` `FONTS.LBM` and `FANT.LBM`. The retail edition uses the corresponding PCK files. Both programs use the same edition's scenario tables. Regenerate the tables with `prepare_scenario.py` to include the army movement costs and cursor data.
+
+Use Alt+A, Alt+G, Alt+C, Alt+R, Alt+H or Alt+T to open the About, Game, Commands, Reports, Hero or End Turn menu. Retail adds Settings on Alt+V. Left and Right change headings, Up and Down select a command, Enter accepts and Escape closes the menu.
 
 Press C or Home to center on the active side's capital. Press Space or click Cent to return to the selected army. Click a friendly army to select it, then click a destination to move or attack. Alt-click selects the stack. Right-click, minus or underscore clears the selection. Q opens Disband for the selected army or stack. Confirming removes ordinary troops and keeps any heroes. Shift-click a tactical tile to inspect its city, special site or terrain. Clicking the strategic map centers the view. With the keyboard, use Enter to select at the current focus or Shift+Enter to select the stack. The arrows and numeric keypad pan until an army is selected, then move it one step.
 

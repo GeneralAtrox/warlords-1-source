@@ -37,6 +37,34 @@ def prepare_menu(trace, demo):
     return state
 
 
+def compare_heading_navigation(research, dosbox, edition):
+    demo = edition == DEMO
+    trace, _, _ = prepare(research, dosbox, edition)
+    state = prepare_menu(trace, demo)
+    menu = 0x1688 if demo else 0x1f50
+    shortcut = address("1000:475a" if demo else "1583:0054")
+    headings = [(0x11e, "?"), (0x122, 0x118), (0x12e, "b"), (0x113, "a"), (0x123, "d")]
+    if not demo:
+        headings.append((0x12f, "m"))
+    headings.append((0x114, 0x112))
+    hook(trace, "1000:1ddc" if demo else "1224:0004", ".byte 0xcb")
+    hook(trace, "1000:4c82" if demo else "1583:057c", ".byte 0xcb")
+    for index, (accelerator, _) in enumerate(headings):
+        for step, arrow in ((-1, 0x14b), (1, 0x14d)):
+            target = min(max(0, index + step), len(headings) - 1)
+            command = headings[target][1]
+            trace.group = f"{edition} heading {index} to {target}"
+            trace.write(state + 0x2a, words([0xffff, 1]))
+            trace.write(0x710, words([0x730]))
+            trace.write(0x730, words([arrow, 13]))
+            trace.write(0x780, words([accelerator]))
+            event(trace, shortcut, [menu, 0x780])
+            trace.expect(0x780, words([ord(command) if isinstance(command, str) else command]))
+            trace.expect(state + 0x2a, words([target, 1]))
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: verified both directions from each of {len(headings)} original headings.")
+
+
 def compare_demo(research, dosbox):
     trace, keyboard, _ = prepare(research, dosbox, DEMO)
     state = prepare_menu(trace, True)
@@ -117,6 +145,8 @@ def main():
     parser.add_argument("--research", required=True, type=Path, help="Warlords 1 decompilation directory")
     parser.add_argument("--dosbox", required=True, type=Path, help="background DOSBox launcher")
     args = parser.parse_args()
+    for edition in (DEMO, RETAIL):
+        compare_heading_navigation(args.research, args.dosbox, edition)
     compare_demo(args.research, args.dosbox)
     compare_retail(args.research, args.dosbox)
 
