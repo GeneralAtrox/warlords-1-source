@@ -270,7 +270,7 @@ def replay_orders(args):
     if demo:
         orders=[("T28.SAV","T29.SAV",98,None,"last human defeated"),
                 ("L39.SAV","T40.SAV",110,None,"demo turn limit")]
-        for turn in (2, 4, 7, 8):
+        for turn in (2, 3, 4, 7, 8):
             orders.append((f"T{turn:02}.SAV", f"T{turn+1:02}.SAV", 70+turn, None, "computer army follow-up"))
     else:
         orders=[("OPEN.SAV" if side==0 else f"C{side-1}.SAV",f"C{side}.SAV",139+side,

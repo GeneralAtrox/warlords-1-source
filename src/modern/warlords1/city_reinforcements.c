@@ -241,6 +241,25 @@ enum W1TurnPhase w1_issue_computer_production(W1TurnController *t, W1ComputerCon
             (c->owner != 15 && (unsigned)c->owner >= 8)) return t->phase;
     }
     if (demo) {
+        /* City expansion runs from city 79 down to 0. In the original demo,
+         * its movement-class local at 1fb6:2e29 aliases the second march's
+         * previous-city word. With only expansion orders and no offensive
+         * search, none of the intervening callees overwrite that word. */
+        supply->have_demo_expansion_movement = 0;
+        if (!plan->seek_target && !plan->assaults) {
+            for (int i = 0; i < W1_CITY_COUNT; ++i) {
+                const W1ProductionCity *city = &g->production.cities[i];
+                if (city->owner != side) continue;
+                if (plan->orders[i] != 0) {
+                    supply->have_demo_expansion_movement = 0;
+                    break;
+                }
+                if (!supply->have_demo_expansion_movement) {
+                    supply->demo_expansion_movement = ai->movement[city->preferred_units[2]];
+                    supply->have_demo_expansion_movement = 1;
+                }
+            }
+        }
         int enhanced = supply->demo_enhanced;
         if (!plan->seek_target && plan->assaults && w1_choose_war_opponent(t->edition,g,side,t->rng))
             w1_find_demo_frontier_assault(g,ai,plan,&supply->offensive,&source,&target,0,enhanced,t->rng);
@@ -292,8 +311,13 @@ enum W1TurnPhase w1_complete_computer_marches(W1TurnController *t, W1ComputerCon
         t->phase = W1_TURN_COMPUTER_SECOND_MARCH;
     }
     if (t->phase != W1_TURN_COMPUTER_SECOND_MARCH) return t->phase;
-    if (w1_run_ai_marches(t->edition,t->game,t->heroes,march_rules->guardian_strength,ai,rules,player,
-                          march,memory,t->rng) != 1) return t->phase;
+    int16_t initial_followup = march->last_followup_city;
+    int use_expansion_movement = t->edition == W1_DEMO_102 && supply->have_demo_expansion_movement;
+    if (use_expansion_movement) march->last_followup_city = supply->demo_expansion_movement;
+    int result = w1_run_ai_marches(t->edition,t->game,t->heroes,march_rules->guardian_strength,ai,rules,player,
+                                   march,memory,t->rng);
+    if (use_expansion_movement) march->last_followup_city = initial_followup;
+    if (result != 1) return t->phase;
     w1_fill_unguarded_city_production(t->edition,t->game,ai,supply);
     memset(march->march.selected.slot,0,sizeof march->march.selected.slot);
     march->march.selected.leader = NULL;

@@ -20,7 +20,7 @@ from compare_world_start import extract
 
 class Supply(ct.Structure):
     _fields_ = [("incoming",ct.c_uint8*80),("roles",ct.c_uint8*80),("strength",I*80),
-                ("enhanced",I),("last",I),("offensive",I*81)]
+                ("enhanced",I),("last",I),("offensive",I*81),("have_expansion_movement",I),("expansion_movement",I)]
 
 def compare_idle_special_preference(lib,research,dosbox):
     edition="retail-2.10"

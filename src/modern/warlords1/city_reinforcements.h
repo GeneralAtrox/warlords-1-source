@@ -9,6 +9,7 @@ typedef struct {
     int16_t strength[W1_CITY_COUNT];
     int16_t demo_enhanced, last_quick_unit;
     W1OffensiveSearch offensive;
+    int16_t have_demo_expansion_movement, demo_expansion_movement;
 } W1Reinforcements;
 
 void w1_assess_reinforcement_cities(W1SavedGame *game, W1ComputerContext *ai, int16_t source,
