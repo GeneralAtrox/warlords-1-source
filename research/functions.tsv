@@ -69,7 +69,7 @@ warlords1	demo-1.02	1000:3efc	FUN_1000_3efc				72
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44				295
 warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
 warlords1	demo-1.02	1000:413e	FUN_1000_413e				297
-warlords1	demo-1.02	1000:428a	FUN_1000_428a				70
+warlords1	demo-1.02	1000:428a	FUN_1000_428a	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	demo-1.02	1000:42d0	FUN_1000_42d0				81
 warlords1	demo-1.02	1000:4322	FUN_1000_4322				102
 warlords1	demo-1.02	1000:4388	FUN_1000_4388				76
@@ -174,7 +174,7 @@ warlords1	demo-1.02	1000:7aec	FUN_1000_7aec				122
 warlords1	demo-1.02	1000:7b66	FUN_1000_7b66				335
 warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6				142
 warlords1	demo-1.02	1000:7d44	FUN_1000_7d44				354
-warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa				181
+warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
 warlords1	demo-1.02	1000:7f60	FUN_1000_7f60				485
 warlords1	demo-1.02	1000:8146	FUN_1000_8146			w1_draw_hatreds_report	521
 warlords1	demo-1.02	1000:8350	FUN_1000_8350				306
@@ -217,13 +217,13 @@ warlords1	demo-1.02	1000:9f32	FUN_1000_9f32				6
 warlords1	demo-1.02	1000:9f38	FUN_1000_9f38			w1_start_new_game	22
 warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e			w1_initialize_world_state	9
 warlords1	demo-1.02	1000:9f58	FUN_1000_9f58			w1_dice	111
-warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8				31
+warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.		31
 warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8				95
 warlords1	demo-1.02	1000:a048	FUN_1000_a048			w1_finish_war_round	716
 warlords1	demo-1.02	1000:a314	FUN_1000_a314			w1_count_owned_cities	66
 warlords1	demo-1.02	1000:a358	FUN_1000_a358			offer_surrender	233
 warlords1	demo-1.02	1000:a442	FUN_1000_a442				201
-warlords1	demo-1.02	1000:a50c	FUN_1000_a50c				584
+warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		584
 warlords1	demo-1.02	1000:a756	FUN_1000_a756				15
 warlords1	demo-1.02	1000:a786	FUN_1000_a786				61
 warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4				61
@@ -399,7 +399,7 @@ warlords1	demo-1.02	1fb6:91a8	FUN_1fb6_91a8			finish_human_setup	65
 warlords1	demo-1.02	1fb6:91ea	FUN_1fb6_91ea			process_human_city_reports	111
 warlords1	demo-1.02	1fb6:925a	FUN_1fb6_925a			process_human_city_reports	192
 warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c			w1_report_city_production	1097
-warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a				25
+warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a	show_production_notice_for_city	Stores the index of the city whose production report caused the human turn to pause, then opens the report prompt with the supplied text.		25
 warlords1	demo-1.02	1fb6:9784	FUN_1fb6_9784			w1_repeat_city_production	139
 warlords1	demo-1.02	1fb6:9810	FUN_1fb6_9810			w1_cancel_city_vector	42
 warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a			w1_produce_city_unit	386
@@ -919,7 +919,7 @@ warlords1	retail-2.10	1312:1dca	FUN_1312_1dca				225
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84				144
 warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
 warlords1	retail-2.10	1312:20d8	FUN_1312_20d8				186
-warlords1	retail-2.10	1312:2224	FUN_1312_2224				70
+warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	retail-2.10	1312:226a	FUN_1312_226a				81
 warlords1	retail-2.10	1312:22bc	FUN_1312_22bc				102
 warlords1	retail-2.10	1312:2322	FUN_1312_2322				76
@@ -1025,7 +1025,7 @@ warlords1	retail-2.10	1888:0404	FUN_1888_0404				122
 warlords1	retail-2.10	1888:047e	FUN_1888_047e				335
 warlords1	retail-2.10	1888:05ce	FUN_1888_05ce				142
 warlords1	retail-2.10	1888:065c	FUN_1888_065c				354
-warlords1	retail-2.10	1888:07c2	FUN_1888_07c2				181
+warlords1	retail-2.10	1888:07c2	FUN_1888_07c2	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
 warlords1	retail-2.10	1888:0878	FUN_1888_0878				485
 warlords1	retail-2.10	1888:0a5e	FUN_1888_0a5e			w1_draw_hatreds_report	556
 warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c				306
@@ -1073,13 +1073,13 @@ warlords1	retail-2.10	1ae7:04d2	FUN_1ae7_04d2				1470
 warlords1	retail-2.10	1b90:0006	FUN_1b90_0006			w1_start_new_game	22
 warlords1	retail-2.10	1b90:001c	FUN_1b90_001c			w1_initialize_world_state	9
 warlords1	retail-2.10	1b90:0026	FUN_1b90_0026			w1_dice	111
-warlords1	retail-2.10	1b90:0096	FUN_1b90_0096				31
+warlords1	retail-2.10	1b90:0096	FUN_1b90_0096	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.		31
 warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6				95
 warlords1	retail-2.10	1b90:0116	FUN_1b90_0116			w1_finish_war_round	729
 warlords1	retail-2.10	1b90:03f0	FUN_1b90_03f0			w1_count_owned_cities	66
 warlords1	retail-2.10	1b90:0434	FUN_1b90_0434			offer_surrender	560
 warlords1	retail-2.10	1b90:0666	FUN_1b90_0666			w1_answer_surrender	201
-warlords1	retail-2.10	1b90:0730	FUN_1b90_0730				575
+warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		575
 warlords1	retail-2.10	1b90:0970	FUN_1b90_0970				15
 warlords1	retail-2.10	1b90:09a0	FUN_1b90_09a0				61
 warlords1	retail-2.10	1b90:09de	FUN_1b90_09de				61
@@ -1306,7 +1306,7 @@ warlords1	retail-2.10	2f0e:091a	FUN_2f0e_091a			finish_human_setup	65
 warlords1	retail-2.10	2f0e:095c	FUN_2f0e_095c			process_human_city_reports	111
 warlords1	retail-2.10	2f0e:09cc	FUN_2f0e_09cc			process_human_city_reports	267
 warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8			w1_report_city_production	1070
-warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c				25
+warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c	show_production_notice_for_city	Stores the index of the city whose production report caused the human turn to pause, then opens the report prompt with the supplied text.		25
 warlords1	retail-2.10	2f0e:0f26	FUN_2f0e_0f26			w1_repeat_city_production	190
 warlords1	retail-2.10	2f0e:0fe6	FUN_2f0e_0fe6			w1_cancel_city_vector	42
 warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010			w1_produce_city_unit	385
