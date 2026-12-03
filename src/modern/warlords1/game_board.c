@@ -2008,7 +2008,8 @@ int w1_board_click_strategic_map(W1GameBoard *board, int pixel_x, int pixel_y)
     return 1;
 }
 
-int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
+int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
+                   unsigned buttons, int alt_down, int inspect)
 {
     if (showing_about) {
         if (pixel_x >= about_cancel.x && pixel_x < about_cancel.x + about_cancel.width &&
@@ -2251,7 +2252,7 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
             return 1;
         }
         board->pick.alt_down = (int16_t)alt_down;
-        w1_order_player_mouse(&orders, &board->pick, (int16_t)pixel_x, (int16_t)pixel_y);
+        w1_order_player_mouse(&orders, &board->pick, (int16_t)pixel_x, (int16_t)pixel_y, buttons);
         after_order(board);
         return 1;
     }

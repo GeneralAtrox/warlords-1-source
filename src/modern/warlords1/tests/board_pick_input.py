@@ -84,9 +84,9 @@ def replay_mouse_and_keys(a, table, cases, center, empty):
             queue(0, 0x316E)
             queue(4, 0x0C2D)
             for j, (key, _, alt) in enumerate(steps):
-                gap = 24 if mode == "slow" and j else 2
-                if mode in ("mouse-fast", "mouse-alt"):
-                    queue(gap, buttons=1, alt=alt)
+                gap = 24 if mode in ("slow", "mouse-mask") and j else 2
+                if mode in ("mouse-fast", "mouse-alt", "mouse-mask"):
+                    queue(gap, buttons=key if mode == "mouse-mask" else 1, alt=alt)
                     queue(1)
                 else:
                     queue(gap, {0x143: 0x4300, 43: 0x0D2B}[key], alt=alt)

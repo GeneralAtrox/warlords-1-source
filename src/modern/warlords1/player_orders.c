@@ -390,7 +390,7 @@ int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
 }
 
 static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px, int py, int group,
-                                 int apply_hotspot, W1PickTiming *timing)
+                                 int apply_hotspot, W1PickTiming *timing, unsigned buttons)
 {
     if (!valid_tile(x, y)) return 0;
     W1Army *leader = o->selection.leader;
@@ -398,6 +398,13 @@ static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px
                                 cursor_on_tile(o,x,y,px,py,0);
     int select = cursor == 10, attack = cursor == 12;
     if (cursor == 11 || !valid_tile(x, y)) return 0;
+    /* The demo uses right alone. Retail uses both buttons together and
+       also cancels an attack when an enemy cursor is showing. */
+    if ((o->edition == W1_DEMO_102 && buttons == 2 && !attack) ||
+        (o->edition == W1_RETAIL_210 && buttons == 3)) {
+        if (leader) w1_deselect_player_army(o);
+        if (leader || (o->edition == W1_RETAIL_210 && (select || attack))) return 0;
+    }
     if (select && timing) return w1_pick_player_army(o, timing, x, y, 0, group);
     if (select) return w1_select_player_tile(o, x, y, group);
     if (attack) {
@@ -414,23 +421,24 @@ static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px
 int16_t w1_order_player_tile(W1PlayerOrders *o, int16_t x, int16_t y, int group)
 {
     int px = 28 + (x - o->game->view.left)*40, py = 15 + (y - o->game->view.top)*20;
-    return issue_board_order(o, x, y, px, py, group, 0, NULL);
+    return issue_board_order(o, x, y, px, py, group, 0, NULL, 1);
 }
 
-static int16_t order_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group, W1PickTiming *timing)
+static int16_t order_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group, W1PickTiming *timing, unsigned buttons)
 {
     if (px <= 8 || px >= 367 || py <= 5 || py >= 164) return 0;
     int16_t x = o->game->view.left + (px-8)/40;
     int16_t y = o->game->view.top + (py-5)/20;
-    return issue_board_order(o, x, y, px, py, group, 1, timing);
+    return issue_board_order(o, x, y, px, py, group, 1, timing, buttons);
 }
 
 int16_t w1_order_player_pixel(W1PlayerOrders *o, int16_t px, int16_t py, int group)
 {
-    return order_pixel(o, px, py, group, NULL);
+    return order_pixel(o, px, py, group, NULL, 1);
 }
 
-int16_t w1_order_player_mouse(W1PlayerOrders *o, W1PickTiming *timing, int16_t px, int16_t py)
+int16_t w1_order_player_mouse(W1PlayerOrders *o, W1PickTiming *timing, int16_t px, int16_t py,
+                              unsigned buttons)
 {
-    return order_pixel(o, px, py, 0, timing);
+    return order_pixel(o, px, py, 0, timing, buttons);
 }

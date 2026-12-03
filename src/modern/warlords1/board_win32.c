@@ -240,16 +240,14 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             if (event == W1_MENU_RELEASE && GetCapture() == window) ReleaseCapture();
             if (board->finished) DestroyWindow(window);
             else present_observed_frame(board, window);
-        } else if (event == W1_MENU_PRESS && message != WM_MBUTTONDOWN) {
-            if (message == WM_RBUTTONDOWN && !w1_board_showing_vector_arrival()) {
-                if (!w1_board_click_strategic_map(board, x, y)) w1_board_deselect(board);
-                present_observed_frame(board, window);
-            } else {
-                sample_pick(board, alt_held);
-                if (w1_board_click(board, x, y, board->pick.alt_down, (key & MK_SHIFT) != 0)) {
-                    if (board->finished) DestroyWindow(window);
-                    else present_observed_frame(board, window);
-                }
+        } else if (event == W1_MENU_PRESS) {
+            unsigned buttons = ((key & MK_LBUTTON) ? 1 : 0) |
+                               ((key & MK_RBUTTON) ? 2 : 0) |
+                               ((key & MK_MBUTTON) ? 4 : 0);
+            sample_pick(board, alt_held);
+            if (w1_board_click(board, x, y, buttons, board->pick.alt_down, (key & MK_SHIFT) != 0)) {
+                if (board->finished) DestroyWindow(window);
+                else present_observed_frame(board, window);
             }
         }
         return 0;

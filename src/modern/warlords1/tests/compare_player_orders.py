@@ -25,6 +25,13 @@ class Orders(ct.Structure):
                 ("rng", ct.POINTER(ct.c_uint32)), ("selection", Selection), ("hero", AP), ("blocked_move_alert", ct.c_uint8)]
 
 
+
+class PickTiming(ct.Structure):
+    _fields_ = [("ticks", ct.c_uint32), ("previous", ct.c_uint32)] + [
+        (name, I) for name in ("x", "y", "speed", "alt")
+    ]
+
+
 def hardware(trace, demo):
     # No DOS video driver/event loop in the harness. Input is keyboard-targeted;
     # the original selector interprets group/single clicks and the assault fallback uses direction.
@@ -165,10 +172,10 @@ def compare(lib, edition, research, dosbox):
     names = {"prod.upkeep","income","city_counts","players","inv.items","inv.active","dip.hostility",
              "dip.human","moves","costs","group_count","view.x","view.y","view.left","view.right",
              "view.top","view.bottom","intense","difficulty"}
-    for k in range(144):
+    for k in range(192):
         g,o,units,tiles,sx,sy,dx,dy,whole = scenario(k,rules)
         if k == 96: mouse_hardware(trace,demo,source)
-        if k >= 120:
+        if 120 <= k < 144 or k >= 168:
             sx,sy=45,57
             g.view.x,g.view.y,g.view.left,g.view.right,g.view.top,g.view.bottom = sx,sy,sx-4,sx+4,sy-4,sy+3
             for u in units: u.owner,u.x,u.y=-1,-1,-1
@@ -227,7 +234,7 @@ def compare(lib, edition, research, dosbox):
             for addr,get in fields: trace.expect(addr,get())
             trace.expect(EDITIONS[edition][-1],bytes(seed))
 
-        def click(x,y):
+        def click(x,y,buttons=1):
             nonlocal nclick
             # Some target clicks land close enough to a boundary for the sprite
             # hotspot to affect the selected destination tile.
@@ -237,16 +244,22 @@ def compare(lib, edition, research, dosbox):
             trace.write(0x20c8 if demo else 0x2a04,bytes(2))
             if not demo: trace.write(0x4516,words([-1,-1]))
             trace.invoke((0xfb6,0xb40c) if demo else (0x21e1,0x42),[],1)
-            trace.invoke((0xfb6,0xb8e8) if demo else (0x2232,0xe),[1],1)
-            lib.w1_order_player_pixel(ct.byref(o),px,py,0)
+            trace.invoke((0xfb6,0xb8e8) if demo else (0x2232,0xe),[buttons],1)
+            timing = PickTiming(x=-1, y=-1)
+            lib.w1_order_player_mouse(ct.byref(o),ct.byref(timing),px,py,buttons)
             nclick+=1
             verify()
         if k>=96:
-            trace.group=f"mouse {k} select at {sx,sy}"
-            click(sx,sy)
-            trace.group=f"mouse {k} issue order to {dx,dy}"
-            click(dx,dy)
-            if k>=120:
+            select_buttons = 1 if k < 144 or k % 3 == 0 else 2 if k % 3 == 1 else 3
+            order_buttons = 1 if k < 144 else 2 if k % 2 == 0 else 3
+            trace.group=f"mouse {k} select at {sx,sy}, buttons {select_buttons}"
+            click(sx,sy,select_buttons)
+            if k >= 144 and k % 4 == 0:
+                trace.group=f"mouse {k} revisit at {sx,sy}, buttons {order_buttons}"
+                click(sx,sy,order_buttons)
+            trace.group=f"mouse {k} issue order to {dx,dy}, buttons {order_buttons}"
+            click(dx,dy,order_buttons)
+            if 120 <= k < 144:
                 hit=[i for i in range(1,9) if units[i].owner==-1 or units[i].hp!=1]
                 if hit: directions.add(hit[0]-1)
             continue

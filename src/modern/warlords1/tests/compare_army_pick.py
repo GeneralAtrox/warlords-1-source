@@ -14,7 +14,7 @@ from compare_city_orders import address, event
 from compare_dos import EDITIONS
 from compare_endgame import hook
 from compare_gameplay import Trace, words
-from compare_player_orders import Orders, Rules, mouse_hardware
+from compare_player_orders import Orders, PickTiming, Rules, mouse_hardware
 from compare_saves import LAYOUT, SavedGame
 from compare_turns import setup_trace
 from compare_world_start import Setup, extract
@@ -27,12 +27,6 @@ class PickCase(NamedTuple):
     confirm: bool
     removed: int
     save: bytes
-
-
-class Timing(ct.Structure):
-    _fields_ = [("ticks", ct.c_uint32), ("previous", ct.c_uint32)] + [
-        (s, ct.c_int16) for s in ("x", "y", "speed", "alt")
-    ]
 
 
 def compare(a):
@@ -119,7 +113,7 @@ def compare(a):
         lib.w1_deselect_player_army(ct.byref(o))
         event(t, address("1000:8fe0" if demo else "1a12:02d0"))
         t.expect(0xBC2E, words([3]), 0x886E if demo else 0x93A8)
-        timing = Timing(0, 0, -1, -1, 5, 0)
+        timing = PickTiming(0, 0, -1, -1, 5, 0)
         return g.view.x, g.view.y
 
     def verify_pick():
@@ -147,7 +141,7 @@ def compare(a):
         verify_pick()
         return result
 
-    o, timing = Orders(), Timing()
+    o, timing = Orders(), PickTiming()
     cases = []
     x, y = open_pair()
     for speed in range(7):
@@ -239,6 +233,15 @@ def compare(a):
         for k, ticks, alt in steps:
             if mode.startswith("mouse"):
                 where = point(*(empty if mode == "mouse-away" else center))
+                if mode == "mouse-mask":
+                    timing.ticks, timing.alt = ticks, alt
+                    if not demo:
+                        t.write(0x740, struct.pack("<IHH", ticks, 0, 0))
+                        t.write(0x208A, words([timing.speed]))
+                    t.invoke(mouse_click, [k], 1)
+                    lib.w1_order_player_mouse(ct.byref(o), ct.byref(timing), *center, k)
+                    verify_pick()
+                    continue
                 assert bool(
                     pick(k, ticks, alt, where, mode in ("mouse-fast", "mouse-alt"))
                 ) == (mode != "mouse-away")
@@ -278,6 +281,12 @@ def compare(a):
     save_case(5, "keyboard with mouse elsewhere", [(0x143, 0x5000, 0)], "mouse-away")
     save_case(6, "keyboard with mouse over stack", [(0x143, 0x5000, 0)], "mouse-over")
     save_case(7, "Alt mouse", [(0, 0x5000, 1)], "mouse-alt")
+    save_case(8, "secondary click with no selection", [(2, 0x5000, 0)], "mouse-mask")
+    save_case(9, "secondary click on selected army", [(1, 0x5000, 0), (2, 0x5040, 0)], "mouse-mask")
+    save_case(10, "two-button press on selected army", [(1, 0x5000, 0), (3, 0x5040, 0)], "mouse-mask")
+    assert cases[8].removed == 1
+    assert (cases[9].removed == 0) == bool(demo)
+    assert (cases[10].removed == 0) == (not demo)
     assert cases[0].removed == cases[2].removed == cases[6].removed == 1 and cases[5].removed == 0
     for i in (1, 3, 4, 7):
         assert (cases[i].removed > 1) == (not demo)
@@ -318,7 +327,7 @@ def compare(a):
 
 def play(a, table, cases, center, empty):
     import win32con as w, win32gui as gui
-    from check_board_window import click, game_window
+    from check_board_window import click, game_window, pointer
     from compare_board_turns import verify
 
     def windows_inputs(window, r):
@@ -334,12 +343,17 @@ def play(a, table, cases, center, empty):
             )
             gui.SendMessage(window, w.WM_MOUSEMOVE, 0, pos)
         for i, (k, _, alt) in enumerate(steps):
-            if mode == "slow" and i:
+            if mode in ("slow", "mouse-mask") and i:
                 time.sleep(1.0)
             if alt:
                 gui.SendMessage(window, w.WM_SYSKEYDOWN, w.VK_MENU, 1 << 29)
             if mode in ("mouse-alt", "mouse-fast"):
                 click(window, *center)
+            elif mode == "mouse-mask":
+                down, up = ((w.WM_LBUTTONDOWN, w.WM_LBUTTONUP) if k == 1 else
+                            (w.WM_RBUTTONDOWN, w.WM_RBUTTONUP))
+                pointer(window, down, k, *center)
+                pointer(window, up, 0, *center)
             elif k == 0x143:
                 gui.SendMessage(window, w.WM_KEYDOWN, w.VK_F9, 0)
             else:

@@ -230,16 +230,11 @@ int w1_run_board_window(W1GameBoard *board)
             } else if (w1_board_menu_pointer(board, regs.w.cx, regs.w.dx,
                        (released & 3) ? W1_MENU_RELEASE : (pressed & 7) ? W1_MENU_PRESS : W1_MENU_MOVE)) {
                 changed = 1;
-            } else if ((pressed & 3) && w1_board_showing_vector_arrival()) {
-                changed |= w1_board_click(board, regs.w.cx, regs.w.dx, 0, 0);
-            } else if (pressed & 2) {
-                if (!w1_board_click_strategic_map(board, regs.w.cx, regs.w.dx)) w1_board_deselect(board);
-                changed = 1;
-            } else if (pressed & 1) {
+            } else if (pressed & 7) {
                 unsigned modifiers = shift_keys();
                 board->pick.ticks = *ticks;
-                changed |= w1_board_click(board, regs.w.cx, regs.w.dx, (modifiers & 8) != 0,
-                                          (modifiers & 3) != 0);
+                changed |= w1_board_click(board, regs.w.cx, regs.w.dx, current & 7,
+                                          (modifiers & 8) != 0, (modifiers & 3) != 0);
             }
         }
         if (w1_take_board_alert()) start_alert();

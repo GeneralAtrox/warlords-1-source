@@ -548,7 +548,7 @@ warlords1	demo-1.02	1fb6:fe40	FUN_1fb6_fe40				183
 warlords1	demo-1.02	1fb6:fefa	FUN_1fb6_fefa				91
 warlords1	demo-1.02	1fb6:ff56	FUN_1fb6_ff56				17
 warlords1	demo-1.02	2fac:0008	FUN_2fac_0008				12
-warlords1	demo-1.02	2fac:0014	FUN_2fac_0014				32
+warlords1	demo-1.02	2fac:0014	FUN_2fac_0014	read_dos_mouse_state	Invokes INT 33h with AX=3 and returns the mouse-button mask from BX. It stores shifted X from CX and Y from DX through the two supplied near pointers. The board reads the unshifted button mask for tactical input.		32
 warlords1	demo-1.02	2fac:0034	FUN_2fac_0034				16
 warlords1	demo-1.02	2fac:0044	FUN_2fac_0044	set_dos_mouse_position	Loads the two far-call arguments into CX and DX and issues INT 33h with AX=4. Board button focus reaches this DOS mouse position setter when the pointer is outside the focused button.		16
 warlords1	demo-1.02	2fac:0054	FUN_2fac_0054				27
@@ -1451,7 +1451,7 @@ warlords1	retail-2.10	36c6:00e0	FUN_36c6_00e0				183
 warlords1	retail-2.10	36c6:019a	FUN_36c6_019a				91
 warlords1	retail-2.10	36c6:01f6	FUN_36c6_01f6				17
 warlords1	retail-2.10	36e6:0008	FUN_36e6_0008				12
-warlords1	retail-2.10	36e6:0014	FUN_36e6_0014				32
+warlords1	retail-2.10	36e6:0014	FUN_36e6_0014	read_dos_mouse_state	Invokes INT 33h with AX=3 and returns the mouse-button mask from BX. It stores shifted X from CX and Y from DX through the two supplied near pointers. The board reads the unshifted button mask for tactical input.		32
 warlords1	retail-2.10	36e6:0034	FUN_36e6_0034				16
 warlords1	retail-2.10	36e6:0044	FUN_36e6_0044	set_dos_mouse_position	Loads the two far-call arguments into CX and DX and issues INT 33h with AX=4. Board button focus reaches this DOS mouse position setter when the pointer is outside the focused button.		16
 warlords1	retail-2.10	36e6:0054	FUN_36e6_0054				27
