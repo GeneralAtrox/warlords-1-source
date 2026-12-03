@@ -81,6 +81,8 @@ The [original pull-down replay](../src/modern/warlords1/tests/compare_board_menu
 
 The [original board pointer menu trace](board-pointer-menu.md) records the map and menu activation rectangles, edition-specific heading geometry, measured dropdown dimensions and release behavior. Its replay supplies mouse samples to both original DOS editions and retains their event decoding and command lookup.
 
+The [strategic focus marker trace](strategic-focus-marker.md) records the original mask, palette indices, background restore and visibility through the shared strategic redraw and visible reports.
+
 The [original menu display replay](../src/modern/warlords1/tests/compare_board_menu_display.py) checks row layout, highlight rectangles, saved-background restoration, ASCII shortcut folding and button focus in both DOS editions. It records the original panel's drawing and picture callbacks and supplies fixed font metrics.
 
 The [original report menu replay](../src/modern/warlords1/tests/compare_original_report_menu.py) initializes the board menu through its original control-mode transition and opens Cities through Alt+R, Down and Enter. Both DOS editions return the Cities command and scale eight bar values. The replay supplies keyboard events and records menu drawing and report bar calls.
