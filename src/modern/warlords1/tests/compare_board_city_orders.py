@@ -69,6 +69,52 @@ def rejected_city_click(args, folder, edition, before, trace, keyboard, button_s
     return original
 
 
+def compare_city_overview(args, folder, edition, before, trace, phase, target,
+                          focus_x, focus_y, choice_mode, button_state, source_city):
+    from board_pick_input import dos_input
+    from compare_board_pointer_menu import trace_strategic_pointer
+    from replay_board_saves import replay
+
+    # The original mouse sprite offsets the overview position before conversion.
+    px, py = 398 + 2*target.x, target.y
+    trace_strategic_pointer(trace, edition, px, py, normal_controls=phase == 0)
+    trace.expect(focus_x, words([target.x]))
+    trace.expect(focus_y, words([target.y]))
+    trace.expect(choice_mode, words([int(phase != 0)]))
+    trace.expect(button_state, words([0 if phase != 1 else 2]))
+    trace.expect(source_city + City.vector.offset, words([0]))
+    _, save, filename, slot, label, *_ = SAVES[edition]
+    trace.write(filename, b"OVERVIEW.SAV\0")
+    trace.write(slot, words([0]))
+    trace.write(label, before[:16])
+    trace.invoke(save, [], 1)
+    original = trace.execute(args.dosbox, args.research, edition, files={"START.SAV": before},
+                             output_files=("OVERVIEW.SAV",))["OVERVIEW.SAV"]
+
+    def play(window, _):
+        win32gui.SendMessage(window, win32con.WM_CHAR, ord("u"), 0)
+        if phase != 0:
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F9, 0)
+        if phase == 2:
+            for key in "2v":
+                win32gui.SendMessage(window, win32con.WM_CHAR, ord(key), 0)
+        click(window, px, py)
+        win32gui.SendMessage(window, win32con.WM_CHAR, 27, 0)
+
+    keys = [0x1675]
+    if phase != 0:
+        keys.append(0x4300)
+    if phase == 2:
+        keys.extend((0x0332, 0x2f76))
+    inputs = [(15+3*i, key, 0, 0) for i,key in enumerate(keys)]
+    delay = inputs[-1][0]
+    inputs.extend(((delay+4, 0, 1, 0), (delay+6, 0, 0, 0),
+                   (delay+11, 0x011b, 0, 0), (delay+15, 0x011b, 0, 0)))
+    replay(args.windows, args.dos, folder/"SCEN.DAT", folder, args.dosbox,
+           [(folder/"START.SAV", original, 71, b"")], play,
+           dos_mouse={0: dos_input(inputs, (px, py))})
+
+
 def keyboard_route(args, folder, edition, before, source, target, source_index, index, invalid):
     demo = edition == "demo-1.02"
     confirm = 0x143 if index == 0 else ord("+")
@@ -91,6 +137,9 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
         focus_index, pointer, window_context = 0x9E70, 0x24A8, 0xAE2E
         warp, draw_button, clear_caption = "36e6:0044", "169c:004c", "2d3c:0000"
         restore = (open_city,)
+    if index >= 3:
+        # The keyboard fixture otherwise bypasses pointer coordinate reads and classification.
+        restore += (("1fb6:b3ce", "1fb6:b40c") if demo else ("31e1:0004", "31e1:0042"))
     for entry in restore:
         seg, offset = address(entry)
         start = 16 * (struct.unpack_from("<H", executable, 8)[0] + seg) + offset
@@ -120,6 +169,9 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     trace.expect(buttons + 22 * 2, words([2]))
     button_state = buttons + 22 * 2 + 4
     trace.write(button_state, words([0]))
+    if index == 3:
+        return compare_city_overview(args, folder, edition, before, trace, 0, target,
+                                     focus_x, focus_y, choice_mode, button_state, base+100*source_index)
     if index == 2:
         return rejected_city_click(args, folder, edition, before, trace, keyboard, button_state,
                                    active, desc, choice_mode, invalid)
@@ -138,6 +190,9 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     loc = roster_buttons + 22 * 2
     trace.expect(loc, words([27]))
     trace.expect(loc + 4, words([2]))
+    if index == 4:
+        return compare_city_overview(args, folder, edition, before, trace, 1, target,
+                                     focus_x, focus_y, choice_mode, loc+4, base+100*source_index)
 
     trace.group = "Tab and arrows focus disabled and enabled City Orders controls"
     for key, focus in ((0x10f, 1), (9, 2), (13, 2), (0x14d, 3), (0x150, 3),
@@ -153,6 +208,9 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     trace.expect(pointer, words([503, 174]))
     event(trace, keyboard, [13, 0])
     trace.expect(loc + 4, words([0]))
+    if index == 5:
+        return compare_city_overview(args, folder, edition, before, trace, 2, target,
+                                     focus_x, focus_y, choice_mode, loc+4, base+100*source_index)
     if rejected_keys:
         trace.group = "An invalid destination leaves Loc pressed"
         for key in rejected_keys:
@@ -288,6 +346,8 @@ def compare(args, edition, folder):
     keyboard_expected = [keyboard_route(args, folder, edition, before, city, target, src, i, invalid) for i in range(2)]
     rejected = keyboard_route(args, folder, edition, before, city, target, src, 2, invalid)
     assert rejected != before
+    for i in (3, 4, 5):
+        keyboard_route(args, folder, edition, before, city, target, src, i, invalid)
     for i in range(len(keyboard_expected)):
         dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV KEYDOS{i}.SAV --seed 71 <KBD{i}.BIN",
                           "if errorlevel 1 goto done"])
@@ -297,7 +357,7 @@ def compare(args, edition, folder):
         with game_window([args.windows,tables,folder,initial,output,"--seed","71"]) as (window,process):
             for action,*slots in sequence:
                 click(window,388,65)
-                click(window,411+2*city.x,7+city.y)
+                click(window,28+40*(city.x-game.view.left),15+20*(city.y-game.view.top))
                 if slots:
                     click(window,95,49+13*slots[0])
                     click(window,95,49+13*slots[0])
@@ -307,7 +367,8 @@ def compare(args, edition, folder):
                     capture(window).save(args.screenshots/(edition+"-city.png"))
                 click(window,{"build":36,"vector":187,"stop":345,"exit":477}[action],193)
                 if action=="vector":
-                    click(window,411+2*target.x,7+target.y)
+                    for key in "]\r":
+                        win32gui.SendMessage(window, win32con.WM_CHAR, ord(key), 0)
             win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_ESCAPE,0)
             assert process.wait(timeout=10)==0, process.stderr.read()
         verify(output,original[expected[i]])
@@ -324,7 +385,7 @@ def compare(args, edition, folder):
     for i, save_bytes in enumerate(keyboard_expected):
         verify(folder/f"KEYDOS{i}.SAV", save_bytes)
     assert before==initial.read_bytes()
-    print(f"{edition}: all {len(sequences)+len(keyboard_expected)+1} original city-order saves matched both boards, including rejected selections and F9 and + routes.")
+    print(f"{edition}: all {len(sequences)+len(keyboard_expected)+4} original city-order saves matched both boards, including rejection, overview navigation, and F9 and + routes.")
 
 
 if __name__=="__main__":

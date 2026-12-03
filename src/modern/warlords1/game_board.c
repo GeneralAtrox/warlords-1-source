@@ -1998,7 +1998,9 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click_strategic_map(W1GameBoard *board, int pixel_x, int pixel_y)
 {
-    if (w1_board_prompt_active() || pixel_x < 405 || pixel_x >= 623 || pixel_y < 1 || pixel_y >= 157)
+    int city_map_active = choosing_city_on_map() || city_orders.mode == W1_REVIEW_CITY;
+    if ((!city_map_active && w1_board_prompt_active()) ||
+        pixel_x < 405 || pixel_x >= 623 || pixel_y < 1 || pixel_y >= 157)
         return 0;
     /* Cursor image 9 adds (13,7) before the map origin (411,7) is subtracted. */
     int x = (pixel_x - 398) / 2;
@@ -2168,6 +2170,7 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
         return 0;
     }
     if (city_orders.mode != W1_CITY_CLOSED) {
+        if (w1_board_click_strategic_map(board, pixel_x, pixel_y)) return 1;
         if (city_orders.mode == W1_CITY_UNIT_INFO) {
             if (pixel_x >= 256 && pixel_x < 288 && pixel_y >= 112 && pixel_y < 126)
                 return city_key(board, 13);
@@ -2187,8 +2190,6 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
         }
         if (pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164)
             choose_city_at(game.view.left + (pixel_x-8)/40, game.view.top + (pixel_y-5)/20, 1);
-        else if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163)
-            choose_city_at((pixel_x-411)/2, pixel_y-7, 0);
         else return 0;
         draw_board(board);
         return 1;

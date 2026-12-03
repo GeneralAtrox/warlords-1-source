@@ -197,10 +197,8 @@ def compare(research, dosbox, edition):
     print(f"{edition}: normal-board pointer regions, button transitions and menu drag matched.")
 
 
-def original_strategic_click_save(research, dosbox, edition, source, x, y, button=1):
-    """Load, dispatch a strategic mouse press and save with the original DOS routines."""
+def trace_strategic_pointer(trace, edition, x, y, button=1, normal_controls=True):
     demo = edition == "demo-1.02"
-    read, write, filename, slot, label, *_ = SAVES[edition]
     if demo:
         dispatch, controls, enable, button_art, active, context = (
             "1000:3f44", "1000:4514", "1000:34fe", "1000:3c8e", 0x9330, 0xA0C6)
@@ -224,25 +222,33 @@ def original_strategic_click_save(research, dosbox, edition, source, x, y, butto
     if not (405 <= x < 623 and 1 <= y < 157 and button in (1, 2)):
         raise ValueError("Expected a primary or secondary press inside the strategic pointer rectangle")
 
-    trace = Trace()
     trace.group = f"original strategic click at {x},{y}, button {button}"
-    trace.write(filename, b"INPUT.SAV\0")
-    trace.invoke(read, [], 1)
     for helper in (button_art, cursor_art, *graphics):
         hook(trace, helper, ".byte 0xcb")
     hook(trace, driver, f"mov ax,{button}; .byte 0xcb")
     trace.pointer(copy, 0x570)
     trace.write(0x570, b"\xcb")
-    trace.invoke(address(controls), [], desc)
-    trace.write(active, words([desc]))
+    if normal_controls:
+        trace.invoke(address(controls), [], desc)
+        trace.write(active, words([desc]))
     trace.write(context, words([0x580]))
     trace.write(0x580, bytes(8))
     trace.write(busy, words([0]))
     trace.write(mouse, words([1]))
-    event(trace, address(enable), [])
+    if normal_controls:
+        event(trace, address(enable), [])
     trace.write(pointer, words([x, y]))
     event(trace, address(update), [])
     trace.invoke(address(dispatch), [0], 0)
+
+
+def original_strategic_click_save(research, dosbox, edition, source, x, y, button=1):
+    """Load, dispatch a strategic mouse press and save with the original DOS routines."""
+    read, write, filename, slot, label, *_ = SAVES[edition]
+    trace = Trace()
+    trace.write(filename, b"INPUT.SAV\0")
+    trace.invoke(read, [], 1)
+    trace_strategic_pointer(trace, edition, x, y, button)
     trace.write(filename, b"OUTPUT.SAV\0")
     trace.write(slot, words([0]))
     trace.write(label, source[:16])
