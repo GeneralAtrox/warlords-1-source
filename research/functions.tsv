@@ -485,7 +485,7 @@ warlords1	demo-1.02	1fb6:e36c	FUN_1fb6_e36c	screen_rectangle_to_window	Inverse e
 warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
 warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
 warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4	plot_context_point	Adds the drawing context origin to the supplied point and passes the active picture, adjusted coordinates and ink to the plot callback. The Army Info report uses it for its marker points.		45
-warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2				35
+warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2	plot_current_context_ink	Adds the current context origin to x and y, then plots with the ink word at context offset 0x3a. Verified with compare_pixel_callbacks.py in both original games.		35
 warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
 warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442	draw_aligned_masked_context_sprite	Offsets the sprite by the drawing context, aligns the destination x down to a 16-pixel boundary, and shifts the scratch copies by the remainder. The planar branch builds a matching temporary mask before the final composite. Both branches release their scratch pictures. War3/Combat.cpp:605 draw_combat renders the later battle formations.		397
 warlords1	demo-1.02	1fb6:e5d0	FUN_1fb6_e5d0			w1_draw_beveled_frame	232
@@ -569,9 +569,9 @@ warlords1	demo-1.02	2fac:03e2	FUN_2fac_03e2				172
 warlords1	demo-1.02	2fac:0490	FUN_2fac_0490				233
 warlords1	demo-1.02	2fac:0868	FUN_2fac_0868				640
 warlords1	demo-1.02	2fac:0aec	FUN_2fac_0aec				640
-warlords1	demo-1.02	2fac:0d70	FUN_2fac_0d70				100
-warlords1	demo-1.02	2fac:0dd4	FUN_2fac_0dd4				217
-warlords1	demo-1.02	2fac:0eae	FUN_2fac_0eae				213
+warlords1	demo-1.02	2fac:0d70	FUN_2fac_0d70	copy_nonzero_picture_pixels	Reads the source rectangle pixel by pixel and writes only nonzero colors. Source color zero leaves the destination untouched. Verified with compare_pixel_callbacks.py in both original games.		100
+warlords1	demo-1.02	2fac:0dd4	FUN_2fac_0dd4	write_picture_pixel	Sets the selected pixel in each active color plane according to the supplied ink, preserving its neighboring pixels. Verified with compare_pixel_callbacks.py in both original games.		217
+warlords1	demo-1.02	2fac:0eae	FUN_2fac_0eae	read_picture_pixel	Combines the addressed bit from each active picture plane to return the pixel color. Verified with compare_pixel_callbacks.py in both original games.		213
 warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84	copy_picture_rectangle	EGA setup installs this eight-argument callback. It checks source x, width and destination x for byte alignment and delegates misaligned rectangles. The memory-picture replay verifies four-plane output with different source and destination strides for six widths, including aligned whole-byte copies.		782
 warlords1	demo-1.02	2fac:1298	FUN_2fac_1298	copy_picture_rectangle_unaligned	Called when source x, width or destination x is not byte aligned. In memory pictures the source x rounds down to a byte; the destination x keeps its bit position. Partial destination bytes retain their surrounding pixels. Verified by compare_picture_copy.py against independent per-pixel expectations.		610
 warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks both memory-picture and EGA screen destinations with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. For the EGA destination the replay reads all 16,000 bytes of each screen plane. See compare_masked_picture.py.		341
@@ -580,7 +580,7 @@ warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae	initialize_campaign_display	Selects 
 warlords1	demo-1.02	2fac:1872	FUN_2fac_1872	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124
 warlords1	demo-1.02	2fac:18ee	FUN_2fac_18ee	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
 warlords1	demo-1.02	2fac:191e	FUN_2fac_191e	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.		43
-warlords1	demo-1.02	2fac:194a	FUN_2fac_194a				99
+warlords1	demo-1.02	2fac:194a	FUN_2fac_194a	copy_all_picture_pixels	Reads and writes every pixel in a rectangle, including source color zero, using the active pixel callbacks. Verified with compare_pixel_callbacks.py in both original games.		99
 warlords1	demo-1.02	2fac:19ae	FUN_2fac_19ae				17
 warlords1	demo-1.02	2fac:19c0	FUN_2fac_19c0				76
 warlords1	demo-1.02	2fac:1a0c	FUN_2fac_1a0c				18
@@ -1390,7 +1390,7 @@ warlords1	retail-2.10	34b7:0356	FUN_34b7_0356	screen_rectangle_to_window	Inverse
 warlords1	retail-2.10	34b7:0370	FUN_34b7_0370	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
 warlords1	retail-2.10	34ef:0000	FUN_34ef_0000	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
 warlords1	retail-2.10	34ef:001e	FUN_34ef_001e	plot_context_point	Adds the drawing context origin to the supplied point and passes the active picture, adjusted coordinates and ink to the plot callback. The Army Info report uses it for its marker points.		45
-warlords1	retail-2.10	34ef:004c	FUN_34ef_004c				35
+warlords1	retail-2.10	34ef:004c	FUN_34ef_004c	plot_current_context_ink	Adds the current context origin to x and y, then plots with the ink word at context offset 0x3a. Verified with compare_pixel_callbacks.py in both original games.		35
 warlords1	retail-2.10	34ef:0070	FUN_34ef_0070	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
 warlords1	retail-2.10	34ef:00ac	FUN_34ef_00ac	draw_aligned_masked_context_sprite	Offsets the sprite by the drawing context, aligns the destination x down to a 16-pixel boundary, and shifts the scratch copies by the remainder. The planar branch builds a matching temporary mask before the final composite. Both branches release their scratch pictures. War3/Combat.cpp:605 draw_combat renders the later battle formations.		397
 warlords1	retail-2.10	34ef:023a	FUN_34ef_023a			w1_draw_beveled_frame	232
@@ -1465,8 +1465,8 @@ warlords1	retail-2.10	36f1:0246	FUN_36f1_0246				146
 warlords1	retail-2.10	36f1:02d8	FUN_36f1_02d8				1144
 warlords1	retail-2.10	36f1:075e	FUN_36f1_075e				640
 warlords1	retail-2.10	36f1:09e2	FUN_36f1_09e2				640
-warlords1	retail-2.10	36f1:0c66	FUN_36f1_0c66				100
-warlords1	retail-2.10	37bd:00e4	FUN_37bd_00e4				3
+warlords1	retail-2.10	36f1:0c66	FUN_36f1_0c66	copy_nonzero_picture_pixels	Reads the source rectangle pixel by pixel and writes only nonzero colors. Source color zero leaves the destination untouched. Verified with compare_pixel_callbacks.py in both original games.		100
+warlords1	retail-2.10	37bd:00e4	FUN_37bd_00e4	read_picture_pixel	Combines the addressed bit from each active picture plane to return the pixel color. Verified with compare_pixel_callbacks.py in both original games.		3
 warlords1	retail-2.10	37bd:01ba	FUN_37bd_01ba	copy_picture_rectangle	EGA setup installs this eight-argument callback. It checks source x, width and destination x for byte alignment and delegates misaligned rectangles. The memory-picture replay verifies four-plane output with different source and destination strides for six widths, including aligned whole-byte copies.		782
 warlords1	retail-2.10	37bd:04ce	FUN_37bd_04ce	copy_picture_rectangle_unaligned	Called when source x, width or destination x is not byte aligned. In memory pictures the source x rounds down to a byte; the destination x keeps its bit position. Partial destination bytes retain their surrounding pixels. Verified by compare_picture_copy.py against independent per-pixel expectations.		610
 warlords1	retail-2.10	37bd:0732	FUN_37bd_0732	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks both memory-picture and EGA screen destinations with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. For the EGA destination the replay reads all 16,000 bytes of each screen plane. See compare_masked_picture.py.		54
@@ -1475,7 +1475,7 @@ warlords1	retail-2.10	3845:0064	FUN_3845_0064	initialize_campaign_display	Select
 warlords1	retail-2.10	3845:0222	FUN_3845_0222	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124
 warlords1	retail-2.10	3845:029e	FUN_3845_029e	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
 warlords1	retail-2.10	3845:02ce	FUN_3845_02ce	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.		43
-warlords1	retail-2.10	3845:02fa	FUN_3845_02fa				99
+warlords1	retail-2.10	3845:02fa	FUN_3845_02fa	copy_all_picture_pixels	Reads and writes every pixel in a rectangle, including source color zero, using the active pixel callbacks. Verified with compare_pixel_callbacks.py in both original games.		99
 warlords1	retail-2.10	3845:035e	FUN_3845_035e				17
 warlords1	retail-2.10	3845:0370	FUN_3845_0370				76
 warlords1	retail-2.10	3845:03bc	FUN_3845_03bc				18

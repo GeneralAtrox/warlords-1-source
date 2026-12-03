@@ -1,9 +1,9 @@
-edition	slot	target	sites
-demo-1.02	99c0	2fac:0f84	59
-demo-1.02	aa06	2fac:14fc	15
-demo-1.02	aa0c	2fac:0eae	2
-demo-1.02	beb0	2fac:0dd4	4
-retail-2.10	a6b0	37bd:01ba	77
-retail-2.10	b7d8	37bd:0732	25
-retail-2.10	b7e0	37bd:00e4	2
-retail-2.10	cc84	37bd:000a	4
+edition	slot	target	sites	name	verified_bytes	sha256
+demo-1.02	99c0	2fac:0f84	59	copy_picture_rectangle	782	77c5a3ad401e8edf714b21810d9781fc19f75e2abd8a94afc0f4a7ee51504a25
+demo-1.02	aa06	2fac:14fc	15	draw_masked_picture_planes	342	a1cc63ac20151b3a1b534d9417a92211580043654f93a7073daf1cefac38b811
+demo-1.02	aa0c	2fac:0eae	2	read_picture_pixel	214	4c5d23fceea6a3aa3517e300b3a56dca03456ec79bf18dbe3ef77db4cb290479
+demo-1.02	beb0	2fac:0dd4	4	write_picture_pixel	218	8f8873ad94ed06c498748b1aba256dda5643ba254a1886b7e0b7ef784453d945
+retail-2.10	a6b0	37bd:01ba	77	copy_picture_rectangle	782	86494e8244d9b1dba719f266b3c782a58aa6f6ecd6881237218c3b31897482db
+retail-2.10	b7d8	37bd:0732	25	draw_masked_picture_planes	342	dbed5bfbf56140e97b0e2cae7687b4f4c9838a81c5861846587f3eada2c6e9ff
+retail-2.10	b7e0	37bd:00e4	2	read_picture_pixel	214	0b64bdb03692db48d309a49608422d24a6d252ab690eea71eb6e12899d707e84
+retail-2.10	cc84	37bd:000a	4	write_picture_pixel	218	921f87e86c0fc760ba601fe08a284d9e7096de675cb5a422ea63236b7cfa2307

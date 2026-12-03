@@ -46,6 +46,11 @@ def original_calls(folder, index, version):
         raise ValueError(f"Unexpected unpacked load module for {version}")
     callbacks = {int(r["slot"], 16): r for r in read_table(RESEARCH / "ega-callbacks.tsv")
                  if r["edition"] == version}
+    for callback in callbacks.values():
+        start = header + linear_address(callback["target"]) - 0x10000
+        size = int(callback["verified_bytes"])
+        if hashlib.sha256(image[start:start+size]).hexdigest() != callback["sha256"]:
+            raise ValueError(f"Unexpected {version} {callback['name']} callback instructions")
     counts = dict.fromkeys(callbacks, 0)
     for row in read_table(folder / "calls.tsv"):
         site, target = row["callsite"], row["target"]
