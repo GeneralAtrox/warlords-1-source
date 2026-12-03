@@ -163,8 +163,8 @@ warlords1	demo-1.02	1000:73a4	FUN_1000_73a4				21
 warlords1	demo-1.02	1000:73be	FUN_1000_73be				421
 warlords1	demo-1.02	1000:7568	FUN_1000_7568				233
 warlords1	demo-1.02	1000:7652	FUN_1000_7652				40
-warlords1	demo-1.02	1000:767a	FUN_1000_767a				50
-warlords1	demo-1.02	1000:76ac	FUN_1000_76ac				54
+warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
+warlords1	demo-1.02	1000:76ac	FUN_1000_76ac	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
 warlords1	demo-1.02	1000:76e2	FUN_1000_76e2				238
 warlords1	demo-1.02	1000:77d0	FUN_1000_77d0				369
 warlords1	demo-1.02	1000:7942	FUN_1000_7942				142
@@ -1015,8 +1015,8 @@ warlords1	retail-2.10	17f0:065e	FUN_17f0_065e				4
 warlords1	retail-2.10	17f0:0662	FUN_17f0_0662				421
 warlords1	retail-2.10	1870:000c	FUN_1870_000c				233
 warlords1	retail-2.10	1870:00f6	FUN_1870_00f6				40
-warlords1	retail-2.10	1881:000e	FUN_1881_000e				50
-warlords1	retail-2.10	1881:0040	FUN_1881_0040				54
+warlords1	retail-2.10	1881:000e	FUN_1881_000e	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
+warlords1	retail-2.10	1881:0040	FUN_1881_0040	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
 warlords1	retail-2.10	1888:00e8	FUN_1888_00e8				369
 warlords1	retail-2.10	1888:025a	FUN_1888_025a				142
 warlords1	retail-2.10	1888:02e8	FUN_1888_02e8				162

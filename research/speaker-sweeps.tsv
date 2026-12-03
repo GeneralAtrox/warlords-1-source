@@ -1,0 +1,5 @@
+edition	entry	name	bytes	sha256	evidence
+retail-2.10	1881:000e	sweepSpeakerSquareWave	50	c4af4500de4f70483e9ab5719f30cf3873f5b26f649390d8fe066a57954c9a9f	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge.
+retail-2.10	1881:0040	sweepSpeakerDataBits	54	872c2616e8841eaf55480f6daefca2211a590db303f7ca4c4e2de456a3530f97	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample.
+demo-1.02	1000:767a	sweepSpeakerSquareWave	50	c4af4500de4f70483e9ab5719f30cf3873f5b26f649390d8fe066a57954c9a9f	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge.
+demo-1.02	1000:76ac	sweepSpeakerDataBits	54	872c2616e8841eaf55480f6daefca2211a590db303f7ca4c4e2de456a3530f97	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample.
