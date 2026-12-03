@@ -59,12 +59,19 @@ static int decode_picture_plane(FILE *stream, uint8_t *pixels, size_t size)
             count = (size_t)length + 1;
             if (distance > used || count > size - used)
                 return 0;
-            /* References may overlap. Each copied byte becomes available
-             * to the remainder of the same run, just as with DOS MOVSB. */
-            while (count--) {
-                pixels[used] = pixels[used - distance];
-                ++used;
+            uint8_t *out = pixels + used;
+            if (distance >= count) {
+                memcpy(out, out - distance, count);
+            } else if (distance == 1) {
+                memset(out, out[-1], count);
+            } else {
+                /* Each byte becomes available to later reads in the same run. */
+                for (size_t i = 0; i < count; ++i) {
+                    *out = *(out - distance);
+                    ++out;
+                }
             }
+            used += count;
         }
     }
     return 1;

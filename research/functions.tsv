@@ -880,7 +880,7 @@ warlords1	retail-2.10	12b7:01e8	FUN_12b7_01e8				19
 warlords1	retail-2.10	12b7:01fc	FUN_12b7_01fc				46
 warlords1	retail-2.10	12b7:022c	FUN_12b7_022c				15
 warlords1	retail-2.10	12b7:023c	FUN_12b7_023c				76
-warlords1	retail-2.10	12df:000a	FUN_12df_000a				47
+warlords1	retail-2.10	12df:000a	FUN_12df_000a	refill_packed_picture_window	Decoder 12df:0039 calls this after literal and back-reference tokens. At the 1024-byte midpoint it moves the upper half down, reads another half via DOS INT 21h service 3Fh and rebases SI. tests/compare_terrain_view.py crosses the midpoint inside a three-byte back-reference and compares every output plane. The modern FILE stream handles buffering.		47
 warlords1	retail-2.10	12df:0039	FUN_12df_0039			w1_decode_picture_planes	128
 warlords1	retail-2.10	12ea:000a	FUN_12ea_000a			w1_load_packed_picture	388
 warlords1	retail-2.10	12ea:0190	FUN_12ea_0190	forward_retail_packed_picture_load	Passes the picture descriptor, directory and filename arguments to the retail packed-picture loader. Returns the loader result.		26

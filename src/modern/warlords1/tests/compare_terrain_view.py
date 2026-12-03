@@ -26,6 +26,26 @@ def check_planes(trace, descriptor, output):
         trace.expect(0, output[plane * size:(plane + 1) * size], descriptor + 10 + plane * 2)
 
 
+def boundary_picture():
+    # Place the first back-reference at packed offset 1022, across the DOS
+    # reader's 1024-byte refill boundary. All four planes expand to 1280 bytes.
+    packed = bytearray(struct.pack("<3H", 0, 640, 16))
+    expected = bytearray()
+    for plane, distance in enumerate((1, 3, 256, 500)):
+        data = bytes((i * 37 + plane * 61) % 251 for i in range(1014))
+        for start in range(0, len(data), 128):
+            literal = data[start:start+128]
+            packed.append(len(literal) - 1)
+            packed.extend(literal)
+        if plane == 0:
+            assert len(packed) - 6 == 1022
+        packed.extend(((-distance >> 8) & 255, -distance & 255, 255))
+        packed.extend(bytes([9]) + bytes(range(10)))
+        period = data[-distance:]
+        expected.extend(data + (period * (256 // distance + 1))[:256] + bytes(range(10)))
+    return bytes(packed), bytes(expected)
+
+
 def run(demo, cli, dos_cli, dosbox, research, installation, folder):
     edition = "demo-1.02" if demo else "retail-2.10"
     if demo:
@@ -36,6 +56,8 @@ def run(demo, cli, dos_cli, dosbox, research, installation, folder):
         art = {p.name.upper(): p.read_bytes() for p in (installation / "PICTS").glob("*.PCK")}
         board = (installation / "ILLURIA.MAP").read_bytes()
     assert len(art) == (9 if demo else 19)
+    if not demo:
+        art['BOUNDARY.PCK'], expected_boundary = boundary_picture()
     for name, image in art.items():
         (folder / name).write_bytes(image)
     boards = {"ILLURIA.MAP": board}
@@ -84,7 +106,10 @@ def run(demo, cli, dos_cli, dosbox, research, installation, folder):
     for name in sorted(art):
         trace.group = name
         load_original(name)
-        check_planes(trace, atlas, compiled(name))
+        pixels = compiled(name)
+        if name == 'BOUNDARY.PCK':
+            assert pixels == expected_boundary
+        check_planes(trace, atlas, pixels)
         trace.invoke(release, (atlas,), 1)
     scenery = "SCENERY." + fmt
     load_original(scenery)
