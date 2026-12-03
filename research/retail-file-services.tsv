@@ -1,0 +1,7 @@
+entry	name	bytes	sha256	classic_1_02_entry	classic_bytes_identical	evidence
+1304:000a	open	51	72136459ec7e3ebfb1e9b330a7f83e4cea935cc55f501a3526a051e6e838d319	170b:0006	no	Create flag bit 3 tries INT 21h/3Ch then falls back to read/write open 3D02h.
+1304:003d	close	20	0690bd1c58cb903c4d97782af1111ae0f5a849415c5bccc0420f0aa1b789cfd3	170b:003a	yes	AH=3Eh passes the handle in BX and preserves the DOS result.
+1304:0051	write	31	0b5adc62c637f0342b6deae9aaf9f77ede4325bfa8357813c263617eadca7056	170b:004e	yes	AH=40h receives the count and far buffer and returns FFFFh on carry.
+1304:0070	read	31	85efeeaacc6f340095bc4ed0d7e594e957b4e3adccb3789be333854ced2d9db4	170b:006d	yes	AH=3Fh receives the count and far buffer and returns FFFFh on carry.
+1304:008f	seekDosFile	29	892b0d3833145ee459c7da4b40857210ad10a20212359e4eb205979513078e16	170b:008c	yes	AH=42h forwards origin, handle and signed 32-bit displacement. Descriptive name.
+1304:00ac	filelength	65	ab2e34ec717358bb8aec1f0557be4f4c43b250fc17cbf86a008dbfd69967385e	170b:00a9	yes	Three seeks obtain the current position and end position, then restore the current position.

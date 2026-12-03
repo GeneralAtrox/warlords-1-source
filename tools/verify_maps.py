@@ -104,6 +104,18 @@ def main():
             raise ValueError(f"Unknown entry addresses in {folder}: {set(names) - set(index)}")
         labels = evidence_labels(folder)
         labels.update(game_labels(folder))
+        if version == "retail-2.10":
+            unpacked = (folder / "WARLORDS.mz.exe").read_bytes()
+            header = 16 * struct.unpack_from("<H", unpacked, 8)[0]
+            for row in read_table(RESEARCH / "retail-file-services.tsv"):
+                address = row["entry"]
+                segment, ip = (int(x, 16) for x in address.split(":"))
+                start = header + (segment - 0x1000) * 16 + ip
+                size = int(index[address]["body_bytes"])
+                if (size != int(row["bytes"]) or
+                        hashlib.sha256(unpacked[start:start+size]).hexdigest() != row["sha256"]):
+                    raise ValueError(f"Incorrect DOS file service at {address}")
+                labels[address] = row["name"], row["evidence"] + " Verified by replay_file_services.py."
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,

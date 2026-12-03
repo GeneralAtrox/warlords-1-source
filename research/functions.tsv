@@ -884,12 +884,12 @@ warlords1	retail-2.10	12df:000a	FUN_12df_000a				47
 warlords1	retail-2.10	12df:0039	FUN_12df_0039			w1_decode_picture_planes	128
 warlords1	retail-2.10	12ea:000a	FUN_12ea_000a			w1_load_packed_picture	388
 warlords1	retail-2.10	12ea:0190	FUN_12ea_0190				26
-warlords1	retail-2.10	1304:000a	FUN_1304_000a				51
-warlords1	retail-2.10	1304:003d	FUN_1304_003d				20
-warlords1	retail-2.10	1304:0051	FUN_1304_0051				31
-warlords1	retail-2.10	1304:0070	FUN_1304_0070				31
-warlords1	retail-2.10	1304:008f	FUN_1304_008f				29
-warlords1	retail-2.10	1304:00ac	FUN_1304_00ac				65
+warlords1	retail-2.10	1304:000a	FUN_1304_000a	open	Create flag bit 3 tries INT 21h/3Ch then falls back to read/write open 3D02h. Verified by replay_file_services.py.		51
+warlords1	retail-2.10	1304:003d	FUN_1304_003d	close	AH=3Eh passes the handle in BX and preserves the DOS result. Verified by replay_file_services.py.		20
+warlords1	retail-2.10	1304:0051	FUN_1304_0051	write	AH=40h receives the count and far buffer and returns FFFFh on carry. Verified by replay_file_services.py.		31
+warlords1	retail-2.10	1304:0070	FUN_1304_0070	read	AH=3Fh receives the count and far buffer and returns FFFFh on carry. Verified by replay_file_services.py.		31
+warlords1	retail-2.10	1304:008f	FUN_1304_008f	seekDosFile	AH=42h forwards origin, handle and signed 32-bit displacement. Descriptive name. Verified by replay_file_services.py.		29
+warlords1	retail-2.10	1304:00ac	FUN_1304_00ac	filelength	Three seeks obtain the current position and end position, then restore the current position. Verified by replay_file_services.py.		65
 warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
 warlords1	retail-2.10	1312:0540	FUN_1312_0540				1110
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6				64
