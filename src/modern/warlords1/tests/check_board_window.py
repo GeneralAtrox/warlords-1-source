@@ -83,7 +83,7 @@ def check(game, tables, pictures, save, screenshot=None, order_output=None):
     if order_output:
         args.append(order_output)
     with game_window(args) as (window, proc):
-        win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+        win32gui.SendMessage(window, win32con.WM_CHAR, ord("c"), 0)
         start = capture(window)
         if screenshot:
             start.save(screenshot)
@@ -91,13 +91,13 @@ def check(game, tables, pictures, save, screenshot=None, order_output=None):
         assert color_count >= 10, (start.size, color_count)
         win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RIGHT, 0)
         assert capture(window).tobytes() != start.tobytes()
-        win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+        win32gui.SendMessage(window, win32con.WM_CHAR, ord("c"), 0)
         assert capture(window).tobytes() == start.tobytes()
         click(window, 415, 12)
         assert capture(window).tobytes() != start.tobytes()
         if order_output:
             # Each first-turn fixture has a hero on its capital, at tile (4,4) in the viewport.
-            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+            win32gui.SendMessage(window, win32con.WM_CHAR, ord("c"), 0)
             click(window, 188, 95)
             selected = capture(window).tobytes()
             assert selected != start.tobytes(), "Selection did not appear on the capital"
@@ -106,7 +106,7 @@ def check(game, tables, pictures, save, screenshot=None, order_output=None):
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RIGHT, 0)
         win32gui.PostMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
         assert proc.wait(timeout=10) == 0
-        print("Saved game opened, board painted, arrow keys, Home and minimap click worked, game exited")
+        print("Saved game opened, board painted, arrow keys, capital and minimap click worked, game exited")
 
 
 if __name__ == "__main__":

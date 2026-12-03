@@ -23,6 +23,8 @@ void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarRep
 /* The original report uses only the bottom 32 lines of the map screen. */
 void w1_draw_war_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                         const int16_t scores[8], int vga);
+void w1_draw_gold_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                         const W1SavedPlayer players[8], int vga);
 void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga);
 void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga);
 

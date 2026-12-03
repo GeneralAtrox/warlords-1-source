@@ -61,6 +61,7 @@ static W1SeerAdvice advice;
 static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
+enum { W1_NO_CHART, W1_WINNING_CHART, W1_GOLD_CHART };
 static int showing_scores, have_report_text;
 static W1Picture fantasy_font;
 static W1WarReportText report_text;
@@ -357,8 +358,14 @@ static void collect_war_notices(W1GameBoard *board)
     if (war_notices.count) copy_war_panel(board,0);
 }
 
-static void draw_winning_report(W1GameBoard *board)
+static void draw_report_chart(W1GameBoard *board)
 {
+    if (showing_scores == W1_GOLD_CHART) {
+        w1_draw_gold_report(&board->frame, &fantasy_font, &report_text, game.player_records, 1);
+        if (!have_report_text || !fantasy_font.height)
+            w1_draw_board_text(&board->frame, &font_sheet, 0, 69, 178, "Gold", 7);
+        return;
+    }
     int16_t scores[8];
     w1_winning_scores(&game, scores);
     w1_draw_war_report(&board->frame,&fantasy_font,&report_text,scores,1);
@@ -549,7 +556,7 @@ static void draw_turn_panel(W1GameBoard *board)
     if (turns.phase == W1_TURN_FINISHED && war_result_message())
         snprintf(message, sizeof message, "%s", war_result_message());
     if (showing_scores) {
-        draw_winning_report(board);
+        draw_report_chart(board);
         return;
     }
     if (board_feedback == tile_detail && !w1_board_menu_active())
@@ -562,6 +569,8 @@ static void draw_turn_panel(W1GameBoard *board)
     if (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active())
         w1_draw_board_text(&board->frame, &font_sheet, 0, 66, 169, "Search (S)", 12);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 179, message, 78);
+    if (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active() && strlen(message) < 54)
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 55, 179, "Gold (G)", 8);
     if (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active() && orders.selection.leader && strlen(message) < 64)
         w1_draw_board_text(&board->frame,&font_sheet,0,66,179,"Disband (Q)",12);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 189, action, 19);
@@ -940,16 +949,17 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         return 1;
     }
     if (showing_scores) {
-        showing_scores = 0;
+        showing_scores = W1_NO_CHART;
         copy_war_panel(board,1);
         draw_board(board);
         return 1;
     }
-    if ((key == 'w' || key == 'W') && can_show_scores()) {
+    int gold_requested = (key == 'g' || key == 'G') && turns.phase == W1_TURN_HUMAN;
+    if ((key == 'w' || key == 'W' || gold_requested) && can_show_scores()) {
         if (!report_background) report_background=malloc(4*32*80);
         if (!report_background) return 0;
         copy_war_panel(board,0);
-        showing_scores = 1;
+        showing_scores = gold_requested ? W1_GOLD_CHART : W1_WINNING_CHART;
         draw_board(board);
         return 1;
     }
@@ -988,10 +998,16 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         draw_board(board);
         return 1;
     }
+    if ((key == 't' || key == 'T') && turns.phase == W1_TURN_HUMAN && font_sheet.height)
+        return hero_item_key(board, 'g');
     if (item_menu != W1_ITEMS_CLOSED ||
         (turns.phase == W1_TURN_HUMAN && font_sheet.height &&
-         (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
+         (key == 'i' || key == 'I' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
+    if (!allow_orders && (key == 'c' || key == 'C' || key == 0x147)) {
+        w1_center_on_capital(board);
+        return 1;
+    }
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
         if (key == 0x147 || key == 0x149 || key == 0x14f || key == 0x151) {
             if (orders.selection.leader) return 0;
@@ -1176,6 +1192,11 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
         return 0;
     }
     if (showing_scores) return w1_board_answer(board,13);
+    if (pixel_y >= 179 && pixel_y < 187 && pixel_x >= 440 && pixel_x < 504 &&
+        turns.phase == W1_TURN_HUMAN && can_show_scores()) {
+        const char *message = board_feedback ? board_feedback : war_result_message();
+        if (!message || strlen(message) < 54) return w1_board_answer(board, 'g');
+    }
     if (pixel_y >= 168 && pixel_y < 178 && pixel_x >= 408 && pixel_x < 520 && can_show_scores())
         return w1_board_answer(board, 'w');
     if (watching_computers()) {
@@ -1425,7 +1446,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (loaded) {
         active_edition = edition;
         showing_search_items = 0;
-        showing_scores = 0;
+        showing_scores = W1_NO_CHART;
         showing_stack = showing_heroes = 0;
         disband = W1_DISBAND_IDLE;
         ruin.outcome = W1_RUIN_UNAVAILABLE;

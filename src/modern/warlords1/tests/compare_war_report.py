@@ -84,8 +84,33 @@ def compare(lib,root,installation,dosbox,demo):
                     msg=image[ds+ptr:ds+ptr+70].split(b"\0")[0]
                     lib.w1_draw_war_notice(ct.byref(canvas),ct.byref(font),ct.byref(info),msg,vga)
                     check_planes(t,screen,bytes_of(canvas))
+            # Drive G through the game's actual keyboard decoder and action table.
+            # Keep the completed report on our offscreen picture instead of waiting
+            # for input and restoring the ordinary map panel.
+            from compare_city_orders import address, event
+            for entry in (("1000:5c1c", "1000:4086", "1fb6:6c00") if demo else
+                          ("16c7:0150", "1312:2016", "2d3c:00b8")):
+                t.command(1, *address(entry), 4, bytes.fromhex("b8 01 00 cb"))
+            player_base = 0x17da if demo else 0x20de
+            treasury = bytes(160)
+            for vga in (0, 1):
+                t.write(0x7bdc if demo else 0x8716,words([vga]))
+                event(t, address("1000:7568" if demo else "1870:000c"))
+                for amounts in ((-32768,-1,0,1,19,20,39,40),(59,60,9980,9999,10000,10019,10020,32767)):
+                    players = bytearray(treasury)
+                    for side, gold in enumerate(amounts):
+                        struct.pack_into("<h", players, 20*side+2, gold)
+                    t.write(player_base, bytes(players))
+                    t.write(0x958 if demo else 0xb8c,words([1]))
+                    t.write(0x960 if demo else 0xb94,bytes(2))
+                    event(t, address("1000:29c6" if demo else "1312:0540"), [ord("g"),0])
+                    t.expect(0xbc12, words([0x22]), 0x878e if demo else 0x92b8)
+                    t.invoke(address("1fb6:5d2e" if demo else "2c5c:000c"), [], 1)
+                    native_players = (ct.c_ubyte * len(players)).from_buffer_copy(players)
+                    lib.w1_draw_gold_report(ct.byref(canvas),ct.byref(font),ct.byref(info),native_players,vga)
+                    check_planes(t,screen,bytes_of(canvas))
             t.execute(dosbox,root/"decompilation",ed,files={name:raw})
-            print(f"{ed}: all four planes matched in six complete Winning reports and {2*len(messages)} end messages")
+            print(f"{ed}: all four planes matched in six complete Winning reports, four Gold reports and {2*len(messages)} end messages")
         finally:
             lib.w1_release_picture(ct.byref(canvas))
             lib.w1_release_picture(ct.byref(font))

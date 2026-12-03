@@ -133,3 +133,16 @@ void w1_draw_war_report(W1Picture *screen, const W1Picture *font, const W1WarRep
     w1_draw_war_report_heading(screen,font,text,vga);
     for (unsigned side=0;side<8;++side) w1_draw_war_bar(screen,side,scores[side],vga);
 }
+
+void w1_draw_gold_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                         const W1SavedPlayer players[8], int vga)
+{
+    W1WarReportText heading = *text;
+    int16_t bars[8];
+    strcpy(heading.title, "Gold");
+    for (int side = 0; side < 8; ++side) {
+        int width = players[side].gold / 20;
+        bars[side] = (int16_t)(width < 1 ? 1 : width > 500 ? 500 : width);
+    }
+    w1_draw_war_report(screen, font, &heading, bars, vga);
+}

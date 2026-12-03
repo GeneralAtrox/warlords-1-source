@@ -9,7 +9,7 @@ import tempfile
 
 import win32con
 import win32gui
-from check_board_window import click, game_window
+from check_board_window import capture, click, game_window
 from compare_armies import Army
 from compare_board_turns import verify
 from compare_gameplay import Trace, words
@@ -51,11 +51,12 @@ def compare(args, folder):
         if not demo:
             trace.write(0x4516, words([-1, -1]))
         trace.invoke((0xfb6, 0x559a) if demo else (0x1b32, 0x36a), (0,), 1)
-        keys = bytearray(b"\0G\r")  # center on capital and select its hero
+        keys = bytearray(b"c\r")  # center on capital and select its hero
+        keys.extend(b"g\r")  # viewing Gold keeps the field selection
         for mode, row in path:
             trace.invoke(menu["open"][mode - 3], (), 1)
             trace.command(10, *menu["dispatch"], 2, words([row]))
-            keys.extend(b"gdi"[mode-3:mode-2] + b"]" * row + b"\r")
+            keys.extend(b"tdi"[mode-3:mode-2] + b"]" * row + b"\r")
         name = f"R{index}.SAV"
         expected.append(name)
         trace.write(slot, words([0]))
@@ -69,8 +70,20 @@ def compare(args, folder):
     for index, path in enumerate(paths):
         result = folder / f"W{index}.SAV"
         with game_window([args.windows, tables, args.pictures, initial, result]) as (window, process):
-            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
+            win32gui.SendMessage(window, win32con.WM_CHAR, ord("c"), 0)
             click(window, 188, 95)
+            def panel():
+                win32gui.UpdateWindow(window)
+                image = capture(window)
+                return image.crop((0, image.height*166//200, image.width, image.height)).tobytes()
+            field = panel()
+            if index % 2:
+                click(window, 460, 182)
+            else:
+                win32gui.SendMessage(window, win32con.WM_CHAR, ord("g"), 0)
+            assert panel() != field, "Gold did not open"
+            win32gui.SendMessage(window, win32con.WM_CHAR, 13, 0)
+            assert panel() == field, "Gold did not restore the field panel"
             for mode, row in path:
                 click(window, 359, 193)  # hero's carried items
                 if mode == 3:

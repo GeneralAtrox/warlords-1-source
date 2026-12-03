@@ -56,9 +56,6 @@ warlords1	demo-1.02	1fb6:7f6e	FUN_1fb6_7f6e	1fb6:7ffe	1000:4086	w1_draw_war_noti
 warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014	1fb6:8037	1fb6:8744	w1_draw_war_report_heading	Ghidra call site
 warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014	1fb6:80a6	1fb6:87f2	w1_draw_war_bar	Ghidra call site
 warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014	1fb6:80c0	1000:4086	w1_draw_war_notice	Ghidra call site
-warlords1	demo-1.02	1fb6:80e4	FUN_1fb6_80e4	1fb6:8103	1fb6:8744	w1_draw_war_report_heading	Ghidra call site
-warlords1	demo-1.02	1fb6:80e4	FUN_1fb6_80e4	1fb6:8160	1fb6:87f2	w1_draw_war_bar	Ghidra call site
-warlords1	demo-1.02	1fb6:80e4	FUN_1fb6_80e4	1fb6:817a	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190	1fb6:81c6	1fb6:8744	w1_draw_war_report_heading	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190	1fb6:825b	1fb6:87f2	w1_draw_war_bar	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190	1fb6:8275	1000:4086	w1_draw_war_notice	Ghidra call site
@@ -142,9 +139,6 @@ warlords1	retail-2.10	2e41:0372	FUN_2e41_0372	2e41:0402	1312:2016	w1_draw_war_no
 warlords1	retail-2.10	2e41:0418	FUN_2e41_0418	2e41:043b	2e41:0b48	w1_draw_war_report_heading	Ghidra call site
 warlords1	retail-2.10	2e41:0418	FUN_2e41_0418	2e41:04aa	2e41:0bf6	w1_draw_war_bar	Ghidra call site
 warlords1	retail-2.10	2e41:0418	FUN_2e41_0418	2e41:04c4	1312:2016	w1_draw_war_notice	Ghidra call site
-warlords1	retail-2.10	2e41:04e8	FUN_2e41_04e8	2e41:0507	2e41:0b48	w1_draw_war_report_heading	Ghidra call site
-warlords1	retail-2.10	2e41:04e8	FUN_2e41_04e8	2e41:0564	2e41:0bf6	w1_draw_war_bar	Ghidra call site
-warlords1	retail-2.10	2e41:04e8	FUN_2e41_04e8	2e41:057e	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594	2e41:05ca	2e41:0b48	w1_draw_war_report_heading	Ghidra call site
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594	2e41:065f	2e41:0bf6	w1_draw_war_bar	Ghidra call site
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594	2e41:0679	1312:2016	w1_draw_war_notice	Ghidra call site
