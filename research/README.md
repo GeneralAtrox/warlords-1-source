@@ -62,3 +62,5 @@ The [retail board Options command](retail-board-options.md) records its original
 The [original board file shortcuts](board-file-shortcuts.md) record the retail Alt+L and Alt+S slot workflows and the corresponding demo notices.
 
 The [original board quit confirmation](board-quit.md) records Ctrl+Q routing, keyboard focus, and the Exit and Cancel paths in both DOS editions.
+
+The [retail Production review](retail-vector-review.md) records the plain L shortcut, city and route controls, treasury changes and order persistence.

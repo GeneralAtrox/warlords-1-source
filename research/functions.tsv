@@ -891,7 +891,7 @@ warlords1	retail-2.10	1304:0070	FUN_1304_0070	read	AH=3Fh receives the count and
 warlords1	retail-2.10	1304:008f	FUN_1304_008f	seekDosFile	AH=42h forwards origin, handle and signed 32-bit displacement. Descriptive name. Verified by replay_file_services.py.		29
 warlords1	retail-2.10	1304:00ac	FUN_1304_00ac	filelength	Three seeks obtain the current position and end position, then restore the current position. Verified by replay_file_services.py.		65
 warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
-warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L opens the file-slot dialog in load mode zero and Alt+S opens it in save mode one. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
+warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L opens the file-slot dialog in load mode zero and Alt+S opens it in save mode one. Plain L opens the Production review at the nearest owned city. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		64
 warlords1	retail-2.10	1312:0a36	FUN_1312_0a36	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1149
@@ -945,7 +945,7 @@ warlords1	retail-2.10	155c:0196	FUN_155c_0196				28
 warlords1	retail-2.10	155c:01b2	FUN_155c_01b2				28
 warlords1	retail-2.10	155c:01ce	FUN_155c_01ce				28
 warlords1	retail-2.10	155c:01ea	FUN_155c_01ea	get_retail_options_control_table	The plain O board shortcut installs this descriptor. The 27 entries include a sentinel, OK, eight Observe controls, eight Player controls, Intense Combat and eight Enhance controls.		28
-warlords1	retail-2.10	155c:0206	FUN_155c_0206				28
+warlords1	retail-2.10	155c:0206	FUN_155c_0206	get_vector_review_control_table	The retail Production shortcut installs the 15-entry vector review control table, the pointer areas, and their counts. It includes local production, destination selection, navigation, route links and Stop. The later openVector in src/modern/game/ui/world/vector_dialog.cpp:52 installs the vector dialog.		28
 warlords1	retail-2.10	155c:0222	FUN_155c_0222	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	retail-2.10	155c:023e	FUN_155c_023e				28
 warlords1	retail-2.10	155c:025a	FUN_155c_025a				28
@@ -1039,7 +1039,7 @@ warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Opens the di
 warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	open_stack_report_window	Allocates the retail Stack report window, clears the button states and invokes the stack roster builder. The compare_stack_report.py replay checks the original keyboard entry and all 256 eight-army selections. The demo M key leaves the game state unchanged. The later openStack in src/modern/game/ui/armies/stack_dialog.cpp:54 opens a stack dialog.		63
 warlords1	retail-2.10	1888:140a	FUN_1888_140a	open_retail_board_options	Called by the retail plain O shortcut after switching the active control descriptor and setting its modal flag. Opens a 332 by 146 client at board position 22,12 and initializes all options controls.		63
-warlords1	retail-2.10	1888:144a	FUN_1888_144a				63
+warlords1	retail-2.10	1888:144a	FUN_1888_144a	open_vector_review_window	Creates the 332 by 146 Production review client at board position 22,12, clears the control descriptor and draws the initial selected city and route information. The later openVector in src/modern/game/ui/world/vector_dialog.cpp:52 installs the vector dialog.		63
 warlords1	retail-2.10	1888:148a	FUN_1888_148a	open_hero_report_window	Allocates the retail Heroes report window, enables its exit control and calls the report panel renderer. The later openHeroListDialog in src/modern/game/ui/armies/hero_list_dialog.cpp:81 provides the corresponding hero list.		79
 warlords1	retail-2.10	1888:14da	FUN_1888_14da	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Options opener passes 332 by 146.		47
 warlords1	retail-2.10	19d8:001a	FUN_19d8_001a				29
@@ -1138,7 +1138,7 @@ warlords1	retail-2.10	1fe3:0139	FUN_1fe3_0139				48
 warlords1	retail-2.10	1fe3:0186	FUN_1fe3_0186				1
 warlords1	retail-2.10	1fe3:01fd	FUN_1fe3_01fd				16
 warlords1	retail-2.10	1fe3:0296	FUN_1fe3_0296				6
-warlords1	retail-2.10	200c:000c	switchdataD_2000:00cc				35
+warlords1	retail-2.10	200c:000c	switchdataD_2000:00cc	collect_vector_review_routes	Resolves the reviewed city outgoing target and collects at most four incoming routes in descending city order. It also scans in-transit armies for their source and target markers. Direct calls through the original Production window verify the route words despite the short switch-table label in the export.		35
 warlords1	retail-2.10	200c:0030	FUN_200c_0030				387
 warlords1	retail-2.10	200c:01b6	FUN_200c_01b6				219
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	draw_vector_review_window	Draws the vector review window frame and six name fields, activates its controls, gathers the current city route data and draws the initial review. The later vector dialog opens and draws the vector view in src/modern/game/ui/world/vector_dialog.cpp:62.		644
