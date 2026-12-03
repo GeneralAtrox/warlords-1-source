@@ -28,13 +28,24 @@ static int production_choices(W1Edition edition)
         city->cost[0] = i == 78 ? 5 : 0;
         city->build_time[0] = 5;
     }
-    if (!w1_begin_production_reports(&dialog, edition, &game) || dialog.report.selected_city != 78)
+    if (!w1_begin_production_reports(&dialog, edition, &game) || dialog.report.selected_city != 78 ||
+        dialog.map_mark_count != 1 || dialog.map_cities[0] != 78 || dialog.map_markers[0] != 0)
         return 0;
     if (!w1_answer_production_report(&dialog, edition, &game, W1_REPEAT_REMAINING) ||
-        !dialog.notice || strcmp(dialog.message, "Insufficient funds")) return 0;
+        !dialog.notice || dialog.map_mark_count || strcmp(dialog.message, "Insufficient funds")) return 0;
     if (w1_answer_production_report(&dialog, edition, &game, W1_ACKNOWLEDGE_NOTICE)) return 0;
-    return game.production.cities[78].remaining == 0 && game.production.high_water == 2 &&
-           game.production.cities[79].remaining == (edition == W1_RETAIL_210 ? 3 : 5);
+    if (game.production.cities[78].remaining != 0 || game.production.high_water != 2 ||
+        game.production.cities[79].remaining != (edition == W1_RETAIL_210 ? 3 : 5)) return 0;
+    W1ProductionCity *source = &game.production.cities[78];
+    source->remaining = 1;
+    source->vector_enabled = 1;
+    source->vector_x = game.production.cities[79].x;
+    source->vector_y = game.production.cities[79].y;
+    if (!w1_begin_production_reports(&dialog, edition, &game) || dialog.map_mark_count != 2 ||
+        dialog.map_cities[0] != 78 || dialog.map_markers[0] != 1 ||
+        dialog.map_cities[1] != 79 || dialog.map_markers[1] != 0) return 0;
+    return !w1_answer_production_report(&dialog, edition, &game, W1_STOP_PRODUCTION) &&
+           !dialog.map_mark_count && !source->vector_enabled;
 }
 
 int main(void)

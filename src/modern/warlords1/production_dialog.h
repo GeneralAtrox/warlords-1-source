@@ -18,6 +18,8 @@ typedef struct {
     char message[100];
     int16_t next_city;
     int notice, awaiting_order, repeat_remaining, resume_after_order;
+    int16_t map_cities[2];
+    uint8_t map_markers[2], map_mark_count;
 } W1HumanProduction;
 
 /* The local text table must remain available for the lifetime of the dialog. */

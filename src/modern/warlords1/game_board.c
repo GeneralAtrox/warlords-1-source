@@ -1153,7 +1153,13 @@ static void draw_board(W1GameBoard *board)
         w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
     else if (city_orders.mode == W1_PICK_VECTOR)
         w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
-    else if (showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
+    else if (turns.phase == W1_TURN_PRODUCTION) {
+        for (unsigned i = 0; i < production_dialog.map_mark_count; ++i) {
+            const W1ProductionCity *city = &game.production.cities[production_dialog.map_cities[i]];
+            w1_draw_strategic_marker(&army_sheet, &board->frame, 408, 5, city->x, city->y,
+                                     production_dialog.map_markers[i]);
+        }
+    } else if (showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
              showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT &&
              showing_scores != W1_SPECIAL_LOCATIONS)
         w1_draw_strategic_cities(&game.production, &army_sheet, &board->frame, 408, 5);
@@ -1867,6 +1873,12 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         else if (!production_dialog.notice && no) choice = W1_STOP_PRODUCTION;
         else if (!production_dialog.notice && (key == 'a' || key == 'A')) choice = W1_REPEAT_REMAINING;
         else return 0;
+        if (choice != W1_ACKNOWLEDGE_NOTICE && board->present) {
+            if (focus_drawn) focus_backing(&board->frame, focus_marker, 1);
+            put_picture(&minimap, &board->frame, 408, 5);
+            draw_focus_sprite(&board->frame, focus_marker);
+            board->present(board, board->display);
+        }
         w1_turn_production_input(&turns, choice);
     } else if (turns.phase == W1_TURN_SURRENDER && (yes || no)) {
         w1_answer_surrender(&turns, yes);

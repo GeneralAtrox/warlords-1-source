@@ -33,7 +33,8 @@ class Turns(ct.Structure):
 class ProductionDialog(ct.Structure):
     _fields_ = [("report", Report), ("gold_message", ct.c_char_p), ("message", ct.c_char * 100),
                 ("next_city", ct.c_int16), ("notice", ct.c_int), ("awaiting_order", ct.c_int),
-                ("repeat_remaining", ct.c_int), ("resume_after_order", ct.c_int)]
+                ("repeat_remaining", ct.c_int), ("resume_after_order", ct.c_int),
+                ("map_cities", ct.c_int16 * 2), ("map_markers", ct.c_uint8 * 2), ("map_mark_count", ct.c_uint8)]
 
 
 def branch(trace,seg,a,b):
