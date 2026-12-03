@@ -32,6 +32,13 @@ typedef struct {
     int occupied, compatible;
 } W1SaveSlot;
 
+typedef struct {
+    int16_t selected, enabled_rows, action_button, action_enabled, button32_enabled;
+} W1SaveControls;
+
+void w1_refresh_save_controls(W1SaveControls *controls, W1Edition edition, int mode,
+                              const W1SaveSlot slots[W1_SAVE_SLOT_COUNT]);
+
 /* Initially zero the slots. The retail game retains compatibility across rescans. */
 void w1_scan_saved_game_slots(W1Edition edition, W1SaveSlot slots[W1_SAVE_SLOT_COUNT]);
 const char *w1_save_slot_filename(unsigned index);

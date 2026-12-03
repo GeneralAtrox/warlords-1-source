@@ -22,6 +22,23 @@ const char *w1_save_slot_filename(unsigned index)
     return index < W1_SAVE_SLOT_COUNT ? names[index] : NULL;
 }
 
+void w1_refresh_save_controls(W1SaveControls *controls, W1Edition edition, int mode,
+                              const W1SaveSlot slots[W1_SAVE_SLOT_COUNT])
+{
+    int selected = controls->selected;
+    int saving = mode == 1;
+    if (selected < 0 || selected >= W1_SAVE_SLOT_COUNT || (!saving && !slots[selected].occupied))
+        controls->selected = -1;
+    controls->enabled_rows = 0;
+    for (unsigned i = 0; i < W1_SAVE_SLOT_COUNT; ++i) {
+        if (saving || (slots[i].occupied && (edition == W1_DEMO_102 || slots[i].compatible)))
+            controls->enabled_rows |= 1u << i;
+    }
+    controls->action_button = saving ? 0x21 : 0x22;
+    controls->action_enabled = controls->selected >= 0;
+    controls->button32_enabled = mode != 2;
+}
+
 void w1_scan_saved_game_slots(W1Edition edition, W1SaveSlot slots[W1_SAVE_SLOT_COUNT])
 {
     for (int index = W1_SAVE_SLOT_COUNT - 1; index >= 0; --index) {

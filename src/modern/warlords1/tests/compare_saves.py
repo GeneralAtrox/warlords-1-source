@@ -88,6 +88,60 @@ class SaveSlot(ct.Structure):
     _fields_ = [("label", ct.c_char * 17), ("occupied", ct.c_int), ("compatible", ct.c_int)]
 
 
+class SaveControls(ct.Structure):
+    _fields_ = [(name, I) for name in ("selected", "rows", "button", "enabled", "button32")]
+
+
+def compare_controls(version, lib, research, dosbox):
+    from compare_endgame import hook
+
+    demo = int(version == "demo-1.02")
+    selected, labels = LAYOUT[version][3:5]
+    slots = (SaveSlot * 8)()
+    for index, slot in enumerate(slots):
+        slot.occupied = index % 3 != 0
+        slot.compatible = index % 2 == 0
+    t = Trace()
+    t.write(selected + 2, words(s.occupied for s in slots))
+    if not demo:
+        t.write(selected + 18, words(s.compatible for s in slots))
+    color = 0x1cd2 if demo else 0x25d8
+    t.write(color, words([3, 7]))
+    # Capture ten ordered control updates followed by the eight label draws.
+    # DS:5000 is scratch inside the private probe, separate from the slot tables.
+    def recorder(target, arguments):
+        body = "push bp; mov bp,sp; push bx; mov bx,word ptr [0x5000];"
+        for pos, arg in enumerate(arguments):
+            body += f"mov ax,word ptr {arg}; mov word ptr [bx+{2*pos}],ax;"
+        body += f"add bx,{2*len(arguments)}; mov word ptr [0x5000],bx; pop bx; pop bp; .byte 0xcb"
+        hook(t, target, body)
+
+    recorder("1000:3c8e" if demo else "1312:1b0e", ("[bp+6]", "[bp+8]"))
+    hook(t, "1fb6:e386" if demo else "34b7:0370",
+         "push bp; mov bp,sp; mov ax,[bp+6]; mov [0x5002],ax; pop bp; .byte 0xcb")
+    recorder("1fb6:ef24" if demo else "3587:020e",
+             ("[bp+6]", "[bp+8]", "[bp+10]", "[bp+12]", "[0x5002]"))
+    for mode in range(3):
+        for initial in range(-1, 8):
+            controls = SaveControls(initial)
+            lib.w1_refresh_save_controls(ct.byref(controls), demo, mode, slots)
+            t.write(0x5000, words([0x5010]))
+            t.write(selected, words([initial]))
+            t.command(3, 0, 0x454 if demo else 0x48e, 2, words([mode]))
+            t.checks.append(("refresh return", None))
+            t.expect(selected, words([controls.selected]))
+            calls = []
+            for row in reversed(range(8)):
+                calls.extend([36 + row, (controls.rows >> row) & 1])
+            for row in reversed(range(8)):
+                calls.extend([70 if row < 4 else 261, 28 + 20 * (row % 4), labels + row * 16,
+                              121, 3 if row == controls.selected else 7])
+            calls.extend([controls.button, controls.enabled, 32, controls.button32])
+            t.expect(0x5010, words(calls))
+    t.execute(dosbox, research, version)
+    print(f"{version}: matched all control updates and label draws for 27 dialog states.")
+
+
 def compare_slots(version, lib, research, dosbox):
     demo = int(version == "demo-1.02")
     selected, labels = LAYOUT[version][3:5]
@@ -313,5 +367,6 @@ if __name__ == "__main__":
     lib.w1_set_production_order.argtypes = (ct.POINTER(Production), I, I, I, ct.POINTER(I))
     lib.w1_set_production_order.restype = None
     for edition in LAYOUT:
+        compare_controls(edition, lib, research, options.dosbox.resolve())
         compare_slots(edition, lib, research, options.dosbox.resolve())
         compare(edition, lib, research, options.dosbox.resolve(), fixture)
