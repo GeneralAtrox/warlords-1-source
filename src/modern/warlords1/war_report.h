@@ -34,6 +34,10 @@ int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprite
                                       const W1SavedGame *game, int side);
 void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,
                               const W1WarReportText *text, const W1SavedGame *game, int vga);
+void w1_draw_hatreds_report(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
+                           const W1Picture *sprites, const W1Picture *scenery,
+                           const W1WarReportText *text, const W1SavedGame *game,
+                           const char factions[8][20], W1Edition edition, int vga);
 void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga);
 void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga);
 

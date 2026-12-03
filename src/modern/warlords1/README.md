@@ -309,3 +309,7 @@ Press **A** during a human turn or click **Armies** to compare the eight faction
 ### Production report
 
 Press **P** during a human turn or click **Production** to compare the percentage of cities producing units for each faction. The strategic map shows your inactive cities, local production and numbered routes from sending cities to their destinations. Press **U** or click **City orders** to change a city's orders. The keyboard dispatch, percentages and four pixel planes matched 24 original reports across the demo and both retail artwork sets. [Original comparisons](tests/compare_production_chart.py) | [City orders replay](tests/compare_board_city_orders.py)
+
+### Hatreds report
+
+Press **H** during a human turn or click **Hatreds** to see how each computer faction views you and which side it is targeting. The report identifies human and defeated factions and shows each computer leader's difficulty icon. Retail adjusts displayed hostility toward a player who leads in cities. Both original keyboard dispatchers and all four planes of 24 reports matched across the demo and both retail artwork sets. [Original comparisons](tests/compare_hatreds_report.py) | [Routine and caller evidence](name-map.tsv)

@@ -643,6 +643,7 @@ warlords1	retail-2.10	w1_draw_cities_report	2e41:0372	2e41:0402	w1_draw_war_noti
 warlords1	retail-2.10	w1_draw_gold_report	2e41:04e8	2e41:0507	w1_draw_war_report_heading	2e41:0b48	Ghidra call site
 warlords1	retail-2.10	w1_draw_gold_report	2e41:04e8	2e41:0564	w1_draw_war_bar	2e41:0bf6	Ghidra call site
 warlords1	retail-2.10	w1_draw_gold_report	2e41:04e8	2e41:057e	w1_draw_war_notice	1312:2016	Ghidra call site
+warlords1	retail-2.10	w1_draw_hatreds_report	1888:0a5e	1888:0aaa	w1_measure_city_lead	24ef:032e	Ghidra call site
 warlords1	retail-2.10	w1_draw_production_report	2e41:0594	2e41:05ca	w1_draw_war_report_heading	2e41:0b48	Ghidra call site
 warlords1	retail-2.10	w1_draw_production_report	2e41:0594	2e41:05ef	w1_draw_production_indicators	2e41:0856	Ghidra call site
 warlords1	retail-2.10	w1_draw_production_report	2e41:0594	2e41:05ff	w1_draw_production_indicators	2e41:0856	Ghidra call site

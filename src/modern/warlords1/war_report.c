@@ -1,4 +1,6 @@
 #include "war_report.h"
+#include "board_text.h"
+#include "offensive_orders.h"
 #include <string.h>
 
 static const uint8_t report_colors[2][8] = {{15,14,11,12,10,5,9,0},{1,15,14,13,12,9,8,5}};
@@ -198,22 +200,31 @@ void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1War
     w1_draw_war_report(screen, font, &heading, bars, vga);
 }
 
-static void draw_production_marker(W1Picture *screen, const W1Picture *sprites, unsigned sx,
-                                   unsigned sy, unsigned width, unsigned height, unsigned x, unsigned y)
+static void draw_report_picture(W1Picture *screen, const W1Picture *sprites, unsigned sx,
+                                unsigned sy, unsigned width, unsigned height, unsigned x, unsigned y)
 {
-    for (unsigned dy = 0; dy < height && y+dy < 160; ++dy) {
-        for (unsigned dx = 0; dx < width && x+dx < 224; ++dx) {
-            unsigned from = sx+dx, to = 408+x+dx;
+    for (unsigned dy = 0; dy < height; ++dy) {
+        for (unsigned dx = 0; dx < width; ++dx) {
+            unsigned from = sx+dx, to = x+dx;
             uint8_t source_bit = (uint8_t)(0x80u >> (from % 8));
             uint8_t target_bit = (uint8_t)(0x80u >> (to % 8));
             for (unsigned p = 0; p < 4; ++p) {
                 uint8_t value = sprites->planes[p][(sy+dy)*sprites->stride + from/8];
-                uint8_t *pixel = screen->planes[p] + (5+y+dy)*screen->stride + to/8;
+                uint8_t *pixel = screen->planes[p] + (y+dy)*screen->stride + to/8;
                 if (value & source_bit) *pixel |= target_bit;
                 else *pixel &= (uint8_t)~target_bit;
             }
         }
     }
+}
+
+static void draw_production_marker(W1Picture *screen, const W1Picture *sprites, unsigned sx,
+                                   unsigned sy, unsigned width, unsigned height, unsigned x, unsigned y)
+{
+    if (x >= 224 || y >= 160) return;
+    if (x+width > 224) width = 224-x;
+    if (y+height > 160) height = 160-y;
+    draw_report_picture(screen, sprites, sx, sy, width, height, 408+x, 5+y);
 }
 
 int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
@@ -279,4 +290,73 @@ void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W
         bars[side] = width > 500 ? 500 : width;
     }
     w1_draw_war_report(screen, font, &heading, bars, vga);
+}
+
+void w1_draw_hatreds_report(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
+                           const W1Picture *sprites, const W1Picture *scenery,
+                           const W1WarReportText *text, const W1SavedGame *game,
+                           const char factions[8][20], W1Edition edition, int vga)
+{
+    static const char *const original_factions[] = {
+        "Sirians", "Storm Giants", "Grey Dwarves", "Orcs of Kor",
+        "Elvallie", "Selentines", "Horse Lords", "Lord Bane"
+    };
+    static const char *const attitudes[] = {
+        "Apathy", "Distrust", "Dislike", "Disdain", "Disgust", "Hatred", "Loathing"
+    };
+    unsigned light = vga ? 2 : 15, shade = vga ? 4 : 8, fill = vga ? 3 : 7;
+    color_rectangle(screen, 14, 8, 348, 154, light);
+    color_rectangle(screen, 18, 10, 340, 150, fill);
+    color_rectangle(screen, 358, 9, 4, 151, shade);
+    color_rectangle(screen, 360, 8, 2, 1, shade);
+    color_rectangle(screen, 16, 160, 346, 1, shade);
+    color_rectangle(screen, 14, 161, 348, 1, shade);
+    color_rectangle(screen, 24, 13, 328, 144, shade);
+    color_rectangle(screen, 28, 15, 320, 140, fill);
+    color_rectangle(screen, 348, 15, 1, 1, light);
+    color_rectangle(screen, 348, 16, 3, 1, light);
+    color_rectangle(screen, 348, 17, 4, 138, light);
+    color_rectangle(screen, 29, 155, 323, 1, light);
+    color_rectangle(screen, 30, 156, 322, 1, light);
+
+    int16_t leader = -1;
+    int lead = edition == W1_RETAIL_210 ? w1_measure_city_lead(game, &leader) : 0;
+    int player = game->production.player;
+    for (int side = 0; side < 8; ++side) {
+        int human = game->diplomacy.human[side] != 0;
+        int target = game->diplomacy.war_target[side];
+        const char *name = factions && factions[side][0] ? factions[side] : original_factions[side];
+        const char *status = "Deceased";
+        unsigned sx = 560, sy = 120;
+        if (game->alive[side]) {
+            sx = 600;
+            sy = 148;
+            status = "Human";
+            if (!human) {
+                uint16_t hostility = (uint16_t)game->diplomacy.hostility[side][player];
+                if (leader == player) hostility += (uint16_t)lead;
+                int rating = (int16_t)hostility;
+                if (rating < 0) rating = 0;
+                if (rating > 5) rating = 5;
+                status = attitudes[target == player ? 6 : rating];
+                if ((unsigned)target < 8) sy = 20+16*target;
+            }
+        }
+        unsigned icon_x = 360, icon_y = 112;
+        if (!human) {
+            unsigned difficulty = (unsigned)game->difficulty[side] & 3;
+            icon_x = difficulty % 2 ? 360 : 328;
+            icon_y = difficulty >= 2 ? 142 : 127;
+        }
+        unsigned y = 16+16*side;
+        if (fantasy && fantasy->height) {
+            draw_fantasy_text(screen, fantasy, text->glyph_width, 36, y+5, name);
+            draw_fantasy_text(screen, fantasy, text->glyph_width, 220, y+5, status);
+        } else if (fallback && fallback->height) {
+            w1_draw_board_text(screen, fallback, 0, 4, y+5, name, (unsigned)strlen(name));
+            w1_draw_board_text(screen, fallback, 0, 27, y+5, status, (unsigned)strlen(status));
+        }
+        draw_report_picture(screen, sprites, icon_x, icon_y, 32, 15, 176, y);
+        draw_report_picture(screen, scenery, sx, sy, 32, 16, 312, y);
+    }
 }
