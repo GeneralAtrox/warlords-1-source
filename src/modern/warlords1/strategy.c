@@ -114,6 +114,9 @@ int16_t w1_assign_hero_errand(const W1StrategyMap *map, const W1ExplorationTarge
         escort = i;
         if (unit->type == 12)
             dragon = 1;
+        /* A dragon and two allies settle the strike branch. It never uses escort. */
+        if (dragon && allies >= 2)
+            break;
     }
     if (!dragon && hero->x < 19 && hero->y < 25)
         return 0;

@@ -79,6 +79,13 @@ def compare(lib, root, dosbox):
                                          5:(11,13), 6:(12,6), 7:(12,), 8:(10,)}.get(mode, ()),1):
             unit = units[i]
             unit.x, unit.y, unit.type, unit.owner = hero.x, hero.y, escort_type, player
+        if mode in (10, 11):
+            # Two special escorts are encountered first in the reverse scan.
+            # Move the dragon between the first and last qualifying slots.
+            for slot, kind in ((31, 12 if mode == 10 else 10), (30, 11),
+                               (1, 14 if mode == 10 else 12)):
+                unit = units[slot]
+                unit.x, unit.y, unit.type, unit.owner = hero.x, hero.y, kind, player
         trace.write(0, bytes(units), 0x92f8)
         trace.write(0xacc8, words([len(units)]))
         seed = ct.c_uint32(r.getrandbits(32))
