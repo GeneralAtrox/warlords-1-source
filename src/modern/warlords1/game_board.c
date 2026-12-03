@@ -1169,22 +1169,24 @@ static void present_battle_message(void *context, enum W1BattleMessage kind, int
     w1_show_timed_map_message(board,caption,30);
 }
 
+static int map_coordinate(int value, int limit)
+{
+    return value < 0 ? 0 : value >= limit ? limit - 1 : value;
+}
+
+static void sync_keyboard_focus(W1GameBoard *board)
+{
+    board->focus_x = map_coordinate(game.view.x, W1_MAP_WIDTH);
+    board->focus_y = map_coordinate(game.view.y, W1_MAP_HEIGHT);
+}
+
 void w1_center_board(W1GameBoard *board, int x, int y)
 {
-    W1Viewport *view = &game.view;
     if (board_feedback == tile_detail) board_feedback = NULL;
-    x = x < 0 ? 0 : x >= W1_MAP_WIDTH ? W1_MAP_WIDTH - 1 : x;
-    y = y < 0 ? 0 : y >= W1_MAP_HEIGHT ? W1_MAP_HEIGHT - 1 : y;
-    board->focus_x = view->x = (int16_t)x;
-    board->focus_y = view->y = (int16_t)y;
-    view->left = (int16_t)(x < 4 ? 0 : x - 4);
-    view->top = (int16_t)(y < 4 ? 0 : y - 4);
-    if (view->left > W1_MAP_WIDTH - 9)
-        view->left = W1_MAP_WIDTH - 9;
-    if (view->top > W1_MAP_HEIGHT - 8)
-        view->top = W1_MAP_HEIGHT - 8;
-    view->right = (int16_t)(view->left + 8);
-    view->bottom = (int16_t)(view->top + 7);
+    game.view.x = (int16_t)x;
+    game.view.y = (int16_t)y;
+    w1_center_viewport(&game.view);
+    sync_keyboard_focus(board);
     draw_board(board);
 }
 
@@ -1394,8 +1396,7 @@ static void redraw_handoff(W1GameBoard *board)
         w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
         cursor_phase = 0;
     }
-    board->focus_x = game.view.x;
-    board->focus_y = game.view.y;
+    sync_keyboard_focus(board);
     draw_board(board);
 }
 
@@ -1857,7 +1858,8 @@ void w1_board_direction(W1GameBoard *board, int direction)
         w1_step_player_army(&orders, (int16_t)direction);
         after_order(board);
     } else {
-        w1_center_board(board, board->focus_x + dx[direction], board->focus_y + dy[direction]);
+        w1_center_board(board, map_coordinate(board->focus_x + dx[direction], W1_MAP_WIDTH),
+                        map_coordinate(board->focus_y + dy[direction], W1_MAP_HEIGHT));
     }
 }
 
@@ -1873,6 +1875,15 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 {
     if (active_edition == W1_RETAIL_210)
         board->pick.speed_class = (int16_t)w1_measure_cpu_speed(read_ticks);
+}
+
+int w1_board_click_strategic_map(W1GameBoard *board, int pixel_x, int pixel_y)
+{
+    if (w1_board_prompt_active() || pixel_x < 405 || pixel_x >= 623 || pixel_y < 1 || pixel_y >= 157)
+        return 0;
+    /* Cursor image 9 adds (13,7) before the map origin (411,7) is subtracted. */
+    w1_center_board(board, (pixel_x - 398) / 2, pixel_y);
+    return 1;
 }
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
@@ -2110,10 +2121,7 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
             break;
         }
     }
-    if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163) {
-        w1_center_board(board, (pixel_x - 411) / 2, pixel_y - 7);
-        return 1;
-    }
+    if (w1_board_click_strategic_map(board, pixel_x, pixel_y)) return 1;
     if (allow_orders && pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164) {
         int16_t x, y;
         if (w1_inspect_player_pixel(&orders, pixel_x, pixel_y, inspect, &x, &y)) {
@@ -2358,8 +2366,7 @@ void w1_picker_key(W1GameBoard *board, unsigned key)
             game.view.bottom - game.view.top != 7) {
             w1_center_on_capital(board);
         } else {
-            board->focus_x = game.view.x;
-            board->focus_y = game.view.y;
+            sync_keyboard_focus(board);
             draw_board(board);
         }
         return;

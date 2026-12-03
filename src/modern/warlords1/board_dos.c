@@ -216,7 +216,7 @@ int w1_run_board_window(W1GameBoard *board)
             } else if ((pressed & 3) && w1_board_showing_vector_arrival()) {
                 changed |= w1_board_click(board, regs.w.cx, regs.w.dx, 0, 0);
             } else if (pressed & 2) {
-                w1_board_deselect(board);
+                if (!w1_board_click_strategic_map(board, regs.w.cx, regs.w.dx)) w1_board_deselect(board);
                 changed = 1;
             } else if (pressed & 1) {
                 unsigned modifiers = shift_keys();
