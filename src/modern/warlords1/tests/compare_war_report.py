@@ -6,11 +6,12 @@ import struct
 import tempfile
 import zipfile
 
-from compare_armies import Army
+from compare_armies import Army, VERSIONS
 from compare_board_overlays import Picture, bytes_of
 from compare_dos import EDITIONS
 from compare_gameplay import Trace, words
-from compare_production import Production
+from compare_production import Production, City, LAYOUT as PRODUCTION
+from compare_production_report import INFO
 from compare_saves import LAYOUT
 from compare_terrain_view import addresses, check_planes
 from compare_turns import branch
@@ -177,8 +178,44 @@ def compare(lib,root,installation,dosbox,demo):
                     t.invoke(address("1fb6:5d2e" if demo else "2c5c:000c"), [], 1)
                     lib.w1_draw_armies_report(ct.byref(canvas), ct.byref(font), ct.byref(info), ct.byref(world), vga)
                     check_planes(t, screen, bytes_of(canvas))
+            # Let the original delivery routine compose, measure and paint a real arrival.
+            # Stub the map redraw, buttons and input so the caption remains on our canvas.
+            for entry in INFO[ed][-1][:3]:
+                t.command(1, *entry, 1, b"\xcb")
+            button, poll, deliver = (("1fb6:26ec", "1fb6:25ac", "1fb6:22c8") if demo else
+                                     ("277d:06aa", "277d:056a", "277d:0286"))
+            t.command(1, *address(button), 1, b"\xcb")
+            t.command(1, *address(poll), 4, bytes.fromhex("b8 01 00 cb"))
+            tile_seg, army_seg, high, side = VERSIONS[ed][4:8]
+            cities, corners = PRODUCTION[ed][2], PRODUCTION[ed][5]
+            city = City()
+            city.x, city.y, city.owner = 42, 37, 1
+            city.name[:5] = b"Port\0"
+            t.write(cities, bytes(city))
+            t.write(corners, words([0, 1, 0, 1, 0, 0, 1, 1]))
+            t.write(high, words([1]))
+            t.write(side, words([1]))
+            for vga in (0, 1):
+                t.group = f"{ed} vector arrival caption, palette {vga}"
+                t.write(0x7bdc if demo else 0x8716, words([vga]))
+                event(t, address("1000:7568" if demo else "1870:000c"))
+                unit = Army()
+                unit.x, unit.y, unit.type, unit.owner = -1, -1, 0, 1
+                unit.serial, unit.destination_y = 23, 101
+                t.write(0, bytes(unit), army_seg)
+                t.write(0x42 + 2 * (109 * city.y + city.x), bytes(2), tile_seg)
+                for plane in range(4):
+                    pattern = bytes((i * 17 + plane * 23) % 251 for i in range(16000))
+                    ct.memmove(canvas.planes[plane], pattern, len(pattern))
+                    t.write(0, pattern, screen+10+2*plane)
+                event(t, address(deliver), [0])
+                ptr = ds + struct.unpack_from("<H", image, ds + INFO[ed][4])[0]
+                unit_name = image[ptr:image.index(0, ptr)]
+                caption = b"Port 23rd " + unit_name + b" reaches Port"
+                lib.w1_draw_notice_caption(ct.byref(canvas), ct.byref(font), ct.byref(info), caption, 172, vga)
+                check_planes(t, screen, bytes_of(canvas))
             t.execute(dosbox,root/"decompilation",ed,files={name:raw})
-            print(f"{ed}: all four planes matched in six Winning, four Gold, six Cities and six Armies reports and {2*len(messages)} end messages plus ten timed battle frames")
+            print(f"{ed}: all four planes matched in six Winning, four Gold, six Cities and six Armies reports and {2*len(messages)} end messages plus ten timed battle frames and two vector arrival captions")
         finally:
             lib.w1_release_picture(ct.byref(canvas))
             lib.w1_release_picture(ct.byref(font))

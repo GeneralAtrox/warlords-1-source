@@ -629,9 +629,11 @@ static void draw_turn_panel(W1GameBoard *board)
             w1_format_army_name(unit->serial, home, unit->type, production_dialog.report.units, name, sizeof name);
         }
         snprintf(caption, sizeof caption, "%.50s reaches %.20s", name, cities[turns.deliveries.city].name);
-        unsigned width = (unsigned)strlen(caption) * 8;
-        w1_fill_rectangle(&board->frame, 8, 167, 625, 33, 3);
-        w1_draw_label_field(&board->frame, &font_sheet, 0, (640-width)/2, 172, caption, width + 1, 3);
+        w1_draw_notice_caption(&board->frame, &fantasy_font, &report_text, caption, 172, 1);
+        if (!fantasy_font.height) {
+            unsigned width = (unsigned)strlen(caption) * 8;
+            w1_draw_label_field(&board->frame, &font_sheet, 0, (640-width)/2, 172, caption, width + 1, 3);
+        }
         w1_draw_vector_arrival_button(&board->frame, &army_sheet, 1, 0);
         w1_draw_vector_arrival_button(&board->frame, &army_sheet, 0, 0);
         return;

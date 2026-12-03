@@ -23,6 +23,8 @@ void w1_wait_for_input_or_timeout(int16_t ticks, uint32_t (*read_ticks)(void),
                                   int (*poll_input)(void *), void *context);
 void w1_collect_war_notices(W1WarNotices *notices, W1WarEnding *end, const W1WarNoticeText *text,
                             const char factions[][20]);
+void w1_draw_notice_caption(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                            const char *message, unsigned y, int vga);
 void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                         const char *message, int vga);
 

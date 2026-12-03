@@ -96,8 +96,8 @@ void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const 
     w1_fill_rectangle(screen,16,167,2,32,shadow);
 }
 
-void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
-                        const char *message, int vga)
+void w1_draw_notice_caption(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                        const char *message, unsigned y, int vga)
 {
     unsigned width=0;
     for (const char *s=message;*s;++s) {
@@ -105,7 +105,13 @@ void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarRep
         width+=text->glyph_width[c>=32 && c<128 ? c-32 : 0];
     }
     w1_fill_rectangle(screen,8,167,624,32,vga ? 3 : 7);
-    w1_draw_fantasy_text(screen,font,text->glyph_width,width<640 ? 320-width/2 : 0,178,message);
+    w1_draw_fantasy_text(screen,font,text->glyph_width,width<640 ? 320-width/2 : 0,y,message);
+}
+
+void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                        const char *message, int vga)
+{
+    w1_draw_notice_caption(screen, font, text, message, 178, vga);
 }
 
 void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga)
