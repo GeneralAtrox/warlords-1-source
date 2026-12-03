@@ -68,13 +68,13 @@ warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4				72
 warlords1	demo-1.02	1000:3efc	FUN_1000_3efc				72
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		295
 warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
-warlords1	demo-1.02	1000:413e	FUN_1000_413e				297
+warlords1	demo-1.02	1000:413e	FUN_1000_413e	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The demo jump table begins at CS:4236.		297
 warlords1	demo-1.02	1000:428a	FUN_1000_428a	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	demo-1.02	1000:42d0	FUN_1000_42d0	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
 warlords1	demo-1.02	1000:4322	FUN_1000_4322				102
-warlords1	demo-1.02	1000:4388	FUN_1000_4388				76
-warlords1	demo-1.02	1000:43d4	FUN_1000_43d4				73
-warlords1	demo-1.02	1000:441e	FUN_1000_441e				32
+warlords1	demo-1.02	1000:4388	FUN_1000_4388	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.		76
+warlords1	demo-1.02	1000:43d4	FUN_1000_43d4	open_paid_hero_offer	Installs the paid recruitment control table, forwards the chosen city and price to the offer renderer, and sets the modal state. The later openNewhero in src/modern/game/ui/armies/new_hero_dialog.cpp:60 opens a hero offer using a different dialog and data model.		73
+warlords1	demo-1.02	1000:441e	FUN_1000_441e	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		32
 warlords1	demo-1.02	1000:443e	FUN_1000_443e				43
 warlords1	demo-1.02	1000:446a	FUN_1000_446a				168
 warlords1	demo-1.02	1000:4512	FUN_1000_4512				1
@@ -171,11 +171,11 @@ warlords1	demo-1.02	1000:7942	FUN_1000_7942				142
 warlords1	demo-1.02	1000:79d0	FUN_1000_79d0				162
 warlords1	demo-1.02	1000:7a72	FUN_1000_7a72				122
 warlords1	demo-1.02	1000:7aec	FUN_1000_7aec				122
-warlords1	demo-1.02	1000:7b66	FUN_1000_7b66				335
+warlords1	demo-1.02	1000:7b66	FUN_1000_7b66	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
 warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6				142
 warlords1	demo-1.02	1000:7d44	FUN_1000_7d44				354
 warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
-warlords1	demo-1.02	1000:7f60	FUN_1000_7f60				485
+warlords1	demo-1.02	1000:7f60	FUN_1000_7f60	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
 warlords1	demo-1.02	1000:8146	FUN_1000_8146			w1_draw_hatreds_report	521
 warlords1	demo-1.02	1000:8350	FUN_1000_8350				306
 warlords1	demo-1.02	1000:8482	FUN_1000_8482				242
@@ -918,13 +918,13 @@ warlords1	retail-2.10	1312:1d80	FUN_1312_1d80				74
 warlords1	retail-2.10	1312:1dca	FUN_1312_1dca	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		225
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84				144
 warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
-warlords1	retail-2.10	1312:20d8	FUN_1312_20d8				186
+warlords1	retail-2.10	1312:20d8	FUN_1312_20d8	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The retail jump table at CS:21d0 reaches the three handlers through calls at 1312:214a, 1312:217a and 1312:21c8.		186
 warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	retail-2.10	1312:226a	FUN_1312_226a	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
 warlords1	retail-2.10	1312:22bc	FUN_1312_22bc				102
-warlords1	retail-2.10	1312:2322	FUN_1312_2322				76
-warlords1	retail-2.10	1312:236e	FUN_1312_236e				73
-warlords1	retail-2.10	1312:23b8	FUN_1312_23b8				75
+warlords1	retail-2.10	1312:2322	FUN_1312_2322	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.		76
+warlords1	retail-2.10	1312:236e	FUN_1312_236e	open_paid_hero_offer	Installs the paid recruitment control table, forwards the chosen city and price to the offer renderer, and sets the modal state. The later openNewhero in src/modern/game/ui/armies/new_hero_dialog.cpp:60 opens a hero offer using a different dialog and data model.		73
+warlords1	retail-2.10	1312:23b8	FUN_1312_23b8	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		75
 warlords1	retail-2.10	1312:2404	FUN_1312_2404				168
 warlords1	retail-2.10	1312:24ac	FUN_1312_24ac				1
 warlords1	retail-2.10	155c:000e	FUN_155c_000e				28
@@ -1022,11 +1022,11 @@ warlords1	retail-2.10	1888:025a	FUN_1888_025a				142
 warlords1	retail-2.10	1888:02e8	FUN_1888_02e8				162
 warlords1	retail-2.10	1888:038a	FUN_1888_038a				122
 warlords1	retail-2.10	1888:0404	FUN_1888_0404				122
-warlords1	retail-2.10	1888:047e	FUN_1888_047e				335
+warlords1	retail-2.10	1888:047e	FUN_1888_047e	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
 warlords1	retail-2.10	1888:05ce	FUN_1888_05ce				142
 warlords1	retail-2.10	1888:065c	FUN_1888_065c				354
 warlords1	retail-2.10	1888:07c2	FUN_1888_07c2	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
-warlords1	retail-2.10	1888:0878	FUN_1888_0878				485
+warlords1	retail-2.10	1888:0878	FUN_1888_0878	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
 warlords1	retail-2.10	1888:0a5e	FUN_1888_0a5e			w1_draw_hatreds_report	556
 warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c				306
 warlords1	retail-2.10	1888:0dbe	FUN_1888_0dbe				242
