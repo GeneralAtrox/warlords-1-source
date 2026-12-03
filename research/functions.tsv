@@ -91,7 +91,7 @@ warlords1	demo-1.02	1000:4610	FUN_1000_4610	get_quit_confirmation_controls	Board
 warlords1	demo-1.02	1000:462c	FUN_1000_462c				28
 warlords1	demo-1.02	1000:4648	FUN_1000_4648				28
 warlords1	demo-1.02	1000:4664	FUN_1000_4664				28
-warlords1	demo-1.02	1000:4680	FUN_1000_4680				28
+warlords1	demo-1.02	1000:4680	FUN_1000_4680	get_about_board_control_table	Installs the About dialog control and pointer descriptor. Original replay checks that button 51 remains disabled and enables Cancel at 52. The descriptor is selected by dialog 12 in both original executables.		28
 warlords1	demo-1.02	1000:469c	FUN_1000_469c				28
 warlords1	demo-1.02	1000:46b8	FUN_1000_46b8				28
 warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
@@ -177,7 +177,7 @@ warlords1	demo-1.02	1000:7d44	FUN_1000_7d44				354
 warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
 warlords1	demo-1.02	1000:7f60	FUN_1000_7f60	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
 warlords1	demo-1.02	1000:8146	FUN_1000_8146			w1_draw_hatreds_report	521
-warlords1	demo-1.02	1000:8350	FUN_1000_8350				306
+warlords1	demo-1.02	1000:8350	FUN_1000_8350	open_about_board_dialog	Opens the 320 by 140 About dialog at board position 28,15, draws the eleven version and credit lines, and enables Cancel. Verified by the original question-mark key and Alt+A menu command in both editions.		306
 warlords1	demo-1.02	1000:8482	FUN_1000_8482	open_surrender_offer_dialog	Opens the surrender offer with controls 55 and 56. Direct replay checks the window and seven original caption addresses and coordinates in both DOS executables. The retail eligibility check can reach this dialog during a normal human turn.		242
 warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
 warlords1	demo-1.02	1000:85c4	FUN_1000_85c4	initialize_city_production_review_controls	Clears the control table and caption, disables controls 26 and 27, enables controls 28 and 29 and enables eight pointer areas. Passes the selected city record to the roster renderer and sets the active city production mode. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 opens the city production interface.		202
@@ -940,7 +940,7 @@ warlords1	retail-2.10	155c:010a	FUN_155c_010a	get_quit_confirmation_controls	Boa
 warlords1	retail-2.10	155c:0126	FUN_155c_0126				28
 warlords1	retail-2.10	155c:0142	FUN_155c_0142				28
 warlords1	retail-2.10	155c:015e	FUN_155c_015e				28
-warlords1	retail-2.10	155c:017a	FUN_155c_017a				28
+warlords1	retail-2.10	155c:017a	FUN_155c_017a	get_about_board_control_table	Installs the About dialog control and pointer descriptor. Original replay checks that button 51 remains disabled and enables Cancel at 52. The descriptor is selected by dialog 12 in both original executables.		28
 warlords1	retail-2.10	155c:0196	FUN_155c_0196				28
 warlords1	retail-2.10	155c:01b2	FUN_155c_01b2				28
 warlords1	retail-2.10	155c:01ce	FUN_155c_01ce	get_retail_stack_report_control_table	Installs the Stack report controls and pointer areas at DS:1a8a and returns that descriptor. The original retail Settings menu calls it at 1312:0790 only with an army selected. The replay verifies the descriptor, panel callback, and return to normal controls. The later openStack in src/modern/game/ui/armies/stack_dialog.cpp:54 opens the stack report.		28
@@ -1028,7 +1028,7 @@ warlords1	retail-2.10	1888:065c	FUN_1888_065c				354
 warlords1	retail-2.10	1888:07c2	FUN_1888_07c2	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
 warlords1	retail-2.10	1888:0878	FUN_1888_0878	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
 warlords1	retail-2.10	1888:0a5e	FUN_1888_0a5e			w1_draw_hatreds_report	556
-warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c				306
+warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c	open_about_board_dialog	Opens the 320 by 140 About dialog at board position 28,15, draws the eleven version and credit lines, and enables Cancel. Verified by the original question-mark key and Alt+A menu command in both editions.		306
 warlords1	retail-2.10	1888:0dbe	FUN_1888_0dbe	open_surrender_offer_dialog	Opens the surrender offer with controls 55 and 56. Direct replay checks the window and seven original caption addresses and coordinates in both DOS executables. The retail eligibility check can reach this dialog during a normal human turn.		242
 warlords1	retail-2.10	1888:0eb0	FUN_1888_0eb0	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
 warlords1	retail-2.10	1888:0f00	FUN_1888_0f00	initialize_city_production_review_controls	Clears the control table and caption, disables controls 26 and 27, enables controls 28 and 29 and enables eight pointer areas. Passes the selected city record to the roster renderer and sets the active city production mode. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 opens the city production interface.		202
