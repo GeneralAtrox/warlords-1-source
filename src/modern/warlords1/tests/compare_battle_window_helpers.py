@@ -151,6 +151,77 @@ def compare_drawing_context(research, dosbox, edition):
     print(f"{edition}: original drawing context initialization, stack and coordinates matched.")
 
 
+def compare_menu_hit_tests(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    if demo:
+        hit, hide, heading, row = "1000:727a", "1000:7254", "1000:5338", "1000:51d6"
+        pointer, depth, redraw_guard, state, table = 0x1BA2, 0x1BAA, 0x1BAE, 0x9334, 0x9336
+    else:
+        hit, hide, heading, row = "17f0:051e", "17f0:04f8", "1583:0c32", "1583:0ad0"
+        pointer, depth, redraw_guard, state, table = 0x24A8, 0x24B0, 0x24B4, 0x9E78, 0x9E7A
+    trace = Trace()
+    rectangle, menu_state, menu_table, headings = 0x560, 0x580, 0x620, 0x640
+    trace.write(rectangle, words([20, 30, 7, 9]))
+    trace.group = "pointer rectangle includes top and left, excludes bottom and right"
+    for x, y, inside in ((20, 30, 1), (26, 38, 1), (27, 30, 0), (20, 39, 0), (19, 30, 0), (20, 29, 0)):
+        trace.write(pointer, words([x, y]))
+        trace.invoke(address(hit), [rectangle], inside)
+
+    trace.group = "only increment an existing hide depth inside a guarded redraw"
+    for x, guard, previous, expected in ((20, 1, 1, 2), (27, 1, 1, 1), (20, 0, 1, 1), (20, 1, 0, 0)):
+        trace.write(pointer, words([x, 30]))
+        trace.write(depth, words([previous]))
+        trace.write(redraw_guard, words([guard]))
+        event(trace, address(hide), [rectangle])
+        trace.expect(depth, words([expected]))
+
+    trace.group = "headings by pointer and by stored keyboard selection"
+    trace.write(state, words([menu_state]))
+    trace.write(table, words([menu_table]))
+    trace.write(menu_table, words([headings, 0, 2]))
+    trace.write(menu_state, bytes(0x70))
+    trace.write(headings, words([3, 0, 0, 12, 5, 20, 8]))
+    trace.write(headings + 0x26, words([7, 0, 0, 23, 5, 20, 8]))
+    for x, y, expected in ((12, 5, 3), (23, 5, 7), (42, 12, 7), (43, 12, 0xFF), (23, 13, 0xFF)):
+        trace.write(pointer, words([x, y]))
+        trace.invoke(address(heading), [], expected)
+    trace.write(menu_state + 0x24, words([2, 3]))
+    trace.invoke(address(heading), [], 3)
+
+    trace.group = "dropdown rows include their origin and exclude their lower edge"
+    trace.write(headings + 0x0E, words([23, 27]))
+    trace.write(headings + 0x1E, words([42]))
+    trace.write(menu_state + 0x32, words([5, 17, 29] + [200] * 28))
+    for x, y, expected in ((23, 32, 0), (35, 40, 0), (35, 41, 0xFF), (35, 44, 1), (64, 56, 2), (65, 56, 0xFF)):
+        trace.write(pointer, words([x, y]))
+        trace.invoke(address(row), [0], expected)
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: pointer rectangle, redraw guard and menu heading and row selection matched.")
+
+
+def compare_elapsed_pacing_clock(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    clock, sample = ("2fac:7b1a", "2fac:7716") if demo else ("39e5:2ade", "39e5:26da")
+    baseline = 0x846C if demo else 0x8F96
+    trace = Trace()
+    hook(trace, sample, """
+        push bp; mov bp,sp; push bx; mov bx,[bp+6];
+        mov ax,[0x550]; mov [bx],ax;
+        mov ax,[0x552]; mov [bx+2],ax;
+        mov ax,[0x554]; mov [bx+4],ax;
+        pop bx; pop bp; .byte 0xcb
+    """)
+    trace.write(baseline, words([0xAAAA, 0xFFFE, 1, 180]))
+    for stamp, millis, expected in ((0x1FFFE, 180, 0), (0x1FFFE, 240, 60), (0x20000, 220, 2040),
+                                    (0x1FFFD, 220, -960), (0x20040, 180, 464)):
+        trace.group = f"relative DOS clock at second {stamp:#x}, subsecond {millis}"
+        trace.write(0x550, words([stamp & 0xFFFF, stamp >> 16, millis]))
+        trace.invoke(address(clock), [], expected & 0xFFFF)
+        trace.expect(baseline, words([0, 0xFFFE, 1, 180]))
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: original pacing clock elapsed milliseconds and word rollover matched.")
+
+
 def compare_keyboard(research, dosbox, edition):
     bios_key = "2fac:7f1a" if edition == "demo-1.02" else "39e5:2ede"
     trace = Trace()
@@ -198,6 +269,8 @@ def main():
     for edition in EDITIONS:
         compare_window(args.research, args.dosbox, edition)
         compare_drawing_context(args.research, args.dosbox, edition)
+        compare_menu_hit_tests(args.research, args.dosbox, edition)
+        compare_elapsed_pacing_clock(args.research, args.dosbox, edition)
         compare_keyboard(args.research, args.dosbox, edition)
         compare_stack_allocation(args.research, args.dosbox, edition)
 

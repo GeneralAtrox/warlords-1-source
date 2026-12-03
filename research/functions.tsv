@@ -106,9 +106,9 @@ warlords1	demo-1.02	1000:4c82	FUN_1000_4c82				187
 warlords1	demo-1.02	1000:4d3e	FUN_1000_4d3e				708
 warlords1	demo-1.02	1000:5008	FUN_1000_5008				335
 warlords1	demo-1.02	1000:515a	FUN_1000_515a				123
-warlords1	demo-1.02	1000:51d6	FUN_1000_51d6				111
+warlords1	demo-1.02	1000:51d6	FUN_1000_51d6	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.		111
 warlords1	demo-1.02	1000:5246	FUN_1000_5246				241
-warlords1	demo-1.02	1000:5338	FUN_1000_5338				126
+warlords1	demo-1.02	1000:5338	FUN_1000_5338	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	demo-1.02	1000:540a	FUN_1000_540a				88
 warlords1	demo-1.02	1000:5462	FUN_1000_5462				163
@@ -151,8 +151,8 @@ warlords1	demo-1.02	1000:6f34	FUN_1000_6f34	update_board_pointer_position	Sample
 warlords1	demo-1.02	1000:6fe6	FUN_1000_6fe6	build_shifted_board_cursor	Copies the chosen source rectangle at eight horizontal pixel alignments, builds its transparency mask, and clamps the cursor position so the new shape fits within the display.		507
 warlords1	demo-1.02	1000:71e2	FUN_1000_71e2	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
 warlords1	demo-1.02	1000:7222	FUN_1000_7222	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
-warlords1	demo-1.02	1000:7254	FUN_1000_7254				37
-warlords1	demo-1.02	1000:727a	FUN_1000_727a				53
+warlords1	demo-1.02	1000:7254	FUN_1000_7254	hide_board_pointer_inside_redraw	Adds a pointer hide only within the redraw rectangle, with a redraw guard and an existing nonzero hide depth. Original replay checks all three conditions independently.		37
+warlords1	demo-1.02	1000:727a	FUN_1000_727a	board_pointer_in_rectangle	Tests the live board pointer against a supplied screen rectangle. The left and top edges are inclusive and the right and bottom edges exclusive. Original replay checks all edges. This predicate also serves tactical click dispatch.		53
 warlords1	demo-1.02	1000:72b0	FUN_1000_72b0	read_board_mouse_buttons	Returns the mouse driver button mask truncated to the low three bits, or zero if no mouse is available.		42
 warlords1	demo-1.02	1000:72da	FUN_1000_72da				45
 warlords1	demo-1.02	1000:7308	FUN_1000_7308	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
@@ -768,7 +768,7 @@ warlords1	demo-1.02	2fac:7864	FUN_2fac_7864				16
 warlords1	demo-1.02	2fac:7874	FUN_2fac_7874				186
 warlords1	demo-1.02	2fac:792e	FUN_2fac_792e				200
 warlords1	demo-1.02	2fac:79f8	FUN_2fac_79f8				290
-warlords1	demo-1.02	2fac:7b1a	FUN_2fac_7b1a				81
+warlords1	demo-1.02	2fac:7b1a	FUN_2fac_7b1a	read_elapsed_pacing_milliseconds	Returns the low word of elapsed milliseconds from the DOS runtime reference clock. Player and computer movement use it for pacing. Original replay supplies fixed clock samples and checks same-second, carry, backwards and output rollover cases.		81
 warlords1	demo-1.02	2fac:7b7a	FUN_2fac_7b7a				42
 warlords1	demo-1.02	2fac:7ba4	FUN_2fac_7ba4				72
 warlords1	demo-1.02	2fac:7bec	FUN_2fac_7bec				44
@@ -958,9 +958,9 @@ warlords1	retail-2.10	1583:0526	FUN_1583_0526				85
 warlords1	retail-2.10	1583:057c	FUN_1583_057c				895
 warlords1	retail-2.10	1583:0902	FUN_1583_0902				335
 warlords1	retail-2.10	1583:0a54	FUN_1583_0a54				123
-warlords1	retail-2.10	1583:0ad0	FUN_1583_0ad0				111
+warlords1	retail-2.10	1583:0ad0	FUN_1583_0ad0	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.		111
 warlords1	retail-2.10	1583:0b40	FUN_1583_0b40				241
-warlords1	retail-2.10	1583:0c32	FUN_1583_0c32				126
+warlords1	retail-2.10	1583:0c32	FUN_1583_0c32	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	retail-2.10	1583:0d04	FUN_1583_0d04				88
 warlords1	retail-2.10	1583:0d5c	FUN_1583_0d5c				163
@@ -1002,8 +1002,8 @@ warlords1	retail-2.10	17f0:01d8	FUN_17f0_01d8	update_board_pointer_position	Samp
 warlords1	retail-2.10	17f0:028a	FUN_17f0_028a	build_shifted_board_cursor	Copies the chosen source rectangle at eight horizontal pixel alignments, builds its transparency mask, and clamps the cursor position so the new shape fits within the display.		507
 warlords1	retail-2.10	17f0:0486	FUN_17f0_0486	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
 warlords1	retail-2.10	17f0:04c6	FUN_17f0_04c6	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
-warlords1	retail-2.10	17f0:04f8	FUN_17f0_04f8				37
-warlords1	retail-2.10	17f0:051e	FUN_17f0_051e				53
+warlords1	retail-2.10	17f0:04f8	FUN_17f0_04f8	hide_board_pointer_inside_redraw	Adds a pointer hide only within the redraw rectangle, with a redraw guard and an existing nonzero hide depth. Original replay checks all three conditions independently.		37
+warlords1	retail-2.10	17f0:051e	FUN_17f0_051e	board_pointer_in_rectangle	Tests the live board pointer against a supplied screen rectangle. The left and top edges are inclusive and the right and bottom edges exclusive. Original replay checks all edges. This predicate also serves tactical click dispatch.		53
 warlords1	retail-2.10	17f0:0554	FUN_17f0_0554	read_board_mouse_buttons	Returns the mouse driver button mask truncated to the low three bits, or zero if no mouse is available.		42
 warlords1	retail-2.10	17f0:057e	FUN_17f0_057e				45
 warlords1	retail-2.10	17f0:05ac	FUN_17f0_05ac	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
@@ -1624,7 +1624,7 @@ warlords1	retail-2.10	39e5:2828	FUN_39e5_2828				16
 warlords1	retail-2.10	39e5:2838	FUN_39e5_2838				186
 warlords1	retail-2.10	39e5:28f2	FUN_39e5_28f2				200
 warlords1	retail-2.10	39e5:29bc	FUN_39e5_29bc				290
-warlords1	retail-2.10	39e5:2ade	FUN_39e5_2ade				81
+warlords1	retail-2.10	39e5:2ade	FUN_39e5_2ade	read_elapsed_pacing_milliseconds	Returns the low word of elapsed milliseconds from the DOS runtime reference clock. Player and computer movement use it for pacing. Original replay supplies fixed clock samples and checks same-second, carry, backwards and output rollover cases.		81
 warlords1	retail-2.10	39e5:2b3e	FUN_39e5_2b3e				42
 warlords1	retail-2.10	39e5:2b68	FUN_39e5_2b68				72
 warlords1	retail-2.10	39e5:2bb0	FUN_39e5_2bb0				44
