@@ -1,5 +1,6 @@
 """Replay the original timed-message and event-wait routines with controlled graphics, input and clock."""
 import argparse
+import ctypes as ct
 from pathlib import Path
 
 from keystone import Ks, KS_ARCH_X86, KS_MODE_16
@@ -8,7 +9,7 @@ from compare_dos import EDITIONS
 from compare_gameplay import Trace, words
 
 
-def compare(research, dosbox, edition):
+def compare(research, dosbox, edition, library=None):
     demo = edition == "demo-1.02"
     if demo:
         message, wait = (0xfb6,0x51de), (0,0xacf0)
@@ -47,6 +48,21 @@ def compare(research, dosbox, edition):
     for routine in (wait,message):
         for width in (0,21,62) if routine == message else (0,):
             for duration, step, event, polls, reads, idles in timings:
+                if library and routine == wait:
+                    polls_seen = reads_seen = 0
+                    @ct.CFUNCTYPE(ct.c_uint32)
+                    def read_ticks():
+                        nonlocal reads_seen
+                        stamp = (0x1fffe + reads_seen*step) & 0xffffffff
+                        reads_seen += 1
+                        return stamp
+                    @ct.CFUNCTYPE(ct.c_int,ct.c_void_p)
+                    def poll_input(_):
+                        nonlocal polls_seen
+                        polls_seen += 1
+                        return int(polls_seen == event)
+                    library.w1_wait_for_input_or_timeout(duration,read_ticks,poll_input,None)
+                    assert (polls_seen,reads_seen) == (polls,reads)
                 trace.group = f"{edition} {routine} width={width} duration={duration} step={step} event={event}"
                 text = 0x1240 if width else 0
                 trace.write(0x1200,words([width,event,0xfffe,1,step]))
@@ -65,6 +81,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research",type=Path)
     parser.add_argument("dosbox",type=Path)
+    parser.add_argument("--library",type=Path,help="Compare the compiled input wait with the same clock and events.")
     args = parser.parse_args()
+    lib = ct.CDLL(str(args.library.resolve())) if args.library else None
     for version in EDITIONS:
-        compare(args.research.resolve(),args.dosbox.resolve(),version)
+        compare(args.research.resolve(),args.dosbox.resolve(),version,lib)

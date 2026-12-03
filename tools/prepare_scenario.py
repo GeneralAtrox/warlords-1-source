@@ -190,6 +190,14 @@ def extract(source, deark=None):
                 offset = struct.unpack_from("<H", image, ds + table + 2*i)[0]
                 advice_names.extend(padded_string(offset, width))
         append_extension(result, b"W1ADVICE", advice_names)
+        # The demo always addresses the defending faction; retail can also name a victorious hero.
+        battle_suffixes = bytearray()
+        pointers = (0x3267,0x3283,0x329b,0) if edition else (0x3d70,0x3d8c,0x3dbb,0x3da4)
+        for ptr in pointers:
+            if ptr and image[ds+ptr:ds+ptr+2] != b"%s":
+                raise ValueError("Unexpected battle message placeholder")
+            battle_suffixes.extend(padded_string(ptr+2,40) if ptr else bytes(40))
+        append_extension(result,b"W1BATTXT",battle_suffixes)
         widths = 0x1d62 if edition else 0x2668
         report = image[ds+widths:ds+widths+96] + padded_string(0x608e if edition else 0x6c24, 12)
         append_extension(result, b"W1WINREP", report)

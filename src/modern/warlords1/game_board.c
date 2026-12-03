@@ -76,6 +76,8 @@ static int showing_scores, have_report_text;
 static W1Picture fantasy_font;
 static W1WarReportText report_text;
 static W1WarNoticeText notice_text;
+static char battle_suffixes[4][40];
+static int have_battle_text;
 static W1WarNotices war_notices;
 static int have_notice_text;
 static unsigned notice_ticks;
@@ -670,6 +672,25 @@ static void present_observed_move(void *context)
         draw_board(board);
         board->present(board, board->display);
     }
+}
+
+static void w1_show_timed_map_message(W1GameBoard *board, const char *caption, int16_t ticks)
+{
+    if (caption) {
+        w1_draw_war_notice(&board->frame,&fantasy_font,&report_text,caption,1);
+        board->present(board,board->display);
+    }
+    if (board->wait_message) board->wait_message(board,ticks);
+}
+
+static void present_battle_message(void *context, enum W1BattleMessage kind, int name_index)
+{
+    W1GameBoard *board = context;
+    char caption[64];
+    if (!board->present || !have_battle_text || !have_report_text || !fantasy_font.height) return;
+    if (!w1_format_battle_message(caption,&game,advice_names.factions,battle_suffixes,kind,name_index)) return;
+    draw_board(board);
+    w1_show_timed_map_message(board,caption,30);
 }
 
 void w1_center_board(W1GameBoard *board, int x, int y)
@@ -1503,6 +1524,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     board->finished = 0;
     sound_enabled = 1;
     board->present = NULL;
+    board->wait_message = NULL;
     board->display = NULL;
     war_notices.index = war_notices.count = 0;
     have_notice_text = 0;
@@ -1525,6 +1547,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         memset(&advice_names, 0, sizeof advice_names);
         have_report_text = w1_read_scenario_extension(file,"W1WINREP",&report_text,sizeof report_text);
         if (have_report_text > 0 && !memchr(report_text.title,0,sizeof report_text.title)) have_report_text = -1;
+        have_battle_text = w1_read_scenario_extension(file,"W1BATTXT",battle_suffixes,sizeof battle_suffixes);
+        for (int i=0;i<4 && have_battle_text>0;++i)
+            if (!memchr(battle_suffixes[i],0,sizeof battle_suffixes[i])) have_battle_text=-1;
         have_notice_text = w1_read_scenario_extension(file,"W1ENDTXT",&notice_text,sizeof notice_text);
         for (int i=0;i<16 && have_notice_text>0;++i)
             if (!memchr(notice_text.line[i],0,sizeof notice_text.line[i])) have_notice_text=-1;
@@ -1543,7 +1568,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         have_library_text = w1_read_library_text(file, &library_text);
         have_tile_labels = w1_read_tile_labels(file, &tile_labels);
         if (have_tile_labels == 1 && (!have_library_text || !have_advice_names)) have_tile_labels = 0;
-        loaded = have_tile_labels >= 0 && have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
+        loaded = have_battle_text >= 0 && have_tile_labels >= 0 && have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
                  have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }
@@ -1596,6 +1621,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         march_state.observe_all = 1;
         march_state.present_move = present_observed_move;
         march_state.display = board;
+        march_state.present_message = present_battle_message;
         march_state.initial_ally_city = march_state.last_followup_city = march_state.march.last_city = -1;
         if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
                              font_sheet.width != 256 || font_sheet.height != 120)) {

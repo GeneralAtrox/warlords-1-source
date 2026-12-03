@@ -1,9 +1,40 @@
 #include "war_report.h"
 #include "board_text.h"
 #include "offensive_orders.h"
+#include <stdio.h>
 #include <string.h>
 
 static const uint8_t report_colors[2][8] = {{15,14,11,12,10,5,9,0},{1,15,14,13,12,9,8,5}};
+
+int w1_format_battle_message(char caption[64], const W1SavedGame *game, const char factions[][20],
+                             const char suffixes[][40], enum W1BattleMessage kind, int name_index)
+{
+    const char *name;
+    if ((unsigned)kind > W1_HERO_WON) return 0;
+    if (kind == W1_HERO_WON) {
+        if ((unsigned)name_index >= W1_HERO_SLOTS) return 0;
+        name = (const char *)game->hero_name_bytes + 20 * name_index;
+    } else {
+        if ((unsigned)name_index >= 8) return 0;
+        name = factions[name_index];
+    }
+    snprintf(caption,64,"%.20s%.39s",name,suffixes[kind]);
+    return 1;
+}
+
+void w1_wait_for_input_or_timeout(int16_t ticks, uint32_t (*read_ticks)(void),
+                                  int (*poll_input)(void *), void *context)
+{
+    uint32_t now = read_ticks();
+    uint32_t deadline = now + (uint32_t)(int32_t)ticks;
+    while ((int32_t)now < (int32_t)deadline) {
+        /* The DOS routine checks the absolute low word again in case the clock went backwards. */
+        int16_t remaining = (int16_t)(deadline - now);
+        if (remaining < 0) remaining = (int16_t)(-(int32_t)remaining);
+        if (remaining > ticks || poll_input(context)) break;
+        now = read_ticks();
+    }
+}
 
 static void add_notice(W1WarNotices *notices, const char *src, int side, const char *faction)
 {

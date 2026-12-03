@@ -321,3 +321,7 @@ Press **F** during a human turn or click **Find** to show your heroes as white m
 ### Army Info
 
 Click **?** on the command bar to see your armies on the strategic map. Red markers show active armies with movement remaining. White markers show armies with no movement left, armies skipped for the turn and armies on Defend. The original button bounds and all four planes of 16 Info reports matched across both editions. [Original comparisons](tests/compare_army_map_reports.py) | [Routine and caller evidence](name-map.tsv)
+
+### Battle announcements
+
+Visible computer battles announce the attack and its result on the map. Each caption stays for up to 30 BIOS clock ticks and accepts a key or mouse click to dismiss it. Retail can name a victorious hero. Refresh the local scenario table with the existing asset preparation script to add the battle text to older installations. [Original battle comparisons](tests/compare_marches.py) | [Display comparisons](tests/compare_war_report.py) | [Timing comparisons](tests/compare_timed_message.py)

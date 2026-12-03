@@ -3,6 +3,7 @@
 #include <mmsystem.h>
 #include "alert_sound.h"
 #include "game_board.h"
+#include "war_report.h"
 
 typedef struct {
     BITMAPINFOHEADER header;
@@ -77,6 +78,34 @@ static uint32_t bios_ticks(void)
     return (uint32_t)((uint64_t)ms * 1193182 / 65536000);
 }
 
+static int waiting_for_battle_input;
+static int battle_dismissed;
+
+static int poll_battle_input(void *context)
+{
+    HWND window = (HWND)context;
+    MSG msg;
+    if (PeekMessage(&msg,window,WM_CLOSE,WM_CLOSE,PM_NOREMOVE)) return 1;
+    if (battle_dismissed) return 1;
+    if (PeekMessage(&msg,window,WM_KEYDOWN,WM_KEYDOWN,PM_REMOVE) ||
+        PeekMessage(&msg,window,WM_SYSKEYDOWN,WM_SYSKEYDOWN,PM_REMOVE) ||
+        PeekMessage(&msg,window,WM_LBUTTONDOWN,WM_LBUTTONDOWN,PM_REMOVE) ||
+        PeekMessage(&msg,window,WM_RBUTTONDOWN,WM_RBUTTONDOWN,PM_REMOVE)) {
+        if (msg.message == WM_QUIT) PostQuitMessage((int)msg.wParam);
+        return 1;
+    }
+    Sleep(5);
+    return 0;
+}
+
+static void wait_battle_message(const W1GameBoard *board, int16_t ticks)
+{
+    waiting_for_battle_input = 1;
+    battle_dismissed = 0;
+    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,board->display);
+    waiting_for_battle_input = 0;
+}
+
 static void sample_pick(W1GameBoard *board, int alt)
 {
     board->pick.ticks = bios_ticks();
@@ -87,10 +116,16 @@ static void sample_pick(W1GameBoard *board, int alt)
 static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM data)
 {
     W1GameBoard *board = (W1GameBoard *)GetWindowLongPtr(window, GWLP_USERDATA);
+    if (waiting_for_battle_input && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN ||
+        message == WM_CHAR || message == WM_SYSCHAR || message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN)) {
+        battle_dismissed = 1;
+        return 0;
+    }
     if (message == WM_NCCREATE) {
         board = (W1GameBoard *)((CREATESTRUCT *)data)->lpCreateParams;
         SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)board);
         board->present = present_observed_frame;
+        board->wait_message = wait_battle_message;
         board->display = window;
     } else if (message == WM_PAINT) {
         PAINTSTRUCT paint;

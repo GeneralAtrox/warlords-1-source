@@ -13,6 +13,7 @@ typedef struct W1GameBoard {
     W1PickTiming pick;
     void (*present)(const struct W1GameBoard *, void *);
     void *display;
+    void (*wait_message)(const struct W1GameBoard *, int16_t ticks);
 } W1GameBoard;
 
 /* Load local assets and a save. The desktop and DOS frontends share the

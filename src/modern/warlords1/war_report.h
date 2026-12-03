@@ -2,6 +2,7 @@
 #define WARLORDS1_WAR_REPORT_H
 #include "picture.h"
 #include "endgame.h"
+#include "battlefield.h"
 
 typedef struct {
     uint8_t glyph_width[96];
@@ -15,6 +16,10 @@ typedef struct {
     uint16_t timed_pages;
 } W1WarNotices;
 
+int w1_format_battle_message(char caption[64], const W1SavedGame *game, const char factions[][20],
+                             const char suffixes[][40], enum W1BattleMessage kind, int name_index);
+void w1_wait_for_input_or_timeout(int16_t ticks, uint32_t (*read_ticks)(void),
+                                  int (*poll_input)(void *), void *context);
 void w1_collect_war_notices(W1WarNotices *notices, W1WarEnding *end, const W1WarNoticeText *text,
                             const char factions[][20]);
 void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,

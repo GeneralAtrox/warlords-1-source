@@ -1,4 +1,5 @@
 #include "game_board.h"
+#include "war_report.h"
 #include "alert_sound.h"
 #include <conio.h>
 #include <dos.h>
@@ -84,6 +85,31 @@ static void present_observed_frame(const W1GameBoard *board, void *unused)
     if (board->mouse_present) mouse_call(1, 0, 0, &regs);
 }
 
+static int poll_battle_input(void *context)
+{
+    const W1GameBoard *board = context;
+    if (kbhit()) {
+        int key = getch();
+        if (key == 0 || key == 0xe0) getch();
+        return 1;
+    }
+    if (board->mouse_present) {
+        union REGS regs;
+        unsigned *buttons = board->display;
+        mouse_call(3,0,0,&regs);
+        unsigned pressed = regs.w.bx & ~*buttons;
+        *buttons = regs.w.bx;
+        if (pressed) return 1;
+    }
+    delay(5);
+    return 0;
+}
+
+static void wait_battle_message(const W1GameBoard *board, int16_t ticks)
+{
+    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,(void *)board);
+}
+
 static int board_key(W1GameBoard *board, int key)
 {
     static const unsigned direction[9] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
@@ -145,6 +171,8 @@ int w1_run_board_window(W1GameBoard *board)
     previous_timer = _dos_getvect(0x1c);
     _dos_setvect(0x1c, tick_alert);
     board->present = present_observed_frame;
+    board->display = &buttons;
+    if (interactive) board->wait_message = wait_battle_message;
     last_tick = *ticks;
     for (;;) {
         changed = 0;

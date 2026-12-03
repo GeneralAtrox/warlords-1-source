@@ -238,7 +238,7 @@ warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b				66
 warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d				28
 warlords1	demo-1.02	1000:ac89	FUN_1000_ac89				53
 warlords1	demo-1.02	1000:acbe	FUN_1000_acbe				50
-warlords1	demo-1.02	1000:acf0	FUN_1000_acf0	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.		164
+warlords1	demo-1.02	1000:acf0	FUN_1000_acf0	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.	w1_wait_for_input_or_timeout	164
 warlords1	demo-1.02	1000:ad94	FUN_1000_ad94			w1_begin_group_cycle	114
 warlords1	demo-1.02	1000:ae06	FUN_1000_ae06			w1_next_group	81
 warlords1	demo-1.02	1000:ae58	FUN_1000_ae58			w1_quit_group	14
@@ -334,7 +334,7 @@ warlords1	demo-1.02	1fb6:47ac	FUN_1fb6_47ac			w1_set_ai_production_order	302
 warlords1	demo-1.02	1fb6:48de	FUN_1fb6_48de			w1_plan_city_defense	774
 warlords1	demo-1.02	1fb6:4be8	FUN_1fb6_4be8			w1_nearest_ai_target_city	185
 warlords1	demo-1.02	1fb6:4ca4	FUN_1fb6_4ca4			w1_consider_ai_truce	1335
-warlords1	demo-1.02	1fb6:51de	FUN_1fb6_51de	showTimedMapMessage	Called before and after computer battles. Measures non-null text, uses the configured color, draws it centered at x=320 and y=178, and calls the input wait even for null text. Verified by compare_timed_message.py.		89
+warlords1	demo-1.02	1fb6:51de	FUN_1fb6_51de	showTimedMapMessage	Called before and after computer battles. Measures non-null text, uses the configured color, draws it centered at x=320 and y=178, and calls the input wait even for null text. Verified by compare_timed_message.py.	w1_show_timed_map_message	89
 warlords1	demo-1.02	1fb6:5238	FUN_1fb6_5238			w1_find_army	250
 warlords1	demo-1.02	1fb6:5332	FUN_1fb6_5332			w1_refresh_tile_occupancy	160
 warlords1	demo-1.02	1fb6:53d2	FUN_1fb6_53d2			w1_refresh_army_tile_occupancy	176
@@ -1094,7 +1094,7 @@ warlords1	retail-2.10	1c65:00fa	FUN_1c65_00fa				66
 warlords1	retail-2.10	1c65:013c	FUN_1c65_013c				28
 warlords1	retail-2.10	1c65:0158	FUN_1c65_0158				53
 warlords1	retail-2.10	1c65:018d	FUN_1c65_018d				50
-warlords1	retail-2.10	1c65:01bf	FUN_1c65_01bf	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.		164
+warlords1	retail-2.10	1c65:01bf	FUN_1c65_01bf	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.	w1_wait_for_input_or_timeout	164
 warlords1	retail-2.10	1c8b:0004	FUN_1c8b_0004			w1_begin_group_cycle	114
 warlords1	retail-2.10	1c8b:0076	FUN_1c8b_0076			w1_next_group	81
 warlords1	retail-2.10	1c8b:00c8	FUN_1c8b_00c8			w1_quit_group	14
@@ -1228,7 +1228,7 @@ warlords1	retail-2.10	29b2:0278	FUN_29b2_0278			w1_set_ai_production_order	214
 warlords1	retail-2.10	29b2:0350	FUN_29b2_0350			w1_plan_city_defense	430
 warlords1	retail-2.10	29b2:0500	FUN_29b2_0500			w1_nearest_ai_target_city	165
 warlords1	retail-2.10	29b2:05a8	FUN_29b2_05a8			w1_consider_ai_truce	1214
-warlords1	retail-2.10	29b2:0a6a	FUN_29b2_0a6a	showTimedMapMessage	Called before and after computer battles. Measures non-null text, uses the configured color, draws it centered at x=320 and y=178, and calls the input wait even for null text. Verified by compare_timed_message.py.		89
+warlords1	retail-2.10	29b2:0a6a	FUN_29b2_0a6a	showTimedMapMessage	Called before and after computer battles. Measures non-null text, uses the configured color, draws it centered at x=320 and y=178, and calls the input wait even for null text. Verified by compare_timed_message.py.	w1_show_timed_map_message	89
 warlords1	retail-2.10	29b2:0ac4	FUN_29b2_0ac4			w1_queue_quick_defender	202
 warlords1	retail-2.10	29b2:0b8e	FUN_29b2_0b8e			queue_strong_unit	328
 warlords1	retail-2.10	29b2:0cd6	FUN_29b2_0cd6			supply_assault	558

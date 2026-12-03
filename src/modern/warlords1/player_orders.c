@@ -277,7 +277,7 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     rules.side_terrain = r->side_terrain;
     rules.city_links = r->city_links;
     int16_t priorities[W1_CITY_COUNT];
-    W1BattleState war;
+    W1BattleState war = {0};
     war.edition = o->edition;
     war.game = g;
     war.selection = &o->selection;

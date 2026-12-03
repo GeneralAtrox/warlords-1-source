@@ -33,6 +33,7 @@ typedef struct {
     W1RetailHeroPhase retail_heroes;
     void (*present_move)(void *);
     void *display;
+    W1PresentBattleMessage present_message;
 } W1MarchState;
 
 typedef struct {

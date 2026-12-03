@@ -86,6 +86,20 @@ def compare(lib,root,installation,dosbox,demo):
                     msg=image[ds+ptr:ds+ptr+70].split(b"\0")[0]
                     lib.w1_draw_war_notice(ct.byref(canvas),ct.byref(font),ct.byref(info),msg,vga)
                     check_planes(t,screen,bytes_of(canvas))
+                # Execute the computer battle message renderer, including the original
+                # font, panel clear and blit. Only the final input wait returns immediately.
+                timed = (0xfb6,0x51de) if demo else (0x19b2,0xa6a)
+                wait = (0,0xacf0) if demo else (0xc65,0x1bf)
+                t.command(1,*wait,1,b"\xcb")
+                for caption in (b"Lord Bane: you are being attacked!",b"The Sirians: you are victorious!",
+                                b"Marcus has won the battle!",b"The Grey Dwarves: you have lost!",None):
+                    ptr = 0x1210 if caption is not None else 0
+                    if caption is not None: t.write(ptr,caption+b"\0")
+                    t.group=f"{ed} timed battle message {caption} palette {vga}"
+                    t.command(10,*timed,4,words([ptr,30]))
+                    if caption is not None:
+                        lib.w1_draw_war_notice(ct.byref(canvas),ct.byref(font),ct.byref(info),caption,vga)
+                    check_planes(t,screen,bytes_of(canvas))
             # Drive the report keys through the actual keyboard decoder and action table.
             # Keep the completed report on our offscreen picture instead of waiting
             # for input and restoring the ordinary map panel.
@@ -149,7 +163,7 @@ def compare(lib,root,installation,dosbox,demo):
                     lib.w1_draw_armies_report(ct.byref(canvas), ct.byref(font), ct.byref(info), ct.byref(world), vga)
                     check_planes(t, screen, bytes_of(canvas))
             t.execute(dosbox,root/"decompilation",ed,files={name:raw})
-            print(f"{ed}: all four planes matched in six Winning, four Gold, six Cities and six Armies reports and {2*len(messages)} end messages")
+            print(f"{ed}: all four planes matched in six Winning, four Gold, six Cities and six Armies reports and {2*len(messages)} end messages plus ten timed battle frames")
         finally:
             lib.w1_release_picture(ct.byref(canvas))
             lib.w1_release_picture(ct.byref(font))

@@ -215,6 +215,8 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
     war.game = g;
     war.selection = s;
     war.rules = &combat;
+    war.present_message = state->present_message;
+    war.display = state->display;
     war.retail_city_priorities = state->retail_city_priorities;
     W1SiteSearch search;
     search.ai_cities = &context->ai;
@@ -261,6 +263,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
         move.selected_count = g->group_count;
         move.hero_selected = m->hero != NULL;
         search.hero = m->hero;
+        war.attacking_hero = m->hero;
         int reconsider = 0;
         int expired = edition == W1_RETAIL_210 ?
             w1_retail_march_order_expired(g, &context->ai, s->leader->destination_x, memory) : 0;

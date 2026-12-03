@@ -235,14 +235,22 @@ int16_t w1_attack_observed_ai_target(const W1BattleState *war, W1Battlefield *b,
     if (!w1_prepare_battle(war, x, y, b)) return 0;
     w1_move_attacking_stack(war->selection, &game->view, x, y, -1, -1);
     game->group_moves = war->selection->group_moves;
-    if (observe || (b->defending_side < 8 && game->diplomacy.human[b->defending_side] == 1)) {
+    int visible = observe || (b->defending_side < 8 && game->diplomacy.human[b->defending_side] == 1);
+    if (visible) {
         game->view.x = x;
         game->view.y = y;
         w1_center_viewport(&game->view);
+        if (war->present_message) war->present_message(war->display,W1_DEFENDER_ATTACKED,b->defending_side);
     }
     int won = w1_fight_prepared_battle(war, b, rng);
     w1_apply_battle_result(war, b, won, x, y);
     if (won) game->production.tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
+    if (visible && war->present_message) {
+        if (won && war->edition == W1_RETAIL_210 && war->attacking_hero)
+            war->present_message(war->display,W1_HERO_WON,war->attacking_hero->serial);
+        else
+            war->present_message(war->display,won ? W1_DEFENDER_LOST : W1_DEFENDER_WON,b->defending_side);
+    }
     w1_rebuild_army_occupancy(game->production.tiles, game->production.armies, game->production.high_water);
     return 1;
 }

@@ -20,12 +20,18 @@ typedef struct {
     W1BattleReport casualties;
 } W1Battlefield;
 
+enum W1BattleMessage { W1_DEFENDER_ATTACKED, W1_DEFENDER_WON, W1_DEFENDER_LOST, W1_HERO_WON };
+typedef void (*W1PresentBattleMessage)(void *context, enum W1BattleMessage message, int name_index);
+
 typedef struct {
     W1Edition edition;
     W1SavedGame *game;
     W1Selection *selection;
     const W1BattleRules *rules;
     int16_t *retail_city_priorities; /* 80 scratch words for the highest AI difficulty. */
+    W1PresentBattleMessage present_message;
+    void *display;
+    const W1Army *attacking_hero;
 } W1BattleState;
 
 int16_t w1_prepare_battle(const W1BattleState *war, int16_t x, int16_t y, W1Battlefield *battle);

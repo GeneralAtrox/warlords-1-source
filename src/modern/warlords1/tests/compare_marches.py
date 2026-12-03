@@ -26,7 +26,7 @@ class March(ct.Structure):
 
 class MarchState(ct.Structure):
     _fields_=[("battle",Field),("march",March),("ally",I),("follow",I),("priorities",I*80),("observe",I),
-              ("retail_heroes",I*5),("present_move",ct.c_void_p),("display",ct.c_void_p)]
+              ("retail_heroes",I*5),("present_move",ct.c_void_p),("display",ct.c_void_p),("message",ct.c_void_p)]
 
 
 def compare_scans(lib,version,research,dosbox):
@@ -128,6 +128,22 @@ def sweeps(lib,ed,research,dosbox):
     count_offset, digest_offset = draw_ip+0x96, draw_ip+0x98
     x,y = (0xa194,0xa198) if demo else (0xaf00,0xaf04)
     asm = Ks(KS_ARCH_X86,KS_MODE_16)
+    # Capture each string and delay passed by the original battle caller before returning.
+    message_seg, message_ip = presentation[1]
+    capture = bytes(asm.asm("""
+        push bp; mov bp,sp; push si; push bx
+        mov si,[bp+6]; mov bx,[0x1200]; mov ax,[bp+8]
+        mov [bx+0x1202],ax; add bx,2
+        again: lodsb; mov [bx+0x1202],al; inc bx
+        test al,al; jnz again
+        mov [0x1200],bx; pop bx; pop si; pop bp; .byte 0xcb
+    """)[0])
+    trace.command(1,message_seg,message_ip,len(capture),capture)
+    faction_start = tables.index(b"W1ADVICE")+10+12*16
+    factions = bytes(tables[faction_start:faction_start+9*20])
+    suffix_start = tables.index(b"W1BATTXT")+10
+    suffixes = bytes(tables[suffix_start:suffix_start+4*40])
+    message_kinds = set()
     code = bytes(asm.asm(f"""
         cmp word ptr [bp+2], {follower_return}
         jne done
@@ -149,7 +165,7 @@ def sweeps(lib,ed,research,dosbox):
     memory=OrderMemory(data,map_segment)
     modes=set()
     followed=set()
-    cases = [*range(32),32,40,48]
+    cases = [*range(32),32,40,48,51]
     for k in cases:
         mode=k%8
         side=1+k%6
@@ -197,6 +213,11 @@ def sweeps(lib,ed,research,dosbox):
             e=pool[15]
             e.x,e.y,e.owner,e.type,e.strength,e.hp,e.serial=47,64,(side+1)%8,1,4,1,19
             tiles[e.y*109+e.x]|=0x800
+        if k == 51:
+            target.defense = 9
+            for i in range(16,23):
+                pool[i] = pool[15]
+                pool[i].strength, pool[i].hp, pool[i].serial = 9,2,i
         seed=ct.c_uint32(k*4333+2)
         m=MarchState()
         m.ally=m.follow=-1
@@ -204,16 +225,26 @@ def sweeps(lib,ed,research,dosbox):
         lib.w1_open_computer_context(ct.byref(ai),ct.byref(rules),ct.byref(player))
         trace.group=f"{ed} army phase {k}, order case {mode}"
         if not demo: g.observe[side] = int(16 <= k < 24)
+        g.hero_names[:7] = b"Marcus\0"
         mirror(trace.write,g,pool,tiles,ed)
         trace.write(EDITIONS[ed][-1],bytes(seed))
         trace.write(0x3822 if demo else 0x4356,bytes(g.prod.tx)+bytes(g.prod.ty))
-        m.observe = int(8 <= k < 16 or 24 <= k < 48)
+        m.observe = int(8 <= k < 16 or 24 <= k < 48 or k == 51)
         visible = bool(m.observe or (not demo and g.observe[side]))
         trace.write(0x17a6 if demo else 0xd1c2,words([int(visible)]))
         trace.command(1,draw_seg,count_offset,4,bytes(4))
         positions = []
         observer = ct.CFUNCTYPE(None,ct.c_void_p)(lambda _: positions.append((g.view.x,g.view.y)))
         m.present_move = ct.cast(observer,ct.c_void_p).value
+        trace.write(0x1200,bytes(2))
+        emitted = bytearray()
+        def record_message(_,kind,index):
+            caption = ct.create_string_buffer(64)
+            ok = lib.w1_format_battle_message(caption,ct.byref(g),factions,suffixes,kind,index)
+            emitted.extend(words([30])+caption.value+b"\0" if ok else b"invalid recorded event")
+            message_kinds.add(kind)
+        notify = ct.CFUNCTYPE(None,ct.c_void_p,ct.c_int,ct.c_int)(record_message)
+        m.message = ct.cast(notify,ct.c_void_p).value
         if not demo:
             trace.pointer(0xb2da,0x1420)
             trace.write(0x1432,bytes([0]))
@@ -225,6 +256,7 @@ def sweeps(lib,ed,research,dosbox):
         assert lib.w1_run_ai_marches(demo,ct.byref(g),ct.byref(heroes),guards,ct.byref(ai),
                                     ct.byref(rules),ct.byref(player),ct.byref(m),ct.byref(memory),ct.byref(seed))==1
         trace.invoke((0xfb6,0x3206) if demo else (0x17ed,0xa3e),[],1)
+        trace.expect(0x1200,words([len(emitted)])+bytes(emitted))
         digest = 0
         for xy in positions:
             for value in xy:
@@ -240,6 +272,7 @@ def sweeps(lib,ed,research,dosbox):
         mirror(trace.expect,g,pool,tiles,ed)
         modes.add((g.prod.cities[57].owner==side,bool(pool[0].flags&0x40),pool[0].x!=40))
     trace.execute(dosbox,research,ed)
+    assert message_kinds == ({0,1,2} if demo else {0,1,2,3}), message_kinds
     assert followed == ({True} if demo else {True,False})
     assert len(modes)>=3
     print(f"{ed}: {len(cases)} full army sweeps with routes, assaults, heroes and naval groups, {len(trace.checks)} state checks")
