@@ -271,6 +271,7 @@ int w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint3
     W1ProductionCity *city = &world->cities[b->city];
     int side = world->player;
     int won = w1_dice(rng, 1, 100, 0) <= 110 - 10*city->defense + total;
+    if (war->present_combat) war->present_combat(war->display, b, won);
     if (!won) {
         for (int i = 0; i < b->attack_count; ++i) {
             W1Army *unit = b->attackers[i];

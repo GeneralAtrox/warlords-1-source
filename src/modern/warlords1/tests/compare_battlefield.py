@@ -20,7 +20,7 @@ class Rules(ct.Structure):
     _fields_ = [(k,PI) for k in ("terrain","movement","hero","defense","unit","side","links")]
 class State(ct.Structure):
     _fields_ = [("edition",ct.c_int),("game",ct.POINTER(SavedGame)),("selection",ct.POINTER(Selection)),
-                ("rules",ct.POINTER(Rules)),("priorities",PI),("message",ct.c_void_p),("display",ct.c_void_p),("hero",AP)]
+                ("rules",ct.POINTER(Rules)),("priorities",PI),("message",ct.c_void_p),("display",ct.c_void_p),("hero",AP),("present_combat",ct.c_void_p)]
 class Field(ct.Structure):
     _fields_ = [("attackers",AP*8),("defenders",AP*32),("attack",Combatant*8),("defend",Combatant*32),
                 ("na",I),("nd",I),("side",I),("enemy",I),("city",I),("n",I),

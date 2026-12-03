@@ -22,7 +22,8 @@ class Rules(ct.Structure):
 
 class Orders(ct.Structure):
     _fields_ = [("edition", ct.c_int), ("game", ct.POINTER(SavedGame)), ("rules", ct.POINTER(Rules)),
-                ("rng", ct.POINTER(ct.c_uint32)), ("selection", Selection), ("hero", AP), ("blocked_move_alert", ct.c_uint8)]
+                ("rng", ct.POINTER(ct.c_uint32)), ("selection", Selection), ("hero", AP), ("blocked_move_alert", ct.c_uint8),
+                ("present_combat", ct.c_void_p), ("display", ct.c_void_p)]
 
 
 

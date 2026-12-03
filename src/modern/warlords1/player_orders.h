@@ -18,6 +18,8 @@ typedef struct {
     W1Selection selection;
     W1Army *hero;
     uint8_t blocked_move_alert;
+    W1PresentCombat present_combat;
+    void *display;
 } W1PlayerOrders;
 
 int w1_read_player_rules(FILE *file, W1PlayerRules *rules);

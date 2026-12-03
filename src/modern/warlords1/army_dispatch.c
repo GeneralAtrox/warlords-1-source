@@ -214,7 +214,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
     combat.unit_terrain = p->unit_terrain;
     combat.side_terrain = p->side_terrain;
     combat.city_links = p->city_links;
-    W1BattleState war;
+    W1BattleState war = {0};
     war.edition = edition;
     war.game = g;
     war.selection = s;

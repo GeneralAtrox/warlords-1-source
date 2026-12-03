@@ -44,14 +44,15 @@ static void draw_masked_sprite(const W1BoardSprites *sprites, W1Picture *destina
     }
 }
 
-void w1_draw_report_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned side, unsigned type,
-                             unsigned x, unsigned y, unsigned transparent)
+static void draw_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned sx, unsigned sy,
+                           unsigned x, unsigned y, unsigned transparent)
 {
-    if (side >= 9 || type >= 16 || x > frame->width || 32u > frame->width-x ||
-        y > frame->height || 14u > frame->height-y) return;
+    if (x > frame->width || 32u > frame->width-x || y > frame->height ||
+        14u > frame->height-y || sx > sheet->width || 32u > sheet->width-sx ||
+        sy > sheet->height || 14u > sheet->height-sy) return;
     for (unsigned row = 0; row < 14; ++row) {
         for (unsigned column = 0; column < 32; ++column) {
-            unsigned color = w1_read_picture_pixel(sheet, type * 32 + column, side * 14 + row);
+            unsigned color = w1_read_picture_pixel(sheet, sx + column, sy + row);
             if (color == transparent) continue;
             size_t offset = (y+row)*frame->stride + (x+column)/8;
             uint8_t bit = (uint8_t)(0x80u >> ((x+column)%8));
@@ -61,6 +62,18 @@ void w1_draw_report_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned
             }
         }
     }
+}
+
+void w1_draw_report_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned side, unsigned type,
+                             unsigned x, unsigned y, unsigned transparent)
+{
+    if (side < 9 && type < 16)
+        draw_army_icon(frame, sheet, type * 32, side * 14, x, y, transparent);
+}
+
+void w1_draw_battle_flash(W1Picture *frame, const W1Picture *sheet, unsigned x, unsigned y)
+{
+    draw_army_icon(frame, sheet, 64, 126, x, y, 0);
 }
 
 static int tile_in_view(const W1Viewport *view, int x, int y, int tile_x, int tile_y)

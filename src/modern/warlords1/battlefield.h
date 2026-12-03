@@ -22,6 +22,7 @@ typedef struct {
 
 enum W1BattleMessage { W1_DEFENDER_ATTACKED, W1_DEFENDER_WON, W1_DEFENDER_LOST, W1_HERO_WON };
 typedef void (*W1PresentBattleMessage)(void *context, enum W1BattleMessage message, int name_index);
+typedef void (*W1PresentCombat)(void *context, const W1Battlefield *battle, int won);
 
 typedef struct {
     W1Edition edition;
@@ -32,6 +33,7 @@ typedef struct {
     W1PresentBattleMessage present_message;
     void *display;
     const W1Army *attacking_hero;
+    W1PresentCombat present_combat;
 } W1BattleState;
 
 int16_t w1_prepare_battle(const W1BattleState *war, int16_t x, int16_t y, W1Battlefield *battle);

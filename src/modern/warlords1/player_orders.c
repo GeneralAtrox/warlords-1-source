@@ -322,6 +322,8 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     war.selection = &o->selection;
     war.rules = &rules;
     war.retail_city_priorities = priorities;
+    war.present_combat = o->present_combat;
+    war.display = o->display;
     W1Battlefield battle;
     w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
     g->group_moves = o->selection.group_moves;
@@ -334,6 +336,7 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     }
     if (!w1_prepare_battle(&war, x, y, &battle)) return 0;
     int won = w1_fight_prepared_battle(&war, &battle, o->rng);
+    if (war.present_combat) war.present_combat(war.display, &battle, won);
     /* Human combat redraws occupancy before removing casualties. This matters
      * when defenders were stationed on multiple squares of the same city. */
     w1_rebuild_army_occupancy(w->tiles, w->armies, w->high_water);

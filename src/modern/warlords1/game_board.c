@@ -9,6 +9,7 @@
 #include "hero_report.h"
 #include "tile_info.h"
 #include "board_overlays.h"
+#include "battle_animation.h"
 #include "board_text.h"
 #include "city_orders.h"
 #include "vector_review.h"
@@ -1243,6 +1244,74 @@ static void present_battle_message(void *context, enum W1BattleMessage kind, int
     w1_show_timed_map_message(board,caption,30);
 }
 
+enum { COMBAT_LEFT = 48, COMBAT_TOP = 32, COMBAT_WIDTH = 272, COMBAT_HEIGHT = 106,
+       COMBAT_ICON_X = COMBAT_LEFT + 8, COMBAT_ICON_Y = COMBAT_TOP + 18, COMBAT_INK = 3 };
+
+static void battle_sound(void *context)
+{
+    (void)context;
+    menu_alert = 1;
+}
+
+static void battle_wait(void *context, int16_t ticks)
+{
+    W1GameBoard *board = context;
+    board->wait_message(board, ticks);
+}
+
+static void w1_flash_battle_casualty(void *context, W1BattlePoint point)
+{
+    W1GameBoard *board = context;
+    unsigned x = COMBAT_ICON_X + point.x, y = COMBAT_ICON_Y + point.y;
+    w1_draw_battle_flash(&board->frame, &army_sheet, x, y);
+    board->present(board, board->display);
+    battle_wait(board, 5);
+    w1_fill_rectangle(&board->frame, x, y, 32, 14, COMBAT_INK);
+    board->present(board, board->display);
+}
+
+static void w1_draw_battle_formations(W1GameBoard *board, const W1Battlefield *battle,
+                                      int defenders, int neutral)
+{
+    draw_board(board);
+    w1_fill_rectangle(&board->frame, COMBAT_LEFT, COMBAT_TOP, COMBAT_WIDTH, COMBAT_HEIGHT, COMBAT_INK);
+    w1_draw_beveled_frame(&board->frame, COMBAT_LEFT, COMBAT_TOP, COMBAT_WIDTH, COMBAT_HEIGHT, 15, 8);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, COMBAT_ICON_X/8, COMBAT_TOP+3, "Battle", 6);
+    for (int i = 0; i < defenders; ++i) {
+        W1BattlePoint point = w1_battle_formation_point(0, defenders, i);
+        int type = neutral ? 2 : battle->defenders[i]->type;
+        int side = neutral ? 8 : battle->defenders[i]->owner;
+        w1_draw_report_army_icon(&board->frame, &army_sheet, side, type,
+                                 COMBAT_ICON_X+point.x, COMBAT_ICON_Y+point.y, 0);
+    }
+    for (int i = 0; i < battle->attack_count; ++i) {
+        W1BattlePoint point = w1_battle_formation_point(1, battle->attack_count, i);
+        const W1Army *unit = battle->attackers[i];
+        w1_draw_report_army_icon(&board->frame, &army_sheet, unit->owner, unit->type,
+                                 COMBAT_ICON_X+point.x, COMBAT_ICON_Y+point.y, 0);
+    }
+}
+
+static void present_combat(void *context, const W1Battlefield *battle, int won)
+{
+    W1GameBoard *board = context;
+    if (!board->present || !board->wait_message || !font_sheet.height) return;
+    const W1BattleAnimation animation = {battle_sound, battle_wait, w1_flash_battle_casualty};
+    int neutral = battle->defending_side == 15;
+    int defenders = neutral ? game.production.cities[battle->city].defense : battle->defend_count;
+    w1_draw_battle_formations(board, battle, defenders, neutral);
+    board->present(board, board->display);
+    w1_animate_battle_casualties(&battle->casualties, battle->attack_count, defenders,
+                                neutral ? won : -1, sound_enabled, &animation, board);
+}
+
+static void open_board_orders(W1GameBoard *board)
+{
+    w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
+    orders.present_combat = present_combat;
+    orders.display = board;
+}
+
 static int map_coordinate(int value, int limit)
 {
     return value < 0 ? 0 : value >= limit ? limit - 1 : value;
@@ -1538,7 +1607,7 @@ static void redraw_handoff(W1GameBoard *board)
         cycle_turn = game.turn;
     }
     if (turns.phase != W1_TURN_SURRENDER) {
-        w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
+        open_board_orders(board);
         cursor_phase = 0;
     }
     sync_keyboard_focus(board);
@@ -2466,7 +2535,7 @@ static void reset_campaign_turn(W1GameBoard *board, const W1HeroRules *heroes, W
     cycle.x = cycle.y = 0;
     cycle_side = game.production.player;
     cycle_turn = game.turn;
-    w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
+    open_board_orders(board);
     w1_open_turns(&turns, active_edition, &game, heroes, &random_state);
     turns.production = production;
     if (have_computer_rules) w1_open_computer_context(&computer_context, &computer_rules, &player_rules);

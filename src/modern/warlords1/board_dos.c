@@ -86,6 +86,7 @@ static void present_observed_frame(const W1GameBoard *board, void *unused)
 {
     union REGS regs;
     (void)unused;
+    if (w1_take_board_alert()) start_alert();
     if (board->mouse_present) mouse_call(2, 0, 0, &regs);
     display_frame(board);
     if (board->mouse_present) mouse_call(1, 0, 0, &regs);

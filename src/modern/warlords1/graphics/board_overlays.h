@@ -16,6 +16,7 @@ void w1_draw_selection_cursor(const W1Picture *cursor, W1Picture *screen, int co
                               unsigned cell, unsigned color);
 void w1_draw_report_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned side, unsigned type,
                              unsigned x, unsigned y, unsigned transparent);
+void w1_draw_battle_flash(W1Picture *frame, const W1Picture *sheet, unsigned x, unsigned y);
 void w1_draw_city_production_unit_icon(const W1BoardSprites *sprites, W1Picture *destination,
                                        int owner, int unit_type, int x, int y);
 void w1_draw_army_stack(const W1BoardSprites *sprites, W1Picture *army_layer, int owner,
