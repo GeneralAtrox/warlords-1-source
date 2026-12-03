@@ -12,7 +12,7 @@ from zipfile import ZipFile
 import win32con
 import win32gui
 from check_board_window import capture, click, game_window
-from compare_armies import Army
+from compare_armies import Army, View
 from compare_board_options import prepare
 from compare_board_turns import verify
 from compare_city_orders import address, event, setup
@@ -25,8 +25,10 @@ from compare_saves import LAYOUT as SAVES, SavedGame
 from compare_world_start import Setup, extract
 
 
-def keyboard_route(args, folder, edition, before, source, target, source_index):
+def keyboard_route(args, folder, edition, before, source, target, source_index, index):
     demo = edition == "demo-1.02"
+    confirm = 0x143 if index == 0 else ord("+")
+    pages = () if index == 0 else (0x14f, 0x151, 0x147, 0x149, 0x14f)
     trace, keyboard, executable = prepare(args.research, args.dosbox, edition)
     _, select, _ = setup(trace, edition, keep_focus=True)
     load, save, filename, slot, label, *_ = SAVES[edition]
@@ -60,9 +62,9 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     trace.write(window_context, words([0x580]))
     trace.write(0x580, bytes(8))
     trace.write(pointer, words([0, 174]))
-    for index, x, width in ((1, 438, 36), (2, 494, 28), (3, 542, 36), (4, 594, 36)):
+    for button_index, x, width in ((1, 438, 36), (2, 494, 28), (3, 542, 36), (4, 594, 36)):
         # The original text renderer supplies these runtime button rectangles.
-        trace.write(roster_buttons + 22 * index + 8, words([x, 168, width, 12, x+(width-10)//2, 174]))
+        trace.write(roster_buttons + 22 * button_index + 8, words([x, 168, width, 12, x+(width-10)//2, 174]))
     trace.write(active, words([desc]))
     trace.write(modal, words([0]))
     trace.write(board_mode, words([1]))
@@ -70,10 +72,10 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     trace.expect(focus_x, words([source.x]))
     trace.expect(focus_y, words([source.y]))
 
-    trace.group = "F9 opens City Orders at the tactical focus while the city button is pressed"
+    trace.group = "The confirmation key opens City Orders at the focused city"
     trace.expect(buttons + 22 * 2, words([2]))
     trace.write(buttons + 22 * 2 + 4, words([0]))
-    event(trace, keyboard, [0x143, 0])
+    event(trace, keyboard, [confirm, 0])
     trace.expect(choice_mode, words([1]))
     trace.expect(current_city, words([base + 100 * source_index]))
     trace.expect(focus_index, words([1]))
@@ -82,10 +84,10 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     trace.expect(loc + 4, words([2]))
 
     trace.group = "Tab and arrows focus disabled and enabled City Orders controls"
-    for key, index in ((0x10f, 1), (9, 2), (13, 2), (0x14d, 3), (0x150, 3),
+    for key, focus in ((0x10f, 1), (9, 2), (13, 2), (0x14d, 3), (0x150, 3),
                        (0x14b, 2), (0x14d, 3), (0x10f, 2)):
         event(trace, keyboard, [key, 0])
-        trace.expect(focus_index, words([index]))
+        trace.expect(focus_index, words([focus]))
     trace.expect(loc + 4, words([2]))
     trace.expect(choice_mode, words([1]))
 
@@ -95,14 +97,24 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     trace.expect(pointer, words([503, 174]))
     event(trace, keyboard, [13, 0])
     trace.expect(loc + 4, words([0]))
-    trace.group = "keypad movement and a second F9 send the unit to the focused city"
-    dx, dy = target.x-source.x, target.y-source.y
+    trace.group = "page and keypad movement send the unit to the focused city"
+    camera = View(x=source.x, y=source.y)
+    if pages:
+        lib = ct.CDLL(str(args.library))
+        direction = {0x149: 0, 0x151: 1, 0x147: 2, 0x14f: 3}
+        for key in pages:
+            event(trace, keyboard, [key, 0])
+            lib.w1_page_map(ct.byref(camera), direction[key])
+            trace.expect(focus_x, words([camera.x]))
+            trace.expect(focus_y, words([camera.y]))
+        assert camera.x != source.x or camera.y != source.y
+    dx, dy = target.x-camera.x, target.y-camera.y
     keys = ("6" if dx >= 0 else "4") * abs(dx) + ("2" if dy >= 0 else "8") * abs(dy)
     for key in keys:
         event(trace, keyboard, [ord(key), 0])
     trace.expect(focus_x, words([target.x]))
     trace.expect(focus_y, words([target.y]))
-    event(trace, keyboard, [0x143, 0])
+    event(trace, keyboard, [confirm, 0])
     trace.expect(base + 100 * source_index + City.vector.offset, words([1, target.x, target.y]))
     trace.write(filename, b"KEYBOARD.SAV\0")
     trace.write(slot, words([0]))
@@ -110,18 +122,25 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     trace.invoke(save, [], 1)
     result = trace.execute(args.dosbox, args.research, edition, files={"START.SAV": before},
                            output_files=("KEYBOARD.SAV",))["KEYBOARD.SAV"]
-    (folder / "KEYS.BIN").write_bytes(b"u\0\x43\0\x0f\t\r\0\x4d\0\x50\0\x4b\0\x4d\0\x0f2\r" + keys.encode("ascii") + b"\0\x43\x1b")
-    output = folder / "KEYWIN.SAV"
+    commands = [ord("u"), confirm, 0x10f, 9, 13, 0x14d, 0x150, 0x14b,
+                ord("2"), 13, *pages, *map(ord, keys), confirm]
+    dos_keys = bytearray()
+    for key in commands:
+        dos_keys.extend((0, key & 255) if key > 255 else (key,))
+    (folder / f"KBD{index}.BIN").write_bytes(dos_keys + b"\x1b")
+    output = folder / f"KEYWIN{index}.SAV"
+    windows_keys = {0x143: win32con.VK_F9, 0x14d: win32con.VK_RIGHT,
+                    0x150: win32con.VK_DOWN, 0x14b: win32con.VK_LEFT,
+                    0x147: win32con.VK_HOME, 0x149: win32con.VK_PRIOR,
+                    0x14f: win32con.VK_END, 0x151: win32con.VK_NEXT}
     with game_window([args.windows, folder/"SCEN.DAT", folder, folder/"START.SAV", output, "--seed", "71"]) as (window, process):
-        win32gui.SendMessage(window,win32con.WM_CHAR,ord("u"),0)
-        win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_F9,0)
-        for key in "\t\r":
-            win32gui.SendMessage(window, win32con.WM_CHAR, ord(key), 0)
-        for key in (win32con.VK_RIGHT, win32con.VK_DOWN, win32con.VK_LEFT):
-            win32gui.SendMessage(window, win32con.WM_KEYDOWN, key, 0)
-        for key in "2\r" + keys:
-            win32gui.SendMessage(window,win32con.WM_CHAR,ord(key),0)
-        win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_F9,0)
+        for key in commands:
+            if key == 0x10f:
+                continue  # The DOS replay uses the BIOS code for Shift+Tab.
+            if key in windows_keys:
+                win32gui.SendMessage(window, win32con.WM_KEYDOWN, windows_keys[key], (key & 255) << 16)
+            else:
+                win32gui.SendMessage(window, win32con.WM_CHAR, key, 0)
         win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_ESCAPE,0)
         assert process.wait(timeout=10)==0, process.stderr.read()
     verify(output,result)
@@ -196,8 +215,10 @@ def compare(args, edition, folder):
         (folder/f"K{i}.BIN").write_bytes(keys.encode()+b"\x1b")
         dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV D{i}.SAV --seed 71 <K{i}.BIN","if errorlevel 1 goto done"])
     original=trace.execute(args.dosbox,args.research,edition,files={"START.SAV":before},output_files=expected)
-    keyboard_expected = keyboard_route(args, folder, edition, before, city, target, src)
-    dos_batch.extend(["WARLORDS SCEN.DAT . START.SAV KEYDOS.SAV --seed 71 <KEYS.BIN", "if errorlevel 1 goto done"])
+    keyboard_expected = [keyboard_route(args, folder, edition, before, city, target, src, i) for i in range(2)]
+    for i in range(len(keyboard_expected)):
+        dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV KEYDOS{i}.SAV --seed 71 <KBD{i}.BIN",
+                          "if errorlevel 1 goto done"])
     # Verify actual mouse hit targets on the map, roster, controls and minimap.
     for i,sequence in enumerate(sequences):
         output=folder/f"W{i}.SAV"
@@ -228,9 +249,10 @@ def compare(args, edition, folder):
                    creationflags=subprocess.CREATE_NO_WINDOW)
     assert (folder/"PASS.TXT").is_file()
     for i,name in enumerate(expected): verify(folder/f"D{i}.SAV",original[name])
-    verify(folder/"KEYDOS.SAV",keyboard_expected)
+    for i, save_bytes in enumerate(keyboard_expected):
+        verify(folder/f"KEYDOS{i}.SAV", save_bytes)
     assert before==initial.read_bytes()
-    print(f"{edition}: all {len(sequences)+1} original city-order saves matched both boards, including the F9 route.")
+    print(f"{edition}: all {len(sequences)+len(keyboard_expected)} original city-order saves matched both boards, including F9 and + routes.")
 
 
 if __name__=="__main__":

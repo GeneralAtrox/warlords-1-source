@@ -1378,6 +1378,22 @@ static int choosing_city_on_map(void)
     return city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR;
 }
 
+static int page_tactical_view(W1GameBoard *board, unsigned key)
+{
+    W1MapPage direction;
+    switch (key) {
+    case 0x147: direction = W1_PAGE_LEFT; break;  /* Home */
+    case 0x149: direction = W1_PAGE_UP; break;    /* Page Up */
+    case 0x14f: direction = W1_PAGE_RIGHT; break; /* End */
+    case 0x151: direction = W1_PAGE_DOWN; break;  /* Page Down */
+    default: return 0;
+    }
+    if (orders.selection.leader) return 0;
+    w1_page_map(&game.view, direction);
+    after_order(board);
+    return 1;
+}
+
 static int city_key(W1GameBoard *board, unsigned key)
 {
     if (city_orders.mode == W1_REVIEW_CITY) {
@@ -1415,8 +1431,10 @@ static int city_key(W1GameBoard *board, unsigned key)
         if (key == '[' || key == ']') {
             next_owned_city(key == '[' ? -1 : 1);
             board_feedback = NULL;
-        } else if (key == 0x143) {
+        } else if (key == 0x143 || key == '+') {
             choose_city_at(game.view.x, game.view.y);
+        } else if (page_tactical_view(board, key)) {
+            return 1;
         } else if (key >= '1' && key <= '9' && key != '5') {
             static const uint8_t keypad[] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
             w1_board_direction(board, keypad[key - '1']);
@@ -1827,19 +1845,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
             draw_board(board);
             return 1;
         }
-        if (key == 0x147 || key == 0x149 || key == 0x14f || key == 0x151) {
-            if (orders.selection.leader) return 0;
-            W1MapPage direction;
-            switch (key) {
-            case 0x147: direction = W1_PAGE_LEFT; break;  /* Home */
-            case 0x149: direction = W1_PAGE_UP; break;    /* Page Up */
-            case 0x14f: direction = W1_PAGE_RIGHT; break; /* End */
-            default: direction = W1_PAGE_DOWN; break;     /* Page Down */
-            }
-            w1_page_map(&game.view, direction);
-            after_order(board);
-            return 1;
-        }
+        if (page_tactical_view(board, key)) return 1;
         if (key == '+' || key == '=' || key == '*' || key == 0x143 || key == 0x144) {
             if (keyboard_focus == W1_FOCUS_INFO)
                 show_tile_info(board, board->focus_x, board->focus_y);

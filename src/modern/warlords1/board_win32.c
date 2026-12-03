@@ -308,6 +308,11 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             if (w1_board_answer(board, 0x143)) present_observed_frame(board, window);
             return 0;
         }
+        if (key == VK_HOME || key == VK_END || key == VK_PRIOR || key == VK_NEXT) {
+            unsigned scan = key == VK_HOME ? 0x147 : key == VK_END ? 0x14f : key == VK_PRIOR ? 0x149 : 0x151;
+            if (w1_board_answer(board, scan)) present_observed_frame(board, window);
+            return 0;
+        }
         if ((key != VK_ESCAPE || w1_board_menu_active()) && w1_board_prompt_active())
             return 0; /* TranslateMessage delivers text and Enter through WM_CHAR. */
         if (key >= VK_NUMPAD1 && key <= VK_NUMPAD9 && key != VK_NUMPAD5)
@@ -316,10 +321,6 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             w1_board_direction(board, key == VK_UP ? 0 : key == VK_RIGHT ? 2 : key == VK_DOWN ? 4 : 6);
         else if (key == VK_F10)
             w1_board_answer(board, 0x144);
-        else if (key == VK_HOME || key == VK_END || key == VK_PRIOR || key == VK_NEXT) {
-            unsigned scan = key == VK_HOME ? 0x147 : key == VK_END ? 0x14f : key == VK_PRIOR ? 0x149 : 0x151;
-            w1_board_answer(board, scan);
-        }
         else if (key == VK_RETURN || key == VK_NUMPAD5)
             w1_board_select_focus(board, GetKeyState(VK_SHIFT) < 0);
         else if (key == VK_ESCAPE) {
