@@ -142,6 +142,49 @@ def compare_frame_pixels(version, lib, research, dosbox):
         lib.w1_release_picture(ct.byref(picture))
 
 
+class SlotEditor(ct.Structure):
+    _fields_ = [("text", ct.c_ubyte * 16), ("cursor", I), ("end", I), ("alert", I)]
+
+
+def compare_slot_editor(version, lib, research, dosbox):
+    from compare_endgame import hook
+
+    demo = version == "demo-1.02"
+    t = Trace()
+    ignored = (("1000:7222", "1000:71e2", "1fb6:e386", "1fb6:edb8", "1fb6:ef24", "2fac:7f2e")
+               if demo else ("17f0:04c6", "17f0:0486", "34b7:0370", "3587:00a2", "3587:020e", "39e5:2ef2"))
+    for target in ignored:
+        hook(t, target, "xor ax,ax; .byte 0xcb")
+    hook(t, "1000:1ddc" if demo else "1224:0004", "inc word ptr [0x5102]; .byte 0xcb")
+    hook(t, "1fb6:da24" if demo else "3457:000e",
+         "push bp; mov bp,sp; push bx; push si; mov bx,[bp+10]; mov si,[0x5100]; "
+         "mov ax,[si]; mov word ptr [bx],7; mov [bx+2],ax; add word ptr [0x5100],2; "
+         "pop si; pop bx; pop bp; .byte 0xcb")
+    cases = [(13,), (8, 13), (ord('X'), 13), (0x14f, ord('!'), 13),
+             (0x14d, 0x153, 0x14f, 13), (0x14d, 0x14b, 0x14b, 13),
+             (*b"0123456789abcd", 13), (*b"0123456789abcdefgh", 13),
+             (ord('{'), ord('z'), 13), (0x147, 0x153, 0x147, 13)]
+    cases.extend((ord('X'), k) for k in (9, 27, 0x10f, 0x148, 0x150))
+    for label in (b"", b"Old save", b"abcdefghijklmno"):
+        for keys in cases:
+            initial = (label + b"\0").ljust(16, b"X")
+            editor = SlotEditor()
+            editor.text[:len(label)] = label
+            alerts = 0
+            for key in keys:
+                exit_key = lib.w1_edit_slot_label(ct.byref(editor), key)
+                alerts += editor.alert
+            assert exit_key == keys[-1]
+            t.write(0x5100, words([0x5140, 0]))
+            t.write(0x5140, words(keys))
+            t.write(0x5200, initial)
+            t.invoke((0, 0x61e0) if demo else (0x6e8, 0x0504), (0x5200, 0, 0, 15, 121, 0, 0), exit_key)
+            t.expect(0x5102, words([alerts]))
+            t.expect(0x5200, bytes(editor.text[:15]) + initial[15:] if exit_key == 13 else initial)
+    t.execute(dosbox, research, version)
+    print(f"{version}: 45 original slot editing sessions matched, including exit keys and alerts.")
+
+
 class SaveControls(ct.Structure):
     _fields_ = [(name, I) for name in ("selected", "rows", "button", "enabled", "button32")]
 
@@ -501,6 +544,7 @@ if __name__ == "__main__":
     lib.w1_set_production_order.argtypes = (ct.POINTER(Production), I, I, I, ct.POINTER(I))
     lib.w1_set_production_order.restype = None
     for edition in LAYOUT:
+        compare_slot_editor(edition, lib, research, options.dosbox.resolve())
         compare_frame_pixels(edition, lib, research, options.dosbox.resolve())
         compare_dialog_placement(edition, lib, research, options.dosbox.resolve())
         compare_slot_frames(edition, research, options.dosbox.resolve())

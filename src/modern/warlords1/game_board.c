@@ -1570,10 +1570,10 @@ struct W1SlotPicker {
     W1SaveSlot slots[W1_SAVE_SLOT_COUNT];
     W1SaveControls controls;
     W1Rectangle client;
-    int accepted, saving, editing, replace_text, write_failed;
+    int accepted, saving, editing, write_failed;
     FILE *previous;
     uint8_t *background;
-    char edited[16];
+    W1SlotEditor editor;
 
 };
 
@@ -1597,8 +1597,13 @@ static void paint_picker(W1GameBoard *board)
         w1_draw_label_field(&board->frame, &font_sheet, 0, client->x + 98, client->y + 7, message, 207, 3);
         if (picker->editing) {
             int index = picker->controls.selected;
-            w1_draw_label_field(&board->frame, &font_sheet, 0, client->x + (index < 4 ? 70 : 261),
-                                client->y + 28 + 20 * (index % 4), picker->edited, 121, 3);
+            unsigned x = client->x + (index < 4 ? 70 : 261), y = client->y + 28 + 20 * (index % 4);
+            for (unsigned i = 0; i < 15; ++i) {
+                char glyph[2] = {0};
+                glyph[0] = picker->editor.text[i] ? picker->editor.text[i] : ' ';
+                w1_draw_label_field(&board->frame, &font_sheet, i == picker->editor.cursor ? 0 : 1,
+                                    x + 8*i, y, glyph, 9, 3);
+            }
         }
     }
 }
@@ -1677,11 +1682,12 @@ static void pick_slot(W1GameBoard *board, int index)
     if (!(picker->controls.enabled_rows & (1u << index))) return;
     if (picker->saving) {
         picker->controls.selected = index;
-        picker->editing = picker->replace_text = 1;
+        picker->editing = 1;
+        memset(&picker->editor, 0, sizeof picker->editor);
         picker->write_failed = 0;
-        memcpy(picker->edited, picker->slots[index].occupied ? picker->slots[index].label : "Warlords game",
-               picker->slots[index].occupied ? 15 : sizeof "Warlords game");
-        picker->edited[15] = 0;
+        const char *label = picker->slots[index].occupied ? picker->slots[index].label : "Warlords game";
+        size_t length = strlen(label);
+        memcpy(picker->editor.text, label, length < 15 ? length : 15);
         paint_picker(board);
     } else if (picker->controls.selected == index) {
         picker->accepted = 1;
@@ -1697,21 +1703,16 @@ void w1_picker_key(W1GameBoard *board, unsigned key)
     W1SlotPicker *picker = board->picker;
     int index = picker->controls.selected;
     if (picker->saving && picker->editing) {
-        size_t length = strlen(picker->edited);
-        if (key == 13 || key == 27) {
-            if (key == 13) memcpy(picker->slots[index].label, picker->edited, length + 1);
-            else if (!picker->slots[index].occupied) picker->controls.selected = -1;
-            picker->editing = 0;
-        } else if (key == 8) {
-            if (length) picker->edited[length - 1] = 0;
-            picker->replace_text = 0;
-        } else if (key >= 32 && key < 127) {
-            if (picker->replace_text) length = 0;
-            picker->replace_text = 0;
-            if (length < 15) {
-                picker->edited[length] = (char)key;
-                picker->edited[length + 1] = 0;
+        unsigned exit_key = w1_edit_slot_label(&picker->editor, key);
+        if (picker->editor.alert) orders.blocked_move_alert = 1;
+        if (exit_key) {
+            if (exit_key == 13) {
+                const char *text = picker->editor.text;
+                memcpy(picker->slots[index].label, text, strlen(text) + 1);
+            } else if (!picker->slots[index].occupied) {
+                picker->controls.selected = -1;
             }
+            picker->editing = 0;
         }
         paint_picker(board);
         return;

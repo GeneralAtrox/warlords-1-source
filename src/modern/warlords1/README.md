@@ -347,3 +347,5 @@ To choose a slot graphically and save progress to a new file on exit, run `warlo
 The grid, font and border use the original drawing rules. The original fantasy font supplies the numbered buttons, Load, and Cancel. With older scenario tables or a missing fantasy font, a help line gives the keyboard controls. Clicking the selected row again also loads it. [Original pixel comparisons](tests/compare_board_text.py)
 
 During a human turn, press **Ctrl+S** to open the save dialog. Select a numbered slot, type a label of up to 15 characters, and press Enter to accept it. Click **Save** or press Enter again to write that slot and return to play. Selecting an occupied slot and saving replaces its previous game. Escape cancels a label edit or closes the dialog.
+
+The name editor starts at the first character. Typing overwrites characters, Left and Backspace move the caret left, Delete removes the character under it, and Home and End reposition the caret. [Original editor replay](tests/compare_saves.py)

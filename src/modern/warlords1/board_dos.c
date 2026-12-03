@@ -195,8 +195,8 @@ int w1_run_board_window(W1GameBoard *board)
                 board->pointer_y = regs.w.dx;
             }
             if (board->picker) {
-                if (key == 0 || key == 0xe0) getch();
-                else w1_picker_key(board, key);
+                if (key == 0 || key == 0xe0) key = 0x100 + getch();
+                w1_picker_key(board, key);
                 changed = 1;
             } else changed = board_key(board, key);
         }

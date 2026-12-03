@@ -142,7 +142,13 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         present_observed_frame(board, window);
         return 0;
     } else if (board && w1_picker_is_saving(board) && message == WM_KEYDOWN) {
-        return 0; /* TranslateMessage supplies the keyboard-layout character. */
+        unsigned scan = (data >> 16) & 0xff;
+        if (key == VK_HOME || key == VK_END || key == VK_LEFT || key == VK_RIGHT ||
+            key == VK_DELETE || key == VK_UP || key == VK_DOWN) {
+            w1_picker_key(board, 0x100 + scan);
+            present_observed_frame(board, window);
+        }
+        return 0; /* TranslateMessage supplies printable characters and Enter. */
     } else if (board && board->picker &&
                (message == WM_KEYDOWN || message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK)) {
         if (message == WM_KEYDOWN) {

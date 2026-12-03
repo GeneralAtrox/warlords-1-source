@@ -17,6 +17,44 @@
 #include <stdlib.h>
 #include <string.h>
 
+int w1_edit_slot_label(W1SlotEditor *editor, unsigned key)
+{
+    unsigned at = editor->cursor;
+    editor->alert = 0;
+    switch (key) {
+    case 13:
+        if (at && at < 14) memset(editor->text + at, 0, 15 - at);
+        return key;
+    case 9: case 27: case 0x10f: case 0x148: case 0x150:
+        return key;
+    case 0x147:
+        editor->cursor = 0;
+        break;
+    case 8: case 0x14b:
+        if (at) --editor->cursor;
+        else editor->alert = 1;
+        break;
+    case 0x153:
+        memmove(editor->text + at, editor->text + at + 1, 14 - at);
+        editor->text[14] = 0;
+        break;
+    case 0x14f:
+        at = 14;
+        while (at && !editor->text[at]) --at;
+        editor->cursor = at && at < 14 ? at + 1 : at;
+        break;
+    default:
+        if (key >= 32 && key <= 'z')
+            editor->text[at] = (char)key;
+        else if (key != 0x14d) break;
+        if (at < 14) ++editor->cursor;
+        else if (editor->reached_end) editor->alert = 1;
+        else editor->reached_end = 1;
+        break;
+    }
+    return 0;
+}
+
 const char *w1_save_slot_filename(unsigned index)
 {
     static const char names[W1_SAVE_SLOT_COUNT][9] = {

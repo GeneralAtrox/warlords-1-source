@@ -87,7 +87,6 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
                 win32gui.SendMessage(window, win32con.WM_CHAR, key, 0)
         write_first = b"\x134First\r\r"
         cancel = b"\x132Discard\x1b\x1b"
-        write_second = b"\x134X\r\r"
         with game_window([windows, "SCEN.DAT", ".", "war7.sav", "--seed", "17"], cwd=work) as (window, process):
             screen = capture(window).tobytes()
             send_chars(window, cancel)
@@ -96,13 +95,19 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
             first = (work / "war4.sav").read_bytes()
             assert capture(window).tobytes() == screen
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RIGHT, 0)
-            send_chars(window, write_second)
+            send_chars(window, b"\x134")
+            # Move the caret and delete inside the existing name before returning
+            # home. Enter after X truncates at the same position on both systems.
+            for vk, scan in ((win32con.VK_RIGHT, 0x4d), (win32con.VK_DELETE, 0x53),
+                             (win32con.VK_HOME, 0x47)):
+                win32gui.SendMessage(window, win32con.WM_KEYDOWN, vk, scan << 16)
+            send_chars(window, b"X\r\r")
             second = (work / "war4.sav").read_bytes()
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
             assert process.wait(timeout=10) == 0
         (work / "war4.sav").unlink()
         (work / "SAVE1.BIN").write_bytes(cancel + write_first + b"\x1b")
-        (work / "SAVE2.BIN").write_bytes(b"6" + write_second + b"\x1b")
+        (work / "SAVE2.BIN").write_bytes(b"6\x134\x00M\x00S\x00GX\r\r\x1b")
         batch.extend(["play scen.dat . war7.sav --seed 17 <SAVE1.BIN", "if errorlevel 1 goto done",
                       "copy war4.sav KEEP.SAV >nul",
                       "play scen.dat . war7.sav --seed 17 <SAVE2.BIN", "if errorlevel 1 goto done"])
