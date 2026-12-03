@@ -137,6 +137,24 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if (message == WM_PRINTCLIENT || (message == WM_PRINT && (data & PRF_CLIENT))) {
         paint_board(window, (HDC)key);
         return 0;
+    } else if (board && board->picker &&
+               (message == WM_KEYDOWN || message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK)) {
+        if (message == WM_KEYDOWN) {
+            if (data & (1L << 30)) return 0;
+            unsigned choice = key >= VK_NUMPAD1 && key <= VK_NUMPAD8 ? '1' + key - VK_NUMPAD1 : key;
+            w1_picker_key(board, choice);
+        } else {
+            RECT area = board_area(window);
+            if (area.right > area.left && area.bottom > area.top)
+                w1_picker_click(board, ((short)LOWORD(data) - area.left) * 640 / (area.right - area.left),
+                                ((short)HIWORD(data) - area.top) * 200 / (area.bottom - area.top));
+        }
+        if (board->finished) DestroyWindow(window);
+        else present_observed_frame(board, window);
+        return 0;
+    } else if (board && board->picker && (message == WM_CHAR || message == WM_TIMER ||
+               message == WM_SYSCHAR || message == WM_RBUTTONDOWN || message == WM_SYSKEYDOWN)) {
+        return 0;
     } else if (message == WM_KILLFOCUS) {
         alt_held = 0;
         if (board) board->mouse_present = 0;
@@ -242,6 +260,12 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     return DefWindowProc(window, message, key, data);
 }
 
+int w1_slot_input_redirected(void)
+{
+    DWORD type = GetFileType(GetStdHandle(STD_INPUT_HANDLE));
+    return type == FILE_TYPE_DISK || type == FILE_TYPE_PIPE;
+}
+
 int w1_run_board_window(W1GameBoard *board)
 {
     WNDCLASSA wc = {0};
@@ -256,7 +280,7 @@ int w1_run_board_window(W1GameBoard *board)
     wc.hInstance = GetModuleHandle(NULL);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.lpszClassName = "Warlords1Board";
-    if (!RegisterClassA(&wc))
+    if (!RegisterClassA(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
         return 0;
     bitmap.header.biSize = sizeof(bitmap.header);
     bitmap.header.biWidth = 640;
@@ -273,7 +297,7 @@ int w1_run_board_window(W1GameBoard *board)
     }
     update_bitmap(board);
     AdjustWindowRect(&size, style, FALSE);
-    window = CreateWindowA(wc.lpszClassName, "Warlords - Illuria", style, CW_USEDEFAULT, CW_USEDEFAULT,
+    window = CreateWindowA(wc.lpszClassName, board->picker ? "Warlords - Load Game" : "Warlords - Illuria", style, CW_USEDEFAULT, CW_USEDEFAULT,
                            size.right - size.left, size.bottom - size.top, NULL, NULL, wc.hInstance, board);
     if (!window)
         return 0;

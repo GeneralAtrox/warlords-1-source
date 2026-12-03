@@ -5,7 +5,10 @@
 #include "army_pick.h"
 #include "picture.h"
 
+typedef struct W1SlotPicker W1SlotPicker;
+
 typedef struct W1GameBoard {
+    W1SlotPicker *picker;
     W1Picture frame;
     W1VgaColor palette[24];
     int focus_x, focus_y, finished;
@@ -36,6 +39,9 @@ int w1_board_menu_active(void);
 int w1_board_answer(W1GameBoard *board, unsigned key);
 int w1_save_board_copy(const char *path);
 void w1_close_board(W1GameBoard *board);
+int w1_slot_input_redirected(void);
+void w1_picker_key(W1GameBoard *board, unsigned key);
+void w1_picker_click(W1GameBoard *board, int x, int y);
 int w1_run_board_window(W1GameBoard *board);
 
 #endif

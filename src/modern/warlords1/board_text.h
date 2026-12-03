@@ -12,5 +12,6 @@ unsigned w1_draw_label_field(W1Picture *screen, const W1Picture *font, unsigned 
                              unsigned x, unsigned y, const char *label, unsigned width,
                              unsigned background);
 void w1_draw_save_slot_rows(W1Picture *screen, const W1Picture *font,
-                            const W1SaveSlot slots[W1_SAVE_SLOT_COUNT], int selected, int vga);
+                            const W1SaveSlot slots[W1_SAVE_SLOT_COUNT], int selected, int vga,
+                            unsigned left, unsigned top);
 #endif

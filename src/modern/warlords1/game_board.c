@@ -1560,6 +1560,91 @@ void w1_center_on_capital(W1GameBoard *board)
     w1_center_board(board, game.view.x, game.view.y);
 }
 
+struct W1SlotPicker {
+    W1SaveSlot slots[W1_SAVE_SLOT_COUNT];
+    W1SaveControls controls;
+    W1Rectangle client;
+    int accepted;
+};
+
+static void paint_picker(W1GameBoard *board)
+{
+    W1SlotPicker *picker = board->picker;
+    W1Rectangle *client = &picker->client;
+    w1_draw_save_slot_rows(&board->frame, &font_sheet, picker->slots, picker->controls.selected,
+                           1, client->x, client->y);
+}
+
+static void pick_slot(W1GameBoard *board, int index)
+{
+    W1SlotPicker *picker = board->picker;
+    if (!(picker->controls.enabled_rows & (1u << index))) return;
+    if (picker->controls.selected == index) {
+        picker->accepted = 1;
+        board->finished = 1;
+    } else {
+        picker->controls.selected = index;
+        paint_picker(board);
+    }
+}
+
+void w1_picker_key(W1GameBoard *board, unsigned key)
+{
+    if (key == 27) board->finished = 1;
+    else if (key >= '1' && key <= '8') pick_slot(board, key - '1');
+    else if (key == 13 && board->picker->controls.selected >= 0)
+        pick_slot(board, board->picker->controls.selected);
+}
+
+void w1_picker_click(W1GameBoard *board, int x, int y)
+{
+    W1Rectangle *client = &board->picker->client;
+    x -= client->x;
+    y -= client->y;
+    for (int i = 0; i < W1_SAVE_SLOT_COUNT; ++i) {
+        int left = i < 4 ? 67 : 258;
+        int top = 26 + 20 * (i % 4);
+        if (x >= left && x < left + 125 && y >= top && y < top + 11) {
+            pick_slot(board, i);
+            return;
+        }
+    }
+}
+
+static const char *open_slot_picker(W1GameBoard *board, W1Edition edition, const char *pictures,
+                                    const W1PaletteTables *palettes)
+{
+    W1SlotPicker picker = {0};
+    picker.controls.selected = -1;
+    w1_scan_saved_game_slots(edition, picker.slots);
+    w1_refresh_save_controls(&picker.controls, edition, 0, picker.slots);
+    if (!load_sheet(&board->frame, edition, pictures, "MAIN") || board->frame.width != 640 ||
+        board->frame.height != 200 || !load_sheet(&font_sheet, edition, pictures, "FONTS") ||
+        font_sheet.width != 256 || font_sheet.height < 120) {
+        w1_release_picture(&font_sheet);
+        w1_release_picture(&board->frame);
+        return NULL;
+    }
+    board->picker = &picker;
+    w1_position_dialog(&picker.client, 640, 200, 402, 100, 0);
+    w1_draw_dialog_border(&board->frame, &picker.client, 1);
+    w1_fill_rectangle(&board->frame, picker.client.x, picker.client.y, 402, 100, 3);
+    w1_draw_label_field(&board->frame, &font_sheet, 0, picker.client.x + 8, picker.client.y + 7,
+                        picker.controls.enabled_rows ? "Select slot 1-8. Enter to load. Esc to cancel."
+                                                    : "No compatible saves. Esc to cancel.", 385, 3);
+    paint_picker(board);
+    w1_apply_game_palette(palettes, 0, 1, remember_color, board);
+    int shown = w1_run_board_window(board);
+    board->picker = NULL;
+    board->finished = 0;
+    board->present = NULL;
+    board->display = NULL;
+    board->wait_message = NULL;
+    w1_release_picture(&font_sheet);
+    w1_release_picture(&board->frame);
+    return shown && picker.accepted ? w1_save_slot_filename(picker.controls.selected) : NULL;
+}
+
 static const char *choose_saved_game(W1Edition edition)
 {
     W1SaveSlot slots[W1_SAVE_SLOT_COUNT] = {0};
@@ -1666,8 +1751,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         fprintf(stderr, "Could not read world, hero and color tables from %s. Regenerate them with prepare_scenario.py.\n", tables);
         return 0;
     }
-    if (!save) {
-        save = choose_saved_game(edition);
+    if (!save || strcmp(save, "--select-slot") == 0) {
+        save = save ? choose_saved_game(edition) : open_slot_picker(board, edition, pictures, &palettes);
         if (!save) return 0;
     }
     int16_t save_result = w1_load_saved_game(save, edition, &game);

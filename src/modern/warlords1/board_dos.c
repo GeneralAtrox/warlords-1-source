@@ -140,6 +140,11 @@ static int board_key(W1GameBoard *board, int key)
     return 1;
 }
 
+int w1_slot_input_redirected(void)
+{
+    return !isatty(0);
+}
+
 int w1_run_board_window(W1GameBoard *board)
 {
     int i, key, changed, interactive = isatty(0), mouse = 0;
@@ -189,7 +194,11 @@ int w1_run_board_window(W1GameBoard *board)
                 board->pointer_x = regs.w.cx;
                 board->pointer_y = regs.w.dx;
             }
-            changed = board_key(board, key);
+            if (board->picker) {
+                if (key == 0 || key == 0xe0) getch();
+                else w1_picker_key(board, key);
+                changed = 1;
+            } else changed = board_key(board, key);
         }
         if (mouse) {
             unsigned current, pressed;
@@ -197,7 +206,12 @@ int w1_run_board_window(W1GameBoard *board)
             current = regs.w.bx;
             pressed = current & ~buttons;
             buttons = current;
-            if (pressed & 2) {
+            if (board->picker) {
+                if (pressed & 1) {
+                    w1_picker_click(board, regs.w.cx, regs.w.dx);
+                    changed = 1;
+                }
+            } else if (pressed & 2) {
                 w1_board_deselect(board);
                 changed = 1;
             } else if (pressed & 1) {
@@ -210,7 +224,7 @@ int w1_run_board_window(W1GameBoard *board)
         if (w1_take_board_alert()) start_alert();
         if (board->finished) break;
         if (changed) last_tick = *ticks;
-        if (*ticks - last_tick >= 4) {
+        if (!board->picker && *ticks - last_tick >= 4) {
             last_tick = *ticks;
             changed |= w1_board_observe_turn(board) || w1_board_animate_selection(board);
         }

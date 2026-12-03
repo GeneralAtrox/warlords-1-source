@@ -100,7 +100,7 @@ def compare(lib, research, installation, dosbox, demo):
             trace.write(selected, words([selection]))
             trace.command(3, *((0, 0x87e8) if demo else (0x888, 0x11a8)), 2, words([1]))
             trace.checks.append(("draw slot rows", None))
-            lib.w1_draw_save_slot_rows(ct.byref(canvas), ct.byref(font), slots, selection, vga)
+            lib.w1_draw_save_slot_rows(ct.byref(canvas), ct.byref(font), slots, selection, vga, 0, 0)
             check_planes(trace, screen, bytes_of(canvas))
         trace.execute(dosbox, research / "decompilation", edition, files={name: raw})
         print(f"{edition}: all 96 glyphs, five font styles, 14 save label fields and three eight-row dialog images matched DOS")

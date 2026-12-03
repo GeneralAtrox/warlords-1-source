@@ -4,11 +4,13 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 
 import win32con
 import win32gui
+import win32process
 
-from check_board_window import game_window
+from check_board_window import capture, click, game_window
 from compare_board_turns import verify
 
 
@@ -32,13 +34,40 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
             assert result.returncode == 1 and diagnostic in result.stderr, result.stderr
         batch = ["@echo off"]
         for idx, (source, move) in enumerate((("war7.sav", False), ("war7.sav", True),
-                                              ("--select-slot", True), ("--select-slot", False))):
+                                              ("--select-slot", True), ("--select-slot", False),
+                                              ("--load-menu", True), ("--load-menu", False))):
             pick = b"7\r\n" if source == "--select-slot" else b""
+            if source == "--load-menu":
+                pick = b"17\r"  # Ignore the empty first slot, then accept slot seven.
             keys = work / f"K{idx}.BIN"
             keys.write_bytes(pick + (b"6" if move else b"") + b"\x1b")
             with keys.open("rb") as stream, game_window(
                     [windows, "SCEN.DAT", ".", source, f"W{idx}.SAV", "--seed", "17"],
                     cwd=work, stdin=stream) as (window, process):
+                if source == "--load-menu":
+                    assert win32gui.GetWindowText(window) == "Warlords - Load Game"
+                    before = capture(window).tobytes()
+                    click(window, 190, 60)  # Empty slot.
+                    assert capture(window).tobytes() == before
+                    click(window, 390, 102)  # Seventh slot, second column, third row.
+                    assert capture(window).tobytes() != before
+                    if move:
+                        click(window, 390, 102)
+                    else:
+                        win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RETURN, 0)
+                    boards = []
+                    def find_board(handle, _):
+                        if (win32process.GetWindowThreadProcessId(handle)[1] == process.pid
+                                and win32gui.GetWindowText(handle) == "Warlords - Illuria"):
+                            boards.append(handle)
+                        return True
+                    for _ in range(100):
+                        win32gui.EnumWindows(find_board, None)
+                        if boards or process.poll() is not None:
+                            break
+                        time.sleep(0.03)
+                    assert boards, "Selection did not open the playable board"
+                    window = boards[0]
                 if move:
                     win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RIGHT, 0)
                 win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
@@ -54,9 +83,9 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
         baseline = (work / "W0.SAV").read_bytes()
         moved = (work / "W1.SAV").read_bytes()
         assert baseline != moved, "Fixture must allow moving the board focus right"
-        for name in ("D1.SAV", "D2.SAV", "W2.SAV"):
+        for name in ("D1.SAV", "D2.SAV", "W2.SAV", "W4.SAV", "D4.SAV"):
             verify(work / name, moved)
-        for name in ("D0.SAV", "D3.SAV", "W3.SAV"):
+        for name in ("D0.SAV", "D3.SAV", "W3.SAV", "W5.SAV", "D5.SAV"):
             verify(work / name, baseline)
         verify(work / "war7.sav", save.read_bytes())
         print("Slot and direct loads matched on both platforms before and after a board order.")

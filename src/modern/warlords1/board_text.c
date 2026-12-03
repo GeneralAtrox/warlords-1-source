@@ -68,11 +68,12 @@ unsigned w1_draw_label_field(W1Picture *screen, const W1Picture *font, unsigned 
 }
 
 void w1_draw_save_slot_rows(W1Picture *screen, const W1Picture *font,
-                            const W1SaveSlot slots[W1_SAVE_SLOT_COUNT], int selected, int vga)
+                            const W1SaveSlot slots[W1_SAVE_SLOT_COUNT], int selected, int vga,
+                            unsigned left, unsigned top)
 {
     for (int index = 0; index < W1_SAVE_SLOT_COUNT; ++index) {
-        unsigned x = index < 4 ? 67 : 258;
-        unsigned y = 26 + 20 * (index % 4);
+        unsigned x = left + (index < 4 ? 67 : 258);
+        unsigned y = top + 26 + 20 * (index % 4);
         w1_draw_beveled_frame(screen, x, y, 125, 11, vga ? 5 : 8, vga ? 2 : 15);
         w1_draw_label_field(screen, font, index == selected ? 0 : 1, x + 3, y + 2,
                             slots[index].label, 121, vga ? 3 : 7);
