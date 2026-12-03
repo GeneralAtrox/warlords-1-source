@@ -52,9 +52,6 @@ warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7bcf	1fb6:ae62	w1_locate_magic_
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7bdd	1fb6:ad3c	w1_reveal_site	Ghidra call site
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7be7	1fb6:698c	w1_pick_up_listed_item	Ghidra call site
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7bf1	1fb6:6a8a	w1_drop_listed_item	Ghidra call site
-warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014	1fb6:8037	1fb6:8744	w1_draw_war_report_heading	Ghidra call site
-warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014	1fb6:80a6	1fb6:87f2	w1_draw_war_bar	Ghidra call site
-warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014	1fb6:80c0	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190	1fb6:81c6	1fb6:8744	w1_draw_war_report_heading	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190	1fb6:825b	1fb6:87f2	w1_draw_war_bar	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190	1fb6:8275	1000:4086	w1_draw_war_notice	Ghidra call site
@@ -141,9 +138,6 @@ warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	2e03:03b1	307e:10c8	w1_locate_magi
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	2e03:03bf	307e:0fa2	w1_reveal_site	Ghidra call site
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	2e03:03c9	2cad:0734	w1_pick_up_listed_item	Ghidra call site
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	2e03:03d3	2cad:0832	w1_drop_listed_item	Ghidra call site
-warlords1	retail-2.10	2e41:0418	FUN_2e41_0418	2e41:043b	2e41:0b48	w1_draw_war_report_heading	Ghidra call site
-warlords1	retail-2.10	2e41:0418	FUN_2e41_0418	2e41:04aa	2e41:0bf6	w1_draw_war_bar	Ghidra call site
-warlords1	retail-2.10	2e41:0418	FUN_2e41_0418	2e41:04c4	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594	2e41:05ca	2e41:0b48	w1_draw_war_report_heading	Ghidra call site
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594	2e41:065f	2e41:0bf6	w1_draw_war_bar	Ghidra call site
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594	2e41:0679	1312:2016	w1_draw_war_notice	Ghidra call site

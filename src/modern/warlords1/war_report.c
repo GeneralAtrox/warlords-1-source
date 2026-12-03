@@ -1,6 +1,8 @@
 #include "war_report.h"
 #include <string.h>
 
+static const uint8_t report_colors[2][8] = {{15,14,11,12,10,5,9,0},{1,15,14,13,12,9,8,5}};
+
 static void add_notice(W1WarNotices *notices, const char *src, int side, const char *faction)
 {
     if (!*src || notices->count >= 16) return;
@@ -117,11 +119,10 @@ void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarRep
 
 void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga)
 {
-    static const uint8_t colors[2][8]={{15,14,11,12,10,5,9,0},{1,15,14,13,12,9,8,5}};
     if (side>=8 || score<0 || score>500) return;
     unsigned y=168+4*side;
     unsigned shadow=vga ? (side==7 ? 13 : 5) : 8;
-    color_rectangle(screen,19,y,(unsigned)score,2,colors[vga!=0][side]);
+    color_rectangle(screen,19,y,(unsigned)score,2,report_colors[vga!=0][side]);
     color_rectangle(screen,18,y,1,2,shadow);
     color_rectangle(screen,18,y+2,score>2 ? (unsigned)score-2 : 1,1,shadow);
 }
@@ -155,5 +156,44 @@ void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1War
     strcpy(heading.title, "Cities");
     for (int side = 0; side < 8; ++side)
         bars[side] = (int16_t)((int32_t)cities[side] * 500 / W1_CITY_COUNT);
+    w1_draw_war_report(screen, font, &heading, bars, vga);
+}
+
+int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga)
+{
+    if ((unsigned)side >= 8) return 0;
+
+    unsigned shadow = side == 7 ? (vga ? 13 : 12) : 0;
+    int16_t count = 0;
+    /* Draw all shadows for this faction before drawing its colored dots. */
+    if (screen) {
+        for (int i = world->high_water - 1; i >= 0; --i) {
+            const W1Army *unit = &world->armies[i];
+            if (unit->owner != side || unit->x == -1) continue;
+            unsigned x = 411 + 2*unit->x, y = 7 + unit->y;
+            color_rectangle(screen, x+3, y, 1, 1, shadow);
+            color_rectangle(screen, x, y+1, 4, 1, shadow);
+        }
+    }
+    for (int i = world->high_water - 1; i >= 0; --i) {
+        const W1Army *unit = &world->armies[i];
+        if (unit->owner != side) continue;
+        ++count;
+        if (screen && unit->x != -1)
+            color_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, report_colors[vga != 0][side]);
+    }
+    return count;
+}
+
+void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                          const W1Production *world, int vga)
+{
+    W1WarReportText heading = *text;
+    int16_t bars[8];
+    strcpy(heading.title, "Armies");
+    for (int side = 0; side < 8; ++side) {
+        int16_t count = w1_draw_report_armies(screen, world, side, vga);
+        bars[side] = count > 500 ? 500 : count;
+    }
     w1_draw_war_report(screen, font, &heading, bars, vga);
 }

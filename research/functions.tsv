@@ -381,10 +381,10 @@ warlords1	demo-1.02	1fb6:7dda	FUN_1fb6_7dda			w1_recalculate_side_finances	183
 warlords1	demo-1.02	1fb6:7e92	FUN_1fb6_7e92			w1_draw_strategic_cities	149
 warlords1	demo-1.02	1fb6:7f28	FUN_1fb6_7f28			w1_draw_strategic_marker	69
 warlords1	demo-1.02	1fb6:7f6e	FUN_1fb6_7f6e			w1_draw_cities_report	166
-warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014				207
+warlords1	demo-1.02	1fb6:8014	FUN_1fb6_8014			w1_draw_armies_report	207
 warlords1	demo-1.02	1fb6:80e4	FUN_1fb6_80e4			w1_draw_gold_report	172
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190				264
-warlords1	demo-1.02	1fb6:8298	FUN_1fb6_8298				439
+warlords1	demo-1.02	1fb6:8298	FUN_1fb6_8298			w1_draw_report_armies	439
 warlords1	demo-1.02	1fb6:8452	FUN_1fb6_8452				751
 warlords1	demo-1.02	1fb6:8744	FUN_1fb6_8744			w1_draw_war_report_heading	174
 warlords1	demo-1.02	1fb6:87f2	FUN_1fb6_87f2			w1_draw_war_bar	219
@@ -1288,10 +1288,10 @@ warlords1	retail-2.10	2e41:01de	FUN_2e41_01de			w1_recalculate_side_finances	183
 warlords1	retail-2.10	2e41:0296	FUN_2e41_0296			w1_draw_strategic_cities	149
 warlords1	retail-2.10	2e41:032c	FUN_2e41_032c			w1_draw_strategic_marker	69
 warlords1	retail-2.10	2e41:0372	FUN_2e41_0372			w1_draw_cities_report	166
-warlords1	retail-2.10	2e41:0418	FUN_2e41_0418				207
+warlords1	retail-2.10	2e41:0418	FUN_2e41_0418			w1_draw_armies_report	207
 warlords1	retail-2.10	2e41:04e8	FUN_2e41_04e8			w1_draw_gold_report	172
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594				264
-warlords1	retail-2.10	2e41:069c	FUN_2e41_069c				439
+warlords1	retail-2.10	2e41:069c	FUN_2e41_069c			w1_draw_report_armies	439
 warlords1	retail-2.10	2e41:0856	FUN_2e41_0856				751
 warlords1	retail-2.10	2e41:0b48	FUN_2e41_0b48			w1_draw_war_report_heading	174
 warlords1	retail-2.10	2e41:0bf6	FUN_2e41_0bf6			w1_draw_war_bar	219

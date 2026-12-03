@@ -1,4 +1,4 @@
-"""Compare every pixel of the original DOS Winning panel, including its two palette paths."""
+"""Compare the original DOS reports and strategic army markers in both palette paths."""
 import argparse
 import ctypes as ct
 from pathlib import Path
@@ -6,9 +6,11 @@ import struct
 import tempfile
 import zipfile
 
+from compare_armies import Army
 from compare_board_overlays import Picture, bytes_of
 from compare_dos import EDITIONS
 from compare_gameplay import Trace, words
+from compare_production import Production
 from compare_saves import LAYOUT
 from compare_terrain_view import addresses, check_planes
 from compare_turns import branch
@@ -84,15 +86,27 @@ def compare(lib,root,installation,dosbox,demo):
                     msg=image[ds+ptr:ds+ptr+70].split(b"\0")[0]
                     lib.w1_draw_war_notice(ct.byref(canvas),ct.byref(font),ct.byref(info),msg,vga)
                     check_planes(t,screen,bytes_of(canvas))
-            # Drive G through the game's actual keyboard decoder and action table.
+            # Drive the report keys through the actual keyboard decoder and action table.
             # Keep the completed report on our offscreen picture instead of waiting
             # for input and restoring the ordinary map panel.
             from compare_city_orders import address, event
-            for entry in (("1000:5c1c", "1000:4086", "1fb6:6c00") if demo else
-                          ("16c7:0150", "1312:2016", "2d3c:00b8")):
+            for entry in (("1000:5c1c", "1000:4086", "1fb6:6c00", "1000:aa90") if demo else
+                          ("16c7:0150", "1312:2016", "2d3c:00b8", "1b90:0caa")):
                 t.command(1, *address(entry), 4, bytes.fromhex("b8 01 00 cb"))
             player_base = 0x17da if demo else 0x20de
             treasury = bytes(160)
+            armies = (Army * 525)()
+            world = Production()
+            world.pool = armies
+            for i, unit in enumerate(armies):
+                unit.owner = i % 8 if i < 20 else 2
+                unit.x, unit.y = i % 5, i % 4
+            armies[0].x, armies[1].x, armies[2].owner, armies[3].x = -1, 108, -1, -1
+            armies[1].y, armies[7].x, armies[7].y = 155, 108, 155
+            army_segment = 0x8850 if demo else 0x938a
+            army_high = 0x9f6a if demo else 0xacc8
+            report_armies = address("1fb6:8298" if demo else "2e41:069c")
+            lib.w1_draw_report_armies.restype = ct.c_int16
             for vga in (0, 1):
                 t.write(0x7bdc if demo else 0x8716,words([vga]))
                 event(t, address("1000:7568" if demo else "1870:000c"))
@@ -117,8 +131,25 @@ def compare(lib,root,installation,dosbox,demo):
                     city_counts = (ct.c_int16*8)(*counts)
                     lib.w1_draw_cities_report(ct.byref(canvas),ct.byref(font),ct.byref(info),city_counts,vga)
                     check_planes(t,screen,bytes_of(canvas))
+                t.write(0, bytes(armies), army_segment)
+                for high in (0, 20, len(armies)):
+                    world.high = high
+                    t.write(army_high, words([high]))
+                    t.group = f"{ed} Armies report palette {vga}, {high} slots"
+                    for side in range(8):
+                        count = lib.w1_draw_report_armies(None, ct.byref(world), side, vga)
+                        t.invoke(report_armies, [side, 0], count)
+                    for plane in range(4):
+                        data = bytes((i*17 + plane*61 + high) % 251 for i in range(16000))
+                        ct.memmove(canvas.planes[plane], data, len(data))
+                        t.write(0, data, screen+10+2*plane)
+                    event(t, address("1000:29c6" if demo else "1312:0540"), [ord("a"),0])
+                    t.expect(0xbc12, words([0x25]), 0x878e if demo else 0x92b8)
+                    t.invoke(address("1fb6:5d2e" if demo else "2c5c:000c"), [], 1)
+                    lib.w1_draw_armies_report(ct.byref(canvas), ct.byref(font), ct.byref(info), ct.byref(world), vga)
+                    check_planes(t, screen, bytes_of(canvas))
             t.execute(dosbox,root/"decompilation",ed,files={name:raw})
-            print(f"{ed}: all four planes matched in six complete Winning reports, four Gold reports, six Cities reports and {2*len(messages)} end messages")
+            print(f"{ed}: all four planes matched in six Winning, four Gold, six Cities and six Armies reports and {2*len(messages)} end messages")
         finally:
             lib.w1_release_picture(ct.byref(canvas))
             lib.w1_release_picture(ct.byref(font))
