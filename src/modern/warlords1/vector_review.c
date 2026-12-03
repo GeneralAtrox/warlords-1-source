@@ -44,8 +44,9 @@ unsigned w1_next_review_focus(unsigned current, unsigned key, int choosing_desti
 
 static void review_city(W1VectorReview *panel, const W1Production *world, int16_t index)
 {
+    if (index != panel->city) panel->notice = W1_ROUTE_READY;
     panel->city = index;
-    panel->target = panel->selected = -1;
+    panel->target = panel->selected = panel->last_invalid_slot = -1;
     panel->count = 0;
     for (int type = 0; type < W1_CITY_UNIT_TYPES && panel->count < 4; ++type)
         if (world->cities[index].available[type])
@@ -57,15 +58,21 @@ static void review_city(W1VectorReview *panel, const W1Production *world, int16_
 int w1_open_vector_review(W1VectorReview *panel, const W1Production *world, int16_t x, int16_t y)
 {
     int16_t city = w1_find_initial_vector_dialog_city(world, x, y);
+    panel->notice = W1_ROUTE_READY;
     panel->focus = 0;
+    panel->alert_pending = 0;
     panel->active = city >= 0;
     if (panel->active) review_city(panel, world, city);
     return panel->active;
 }
 
-void w1_select_review_unit(W1VectorReview *panel, int slot)
+void w1_select_vector_production_slot(W1VectorReview *panel, int slot)
 {
-    if (slot >= 0 && slot < panel->count && slot != panel->selected) {
+    if (slot >= panel->count) {
+        if (slot != panel->last_invalid_slot) panel->alert_pending = 1;
+        panel->last_invalid_slot = (int16_t)slot;
+    } else if (slot == -1 || (slot >= 0 && slot != panel->selected)) {
+        panel->last_invalid_slot = -1;
         panel->selected = (int16_t)slot;
         panel->target = -1;
         panel->displayed_destination = panel->routes.destination;
@@ -101,22 +108,23 @@ static int16_t cycle_review_city(const W1Production *world, int index, int step)
     return (int16_t)index;
 }
 
-static void confirm_target(W1VectorReview *panel, W1SavedGame *game)
+static void confirm_target(W1VectorReview *panel, W1SavedGame *game, int16_t destination)
 {
     W1Production *world = &game->production;
-    const W1ProductionCity *target = &world->cities[panel->target];
+    const W1ProductionCity *target = &world->cities[destination];
     int incoming = 0;
-    if (panel->target != panel->city) {
-        for (int i = 0; i < W1_CITY_COUNT; ++i) {
-            const W1ProductionCity *city = &world->cities[i];
-            if (city->owner == world->player && city->vector_enabled &&
-                city->vector_x == target->x && city->vector_y == target->y &&
-                ++incoming == W1_INCOMING_ROUTES) break;
-        }
-        if (incoming < W1_INCOMING_ROUTES)
-            w1_set_production_order(world, panel->city, panel->types[panel->selected], panel->target,
-                                    &game->player_records[world->player].gold);
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const W1ProductionCity *city = &world->cities[i];
+        if (city->owner == world->player && city->vector_enabled &&
+            city->vector_x == target->x && city->vector_y == target->y &&
+            ++incoming == W1_INCOMING_ROUTES) break;
     }
+    panel->notice = W1_ROUTE_READY;
+    if (incoming == W1_INCOMING_ROUTES) panel->notice = W1_ROUTE_FULL;
+    else if (destination == panel->city) panel->notice = W1_ROUTE_SELF;
+    else w1_set_production_order(world, panel->city, panel->types[panel->selected], destination,
+                                 &game->player_records[world->player].gold);
+    panel->alert_pending = panel->notice != W1_ROUTE_READY;
     if (panel->focus) panel->focus = W1_REVIEW_LOCATE;
     review_city(panel, world, panel->city);
 }
@@ -137,7 +145,9 @@ void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned 
         if (index != panel->target) panel->displayed_destination = index;
         panel->target = index;
         return;
-    case W1_REVIEW_CONFIRM: confirm_target(panel, game); return;
+    case W1_REVIEW_CONFIRM:
+        w1_pick_vector_dialog_city(panel, game, world->cities[panel->target].x, world->cities[panel->target].y);
+        return;
     case W1_REVIEW_PRODUCE:
         w1_set_production_order(world, index, panel->types[panel->selected], -1,
                                 &game->player_records[world->player].gold);
@@ -155,15 +165,12 @@ void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned 
     review_city(panel, world, index);
 }
 
-void w1_review_map_click(W1VectorReview *panel, W1SavedGame *game, int16_t x, int16_t y)
+void w1_pick_vector_dialog_city(W1VectorReview *panel, W1SavedGame *game, int16_t x, int16_t y)
 {
     int16_t nearest = w1_find_initial_vector_dialog_city(&game->production, x, y);
     if (nearest < 0) return;
     const W1ProductionCity *city = &game->production.cities[nearest];
     if (w1_lords_distance(city->x, city->y, x, y) > 6) return;
     if (panel->target < 0) review_city(panel, &game->production, nearest);
-    else {
-        panel->target = nearest;
-        confirm_target(panel, game);
-    }
+    else confirm_target(panel, game, nearest);
 }

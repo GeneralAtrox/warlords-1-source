@@ -39,9 +39,12 @@ static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
 static int16_t sound_enabled;
 
+static W1VectorReview vector_review;
+
 int w1_take_board_alert(void)
 {
-    int pending = orders.blocked_move_alert;
+    int pending = orders.blocked_move_alert || vector_review.alert_pending;
+    vector_review.alert_pending = 0;
     orders.blocked_move_alert = 0;
     return pending && sound_enabled;
 }
@@ -64,7 +67,6 @@ static W1TurnController turns;
 static W1ProductionText production_text;
 static W1HumanProduction production_dialog;
 static W1CityOrders city_orders;
-static W1VectorReview vector_review;
 static W1Picture city_unit_art;
 static char *city_picture_path;
 static W1ConstructionOrder construction;
@@ -387,6 +389,7 @@ static void draw_vector_review(W1GameBoard *board)
     char line[55];
     w1_draw_dialog_border(frame, &client, 1);
     w1_fill_rectangle(frame, client.x, client.y, client.width, client.height, 0);
+    w1_draw_route_notice(frame, &scenery, vector_review.notice);
     review_label(frame, 44, 7, 130, city->name);
     if (city->remaining) {
         review_unit_icon(frame, city->unit_type, 183, 5);
@@ -438,7 +441,7 @@ static void draw_vector_review(W1GameBoard *board)
 static void vector_review_click(int x, int y)
 {
     if (x >= 411 && x < 629 && y >= 7 && y < 163) {
-        w1_review_map_click(&vector_review, &game, (int16_t)((x-411)/2), (int16_t)(y-7));
+        w1_pick_vector_dialog_city(&vector_review, &game, (int16_t)((x-411)/2), (int16_t)(y-7));
         return;
     }
     x -= 22;
@@ -456,7 +459,7 @@ static void vector_review_click(int x, int y)
         for (int slot = 0; slot < vector_review.count; ++slot) {
             int left = 41+169*(slot/2), top = 24+16*(slot%2);
             if (x >= left && x < left+32 && y >= top && y < top+14)
-                w1_select_review_unit(&vector_review, slot);
+                w1_select_vector_production_slot(&vector_review, slot);
         }
     }
 }
@@ -1215,7 +1218,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     if (vector_review.active) {
         unsigned control = 0;
         if (key >= 0x13f && key <= 0x142)
-            w1_select_review_unit(&vector_review, (int)(key - 0x13f));
+            w1_select_vector_production_slot(&vector_review, (int)(key - 0x13f));
         else switch (key) {
         case 'p': case 'P': control = W1_REVIEW_PRODUCE; break;
         case 'l': case 'L': control = W1_REVIEW_LOCATE; break;

@@ -231,6 +231,12 @@ static void draw_report_picture(W1Picture *screen, const W1Picture *sprites, uns
     }
 }
 
+void w1_draw_route_notice(W1Picture *screen, const W1Picture *scenery, enum W1RouteNotice notice)
+{
+    unsigned y = notice == W1_ROUTE_FULL ? 165 : notice == W1_ROUTE_SELF ? 181 : 0;
+    draw_report_picture(screen, scenery, 600, y, 34, 16, 27, 14);
+}
+
 static void draw_production_marker(W1Picture *screen, const W1Picture *sprites, unsigned sx,
                                    unsigned sy, unsigned width, unsigned height, unsigned x, unsigned y)
 {
