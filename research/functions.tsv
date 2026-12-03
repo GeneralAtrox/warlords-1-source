@@ -403,7 +403,7 @@ warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a	show_production_notice_for_city	Stor
 warlords1	demo-1.02	1fb6:9784	FUN_1fb6_9784			w1_repeat_city_production	139
 warlords1	demo-1.02	1fb6:9810	FUN_1fb6_9810			w1_cancel_city_vector	42
 warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a			w1_produce_city_unit	386
-warlords1	demo-1.02	1fb6:99c0	FUN_1fb6_99c0	draw_city_production_unit_icon	Converts a unit type and palette column to a 32 by 14 color and mask rectangle in the army atlas, then calls the masked blitter for the supplied destination. Both city roster routines call it twice. The retail near calls at 2f0e:05ec and 2f0e:065a reach this entry despite the different exported segment label.		77
+warlords1	demo-1.02	1fb6:99c0	FUN_1fb6_99c0	draw_city_production_unit_icon	Converts a unit type and palette column to a 32 by 14 color and mask rectangle in the army atlas, then calls the masked blitter for the supplied destination. Both city roster routines call it twice. The retail near calls at 2f0e:05ec and 2f0e:065a reach this entry despite the different exported segment label.	w1_draw_city_production_unit_icon	77
 warlords1	demo-1.02	1fb6:9a0e	FUN_1fb6_9a0e			w1_draw_city_vector_targets	251
 warlords1	demo-1.02	1fb6:9b0c	FUN_1fb6_9b0c			w1_offer_razing	29
 warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a	apply_confirmed_raze	Changes tower terrain or calls the city razing routine, displays the resulting caption and refreshes the board. The demo Raze offer declines before this path. The retail counterpart is compiled-mapped as w1_raze_fortification at 3043:009a. The later handleRazeConfirmationEvent in src/modern/game/ui/world/raze_confirmation.cpp:70 dispatches confirmed city or site razing.		332
@@ -1310,7 +1310,7 @@ warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c	show_production_notice_for_city	St
 warlords1	retail-2.10	2f0e:0f26	FUN_2f0e_0f26			w1_repeat_city_production	190
 warlords1	retail-2.10	2f0e:0fe6	FUN_2f0e_0fe6			w1_cancel_city_vector	42
 warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010			w1_produce_city_unit	385
-warlords1	retail-2.10	2f0e:1196	FUN_2f0e_1196	draw_city_production_unit_icon	Converts a unit type and palette column to a 32 by 14 color and mask rectangle in the army atlas, then calls the masked blitter for the supplied destination. Both city roster routines call it twice. The retail near calls at 2f0e:05ec and 2f0e:065a reach this entry despite the different exported segment label.		77
+warlords1	retail-2.10	2f0e:1196	FUN_2f0e_1196	draw_city_production_unit_icon	Converts a unit type and palette column to a 32 by 14 color and mask rectangle in the army atlas, then calls the masked blitter for the supplied destination. Both city roster routines call it twice. The retail near calls at 2f0e:05ec and 2f0e:065a reach this entry despite the different exported segment label.	w1_draw_city_production_unit_icon	77
 warlords1	retail-2.10	2f0e:11e4	FUN_2f0e_11e4			w1_draw_city_vector_targets	361
 warlords1	retail-2.10	3043:0000	FUN_3043_0000			w1_offer_razing	152
 warlords1	retail-2.10	3043:009a	FUN_3043_009a			w1_raze_fortification	315

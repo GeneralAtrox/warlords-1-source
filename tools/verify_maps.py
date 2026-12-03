@@ -55,6 +55,17 @@ def original_calls(folder, index, version):
             if actual in index and actual != target:
                 evidence = f"Original DOS near CALL {image[at:at+3].hex(' ')}; exported target {target or 'unresolved'}"
                 target = actual
+        # The city production icon calls through a far pointer installed by
+        # the EGA setup. compare_board_overlays.py reads the relocated pointer.
+        ega_icon_callback = {
+            ("demo-1.02", "1fb6:9a05"): (0xaa06, "2fac:14fc"),
+            ("retail-2.10", "2f0e:11db"): (0xb7d8, "37bd:0732"),
+        }.get((version, site))
+        if ega_icon_callback:
+            slot, target = ega_icon_callback
+            if image[at:at+4] != b"\xff\x1e" + struct.pack("<H", slot):
+                raise ValueError(f"Unexpected city icon callback at {version} {site}")
+            evidence = f"EGA mode indirect far CALL through DS:{slot:04x}; original callback replay"
         caller = row["caller"]
         # The retail export assigned the tail of this EGA dispatcher to a
         # different function. Both original binaries execute this contiguous

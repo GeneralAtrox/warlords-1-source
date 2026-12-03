@@ -115,12 +115,18 @@ int16_t w1_draw_ground_items(const W1SavedGame *game, const W1BoardSprites *spri
     return 1;
 }
 
+void w1_draw_city_production_unit_icon(const W1BoardSprites *sprites, W1Picture *destination,
+                                       int owner, int unit_type, int x, int y)
+{
+    draw_masked_sprite(sprites, destination, unit_type * 32, owner * 14, 32, 14, x, y);
+}
+
 void w1_draw_army_stack(const W1BoardSprites *sprites, W1Picture *army_layer, int owner,
                         int unit_type, int count, int column, int row)
 {
     static const uint8_t flag_x[5] = {0, 0, 32, 64, 96}, flag_width[5] = {16, 16, 32, 32, 48};
     int x = column * 40, y = row * 20;
-    draw_masked_sprite(sprites, army_layer, unit_type * 32, owner * 14, 32, 14, x + 12, y + 6);
+    w1_draw_city_production_unit_icon(sprites, army_layer, owner, unit_type, x + 12, y + 6);
     draw_masked_sprite(sprites, sprites->viewport, 32, 126, 32, 14, x + 3, y + 6);
     if (count > 4) {
         draw_masked_sprite(sprites, sprites->viewport, 160, 140 + owner * 5, 16, 5, x + 5, y + 8);

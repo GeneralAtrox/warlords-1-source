@@ -2,10 +2,12 @@
 import argparse
 import ctypes as ct
 from pathlib import Path
+import struct
 import tempfile
 import zipfile
 
 from compare_armies import Army, VERSIONS
+from compare_dos import EDITIONS
 from compare_gameplay import Trace, words
 from compare_saves import LAYOUT, SavedGame
 from compare_terrain_view import addresses, check_planes
@@ -58,6 +60,12 @@ def compare(lib, demo, key, research, installation, dosbox, folder):
     trace = Trace()
     trace.expect(army_seg, segment.captures["pool"])
     trace.command(10, *configure, 2, words([1]))
+    # EGA setup installs the masked rectangle callback used by the city roster.
+    image = (research / "decompilation" / version / EDITIONS[version][0]).read_bytes()
+    relocation = int.from_bytes(segment.captures["pool"], "little") - struct.unpack_from(
+        "<H", image, LAYOUT[version][-1] + army_seg)[0]
+    slot, paragraph, offset = (0xaa06, 0x1fac, 0x14fc) if demo else (0xb7d8, 0x27bd, 0x0732)
+    trace.expect(slot, words([offset, relocation + paragraph]))
     trace.write(units, bytes(30))
     trace.write(mask, bytes(30))
     trace.write(maskflag, bytes(2))
@@ -146,6 +154,13 @@ def compare(lib, demo, key, research, installation, dosbox, folder):
         trace.command(10, *draw_stack, 12, words((extra_descriptor, *args)))
         check_planes(trace, extra_descriptor, bytes_of(extra))
         check_planes(trace, viewport, bytes_of(view))
+    icon = (0xfb6, 0x99c0) if demo else (0x1f0e, 0x1196)
+    for i in range(32):
+        side, unit, x, y = i % 9, i % 16, 16 + i, 2 + 4*i
+        trace.group = f"{version} city production icon {i}, mask {key}"
+        trace.command(10, *icon, 10, words([extra_descriptor, side, unit, x, y]))
+        lib.w1_draw_city_production_unit_icon(ct.byref(sprites), ct.byref(extra), side, unit, x, y)
+        check_planes(trace, extra_descriptor, bytes_of(extra))
     if not demo:
         # The report renderer takes its drawing origin from the active window.
         trace.write(0xae2e, words([0x1e40]))
@@ -164,7 +179,7 @@ def compare(lib, demo, key, research, installation, dosbox, folder):
     lib.w1_release_picture(ct.byref(view))
     lib.w1_release_picture(ct.byref(sheet))
     lib.w1_release_picture(ct.byref(extra))
-    print(f"{version} {file} key {key}: 18 item, 18 army and 18 two-surface stack draws matched")
+    print(f"{version} {file} key {key}: 18 item, 18 army and 18 two-surface stack and 32 city icon draws matched")
 
 
 if __name__ == "__main__":
