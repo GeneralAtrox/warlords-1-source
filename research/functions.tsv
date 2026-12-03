@@ -264,15 +264,15 @@ warlords1	demo-1.02	1000:cd01	FUN_1000_cd01			w1_demo_assign_hero_errand	930
 warlords1	demo-1.02	1000:d108	FUN_1000_d108				36
 warlords1	demo-1.02	1000:d12c	FUN_1000_d12c				34
 warlords1	demo-1.02	1000:d14e	FUN_1000_d14e				76
-warlords1	demo-1.02	1000:d19c	FUN_1000_d19c				147
-warlords1	demo-1.02	1000:d230	FUN_1000_d230				51
+warlords1	demo-1.02	1000:d19c	FUN_1000_d19c	play_sampled_effect	Checks the sound setting, loads an uncached sample, installs the timer callback and calls the indexed playback entry with a far buffer pointer and length. Restores the timer and releases the sample unless the retain flag is set for effect zero.		147
+warlords1	demo-1.02	1000:d230	FUN_1000_d230	cache_effect_sample	Loads the effect file with a pointer to the length field, then stores the returned far buffer pointer in the indexed effect record.		51
 warlords1	demo-1.02	1000:d264	FUN_1000_d264				19
-warlords1	demo-1.02	1000:d2a2	FUN_1000_d2a2				61
-warlords1	demo-1.02	1000:d2e0	FUN_1000_d2e0				69
-warlords1	demo-1.02	1000:d326	FUN_1000_d326				240
-warlords1	demo-1.02	1000:d41c	FUN_1000_d41c				18
-warlords1	demo-1.02	1000:d442	FUN_1000_d442				38
-warlords1	demo-1.02	1000:d468	FUN_1000_d468				34
+warlords1	demo-1.02	1000:d2a2	FUN_1000_d2a2	release_effect_sample	Frees a cached sample by its segment and clears both words of the cached pointer.		61
+warlords1	demo-1.02	1000:d2e0	FUN_1000_d2e0	release_all_effect_samples	At game teardown, frees the present sample buffers and clears their pointers across all five effect records.		69
+warlords1	demo-1.02	1000:d326	FUN_1000_d326	read_effect_sample_file	Opens the sample file, reads and limits its byte count, allocates paragraphs, copies each sample byte incremented by one, and returns the far buffer pointer.		240
+warlords1	demo-1.02	1000:d41c	FUN_1000_d41c	set_effect_timer_divisor	Writes control byte 34h to PIT port 43h followed by both divisor bytes at port 40h. Playback sets the divisor to 48h, then writes zero to restore normal timer frequency.		18
+warlords1	demo-1.02	1000:d442	FUN_1000_d442	install_effect_timer_handler	Uses the original _setIntr library function to save and replace DOS interrupt vector 08h. A flag prevents repeated installation.		38
+warlords1	demo-1.02	1000:d468	FUN_1000_d468	restore_effect_timer_handler	Clears the installed flag and calls DOS service 2508h with the original timer vector. Repeated restoration calls leave the vector alone.		34
 warlords1	demo-1.02	1000:d4b0	FUN_1000_d4b0				13
 warlords1	demo-1.02	1000:d504	FUN_1000_d504				47
 warlords1	demo-1.02	1000:d54d	FUN_1000_d54d				48
@@ -282,7 +282,7 @@ warlords1	demo-1.02	1000:d6b0	FUN_1000_d6b0			w1_attack_player_tile	1051
 warlords1	demo-1.02	1000:dacb	FUN_1000_dacb			w1_move_attacking_stack	493
 warlords1	demo-1.02	1000:dcb8	FUN_1000_dcb8	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39
 warlords1	demo-1.02	1000:dcdf	FUN_1000_dcdf			w1_resolve_battle	596
-warlords1	demo-1.02	1000:df39	FUN_1000_df39				186
+warlords1	demo-1.02	1000:df39	FUN_1000_df39	show_ruin_encounter_overlay	Draws the 64 by 20 arrival or casualty image over the hero map tile using viewport-relative coordinates. The demo refreshes the tile first. Retail redraws the tactical viewport. The later drawExploreRuinElement in src/modern/game/ui/world/explore_ruin_dialog.cpp:199 handles presentation in the ruin exploration dialog.		186
 warlords1	demo-1.02	1000:dff3	FUN_1000_dff3			w1_apply_battle_result	1663
 warlords1	demo-1.02	1000:e672	FUN_1000_e672			w1_relocate_captured_capital	297
 warlords1	demo-1.02	1000:e79b	FUN_1000_e79b			w1_attack_ai_target	487
@@ -872,7 +872,7 @@ warlords1	retail-2.10	1260:033c	FUN_1260_033c				100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
 warlords1	retail-2.10	1260:0442	FUN_1260_0442				56
 warlords1	retail-2.10	1260:047a	FUN_1260_047a				64
-warlords1	retail-2.10	12ab:0048	FUN_12ab_0048				103
+warlords1	retail-2.10	12ab:0048	FUN_12ab_0048	dispatch_retail_sound_effect	Routes mode zero to sampled playback. Mode four translates effect zero to driver command 53h and effects one through four to 52h, then polls for both playback start and completion.		103
 warlords1	retail-2.10	12ab:00b4	FUN_12ab_00b4				14
 warlords1	retail-2.10	12b7:0002	FUN_12b7_0002				299
 warlords1	retail-2.10	12b7:012e	FUN_12b7_012e				183
@@ -1124,15 +1124,15 @@ warlords1	retail-2.10	1d88:1f5a	FUN_1d88_1f5a			w1_assign_warlord_strike	741
 warlords1	retail-2.10	1fac:0064	FUN_1fac_0064				36
 warlords1	retail-2.10	1fac:0088	FUN_1fac_0088				34
 warlords1	retail-2.10	1fac:00aa	FUN_1fac_00aa				76
-warlords1	retail-2.10	1fac:00f8	FUN_1fac_00f8				147
-warlords1	retail-2.10	1fac:018c	FUN_1fac_018c				51
+warlords1	retail-2.10	1fac:00f8	FUN_1fac_00f8	play_sampled_effect	Checks the sound setting, loads an uncached sample, installs the timer callback and calls the indexed playback entry with a far buffer pointer and length. Restores the timer and releases the sample unless the retain flag is set for effect zero.		147
+warlords1	retail-2.10	1fac:018c	FUN_1fac_018c	cache_effect_sample	Loads the effect file with a pointer to the length field, then stores the returned far buffer pointer in the indexed effect record.		51
 warlords1	retail-2.10	1fac:01c0	FUN_1fac_01c0				19
-warlords1	retail-2.10	1fac:01fe	FUN_1fac_01fe				61
-warlords1	retail-2.10	1fac:023c	FUN_1fac_023c				69
-warlords1	retail-2.10	1fac:0282	FUN_1fac_0282				240
-warlords1	retail-2.10	1fe3:0008	FUN_1fe3_0008				18
-warlords1	retail-2.10	1fe3:002e	FUN_1fe3_002e				38
-warlords1	retail-2.10	1fe3:0054	FUN_1fe3_0054				34
+warlords1	retail-2.10	1fac:01fe	FUN_1fac_01fe	release_effect_sample	Frees a cached sample by its segment and clears both words of the cached pointer.		61
+warlords1	retail-2.10	1fac:023c	FUN_1fac_023c	release_all_effect_samples	At game teardown, frees the present sample buffers and clears their pointers across all five effect records.		69
+warlords1	retail-2.10	1fac:0282	FUN_1fac_0282	read_effect_sample_file	Opens the sample file, reads and limits its byte count, allocates paragraphs, copies each sample byte incremented by one, and returns the far buffer pointer.		240
+warlords1	retail-2.10	1fe3:0008	FUN_1fe3_0008	set_effect_timer_divisor	Writes control byte 34h to PIT port 43h followed by both divisor bytes at port 40h. Playback sets the divisor to 48h, then writes zero to restore normal timer frequency.		18
+warlords1	retail-2.10	1fe3:002e	FUN_1fe3_002e	install_effect_timer_handler	Uses the original _setIntr library function to save and replace DOS interrupt vector 08h. A flag prevents repeated installation.		38
+warlords1	retail-2.10	1fe3:0054	FUN_1fe3_0054	restore_effect_timer_handler	Clears the installed flag and calls DOS service 2508h with the original timer vector. Repeated restoration calls leave the vector alone.		34
 warlords1	retail-2.10	1fe3:00f0	FUN_1fe3_00f0				47
 warlords1	retail-2.10	1fe3:0139	FUN_1fe3_0139				48
 warlords1	retail-2.10	1fe3:0186	FUN_1fe3_0186				1
@@ -1171,7 +1171,7 @@ warlords1	retail-2.10	2289:0004	FUN_2289_0004			w1_attack_player_tile	1122
 warlords1	retail-2.10	2289:0466	FUN_2289_0466			w1_move_attacking_stack	493
 warlords1	retail-2.10	2289:0653	FUN_2289_0653	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39
 warlords1	retail-2.10	2289:067a	FUN_2289_067a			w1_resolve_battle	655
-warlords1	retail-2.10	2289:090f	FUN_2289_090f				177
+warlords1	retail-2.10	2289:090f	FUN_2289_090f	show_ruin_encounter_overlay	Draws the 64 by 20 arrival or casualty image over the hero map tile using viewport-relative coordinates. The demo refreshes the tile first. Retail redraws the tactical viewport. The later drawExploreRuinElement in src/modern/game/ui/world/explore_ruin_dialog.cpp:199 handles presentation in the ruin exploration dialog.		177
 warlords1	retail-2.10	2289:09c0	FUN_2289_09c0			w1_apply_battle_result	1717
 warlords1	retail-2.10	2289:1075	FUN_2289_1075			w1_relocate_captured_capital	297
 warlords1	retail-2.10	2289:119e	FUN_2289_119e			w1_attack_ai_target	512
