@@ -102,18 +102,18 @@ warlords1	demo-1.02	1000:4830	FUN_1000_4830	run_board_pull_down_menu	Runs the bo
 warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
 warlords1	demo-1.02	1000:4be8	FUN_1000_4be8	refresh_board_menu_pointer_selection	Updates the open menu heading from the pointer position, then stores and highlights the row under the pointer. The original replay moves between headings before committing the row.		68
 warlords1	demo-1.02	1000:4c2c	FUN_1000_4c2c	switch_board_menu_heading	Clears saved highlight indices, restores the previous pull-down and opens the incoming heading. The original replay counts both panel operations through keyboard and pointer heading changes.		85
-warlords1	demo-1.02	1000:4c82	FUN_1000_4c82				187
+warlords1	demo-1.02	1000:4c82	FUN_1000_4c82	layout_and_draw_board_pull_down	Preserves the heading strip, measures the drop-down panels, builds row offsets from the availability mask, and draws labels, accelerators and separators. Original replay checks computed dimensions, disabled row sentinel, draw coordinates and save callbacks. The demo linear export splits the body after its font call.		187
 warlords1	demo-1.02	1000:4d3e	FUN_1000_4d3e				708
 warlords1	demo-1.02	1000:5008	FUN_1000_5008				335
-warlords1	demo-1.02	1000:515a	FUN_1000_515a				123
+warlords1	demo-1.02	1000:515a	FUN_1000_515a	restore_board_pull_down_background	Restores the picture saved beneath the drop-down and releases it. A flag also restores the heading strip and clears its saved state. Original replay checks the copy arguments and releases with and without that flag.		123
 warlords1	demo-1.02	1000:51d6	FUN_1000_51d6	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.		111
-warlords1	demo-1.02	1000:5246	FUN_1000_5246				241
+warlords1	demo-1.02	1000:5246	FUN_1000_5246	update_board_menu_row_highlight	Updates the current row highlight, inverting the previous and selected row rectangles when needed. The original replay checks the draw arguments and state when selecting, repeating and clearing a row.		241
 warlords1	demo-1.02	1000:5338	FUN_1000_5338	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	demo-1.02	1000:540a	FUN_1000_540a	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
 warlords1	demo-1.02	1000:5462	FUN_1000_5462				163
 warlords1	demo-1.02	1000:5506	FUN_1000_5506				163
-warlords1	demo-1.02	1000:55aa	FUN_1000_55aa				199
+warlords1	demo-1.02	1000:55aa	FUN_1000_55aa	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.		199
 warlords1	demo-1.02	1000:5672	FUN_1000_5672				14
 warlords1	demo-1.02	1000:5724	FUN_1000_5724				169
 warlords1	demo-1.02	1000:57d0	FUN_1000_57d0				1
@@ -743,7 +743,7 @@ warlords1	demo-1.02	2fac:7246	FUN_2fac_7246				84
 warlords1	demo-1.02	2fac:729a	FUN_2fac_729a				27
 warlords1	demo-1.02	2fac:72b6	FUN_2fac_72b6				115
 warlords1	demo-1.02	2fac:732e	FUN_2fac_732e				10
-warlords1	demo-1.02	2fac:7338	FUN_2fac_7338				24
+warlords1	demo-1.02	2fac:7338	FUN_2fac_7338	lowercase_board_shortcut_ascii	C runtime case-folding helper used before board shortcut dispatch. It consults the character class table and adds 32 for uppercase ASCII. Original replay checks all 128 ASCII values.		24
 warlords1	demo-1.02	2fac:7350	FUN_2fac_7350				98
 warlords1	demo-1.02	2fac:73b4	FUN_2fac_73b4				35
 warlords1	demo-1.02	2fac:73d8	FUN_2fac_73d8				137
@@ -955,17 +955,17 @@ warlords1	retail-2.10	1583:012a	FUN_1583_012a	run_board_pull_down_menu	Runs the 
 warlords1	retail-2.10	1583:0308	FUN_1583_0308	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
 warlords1	retail-2.10	1583:04e2	FUN_1583_04e2	refresh_board_menu_pointer_selection	Updates the open menu heading from the pointer position, then stores and highlights the row under the pointer. The original replay moves between headings before committing the row.		68
 warlords1	retail-2.10	1583:0526	FUN_1583_0526	switch_board_menu_heading	Clears saved highlight indices, restores the previous pull-down and opens the incoming heading. The original replay counts both panel operations through keyboard and pointer heading changes.		85
-warlords1	retail-2.10	1583:057c	FUN_1583_057c				895
+warlords1	retail-2.10	1583:057c	FUN_1583_057c	layout_and_draw_board_pull_down	Preserves the heading strip, measures the drop-down panels, builds row offsets from the availability mask, and draws labels, accelerators and separators. Original replay checks computed dimensions, disabled row sentinel, draw coordinates and save callbacks. The demo linear export splits the body after its font call.		895
 warlords1	retail-2.10	1583:0902	FUN_1583_0902				335
-warlords1	retail-2.10	1583:0a54	FUN_1583_0a54				123
+warlords1	retail-2.10	1583:0a54	FUN_1583_0a54	restore_board_pull_down_background	Restores the picture saved beneath the drop-down and releases it. A flag also restores the heading strip and clears its saved state. Original replay checks the copy arguments and releases with and without that flag.		123
 warlords1	retail-2.10	1583:0ad0	FUN_1583_0ad0	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.		111
-warlords1	retail-2.10	1583:0b40	FUN_1583_0b40				241
+warlords1	retail-2.10	1583:0b40	FUN_1583_0b40	update_board_menu_row_highlight	Updates the current row highlight, inverting the previous and selected row rectangles when needed. The original replay checks the draw arguments and state when selecting, repeating and clearing a row.		241
 warlords1	retail-2.10	1583:0c32	FUN_1583_0c32	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	retail-2.10	1583:0d04	FUN_1583_0d04	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
 warlords1	retail-2.10	1583:0d5c	FUN_1583_0d5c				163
 warlords1	retail-2.10	1583:0e00	FUN_1583_0e00				163
-warlords1	retail-2.10	1583:0ea4	FUN_1583_0ea4				199
+warlords1	retail-2.10	1583:0ea4	FUN_1583_0ea4	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.		199
 warlords1	retail-2.10	1583:0f6c	FUN_1583_0f6c				14
 warlords1	retail-2.10	1583:101e	FUN_1583_101e				169
 warlords1	retail-2.10	1583:10ca	FUN_1583_10ca				1
@@ -973,7 +973,7 @@ warlords1	retail-2.10	1583:10cc	FUN_1583_10cc				134
 warlords1	retail-2.10	1698:0002	FUN_1698_0002			w1_toggle_observe	35
 warlords1	retail-2.10	1698:0026	FUN_1698_0026			w1_toggle_sound	35
 warlords1	retail-2.10	169c:004c	FUN_169c_004c	draw_board_button	Draws an icon button or a measured text button. Text updates the descriptor size and keyboard pointer target before drawing the frame. Retail preserves existing dimensions that are large enough for the label.		544
-warlords1	retail-2.10	169c:026e	FUN_169c_026e				78
+warlords1	retail-2.10	169c:026e	FUN_169c_026e	cache_default_board_button_focus	Retail keyboard and pointer focus reads this helper to synthesize a button center if both stored focus coordinates are zero. The original focus caller replay checks the cached center and preserves supplied coordinates when either component is nonzero. Demo focus uses the stored point directly.		78
 warlords1	retail-2.10	16c7:000c	FUN_16c7_000c			w1_initialize_world_state	324
 warlords1	retail-2.10	16c7:0150	FUN_16c7_0150	redraw_strategic_map	Copies the 224 by 160 base map to a scratch picture, optionally overlays city marks, then copies the result to (408,5). Restores the strategic focus marker after the copy. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
 warlords1	retail-2.10	16c7:01ec	FUN_16c7_01ec	present_strategic_map_buffer	Removes the strategic focus marker, copies the 224 by 160 scratch picture to (408,5), and redraws the marker. Reports and city vectoring use this after drawing their overlays. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 presents the strategic map and focus marker.		49
@@ -1597,7 +1597,7 @@ warlords1	retail-2.10	39e5:2118	FUN_39e5_2118				84
 warlords1	retail-2.10	39e5:216c	FUN_39e5_216c				27
 warlords1	retail-2.10	39e5:2188	FUN_39e5_2188				115
 warlords1	retail-2.10	39e5:2200	FUN_39e5_2200				10
-warlords1	retail-2.10	39e5:220a	FUN_39e5_220a				24
+warlords1	retail-2.10	39e5:220a	FUN_39e5_220a	lowercase_board_shortcut_ascii	C runtime case-folding helper used before board shortcut dispatch. It consults the character class table and adds 32 for uppercase ASCII. Original replay checks all 128 ASCII values.		24
 warlords1	retail-2.10	39e5:2222	FUN_39e5_2222				98
 warlords1	retail-2.10	39e5:2286	FUN_39e5_2286				35
 warlords1	retail-2.10	39e5:22aa	FUN_39e5_22aa				137
