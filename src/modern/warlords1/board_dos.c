@@ -63,8 +63,6 @@ static int board_key(W1GameBoard *board, int key)
         w1_board_select_focus(board, (shift_keys() & 3) != 0);
     } else if (key >= '1' && key <= '9') {
         w1_board_direction(board, direction[key - '1']);
-    } else if (key == ' ') {
-        w1_board_deselect(board);
     } else {
         return w1_board_answer(board, (unsigned)key);
     }

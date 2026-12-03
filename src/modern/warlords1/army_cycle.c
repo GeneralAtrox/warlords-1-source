@@ -1,4 +1,5 @@
 #include "army_cycle.h"
+#include "army_commands.h"
 #include "warlords1.h"
 
 void w1_set_cycle_origin(W1ArmyCycle *cycle, int16_t side)
@@ -57,10 +58,7 @@ static int select_cycle_group(W1PlayerOrders *orders, const W1Army *unit)
     if (!w1_select_player_tile(orders, unit->x, unit->y, 1)) return 0;
     for (int i = 0; i < 8; ++i)
         if (orders->selection.slot[i]) orders->selection.slot[i]->secondary_flags |= 2;
-    orders->game->view.x = orders->selection.leader->x;
-    orders->game->view.y = orders->selection.leader->y;
-    w1_center_viewport(&orders->game->view);
-    return 1;
+    return w1_center_selected_army(&orders->game->view, orders->selection.leader);
 }
 
 int w1_next_group(W1PlayerOrders *orders, W1ArmyCycle *cycle)

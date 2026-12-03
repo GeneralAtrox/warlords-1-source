@@ -204,10 +204,10 @@ warlords1	demo-1.02	1000:9246	FUN_1000_9246			w1_draw_visible_armies	616
 warlords1	demo-1.02	1000:94b0	FUN_1000_94b0			w1_draw_army_stack	314
 warlords1	demo-1.02	1000:95ea	FUN_1000_95ea			w1_draw_ground_items	201
 warlords1	demo-1.02	1000:96b4	FUN_1000_96b4			w1_draw_viewport_terrain	158
-warlords1	demo-1.02	1000:9752	FUN_1000_9752				66
+warlords1	demo-1.02	1000:9752	FUN_1000_9752			w1_focus_player_capital	66
 warlords1	demo-1.02	1000:9794	FUN_1000_9794				134
 warlords1	demo-1.02	1000:982c	FUN_1000_982c				123
-warlords1	demo-1.02	1000:98aa	FUN_1000_98aa			show_marching_stack	37
+warlords1	demo-1.02	1000:98aa	FUN_1000_98aa			w1_center_selected_army	37
 warlords1	demo-1.02	1000:98d0	FUN_1000_98d0				243
 warlords1	demo-1.02	1000:99c4	FUN_1000_99c4				148
 warlords1	demo-1.02	1000:9a60	FUN_1000_9a60				131
@@ -343,8 +343,8 @@ warlords1	demo-1.02	1fb6:54ac	FUN_1fb6_54ac			w1_allocate_army_slot	155
 warlords1	demo-1.02	1fb6:5548	FUN_1fb6_5548			w1_release_army_slot	82
 warlords1	demo-1.02	1fb6:559a	FUN_1fb6_559a			w1_select_player_tile	581
 warlords1	demo-1.02	1fb6:57e4	FUN_1fb6_57e4			w1_format_army_name	346
-warlords1	demo-1.02	1fb6:59c4	FUN_1fb6_59c4				146
-warlords1	demo-1.02	1fb6:5a5a	FUN_1fb6_5a5a				111
+warlords1	demo-1.02	1fb6:59c4	FUN_1fb6_59c4			w1_request_disband	146
+warlords1	demo-1.02	1fb6:5a5a	FUN_1fb6_5a5a			w1_disband_selected_armies	111
 warlords1	demo-1.02	1fb6:5aca	FUN_1fb6_5aca			w1_deselect_player_army	106
 warlords1	demo-1.02	1fb6:5b74	FUN_1fb6_5b74			w1_offer_construction	320
 warlords1	demo-1.02	1fb6:5cb6	FUN_1fb6_5cb6			w1_build_fortification	119
@@ -1060,10 +1060,10 @@ warlords1	retail-2.10	1a12:0536	FUN_1a12_0536			w1_draw_visible_armies	616
 warlords1	retail-2.10	1a12:07a0	FUN_1a12_07a0			w1_draw_army_stack	314
 warlords1	retail-2.10	1a12:08da	FUN_1a12_08da			w1_draw_ground_items	201
 warlords1	retail-2.10	1a12:09a4	FUN_1a12_09a4			w1_draw_viewport_terrain	158
-warlords1	retail-2.10	1a12:0a42	FUN_1a12_0a42				66
+warlords1	retail-2.10	1a12:0a42	FUN_1a12_0a42			w1_focus_player_capital	66
 warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84				98
 warlords1	retail-2.10	1a12:0b1c	FUN_1a12_0b1c				123
-warlords1	retail-2.10	1a12:0b9a	FUN_1a12_0b9a			show_marching_stack	37
+warlords1	retail-2.10	1a12:0b9a	FUN_1a12_0b9a			w1_center_selected_army	37
 warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0				243
 warlords1	retail-2.10	1a12:0cb4	FUN_1a12_0cb4				148
 warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000				131
@@ -1246,8 +1246,8 @@ warlords1	retail-2.10	2b32:027c	FUN_2b32_027c			w1_allocate_army_slot	155
 warlords1	retail-2.10	2b32:0318	FUN_2b32_0318			w1_release_army_slot	82
 warlords1	retail-2.10	2b32:036a	FUN_2b32_036a			w1_select_player_tile	706
 warlords1	retail-2.10	2b32:0632	FUN_2b32_0632			w1_format_army_name	346
-warlords1	retail-2.10	2b32:0812	FUN_2b32_0812				146
-warlords1	retail-2.10	2b32:08a8	FUN_2b32_08a8				111
+warlords1	retail-2.10	2b32:0812	FUN_2b32_0812			w1_request_disband	146
+warlords1	retail-2.10	2b32:08a8	FUN_2b32_08a8			w1_disband_selected_armies	111
 warlords1	retail-2.10	2b32:0918	FUN_2b32_0918			w1_deselect_player_army	106
 warlords1	retail-2.10	2b32:09c2	FUN_2b32_09c2			w1_open_stack_report	1314
 warlords1	retail-2.10	2b32:0eea	FUN_2b32_0eea			sort_stack_rows	137

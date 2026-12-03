@@ -1,4 +1,5 @@
 #include "army_dispatch.h"
+#include "army_commands.h"
 #include "warlords1.h"
 #include "scenario_extensions.h"
 #include <string.h>
@@ -177,12 +178,7 @@ int w1_retail_march_order_expired(const W1SavedGame *g, const W1DemoHeroAI *ai, 
 static void show_marching_stack(void *context)
 {
     W1BattleState *war = context;
-    W1Army *leader = war->selection->leader;
-    if (leader) {
-        war->game->view.x = leader->x;
-        war->game->view.y = leader->y;
-    }
-    w1_center_viewport(&war->game->view);
+    w1_center_selected_army(&war->game->view, war->selection->leader);
 }
 
 int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *heroes, const int16_t *guardian_strength,

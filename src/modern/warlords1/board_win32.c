@@ -95,8 +95,6 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             w1_center_on_capital(board);
         else if (key == VK_RETURN || key == VK_NUMPAD5)
             w1_board_select_focus(board, GetKeyState(VK_SHIFT) < 0);
-        else if (key == VK_SPACE)
-            w1_board_deselect(board);
         else if (key == VK_ESCAPE) {
             DestroyWindow(window);
             return 0;
