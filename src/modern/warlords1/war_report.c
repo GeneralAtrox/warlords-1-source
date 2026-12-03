@@ -161,17 +161,19 @@ void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1War
     w1_draw_war_report(screen, font, &heading, bars, vga);
 }
 
-int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga)
+static int16_t draw_report_army_markers(W1Picture *screen, const W1Production *world, int side,
+                                        int heroes_only, int vga)
 {
     if ((unsigned)side >= 8) return 0;
 
     unsigned shadow = side == 7 ? (vga ? 13 : 12) : 0;
+    unsigned color = heroes_only ? (vga ? 1 : 15) : report_colors[vga != 0][side];
     int16_t count = 0;
     /* Draw all shadows for this faction before drawing its colored dots. */
     if (screen) {
         for (int i = world->high_water - 1; i >= 0; --i) {
             const W1Army *unit = &world->armies[i];
-            if (unit->owner != side || unit->x == -1) continue;
+            if (unit->owner != side || (heroes_only ? unit->type != 15 : unit->x == -1)) continue;
             unsigned x = 411 + 2*unit->x, y = 7 + unit->y;
             color_rectangle(screen, x+3, y, 1, 1, shadow);
             color_rectangle(screen, x, y+1, 4, 1, shadow);
@@ -179,12 +181,23 @@ int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int 
     }
     for (int i = world->high_water - 1; i >= 0; --i) {
         const W1Army *unit = &world->armies[i];
-        if (unit->owner != side) continue;
+        if (unit->owner != side || (heroes_only && unit->type != 15)) continue;
         ++count;
-        if (screen && unit->x != -1)
-            color_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, report_colors[vga != 0][side]);
+        if (screen && (heroes_only || unit->x != -1))
+            color_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, color);
     }
     return count;
+}
+
+int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga)
+{
+    return draw_report_army_markers(screen, world, side, 0, vga);
+}
+
+const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, int vga)
+{
+    return draw_report_army_markers(screen, world, world->player, 1, vga)
+        ? "Your heroes..." : "You have no heroes!";
 }
 
 void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,

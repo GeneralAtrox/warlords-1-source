@@ -313,3 +313,7 @@ Press **P** during a human turn or click **Production** to compare the percentag
 ### Hatreds report
 
 Press **H** during a human turn or click **Hatreds** to see how each computer faction views you and which side it is targeting. The report identifies human and defeated factions and shows each computer leader's difficulty icon. Retail adjusts displayed hostility toward a player who leads in cities. Both original keyboard dispatchers and all four planes of 24 reports matched across the demo and both retail artwork sets. [Original comparisons](tests/compare_hatreds_report.py) | [Routine and caller evidence](name-map.tsv)
+
+### Find heroes
+
+Press **F** during a human turn or click **Find** to show your heroes as white markers on the strategic map. The report uses the original captions when heroes are present or absent. Find and Armies temporarily hide the ownership markers so their positions are easier to read. Both original keyboard dispatchers and all four planes of 16 Find reports matched. [Original comparisons](tests/compare_find_heroes.py) | [Routine and caller evidence](name-map.tsv)

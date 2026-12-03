@@ -71,7 +71,7 @@ static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
 enum { W1_NO_CHART, W1_WINNING_CHART, W1_GOLD_CHART, W1_CITIES_CHART, W1_ARMIES_CHART,
-       W1_PRODUCTION_CHART, W1_HATREDS_REPORT };
+       W1_PRODUCTION_CHART, W1_HATREDS_REPORT, W1_FIND_HEROES };
 static int showing_scores, have_report_text;
 static W1Picture fantasy_font;
 static W1WarReportText report_text;
@@ -370,10 +370,15 @@ static void collect_war_notices(W1GameBoard *board)
 
 static void draw_report_chart(W1GameBoard *board)
 {
-    if (showing_scores == W1_HATREDS_REPORT) {
-        const char *prompt = "How the other leaders view you";
-        w1_draw_hatreds_report(&board->frame, &fantasy_font, &font_sheet, &army_sheet, &scenery,
-                               &report_text, &game, advice_names.factions, active_edition, 1);
+    if (showing_scores == W1_HATREDS_REPORT || showing_scores == W1_FIND_HEROES) {
+        const char *prompt;
+        if (showing_scores == W1_HATREDS_REPORT) {
+            w1_draw_hatreds_report(&board->frame, &fantasy_font, &font_sheet, &army_sheet, &scenery,
+                                   &report_text, &game, advice_names.factions, active_edition, 1);
+            prompt = "How the other leaders view you";
+        } else {
+            prompt = w1_draw_find_heroes(&board->frame, &game.production, 1);
+        }
         w1_draw_war_notice(&board->frame, &fantasy_font, &report_text, prompt, 1);
         if (!fantasy_font.height)
             w1_draw_board_text(&board->frame, &font_sheet, 0, 25, 178, prompt, 30);
@@ -438,7 +443,7 @@ static void draw_turn_panel(W1GameBoard *board)
             w1_draw_board_text(&board->frame,&font_sheet,0,1,178,notice,78);
         return;
     }
-    sprintf(status, "Turn %d    Side %d    Gold %d", game.turn, side, game.player_records[side].gold);
+    sprintf(status, "Turn %d  Side %d  Gold %d", game.turn, side, game.player_records[side].gold);
     switch (turns.phase) {
     case W1_TURN_HUMAN:
         action = "End turn (Alt+E)";
@@ -599,6 +604,8 @@ static void draw_turn_panel(W1GameBoard *board)
     if (board_feedback == tile_detail && !w1_board_menu_active())
         snprintf(status, sizeof status, "%s", tile_heading);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
+    if (turns.phase == W1_TURN_HUMAN && can_show_scores() && strlen(status) < 27)
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 28, 169, "Find (F)", 8);
     if (turns.phase == W1_TURN_HUMAN && active_edition == W1_RETAIL_210 && !w1_board_menu_active())
         w1_draw_board_text(&board->frame,&font_sheet,0,36,169,"Stack (M)",10);
     if (!showing_scores && can_show_scores())
@@ -637,7 +644,8 @@ static void draw_board(W1GameBoard *board)
     put_picture(&terrain, &board->frame, 8, 5);
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
-    if (showing_scores != W1_PRODUCTION_CHART)
+    if (showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
+        showing_scores != W1_FIND_HEROES)
         w1_draw_strategic_cities(&game.production, &army_sheet, &board->frame, 408, 5);
     draw_turn_panel(board);
 }
@@ -1016,12 +1024,14 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     int armies_requested = (key == 'a' || key == 'A') && turns.phase == W1_TURN_HUMAN;
     int production_requested = (key == 'p' || key == 'P') && turns.phase == W1_TURN_HUMAN;
     int hatreds_requested = (key == 'h' || key == 'H') && turns.phase == W1_TURN_HUMAN;
+    int find_requested = (key == 'f' || key == 'F') && turns.phase == W1_TURN_HUMAN;
     if ((key == 'w' || key == 'W' || gold_requested || cities_requested || armies_requested ||
-         production_requested || hatreds_requested) && can_show_scores()) {
+         production_requested || hatreds_requested || find_requested) && can_show_scores()) {
         if (!report_background) report_background=malloc(4*32*80);
         if (!report_background) return 0;
         copy_war_panel(board,0);
-        if (hatreds_requested) showing_scores = W1_HATREDS_REPORT;
+        if (find_requested) showing_scores = W1_FIND_HEROES;
+        else if (hatreds_requested) showing_scores = W1_HATREDS_REPORT;
         else if (production_requested) showing_scores = W1_PRODUCTION_CHART;
         else if (armies_requested) showing_scores = W1_ARMIES_CHART;
         else if (cities_requested) showing_scores = W1_CITIES_CHART;
@@ -1271,6 +1281,9 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
         return 0;
     }
     if (showing_scores) return w1_board_answer(board,13);
+    if (pixel_y >= 169 && pixel_y < 177 && pixel_x >= 224 && pixel_x < 288 &&
+        turns.phase == W1_TURN_HUMAN && can_show_scores() && board_feedback != tile_detail)
+        return w1_board_answer(board, 'f');
     if (pixel_y >= 179 && pixel_y < 187 && pixel_x >= 8 && pixel_x < 96 &&
         turns.phase == W1_TURN_HUMAN && can_show_scores()) {
         const char *message = board_feedback ? board_feedback : war_result_message();
