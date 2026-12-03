@@ -361,9 +361,9 @@ warlords1	demo-1.02	1fb6:6a8a	FUN_1fb6_6a8a			w1_drop_listed_item	75
 warlords1	demo-1.02	1fb6:6ad6	FUN_1fb6_6ad6			w1_open_hero_item_menu	113
 warlords1	demo-1.02	1fb6:6b48	FUN_1fb6_6b48				56
 warlords1	demo-1.02	1fb6:6b80	FUN_1fb6_6b80				127
-warlords1	demo-1.02	1fb6:6c00	FUN_1fb6_6c00				269
-warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10				214
-warlords1	demo-1.02	1fb6:6de6	FUN_1fb6_6de6				186
+warlords1	demo-1.02	1fb6:6c00	FUN_1fb6_6c00	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.		269
+warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.		214
+warlords1	demo-1.02	1fb6:6de6	FUN_1fb6_6de6	draw_board_focus_status	Formats the focus coordinates and selects a region label from a four-column, two-row world lookup. Draws those fields in the bottom status area.		186
 warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.		436
 warlords1	demo-1.02	1fb6:7058	FUN_1fb6_7058			describe_city	254
 warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156			describe_site	384
@@ -1037,10 +1037,10 @@ warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Refreshes the slots, opens the saved-game dialog and draws two columns of four row frames. If the saved-game path is on drive A or B, it first prompts for the disk.		492
 warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
-warlords1	retail-2.10	1888:13ca	FUN_1888_13ca				63
+warlords1	retail-2.10	1888:13ca	FUN_1888_13ca	open_stack_report_window	Allocates the retail Stack report window, clears the button states and invokes the stack roster builder. The compare_stack_report.py replay checks the original keyboard entry and all 256 eight-army selections. The demo M key leaves the game state unchanged. The later openStack in src/modern/game/ui/armies/stack_dialog.cpp:54 opens a stack dialog.		63
 warlords1	retail-2.10	1888:140a	FUN_1888_140a				63
 warlords1	retail-2.10	1888:144a	FUN_1888_144a				63
-warlords1	retail-2.10	1888:148a	FUN_1888_148a				79
+warlords1	retail-2.10	1888:148a	FUN_1888_148a	open_hero_report_window	Allocates the retail Heroes report window, enables its exit control and calls the report panel renderer. The later openHeroListDialog in src/modern/game/ui/armies/hero_list_dialog.cpp:81 provides the corresponding hero list.		79
 warlords1	retail-2.10	1888:14da	FUN_1888_14da				47
 warlords1	retail-2.10	19d8:001a	FUN_19d8_001a				29
 warlords1	retail-2.10	19d8:0038	FUN_19d8_0038				30
@@ -1144,7 +1144,7 @@ warlords1	retail-2.10	200c:01b6	FUN_200c_01b6				219
 warlords1	retail-2.10	200c:0292	FUN_200c_0292				644
 warlords1	retail-2.10	200c:0516	FUN_200c_0516				1737
 warlords1	retail-2.10	200c:0be4	FUN_200c_0be4				407
-warlords1	retail-2.10	200c:0d7c	FUN_200c_0d7c				93
+warlords1	retail-2.10	200c:0d7c	FUN_200c_0d7c	draw_report_army_icon	Calculates the 32 by 14 source rectangle from unit type and faction and draws the masked sprite at the requested report coordinates. The retail production and Heroes panels share it.		93
 warlords1	retail-2.10	200c:0dda	FUN_200c_0dda	find_initial_vector_dialog_city	Scans the current side cities backwards and uses tile_distance to choose the one nearest the board focus. Equal distances keep the first city found in the reverse scan. This is part of the retail vector dialog.		126
 warlords1	retail-2.10	200c:0e5a	FUN_200c_0e5a				36
 warlords1	retail-2.10	200c:0e7e	FUN_200c_0e7e				90
@@ -1155,13 +1155,13 @@ warlords1	retail-2.10	200c:1280	FUN_200c_1280	cycle_vector_dialog_city	Steps thr
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	dispatch_vector_dialog_order	Dispatches the retail vector dialog control action. It can clear the selected city route, enter destination selection with its button set, or reset the stored production and vector fields before refreshing the review.		227
 warlords1	retail-2.10	200c:13f4	FUN_200c_13f4			w1_set_production_order	158
 warlords1	retail-2.10	200c:1492	FUN_200c_1492			w1_list_report_heroes	461
-warlords1	retail-2.10	200c:1662	FUN_200c_1662				1047
+warlords1	retail-2.10	200c:1662	FUN_200c_1662	draw_hero_report_panel	Builds the initial Heroes panel and its battle, strength, command and movement labels. It draws the hero icon, clears the selection then chooses the initial roster entry from the board focus coordinates. The compare_hero_report.py replay checks the selection callback.		1047
 warlords1	retail-2.10	200c:1a7a	FUN_200c_1a7a			w1_describe_report_hero	998
 warlords1	retail-2.10	200c:1e64	FUN_200c_1e64			w1_draw_hero_report_map	265
 warlords1	retail-2.10	200c:1f6e	FUN_200c_1f6e			w1_cycle_report_hero	99
 warlords1	retail-2.10	200c:1fd2	FUN_200c_1fd2			w1_scroll_hero_items	404
 warlords1	retail-2.10	200c:2168	FUN_200c_2168			w1_pick_report_hero	332
-warlords1	retail-2.10	200c:22b6	FUN_200c_22b6				347
+warlords1	retail-2.10	200c:22b6	FUN_200c_22b6	show_special_location_status_map	Copies the strategic map and marks the forty special locations. Site class and explored state choose each marker. It displays the report caption and restores the normal board map after acknowledgement.		347
 warlords1	retail-2.10	200c:2414	FUN_200c_2414				267
 warlords1	retail-2.10	200c:2520	FUN_200c_2520				137
 warlords1	retail-2.10	200c:25ac	FUN_200c_25ac				367
@@ -1252,7 +1252,7 @@ warlords1	retail-2.10	2b32:0918	FUN_2b32_0918			w1_deselect_player_army	106
 warlords1	retail-2.10	2b32:09c2	FUN_2b32_09c2			w1_open_stack_report	1314
 warlords1	retail-2.10	2b32:0eea	FUN_2b32_0eea			sort_stack_rows	137
 warlords1	retail-2.10	2b32:0f76	FUN_2b32_0f76			w1_apply_stack_report	267
-warlords1	retail-2.10	2b32:1082	FUN_2b32_1082				111
+warlords1	retail-2.10	2b32:1082	FUN_2b32_1082	refresh_retail_attack_selection	Refreshes the command panel when no army is selected. With an army it redraws the selected tile, restores the individual or group marker and updates the attack cursor direction.		111
 warlords1	retail-2.10	2c41:0002	FUN_2c41_0002			w1_offer_construction	320
 warlords1	retail-2.10	2c41:0144	FUN_2c41_0144			w1_build_fortification	119
 warlords1	retail-2.10	2c5c:000c	FUN_2c5c_000c				109
@@ -1268,9 +1268,9 @@ warlords1	retail-2.10	2cad:0832	FUN_2cad_0832			w1_drop_listed_item	75
 warlords1	retail-2.10	2cad:087e	FUN_2cad_087e			w1_open_hero_item_menu	113
 warlords1	retail-2.10	2d3c:0000	FUN_2d3c_0000				56
 warlords1	retail-2.10	2d3c:0038	FUN_2d3c_0038				127
-warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8				251
-warlords1	retail-2.10	2d3c:01b8	FUN_2d3c_01b8				214
-warlords1	retail-2.10	2d3c:028e	FUN_2d3c_028e				186
+warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.		251
+warlords1	retail-2.10	2d3c:01b8	FUN_2d3c_01b8	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.		214
+warlords1	retail-2.10	2d3c:028e	FUN_2d3c_028e	draw_board_focus_status	Formats the focus coordinates and selects a region label from a four-column, two-row world lookup. Draws those fields in the bottom status area.		186
 warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.		456
 warlords1	retail-2.10	2d3c:0512	FUN_2d3c_0512			describe_city	229
 warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8			describe_site	359
