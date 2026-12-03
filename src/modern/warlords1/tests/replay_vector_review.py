@@ -64,6 +64,9 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         def key(value):
             win32gui.SendMessage(window, win32con.WM_CHAR, value, 0)
 
+        def arrow(virtual, scan):
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, virtual, scan << 16)
+
         board = capture(window).tobytes()
         key(ord("l"))
         panel = capture(window).tobytes()
@@ -71,7 +74,13 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         key(27)
         assert capture(window).tobytes() == panel
         click(window, 65, 39)  # First roster icon in the retail panel.
-        click(window, 183, 72)
+        if case == 1:
+            arrow(win32con.VK_DOWN, 0x50)
+            key(9)
+            key(9)
+            key(13)
+        else:
+            click(window, 183, 72)
         # The current-production portrait must now show the F5 roster unit.
         # Sample each logical pixel at its center within the scaled window.
         image = capture(window)
@@ -85,20 +94,33 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         assert len(set(roster)) > 1 and roster == portrait(205, 17)
         if case >= 1:
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F5, 0)
-            click(window, 248, 72)
-            click(window, 183, 72)
-            click(window, 248, 72)
+            if case == 1:
+                key(9)
+                key(13)
+                arrow(win32con.VK_LEFT, 0x4b)
+                key(13)
+                key(9)
+                key(13)
+            else:
+                click(window, 248, 72)
+                click(window, 183, 72)
+                click(window, 248, 72)
         if case == 2:
             click(window, 304, 72)
-        click(window, 294, 149)
+        if case == 1:
+            for _ in range(5):
+                arrow(win32con.VK_DOWN, 0x50)
+            key(13)
+        else:
+            click(window, 294, 149)
 
     with tempfile.TemporaryDirectory() as folder:
         start = Path(folder) / "start.sav"
         start.write_bytes(files["START.SAV"])
-        local = b"l\x1b\xe0\x3fp"
-        route = local + b"\xe0\x3fl]\r"
-        cases = [(start, files[name], 1, keys+b"\r") for name, keys in
-                 [("LOCAL.SAV", local), ("ROUTE.SAV", route), ("STOP.SAV", route+b"s")]]
+        local = b"l\x1b\xe0\x3f\xe0\x50\t\t\r"
+        route = local + b"\xe0\x3f\t\r\xe0\x0f\r\t\r"
+        cases = [(start, files[name], 1, keys+b"\xe0\x50"*5+b"\r") for name, keys in
+                 [("LOCAL.SAV", local), ("ROUTE.SAV", route), ("STOP.SAV", route+b"\t\r")]]
         replay(windows, dos, tables, pictures, dosbox, cases, windows_input)
     print("Windows and DOS Production review matched the complete original local, routed and stopped saves.")
 

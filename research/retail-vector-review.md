@@ -2,18 +2,18 @@
 
 Plain L opens the retail Production review. It is a separate command from P, which displays a production chart, and Alt+L, which opens the load dialog. The demo leaves the board active when L is pressed.
 
-The retail board decoder at `1312:0540` routes L through its letter jump table to `1312:07a0`. The city lookup at `200c:0dda` searches the active side's cities against the board focus, starting at the highest index and retaining the first equal-distance result. If it finds a city, `155c:0206` installs the control and pointer tables and `1888:144a` opens the 332Ã—146 client at (22,12). If there are no owned cities, the board remains active.
+The retail board decoder at `1312:0540` routes L through its letter jump table to `1312:07a0`. The city lookup at `200c:0dda` searches the active side's cities against the board focus, starting at the highest index and retaining the first equal-distance result. If it finds a city, `155c:0206` installs the control and pointer tables and `1888:144a` opens the 332Ãƒâ€”146 client at (22,12). If there are no owned cities, the board remains active.
 
 | Control | ID or key | Original effect |
 |---|---|---|
-| Production choice | F5â€“F8 | Selects up to four available unit types in their city order. Prod and Loc are disabled when gold cannot cover the selected cost. Ship type 5 enables only local production. |
+| Production choice | F5Ã¢â‚¬â€œF8 | Selects up to four available unit types in their city order. Prod and Loc are disabled when gold cannot cover the selected cost. Ship type 5 enables only local production. |
 | Prod | `5d` | Pays for the selected unit, restarts its production and clears vectoring. |
 | Loc | `5e` | Starts destination selection and switches to the destination controls. |
 | Destination arrows | `5f`, `60` | Cycle through owned cities by index in either direction, wrapping at the ends. |
 | Destination star | `61` | Chooses the displayed city. A valid order pays the production cost and sets the route coordinates. |
 | Stop | `62` | Clears remaining production time and the vector flag without changing the destination coordinates or the treasury. |
 | Next, Prev | `63`, `64` | Cycle the reviewed owned city in either direction. |
-| Incoming routes | `65â€“68` | Open the source city for the selected incoming row. |
+| Incoming routes | `65Ã¢â‚¬â€œ68` | Open the source city for the selected incoming row. |
 | Outgoing route | `69` | Opens the outgoing destination city. |
 | OK | `5c` | Returns to the board with any changes already applied. |
 
@@ -21,4 +21,4 @@ The strategic map selection helper at `200c:0ed8` ignores the nearest candidate 
 
 The [original Production review replay](../src/modern/warlords1/tests/compare_board_vector_review.py) loads early and later Illuria saves, stages a known route and two known production choices, and exercises the original board decoder and button dispatch. It verifies both accepted production orders and their exact treasury debits, rejected choices, route browsing, and the Stop order. The original loader restores the saved route and remaining production. The fixture supplies graphics boundaries and, when only one city is owned, grants a second existing city for the route test. The demo comparison preserves every save byte.
 
-The [playable board replay](../src/modern/warlords1/tests/replay_vector_review.py) stages two friendly cities in an Illuria campaign and compares all save bytes after local production, a paid route, and a Stop order. Windows uses the on-screen buttons and DOS uses the keyboard. The roster, production orders and armies in transit use the original army sheet. [Icon comparisons](../src/modern/warlords1/tests/compare_board_overlays.py) check the rendered units against both retail artwork sets. The complete panel and keyboard focus traversal still need comparison.
+The [playable board replay](../src/modern/warlords1/tests/replay_vector_review.py) stages two friendly cities in an Illuria campaign and compares all save bytes after local production, a paid route, and a Stop order. Windows uses the on-screen buttons and DOS uses the keyboard. The roster, production orders and armies in transit use the original army sheet. [Icon comparisons](../src/modern/warlords1/tests/compare_board_overlays.py) check the rendered units against both retail artwork sets. The [keyboard focus replay](../src/modern/warlords1/tests/compare_vector_review_focus.py) checks 270 transitions and 42 visibility flags against the retail executable, covering all button positions before unit selection, after selection, and while choosing a destination. Disabled visible buttons can receive focus. Loc replaces Prod, Loc and Stop with the two destination arrows and the star, while keeping the city-browsing controls visible. The complete panel image still needs comparison.

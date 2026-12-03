@@ -11,9 +11,15 @@ enum W1ReviewControl {
 
 typedef struct {
     int active;
+    unsigned focus;
     int16_t city, target, selected, types[4], count;
     W1CityRoutes routes;
 } W1VectorReview;
+
+typedef struct { int x, y, width; const char *label; } W1ReviewButton;
+extern const W1ReviewButton w1_review_buttons[];
+int w1_review_button_visible(unsigned control, int choosing_destination);
+unsigned w1_next_review_focus(unsigned current, unsigned key, int choosing_destination);
 
 int w1_open_vector_review(W1VectorReview *panel, const W1Production *world, int16_t x, int16_t y);
 void w1_select_review_unit(W1VectorReview *panel, int slot);

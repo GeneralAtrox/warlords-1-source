@@ -367,21 +367,6 @@ static void draw_city_orders(W1GameBoard *board)
     }
 }
 
-/* Positions relative to the retail 332 by 146 production client. */
-static const struct { int x, y, width; const char *label; } review_buttons[] = {
-    {267,132,60," OK "}, {156,56,60,"Prod"}, {222,56,48,"Loc"},
-    {156,56,60," <- "}, {276,56,54," -> "}, {222,56,48," * "},
-    {276,56,54,"Stop"}, {5,56,60,"Next"}, {70,56,60,"Prev"},
-    {4,73,28," ^ "}, {4,88,28," ^ "}, {4,103,28," ^ "}, {4,118,28," ^ "}, {4,133,36," -> "}
-};
-
-static int review_button_visible(unsigned control)
-{
-    int destination_button = control >= W1_REVIEW_FORWARD && control <= W1_REVIEW_CONFIRM;
-    if (destination_button) return vector_review.target >= 0;
-    return vector_review.target < 0 || control == W1_REVIEW_OK;
-}
-
 static void review_label(W1Picture *frame, int x, int y, unsigned width, const char *text)
 {
     w1_draw_label_field(frame, &font_sheet, 0, 22+x, 12+y, text, width, 0);
@@ -440,16 +425,18 @@ static void draw_vector_review(W1GameBoard *board)
             review_label(frame, 44, 136, 130, cities[vector_review.routes.destination].name);
     }
     for (unsigned control = W1_REVIEW_OK; control <= W1_REVIEW_OUTGOING; ++control) {
-        if (!review_button_visible(control)) continue;
+        if (!w1_review_button_visible(control, vector_review.target >= 0)) continue;
         unsigned i = control - W1_REVIEW_OK;
         W1Rectangle rect = {0,0,0,13};
-        rect.x = 22+review_buttons[i].x;
-        rect.y = 12+review_buttons[i].y;
-        rect.width = review_buttons[i].width;
+        rect.x = 22+w1_review_buttons[i].x;
+        rect.y = 12+w1_review_buttons[i].y;
+        rect.width = w1_review_buttons[i].width;
         int enabled = w1_review_control_enabled(&vector_review, &game, control);
         if (fantasy_font.height)
-            w1_draw_text_button(frame, &fantasy_font, report_text.glyph_width, &rect, review_buttons[i].label, enabled, 1);
-        else if (enabled) review_label(frame, review_buttons[i].x, review_buttons[i].y, rect.width, review_buttons[i].label);
+            w1_draw_text_button(frame, &fantasy_font, report_text.glyph_width, &rect, w1_review_buttons[i].label, enabled, 1);
+        else if (enabled) review_label(frame, w1_review_buttons[i].x, w1_review_buttons[i].y, rect.width, w1_review_buttons[i].label);
+        if (vector_review.focus == control)
+            w1_draw_beveled_frame(frame, rect.x, rect.y, rect.width, rect.height, 15, 15);
     }
 }
 
@@ -462,10 +449,10 @@ static void vector_review_click(int x, int y)
     x -= 22;
     y -= 12;
     for (unsigned control = W1_REVIEW_OK; control <= W1_REVIEW_OUTGOING; ++control) {
-        if (!review_button_visible(control)) continue;
+        if (!w1_review_button_visible(control, vector_review.target >= 0)) continue;
         unsigned i = control - W1_REVIEW_OK;
-        if (x >= review_buttons[i].x && x < review_buttons[i].x+review_buttons[i].width &&
-            y >= review_buttons[i].y && y < review_buttons[i].y+13) {
+        if (x >= w1_review_buttons[i].x && x < w1_review_buttons[i].x+w1_review_buttons[i].width &&
+            y >= w1_review_buttons[i].y && y < w1_review_buttons[i].y+13) {
             w1_apply_review_control(&vector_review, &game, control);
             return;
         }
@@ -1239,7 +1226,13 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         case 's': case 'S': control = W1_REVIEW_STOP; break;
         case ']': control = vector_review.target >= 0 ? W1_REVIEW_FORWARD : W1_REVIEW_NEXT; break;
         case '[': control = vector_review.target >= 0 ? W1_REVIEW_BACKWARD : W1_REVIEW_PREV; break;
-        case 13: control = vector_review.target >= 0 ? W1_REVIEW_CONFIRM : W1_REVIEW_OK; break;
+        case 9: case 0x10f: case 0x14b: case 0x14d: case 0x148: case 0x150:
+            vector_review.focus = w1_next_review_focus(vector_review.focus, key, vector_review.target >= 0);
+            break;
+        case 13:
+            control = vector_review.focus;
+            if (!control) control = vector_review.target >= 0 ? W1_REVIEW_CONFIRM : W1_REVIEW_OK;
+            break;
         }
         if (control) w1_apply_review_control(&vector_review, &game, control);
         draw_board(board);

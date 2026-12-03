@@ -1,5 +1,46 @@
 #include "vector_review.h"
 #include "warlords1.h"
+#include <stdlib.h>
+
+/* Button origins in the 332 by 146 production client, in DOS descriptor order. */
+const W1ReviewButton w1_review_buttons[] = {
+    {267,132,60," OK "}, {156,56,60,"Prod"}, {222,56,48,"Loc"},
+    {156,56,60," <- "}, {276,56,54," -> "}, {222,56,48," * "},
+    {276,56,54,"Stop"}, {5,56,60,"Next"}, {70,56,60,"Prev"},
+    {4,73,28," ^ "}, {4,88,28," ^ "}, {4,103,28," ^ "}, {4,118,28," ^ "}, {4,133,36," -> "}
+};
+
+int w1_review_button_visible(unsigned control, int choosing_destination)
+{
+    if (control >= W1_REVIEW_FORWARD && control <= W1_REVIEW_CONFIRM) return choosing_destination;
+    if (control == W1_REVIEW_PRODUCE || control == W1_REVIEW_LOCATE || control == W1_REVIEW_STOP)
+        return !choosing_destination;
+    return control >= W1_REVIEW_OK && control <= W1_REVIEW_OUTGOING;
+}
+
+unsigned w1_next_review_focus(unsigned current, unsigned key, int choosing_destination)
+{
+    int x = 0, y = 0, nearest = 32767, lateral = 32767;
+    if (current >= W1_REVIEW_OK && current <= W1_REVIEW_OUTGOING) {
+        x = w1_review_buttons[current-W1_REVIEW_OK].x;
+        y = w1_review_buttons[current-W1_REVIEW_OK].y;
+    }
+    int horizontal = key == 9 || key == 0x10f || key == 0x14b || key == 0x14d;
+    int sign = key == 0x148 || key == 0x14b || key == 0x10f ? -1 : 1;
+    for (unsigned id = W1_REVIEW_OK; id <= W1_REVIEW_OUTGOING; ++id) {
+        if (!w1_review_button_visible(id, choosing_destination)) continue;
+        const W1ReviewButton *button = &w1_review_buttons[id-W1_REVIEW_OK];
+        int forward = sign * (horizontal ? button->x-x : button->y-y);
+        int across = abs(horizontal ? button->y-y : button->x-x);
+        if (forward <= 0 || (horizontal && across)) continue;
+        if (forward < nearest || (forward == nearest && across < lateral)) {
+            nearest = forward;
+            lateral = across;
+            current = id;
+        }
+    }
+    return current;
+}
 
 static void review_city(W1VectorReview *panel, const W1Production *world, int16_t index)
 {
@@ -15,6 +56,7 @@ static void review_city(W1VectorReview *panel, const W1Production *world, int16_
 int w1_open_vector_review(W1VectorReview *panel, const W1Production *world, int16_t x, int16_t y)
 {
     int16_t city = w1_find_initial_vector_dialog_city(world, x, y);
+    panel->focus = 0;
     panel->active = city >= 0;
     if (panel->active) review_city(panel, world, city);
     return panel->active;
@@ -32,8 +74,8 @@ int w1_review_control_enabled(const W1VectorReview *panel, const W1SavedGame *ga
 {
     if (!panel->active) return 0;
     if (control == W1_REVIEW_OK) return 1;
-    if (panel->target >= 0)
-        return control == W1_REVIEW_FORWARD || control == W1_REVIEW_BACKWARD || control == W1_REVIEW_CONFIRM;
+    if (!w1_review_button_visible(control, panel->target >= 0)) return 0;
+    if (control >= W1_REVIEW_FORWARD && control <= W1_REVIEW_CONFIRM) return 1;
     const W1ProductionCity *city = &game->production.cities[panel->city];
     if (control == W1_REVIEW_PRODUCE || control == W1_REVIEW_LOCATE) {
         if (panel->selected < 0) return 0;
@@ -73,6 +115,7 @@ static void confirm_target(W1VectorReview *panel, W1SavedGame *game)
             w1_set_production_order(world, panel->city, panel->types[panel->selected], panel->target,
                                     &game->player_records[world->player].gold);
     }
+    if (panel->focus) panel->focus = W1_REVIEW_LOCATE;
     review_city(panel, world, panel->city);
 }
 
@@ -83,7 +126,10 @@ void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned 
     int16_t index = panel->city;
     switch (control) {
     case W1_REVIEW_OK: panel->active = 0; return;
-    case W1_REVIEW_LOCATE: panel->target = index; return;
+    case W1_REVIEW_LOCATE:
+        panel->target = index;
+        if (panel->focus) panel->focus = W1_REVIEW_CONFIRM;
+        return;
     case W1_REVIEW_FORWARD: case W1_REVIEW_BACKWARD:
         panel->target = cycle_review_city(world, panel->target, control == W1_REVIEW_FORWARD ? 1 : -1);
         return;
