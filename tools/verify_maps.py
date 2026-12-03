@@ -44,6 +44,9 @@ def original_calls(folder, index, version):
     header = struct.unpack_from("<H", image, 8)[0] * 16
     if image[:2] != b"MZ" or hashlib.sha256(image[header:]).hexdigest() != digest:
         raise ValueError(f"Unexpected unpacked load module for {version}")
+    callbacks = {int(r["slot"], 16): r for r in read_table(RESEARCH / "ega-callbacks.tsv")
+                 if r["edition"] == version}
+    counts = dict.fromkeys(callbacks, 0)
     for row in read_table(folder / "calls.tsv"):
         site, target = row["callsite"], row["target"]
         seg, ip = (int(part, 16) for part in site.split(":"))
@@ -55,17 +58,14 @@ def original_calls(folder, index, version):
             if actual in index and actual != target:
                 evidence = f"Original DOS near CALL {image[at:at+3].hex(' ')}; exported target {target or 'unresolved'}"
                 target = actual
-        # The city production icon calls through a far pointer installed by
-        # the EGA setup. compare_board_overlays.py reads the relocated pointer.
-        ega_icon_callback = {
-            ("demo-1.02", "1fb6:9a05"): (0xaa06, "2fac:14fc"),
-            ("retail-2.10", "2f0e:11db"): (0xb7d8, "37bd:0732"),
-        }.get((version, site))
-        if ega_icon_callback:
-            slot, target = ega_icon_callback
-            if image[at:at+4] != b"\xff\x1e" + struct.pack("<H", slot):
-                raise ValueError(f"Unexpected city icon callback at {version} {site}")
-            evidence = f"EGA mode indirect far CALL through DS:{slot:04x}; original callback replay"
+        # FF 1E uses the far pointer in the game's default data segment.
+        # The target below applies with the EGA setup installed.
+        if image[at:at+2] == b"\xff\x1e":
+            slot = struct.unpack_from("<H", image, at+2)[0]
+            if slot in callbacks:
+                target = callbacks[slot]["target"]
+                counts[slot] += 1
+                evidence = f"EGA mode indirect far CALL through DS:{slot:04x}; original setup replay"
         caller = row["caller"]
         # The retail export assigned the tail of this EGA dispatcher to a
         # different function. Both original binaries execute this contiguous
@@ -79,6 +79,10 @@ def original_calls(folder, index, version):
             evidence += f"; original dispatcher replay, exported caller {caller}"
             caller = "37bd:0732"
         yield caller, site, target, evidence
+    for slot, row in callbacks.items():
+        if counts[slot] != int(row["sites"]):
+            raise ValueError(f"Incorrect EGA call site count for {version} DS:{slot:04x}")
+
 
 
 def evidence_labels(folder):

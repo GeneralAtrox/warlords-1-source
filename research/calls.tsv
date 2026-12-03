@@ -160,7 +160,7 @@ warlords1	demo-1.02	1000:191a	1000:1a3c	2fac:290a	Ghidra call site
 warlords1	demo-1.02	1000:191a	1000:1a66	1000:73be	Ghidra call site
 warlords1	demo-1.02	1000:191a	1000:1a70	2fac:203e	Ghidra call site
 warlords1	demo-1.02	1000:191a	1000:1a8c	2fac:290a	Ghidra call site
-warlords1	demo-1.02	1000:191a	1000:1ab0		Ghidra call site
+warlords1	demo-1.02	1000:191a	1000:1ab0	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:191a	1000:1abb	2fac:203e	Ghidra call site
 warlords1	demo-1.02	1000:191a	1000:1ad8	2fac:290a	Ghidra call site
 warlords1	demo-1.02	1000:191a	1000:1af5	1000:5f06	Ghidra call site
@@ -579,8 +579,8 @@ warlords1	demo-1.02	1000:4c2c	1000:4c4f	1000:515a	Ghidra call site
 warlords1	demo-1.02	1000:4c2c	1000:4c65	1000:55aa	Ghidra call site
 warlords1	demo-1.02	1000:4c2c	1000:4c73	1000:4c82	Ghidra call site
 warlords1	demo-1.02	1000:4c2c	1000:4c7b	1000:71e2	Ghidra call site
-warlords1	demo-1.02	1000:4c82	1000:4cd4		Ghidra call site
-warlords1	demo-1.02	1000:4c82	1000:4cf9		Ghidra call site
+warlords1	demo-1.02	1000:4c82	1000:4cd4	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1000:4c82	1000:4cf9	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:4c82	1000:4d29	1fb6:e386	Ghidra call site
 warlords1	demo-1.02	1000:4d3e	1000:4ded	1fb6:eff6	Ghidra call site
 warlords1	demo-1.02	1000:4d3e	1000:4e4a	1fb6:eff6	Ghidra call site
@@ -591,7 +591,7 @@ warlords1	demo-1.02	1000:4d3e	1000:4f81	1fb6:ee4e	Ghidra call site
 warlords1	demo-1.02	1000:4d3e	1000:4faa	1fb6:ee4e	Ghidra call site
 warlords1	demo-1.02	1000:4d3e	1000:4fdd	1fb6:ee4e	Ghidra call site
 warlords1	demo-1.02	1000:5008	1000:502b	2fac:18ee	Ghidra call site
-warlords1	demo-1.02	1000:5008	1000:505b		Ghidra call site
+warlords1	demo-1.02	1000:5008	1000:505b	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:5008	1000:5081	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:5008	1000:50a2	1fb6:e708	Ghidra call site
 warlords1	demo-1.02	1000:5008	1000:50cd	2fac:21a2	Ghidra call site
@@ -599,9 +599,9 @@ warlords1	demo-1.02	1000:5008	1000:50ed	2fac:21a2	Ghidra call site
 warlords1	demo-1.02	1000:5008	1000:5106	2fac:2450	Ghidra call site
 warlords1	demo-1.02	1000:5008	1000:512c	2fac:2450	Ghidra call site
 warlords1	demo-1.02	1000:5008	1000:5148	2fac:2450	Ghidra call site
-warlords1	demo-1.02	1000:515a	1000:5189		Ghidra call site
+warlords1	demo-1.02	1000:515a	1000:5189	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:515a	1000:5194	2fac:1f9a	Ghidra call site
-warlords1	demo-1.02	1000:515a	1000:51ca		Ghidra call site
+warlords1	demo-1.02	1000:515a	1000:51ca	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:51d6	1000:5216	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:51d6	1000:5224	1000:727a	Ghidra call site
 warlords1	demo-1.02	1000:5246	1000:5282	1000:7222	Ghidra call site
@@ -617,14 +617,14 @@ warlords1	demo-1.02	1000:55aa	1000:5608	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:55aa	1000:5615	2fac:1b3a	Ghidra call site
 warlords1	demo-1.02	1000:55aa	1000:564e	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:55aa	1000:565b	2fac:1b3a	Ghidra call site
-warlords1	demo-1.02	1000:5724	1000:5777		Ghidra call site
-warlords1	demo-1.02	1000:5724	1000:57ad		Ghidra call site
+warlords1	demo-1.02	1000:5724	1000:5777	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1000:5724	1000:57ad	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:57d2	1000:57de	1000:470c	Ghidra call site
 warlords1	demo-1.02	1000:57d2	1000:57e8	2fac:203e	Ghidra call site
 warlords1	demo-1.02	1000:57d2	1000:57ff	2fac:18ee	Ghidra call site
 warlords1	demo-1.02	1000:57d2	1000:580f	2fac:5b28	Ghidra call site
 warlords1	demo-1.02	1000:57d2	1000:584c	1000:5724	Ghidra call site
-warlords1	demo-1.02	1000:58a0	1000:58d9		Ghidra call site
+warlords1	demo-1.02	1000:58a0	1000:58d9	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:58e2	1000:5902	1fb6:e386	Ghidra call site
 warlords1	demo-1.02	1000:58e2	1000:5918	1fb6:eff6	Ghidra call site
 warlords1	demo-1.02	1000:58e2	1000:596a	1fb6:e396	Ghidra call site
@@ -642,13 +642,13 @@ warlords1	demo-1.02	1000:5ad8	1000:5be6	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1000:5ad8	1000:5bf9	1fb6:1db0	Ghidra call site
 warlords1	demo-1.02	1000:5c1c	1000:5c38	1000:7222	Ghidra call site
 warlords1	demo-1.02	1000:5c1c	1000:5c3d	1000:aa90	Ghidra call site
-warlords1	demo-1.02	1000:5c1c	1000:5c58		Ghidra call site
+warlords1	demo-1.02	1000:5c1c	1000:5c58	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:5c1c	1000:5c72	1fb6:7e92	Ghidra call site
-warlords1	demo-1.02	1000:5c1c	1000:5ca2		Ghidra call site
+warlords1	demo-1.02	1000:5c1c	1000:5ca2	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:5c1c	1000:5cab	1000:aac2	Ghidra call site
 warlords1	demo-1.02	1000:5c1c	1000:5cb0	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1000:5cb8	1000:5cba	1000:aa90	Ghidra call site
-warlords1	demo-1.02	1000:5cb8	1000:5cd9		Ghidra call site
+warlords1	demo-1.02	1000:5cb8	1000:5cd9	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:5cb8	1000:5ce2	1000:aac2	Ghidra call site
 warlords1	demo-1.02	1000:5cea	1000:5d11		Ghidra call site
 warlords1	demo-1.02	1000:5cea	1000:5d35		Ghidra call site
@@ -730,29 +730,29 @@ warlords1	demo-1.02	1000:6e88	1000:6ee7	2fac:0034	Ghidra call site
 warlords1	demo-1.02	1000:6e88	1000:6f17	2fac:0054	Ghidra call site
 warlords1	demo-1.02	1000:6f34	1000:6f43	2fac:0014	Ghidra call site
 warlords1	demo-1.02	1000:6f34	1000:6f7a	1fb6:f7dc	Ghidra call site
-warlords1	demo-1.02	1000:6f34	1000:6f9d		Ghidra call site
-warlords1	demo-1.02	1000:6f34	1000:6fc2		Ghidra call site
+warlords1	demo-1.02	1000:6f34	1000:6f9d	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1000:6f34	1000:6fc2	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:6f34	1000:6fd2	1000:7308	Ghidra call site
-warlords1	demo-1.02	1000:6fe6	1000:701a		Ghidra call site
+warlords1	demo-1.02	1000:6fe6	1000:701a	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:6fe6	1000:703e	1000:6e88	Ghidra call site
 warlords1	demo-1.02	1000:6fe6	1000:7057	2fac:18ee	Ghidra call site
 warlords1	demo-1.02	1000:6fe6	1000:7067	2fac:5b28	Ghidra call site
 warlords1	demo-1.02	1000:6fe6	1000:7077	2fac:1e88	Ghidra call site
-warlords1	demo-1.02	1000:6fe6	1000:70c5		Ghidra call site
+warlords1	demo-1.02	1000:6fe6	1000:70c5	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:6fe6	1000:70eb	1000:73be	Ghidra call site
-warlords1	demo-1.02	1000:6fe6	1000:7110		Ghidra call site
+warlords1	demo-1.02	1000:6fe6	1000:7110	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:6fe6	1000:711b	2fac:1f9a	Ghidra call site
 warlords1	demo-1.02	1000:6fe6	1000:714c	1000:738e	Ghidra call site
 warlords1	demo-1.02	1000:6fe6	1000:7198	2fac:0044	Ghidra call site
-warlords1	demo-1.02	1000:6fe6	1000:71c5		Ghidra call site
+warlords1	demo-1.02	1000:6fe6	1000:71c5	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:6fe6	1000:71d5	1000:7308	Ghidra call site
-warlords1	demo-1.02	1000:71e2	1000:720b		Ghidra call site
+warlords1	demo-1.02	1000:71e2	1000:720b	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:71e2	1000:721b	1000:7308	Ghidra call site
-warlords1	demo-1.02	1000:7222	1000:724b		Ghidra call site
+warlords1	demo-1.02	1000:7222	1000:724b	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:7254	1000:7262	1000:727a	Ghidra call site
 warlords1	demo-1.02	1000:7254	1000:7274	1000:7222	Ghidra call site
 warlords1	demo-1.02	1000:72b0	1000:72c5	2fac:0014	Ghidra call site
-warlords1	demo-1.02	1000:7308	1000:734e		Ghidra call site
+warlords1	demo-1.02	1000:7308	1000:734e	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1000:7356	1000:735a	2fac:1f9a	Ghidra call site
 warlords1	demo-1.02	1000:7364	1000:736b	1000:727a	Ghidra call site
 warlords1	demo-1.02	1000:7364	1000:7376	1000:7222	Ghidra call site
@@ -927,12 +927,12 @@ warlords1	demo-1.02	1000:8146	1000:8172	1fb6:e9d2	Ghidra call site
 warlords1	demo-1.02	1000:8146	1000:817f	1000:33fa	Ghidra call site
 warlords1	demo-1.02	1000:8146	1000:8186	1fb6:e386	Ghidra call site
 warlords1	demo-1.02	1000:8146	1000:81e8	1fb6:ee4e	Ghidra call site
-warlords1	demo-1.02	1000:8146	1000:8233		Ghidra call site
+warlords1	demo-1.02	1000:8146	1000:8233	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:8146	1000:8251	1fb6:ee4e	Ghidra call site
 warlords1	demo-1.02	1000:8146	1000:828b	1fb6:ee4e	Ghidra call site
-warlords1	demo-1.02	1000:8146	1000:82b0		Ghidra call site
+warlords1	demo-1.02	1000:8146	1000:82b0	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:8146	1000:82ed	1fb6:ee4e	Ghidra call site
-warlords1	demo-1.02	1000:8146	1000:832b		Ghidra call site
+warlords1	demo-1.02	1000:8146	1000:832b	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:8146	1000:8346	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1000:8350	1000:8352	1000:7222	Ghidra call site
 warlords1	demo-1.02	1000:8350	1000:836a	1000:8a0a	Ghidra call site
@@ -1047,7 +1047,7 @@ warlords1	demo-1.02	1000:8bd0	1000:8c41	1000:8d0e	Ghidra call site
 warlords1	demo-1.02	1000:8bd0	1000:8c68	1fb6:f7dc	Ghidra call site
 warlords1	demo-1.02	1000:8bd0	1000:8c75	1fb6:f7ea	Ghidra call site
 warlords1	demo-1.02	1000:8bd0	1000:8cb9	1fb6:f82b	Ghidra call site
-warlords1	demo-1.02	1000:8bd0	1000:8d00		Ghidra call site
+warlords1	demo-1.02	1000:8bd0	1000:8d00	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1000:8daa	1000:8dd4	1fb6:b8aa	Ghidra call site
 warlords1	demo-1.02	1000:8daa	1000:8ddd	1000:8d3c	Ghidra call site
 warlords1	demo-1.02	1000:8daa	1000:8de0	1fb6:1fa6	Ghidra call site
@@ -1077,27 +1077,27 @@ warlords1	demo-1.02	1000:8f24	1000:8fc0	1000:6d62	Ghidra call site
 warlords1	demo-1.02	1000:8f24	1000:8fd5	1000:8fe0	Ghidra call site
 warlords1	demo-1.02	1000:8fe0	1000:9015	1000:3c34	Ghidra call site
 warlords1	demo-1.02	1000:8fe0	1000:9025	1000:3c34	Ghidra call site
-warlords1	demo-1.02	1000:8fe0	1000:9059		Ghidra call site
-warlords1	demo-1.02	1000:8fe0	1000:90c8		Ghidra call site
-warlords1	demo-1.02	1000:8fe0	1000:910a		Ghidra call site
-warlords1	demo-1.02	1000:9122	1000:91bc		Ghidra call site
+warlords1	demo-1.02	1000:8fe0	1000:9059	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:8fe0	1000:90c8	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:8fe0	1000:910a	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:9122	1000:91bc	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:9122	1000:91ca	1000:95ea	Ghidra call site
 warlords1	demo-1.02	1000:9122	1000:91d7	1000:9246	Ghidra call site
 warlords1	demo-1.02	1000:9122	1000:9203	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:9122	1000:9235	1fb6:e406	Ghidra call site
 warlords1	demo-1.02	1000:9246	1000:948c	1000:94b0	Ghidra call site
-warlords1	demo-1.02	1000:94b0	1000:9518		Ghidra call site
-warlords1	demo-1.02	1000:94b0	1000:954b		Ghidra call site
-warlords1	demo-1.02	1000:94b0	1000:958d		Ghidra call site
-warlords1	demo-1.02	1000:94b0	1000:95dd		Ghidra call site
-warlords1	demo-1.02	1000:95ea	1000:9690		Ghidra call site
-warlords1	demo-1.02	1000:96b4	1000:9725		Ghidra call site
+warlords1	demo-1.02	1000:94b0	1000:9518	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:94b0	1000:954b	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:94b0	1000:958d	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:94b0	1000:95dd	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:95ea	1000:9690	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
+warlords1	demo-1.02	1000:96b4	1000:9725	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:9752	1000:978c	1000:8f24	Ghidra call site
 warlords1	demo-1.02	1000:9794	1000:9823	1000:8f24	Ghidra call site
 warlords1	demo-1.02	1000:982c	1000:985d	1000:8f24	Ghidra call site
 warlords1	demo-1.02	1000:98aa	1000:98c8	1000:8f24	Ghidra call site
 warlords1	demo-1.02	1000:98d0	1000:98d8	1000:7222	Ghidra call site
-warlords1	demo-1.02	1000:98d0	1000:994b		Ghidra call site
+warlords1	demo-1.02	1000:98d0	1000:994b	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1000:98d0	1000:995e	1000:d19c	Ghidra call site
 warlords1	demo-1.02	1000:98d0	1000:996d	2fac:7f2e	Ghidra call site
 warlords1	demo-1.02	1000:98d0	1000:9991	2fac:7f2e	Ghidra call site
@@ -1207,19 +1207,19 @@ warlords1	demo-1.02	1000:a7c4	1000:a7f9	1000:8a86	Ghidra call site
 warlords1	demo-1.02	1000:a802	1000:a816	2fac:203e	Ghidra call site
 warlords1	demo-1.02	1000:a802	1000:a82a	2fac:18ee	Ghidra call site
 warlords1	demo-1.02	1000:a802	1000:a83a	2fac:5b28	Ghidra call site
-warlords1	demo-1.02	1000:a802	1000:a880		Ghidra call site
+warlords1	demo-1.02	1000:a802	1000:a880	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:a802	1000:a89b	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:a802	1000:a8c7	1fb6:e442	Ghidra call site
 warlords1	demo-1.02	1000:a8d4	1000:a926	1000:7222	Ghidra call site
-warlords1	demo-1.02	1000:a8d4	1000:a9a7		Ghidra call site
-warlords1	demo-1.02	1000:a8d4	1000:a9d0		Ghidra call site
+warlords1	demo-1.02	1000:a8d4	1000:a9a7	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1000:a8d4	1000:a9d0	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:a8d4	1000:a9f3	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:a8d4	1000:aa1f	1fb6:e442	Ghidra call site
 warlords1	demo-1.02	1000:a8d4	1000:aa27	1fb6:f7dc	Ghidra call site
 warlords1	demo-1.02	1000:a8d4	1000:aa2c	1fb6:f7dc	Ghidra call site
 warlords1	demo-1.02	1000:a8d4	1000:aa84	1000:71e2	Ghidra call site
-warlords1	demo-1.02	1000:aa90	1000:aab6		Ghidra call site
-warlords1	demo-1.02	1000:aac2	1000:aaee		Ghidra call site
+warlords1	demo-1.02	1000:aa90	1000:aab6	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1000:aac2	1000:aaee	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1000:aac2	1000:ab09	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:aac2	1000:ab35	1fb6:e442	Ghidra call site
 warlords1	demo-1.02	1000:ab42	1000:ab48	2fac:5392	Ghidra call site
@@ -1385,7 +1385,7 @@ warlords1	demo-1.02	1000:dcdf	1000:dd8a	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1000:dcdf	1000:dda1	1000:9f58	Ghidra call site
 warlords1	demo-1.02	1000:df39	1000:df3f	2fac:5392	Ghidra call site
 warlords1	demo-1.02	1000:df39	1000:df68	1000:9122	Ghidra call site
-warlords1	demo-1.02	1000:df39	1000:dfac		Ghidra call site
+warlords1	demo-1.02	1000:df39	1000:dfac	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1000:df39	1000:dfc7	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1000:df39	1000:dfdf	1fb6:e406	Ghidra call site
 warlords1	demo-1.02	1000:dff3	1000:dff9	2fac:5392	Ghidra call site
@@ -1487,20 +1487,20 @@ warlords1	demo-1.02	1fb6:160e	1fb6:1683	1fb6:e406	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:169b	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:16b3	1fb6:e406	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:16bc	1000:23e4	Ghidra call site
-warlords1	demo-1.02	1fb6:160e	1fb6:16e0		Ghidra call site
-warlords1	demo-1.02	1fb6:160e	1fb6:1706		Ghidra call site
-warlords1	demo-1.02	1fb6:160e	1fb6:175c		Ghidra call site
+warlords1	demo-1.02	1fb6:160e	1fb6:16e0	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:160e	1fb6:1706	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:160e	1fb6:175c	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:160e	1fb6:1769	1fb6:e386	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:1790	1fb6:198c	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:17a6	1fb6:ee4e	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:17c4	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:17cc	1fb6:1a22	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:17d6	1000:7222	Ghidra call site
-warlords1	demo-1.02	1fb6:160e	1fb6:17fb		Ghidra call site
+warlords1	demo-1.02	1fb6:160e	1fb6:17fb	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:160e	1fb6:1802	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:1808	1fb6:1c48	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:1817	1000:7222	Ghidra call site
-warlords1	demo-1.02	1fb6:160e	1fb6:183c		Ghidra call site
+warlords1	demo-1.02	1fb6:160e	1fb6:183c	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:160e	1fb6:1843	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:1862	1000:5858	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	1fb6:186e	2fac:2a68	Ghidra call site
@@ -1515,9 +1515,9 @@ warlords1	demo-1.02	1fb6:18c4	1fb6:1912	1fb6:198c	Ghidra call site
 warlords1	demo-1.02	1fb6:18c4	1fb6:1960	2fac:75f0	Ghidra call site
 warlords1	demo-1.02	1fb6:18c4	1fb6:197a	1fb6:ef24	Ghidra call site
 warlords1	demo-1.02	1fb6:18c4	1fb6:1980	1000:71e2	Ghidra call site
-warlords1	demo-1.02	1fb6:198c	1fb6:19bd		Ghidra call site
+warlords1	demo-1.02	1fb6:198c	1fb6:19bd	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:198c	1fb6:19cc	1fb6:1a0e	Ghidra call site
-warlords1	demo-1.02	1fb6:198c	1fb6:19f9		Ghidra call site
+warlords1	demo-1.02	1fb6:198c	1fb6:19f9	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:1a0e	1fb6:1a18	1fb6:ef24	Ghidra call site
 warlords1	demo-1.02	1fb6:1a22	1fb6:1a2a	1fb6:e790	Ghidra call site
 warlords1	demo-1.02	1fb6:1a22	1fb6:1a39	1fb6:da24	Ghidra call site
@@ -1534,10 +1534,10 @@ warlords1	demo-1.02	1fb6:1ac4	1fb6:1b6d	1000:727a	Ghidra call site
 warlords1	demo-1.02	1fb6:1c48	1fb6:1c60	1fb6:e396	Ghidra call site
 warlords1	demo-1.02	1fb6:1c48	1fb6:1c7c	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1fb6:1c48	1fb6:1c85	1fb6:d9dc	Ghidra call site
-warlords1	demo-1.02	1fb6:1c48	1fb6:1caa		Ghidra call site
-warlords1	demo-1.02	1fb6:1c48	1fb6:1cd1		Ghidra call site
-warlords1	demo-1.02	1fb6:1c48	1fb6:1cf8		Ghidra call site
-warlords1	demo-1.02	1fb6:1c48	1fb6:1d1f		Ghidra call site
+warlords1	demo-1.02	1fb6:1c48	1fb6:1caa	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:1c48	1fb6:1cd1	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:1c48	1fb6:1cf8	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:1c48	1fb6:1d1f	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:1d28	1fb6:1d33	1fb6:1f1c	Ghidra call site
 warlords1	demo-1.02	1fb6:1d28	1fb6:1d3a	1fb6:1fa6	Ghidra call site
 warlords1	demo-1.02	1fb6:1d28	1fb6:1d67	1000:8d3c	Ghidra call site
@@ -1588,7 +1588,7 @@ warlords1	demo-1.02	1fb6:2652	1fb6:2678	1000:727a	Ghidra call site
 warlords1	demo-1.02	1fb6:2652	1fb6:26a0	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1fb6:2652	1fb6:26aa	1000:727a	Ghidra call site
 warlords1	demo-1.02	1fb6:26ec	1fb6:26fd	1000:7222	Ghidra call site
-warlords1	demo-1.02	1fb6:26ec	1fb6:2737		Ghidra call site
+warlords1	demo-1.02	1fb6:26ec	1fb6:2737	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:26ec	1fb6:273e	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:2761	1fb6:4ca4	Ghidra call site
 warlords1	demo-1.02	1fb6:2748	1fb6:27b4	1000:9f58	Ghidra call site
@@ -1904,9 +1904,9 @@ warlords1	demo-1.02	1fb6:7bfe	1fb6:7d6c	1000:4086	Ghidra call site
 warlords1	demo-1.02	1fb6:7bfe	1fb6:7d76	1fb6:6c00	Ghidra call site
 warlords1	demo-1.02	1fb6:7d82	1fb6:7d89	1fb6:7dda	Ghidra call site
 warlords1	demo-1.02	1fb6:7d82	1fb6:7dcb	1000:4086	Ghidra call site
-warlords1	demo-1.02	1fb6:7e92	1fb6:7efd		Ghidra call site
+warlords1	demo-1.02	1fb6:7e92	1fb6:7efd	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:7e92	1fb6:7f0d	1fb6:7f28	Ghidra call site
-warlords1	demo-1.02	1fb6:7f28	1fb6:7f65		Ghidra call site
+warlords1	demo-1.02	1fb6:7f28	1fb6:7f65	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:7f6e	1fb6:7f7d	1000:5c1c	Ghidra call site
 warlords1	demo-1.02	1fb6:7f6e	1fb6:7f87	1fb6:6b48	Ghidra call site
 warlords1	demo-1.02	1fb6:7f6e	1fb6:7f8f	1fb6:8744	Ghidra call site
@@ -1938,13 +1938,13 @@ warlords1	demo-1.02	1fb6:80e4	1fb6:8172	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:80e4	1fb6:817a	1000:4086	Ghidra call site
 warlords1	demo-1.02	1fb6:80e4	1fb6:8184	1fb6:6c00	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:8198	1000:7222	Ghidra call site
-warlords1	demo-1.02	1fb6:8190	1fb6:81b5		Ghidra call site
+warlords1	demo-1.02	1fb6:8190	1fb6:81b5	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:8190	1fb6:81be	1fb6:6b48	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:81c6	1fb6:8744	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:81eb	1fb6:8452	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:81fb	1fb6:8452	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:8228	1000:aa90	Ghidra call site
-warlords1	demo-1.02	1fb6:8190	1fb6:8249		Ghidra call site
+warlords1	demo-1.02	1fb6:8190	1fb6:8249	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:8190	1fb6:825b	1fb6:87f2	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:826d	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:8190	1fb6:8275	1000:4086	Ghidra call site
@@ -1962,8 +1962,8 @@ warlords1	demo-1.02	1fb6:8298	1fb6:840d	1fb6:e3b4	Ghidra call site
 warlords1	demo-1.02	1fb6:8298	1fb6:841a	1fb6:e3b4	Ghidra call site
 warlords1	demo-1.02	1fb6:8298	1fb6:8427	1fb6:e3b4	Ghidra call site
 warlords1	demo-1.02	1fb6:8298	1fb6:8443	1000:71e2	Ghidra call site
-warlords1	demo-1.02	1fb6:8452	1fb6:86be		Ghidra call site
-warlords1	demo-1.02	1fb6:8452	1fb6:8721		Ghidra call site
+warlords1	demo-1.02	1fb6:8452	1fb6:86be	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:8452	1fb6:8721	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:8744	1fb6:8747	1000:7222	Ghidra call site
 warlords1	demo-1.02	1fb6:8744	1fb6:875e	1fb6:e396	Ghidra call site
 warlords1	demo-1.02	1fb6:8744	1fb6:8772	1fb6:de40	Ghidra call site
@@ -2019,7 +2019,7 @@ warlords1	demo-1.02	1fb6:8ee8	1fb6:9001	1000:3c8e	Ghidra call site
 warlords1	demo-1.02	1fb6:8ee8	1fb6:9030	1000:3c8e	Ghidra call site
 warlords1	demo-1.02	1fb6:8ee8	1fb6:9042	1000:413e	Ghidra call site
 warlords1	demo-1.02	1fb6:9050	1fb6:907e	2fac:290a	Ghidra call site
-warlords1	demo-1.02	1fb6:9050	1fb6:90af		Ghidra call site
+warlords1	demo-1.02	1fb6:9050	1fb6:90af	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:9050	1fb6:90ba	2fac:2a68	Ghidra call site
 warlords1	demo-1.02	1fb6:9050	1fb6:90c8	1fb6:e386	Ghidra call site
 warlords1	demo-1.02	1fb6:9050	1fb6:90ed	1fb6:ee4e	Ghidra call site
@@ -2065,7 +2065,7 @@ warlords1	demo-1.02	1fb6:9784	1fb6:97c6	1000:4086	Ghidra call site
 warlords1	demo-1.02	1fb6:9810	1fb6:9820	1000:5c1c	Ghidra call site
 warlords1	demo-1.02	1fb6:983a	1fb6:988a	1fb6:54ac	Ghidra call site
 warlords1	demo-1.02	1fb6:983a	1fb6:997f	1fb6:5482	Ghidra call site
-warlords1	demo-1.02	1fb6:99c0	1fb6:9a05	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original callback replay
+warlords1	demo-1.02	1fb6:99c0	1fb6:9a05	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1fb6:9a0e	1fb6:9a1a	1000:5c1c	Ghidra call site
 warlords1	demo-1.02	1fb6:9a0e	1fb6:9a2c	1fb6:7f28	Ghidra call site
 warlords1	demo-1.02	1fb6:9a0e	1fb6:9ac8	1fb6:7f28	Ghidra call site
@@ -2387,10 +2387,10 @@ warlords1	demo-1.02	1fb6:e080	1fb6:e0a8	1fb6:e796	Ghidra call site
 warlords1	demo-1.02	1fb6:e080	1fb6:e11a	1000:7222	Ghidra call site
 warlords1	demo-1.02	1fb6:e080	1fb6:e148	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	1fb6:e080	1fb6:e15d	2fac:18ee	Ghidra call site
-warlords1	demo-1.02	1fb6:e080	1fb6:e188		Ghidra call site
+warlords1	demo-1.02	1fb6:e080	1fb6:e188	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:e080	1fb6:e198	1fb6:e796	Ghidra call site
 warlords1	demo-1.02	1fb6:e080	1fb6:e19e	1000:71e2	Ghidra call site
-warlords1	demo-1.02	1fb6:e1aa	1fb6:e1d4		Ghidra call site
+warlords1	demo-1.02	1fb6:e1aa	1fb6:e1d4	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:e1aa	1fb6:e1e2	2fac:1f9a	Ghidra call site
 warlords1	demo-1.02	1fb6:e1aa	1fb6:e1f4	2fac:6e38	Ghidra call site
 warlords1	demo-1.02	1fb6:e1aa	1fb6:e206	2fac:6e38	Ghidra call site
@@ -2399,26 +2399,26 @@ warlords1	demo-1.02	1fb6:e22e	1fb6:e24d	1fb6:e22a	Ghidra call site
 warlords1	demo-1.02	1fb6:e22e	1fb6:e25f	1fb6:e210	Ghidra call site
 warlords1	demo-1.02	1fb6:e268	1fb6:e274	1fb6:e210	Ghidra call site
 warlords1	demo-1.02	1fb6:e3b4	1fb6:e3b7	1000:7222	Ghidra call site
-warlords1	demo-1.02	1fb6:e3b4	1fb6:e3d3		Ghidra call site
+warlords1	demo-1.02	1fb6:e3b4	1fb6:e3d3	2fac:0dd4	EGA mode indirect far CALL through DS:beb0; original setup replay
 warlords1	demo-1.02	1fb6:e3b4	1fb6:e3da	1000:71e2	Ghidra call site
-warlords1	demo-1.02	1fb6:e3e2	1fb6:e3fc		Ghidra call site
+warlords1	demo-1.02	1fb6:e3e2	1fb6:e3fc	2fac:0dd4	EGA mode indirect far CALL through DS:beb0; original setup replay
 warlords1	demo-1.02	1fb6:e406	1fb6:e409	1000:7222	Ghidra call site
-warlords1	demo-1.02	1fb6:e406	1fb6:e433		Ghidra call site
+warlords1	demo-1.02	1fb6:e406	1fb6:e433	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:e406	1fb6:e43a	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e447	1000:7222	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e477	2fac:18ee	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e486	2fac:1e88	Ghidra call site
-warlords1	demo-1.02	1fb6:e442	1fb6:e4ad		Ghidra call site
+warlords1	demo-1.02	1fb6:e442	1fb6:e4ad	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	1fb6:e442	1fb6:e4c8	2fac:191e	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e4d8	2fac:1e88	Ghidra call site
-warlords1	demo-1.02	1fb6:e442	1fb6:e4fa		Ghidra call site
-warlords1	demo-1.02	1fb6:e442	1fb6:e527		Ghidra call site
+warlords1	demo-1.02	1fb6:e442	1fb6:e4fa	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:e442	1fb6:e527	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1fb6:e442	1fb6:e532	2fac:1f9a	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e53e	2fac:1f9a	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e559	2fac:18ee	Ghidra call site
 warlords1	demo-1.02	1fb6:e442	1fb6:e568	2fac:1e88	Ghidra call site
-warlords1	demo-1.02	1fb6:e442	1fb6:e58f		Ghidra call site
-warlords1	demo-1.02	1fb6:e442	1fb6:e5b9		Ghidra call site
+warlords1	demo-1.02	1fb6:e442	1fb6:e58f	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	1fb6:e442	1fb6:e5b9	2fac:14fc	EGA mode indirect far CALL through DS:aa06; original setup replay
 warlords1	demo-1.02	1fb6:e442	1fb6:e5c6	1000:71e2	Ghidra call site
 warlords1	demo-1.02	1fb6:e5d0	1fb6:e5d4	1000:7222	Ghidra call site
 warlords1	demo-1.02	1fb6:e5d0	1fb6:e5e3	1fb6:e396	Ghidra call site
@@ -2576,8 +2576,8 @@ warlords1	demo-1.02	2fac:0868	2fac:0891	2fac:1a1e	Ghidra call site
 warlords1	demo-1.02	2fac:0868	2fac:08c3	2fac:1aae	Ghidra call site
 warlords1	demo-1.02	2fac:0aec	2fac:0b15	2fac:1a1e	Ghidra call site
 warlords1	demo-1.02	2fac:0aec	2fac:0b47	2fac:1aae	Ghidra call site
-warlords1	demo-1.02	2fac:0d70	2fac:0d81		Ghidra call site
-warlords1	demo-1.02	2fac:0d70	2fac:0d97		Ghidra call site
+warlords1	demo-1.02	2fac:0d70	2fac:0d81	2fac:0eae	EGA mode indirect far CALL through DS:aa0c; original setup replay
+warlords1	demo-1.02	2fac:0d70	2fac:0d97	2fac:0dd4	EGA mode indirect far CALL through DS:beb0; original setup replay
 warlords1	demo-1.02	2fac:0dd4	2fac:0e17	1fb6:f7ea	Ghidra call site
 warlords1	demo-1.02	2fac:0eae	2fac:0ef5	1fb6:f7ea	Ghidra call site
 warlords1	demo-1.02	2fac:0f84	2fac:0fb7	2fac:1298	Ghidra call site
@@ -2596,13 +2596,13 @@ warlords1	demo-1.02	2fac:16ae	2fac:16ed	2fac:39a0	Ghidra call site
 warlords1	demo-1.02	2fac:16ae	2fac:1705	1fb6:d816	Ghidra call site
 warlords1	demo-1.02	2fac:18ee	2fac:1915	2fac:2052	Ghidra call site
 warlords1	demo-1.02	2fac:191e	2fac:1941	2fac:2052	Ghidra call site
-warlords1	demo-1.02	2fac:194a	2fac:1960		Ghidra call site
-warlords1	demo-1.02	2fac:194a	2fac:1972		Ghidra call site
+warlords1	demo-1.02	2fac:194a	2fac:1960	2fac:0eae	EGA mode indirect far CALL through DS:aa0c; original setup replay
+warlords1	demo-1.02	2fac:194a	2fac:1972	2fac:0dd4	EGA mode indirect far CALL through DS:beb0; original setup replay
 warlords1	demo-1.02	2fac:19ae	2fac:19b5	2fac:19c0	Ghidra call site
-warlords1	demo-1.02	2fac:1a1e	2fac:1a4b		Ghidra call site
-warlords1	demo-1.02	2fac:1a1e	2fac:1a85		Ghidra call site
-warlords1	demo-1.02	2fac:1aae	2fac:1ad8		Ghidra call site
-warlords1	demo-1.02	2fac:1aae	2fac:1b11		Ghidra call site
+warlords1	demo-1.02	2fac:1a1e	2fac:1a4b	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	2fac:1a1e	2fac:1a85	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	2fac:1aae	2fac:1ad8	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
+warlords1	demo-1.02	2fac:1aae	2fac:1b11	2fac:0f84	EGA mode indirect far CALL through DS:99c0; original setup replay
 warlords1	demo-1.02	2fac:1b3a	2fac:1bf8	1fb6:f7ea	Ghidra call site
 warlords1	demo-1.02	2fac:1b3a	2fac:1d02	2fac:19ae	Ghidra call site
 warlords1	demo-1.02	2fac:1e88	2fac:1e94	2fac:19c0	Ghidra call site
@@ -3304,7 +3304,7 @@ warlords1	retail-2.10	11a6:01e2	11a6:02cb	3845:094e	Ghidra call site
 warlords1	retail-2.10	11a6:01e2	11a6:02ec	12ea:000a	Ghidra call site
 warlords1	retail-2.10	11a6:01e2	11a6:0314	17f0:0662	Ghidra call site
 warlords1	retail-2.10	11a6:01e2	11a6:0324	11a6:0388	Ghidra call site
-warlords1	retail-2.10	11a6:01e2	11a6:0343		Ghidra call site
+warlords1	retail-2.10	11a6:01e2	11a6:0343	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	11a6:01e2	11a6:034a	109f:0f9c	Ghidra call site
 warlords1	retail-2.10	11a6:01e2	11a6:0362	16e8:022a	Ghidra call site
 warlords1	retail-2.10	11a6:01e2	11a6:036a	1224:0004	Ghidra call site
@@ -3327,7 +3327,7 @@ warlords1	retail-2.10	11a6:067c	11a6:074a	11a6:047a	Ghidra call site
 warlords1	retail-2.10	11a6:067c	11a6:0764	12ea:000a	Ghidra call site
 warlords1	retail-2.10	11a6:077c	11a6:0794	3845:09f2	Ghidra call site
 warlords1	retail-2.10	11a6:077c	11a6:07a5	3845:029e	Ghidra call site
-warlords1	retail-2.10	11a6:077c	11a6:07c3		Ghidra call site
+warlords1	retail-2.10	11a6:077c	11a6:07c3	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	11a6:077c	11a6:07d6	39e5:09fa	Ghidra call site
 warlords1	retail-2.10	1224:0004	1224:000a	39e5:0264	Ghidra call site
 warlords1	retail-2.10	1224:0004	1224:002b	3952:0040	Ghidra call site
@@ -3391,7 +3391,7 @@ warlords1	retail-2.10	1260:0004	1260:021e	1224:0128	Ghidra call site
 warlords1	retail-2.10	1260:0004	1260:0275	12ea:000a	Ghidra call site
 warlords1	retail-2.10	1260:0004	1260:028c	11a6:047a	Ghidra call site
 warlords1	retail-2.10	1260:0004	1260:0299	1260:03d0	Ghidra call site
-warlords1	retail-2.10	1260:0004	1260:02b7		Ghidra call site
+warlords1	retail-2.10	1260:0004	1260:02b7	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1260:0004	1260:02c2	3845:094e	Ghidra call site
 warlords1	retail-2.10	1260:0004	1260:02ce	12ab:0048	Ghidra call site
 warlords1	retail-2.10	1260:0004	1260:02d6	11a6:005a	Ghidra call site
@@ -3682,8 +3682,8 @@ warlords1	retail-2.10	1583:0526	1583:0549	1583:0a54	Ghidra call site
 warlords1	retail-2.10	1583:0526	1583:055f	1583:0ea4	Ghidra call site
 warlords1	retail-2.10	1583:0526	1583:056d	1583:057c	Ghidra call site
 warlords1	retail-2.10	1583:0526	1583:0573	17f0:0486	Ghidra call site
-warlords1	retail-2.10	1583:057c	1583:05ce		Ghidra call site
-warlords1	retail-2.10	1583:057c	1583:05f3		Ghidra call site
+warlords1	retail-2.10	1583:057c	1583:05ce	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1583:057c	1583:05f3	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1583:057c	1583:0623	34b7:0370	Ghidra call site
 warlords1	retail-2.10	1583:057c	1583:06e7	3587:02e0	Ghidra call site
 warlords1	retail-2.10	1583:057c	1583:0744	3587:02e0	Ghidra call site
@@ -3694,7 +3694,7 @@ warlords1	retail-2.10	1583:057c	1583:087b	3587:0138	Ghidra call site
 warlords1	retail-2.10	1583:057c	1583:08a4	3587:0138	Ghidra call site
 warlords1	retail-2.10	1583:057c	1583:08d7	3587:0138	Ghidra call site
 warlords1	retail-2.10	1583:0902	1583:0925	3845:029e	Ghidra call site
-warlords1	retail-2.10	1583:0902	1583:0955		Ghidra call site
+warlords1	retail-2.10	1583:0902	1583:0955	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1583:0902	1583:097b	3435:0020	Ghidra call site
 warlords1	retail-2.10	1583:0902	1583:099c	34ef:0372	Ghidra call site
 warlords1	retail-2.10	1583:0902	1583:09c7	3845:0b56	Ghidra call site
@@ -3702,9 +3702,9 @@ warlords1	retail-2.10	1583:0902	1583:09e7	3845:0b56	Ghidra call site
 warlords1	retail-2.10	1583:0902	1583:0a00	3845:0e04	Ghidra call site
 warlords1	retail-2.10	1583:0902	1583:0a26	3845:0e04	Ghidra call site
 warlords1	retail-2.10	1583:0902	1583:0a42	3845:0e04	Ghidra call site
-warlords1	retail-2.10	1583:0a54	1583:0a83		Ghidra call site
+warlords1	retail-2.10	1583:0a54	1583:0a83	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1583:0a54	1583:0a8e	3845:094e	Ghidra call site
-warlords1	retail-2.10	1583:0a54	1583:0ac4		Ghidra call site
+warlords1	retail-2.10	1583:0a54	1583:0ac4	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1583:0ad0	1583:0b10	3435:0020	Ghidra call site
 warlords1	retail-2.10	1583:0ad0	1583:0b1c	17f0:051e	Ghidra call site
 warlords1	retail-2.10	1583:0b40	1583:0b7a	17f0:04c6	Ghidra call site
@@ -3720,8 +3720,8 @@ warlords1	retail-2.10	1583:0ea4	1583:0f02	3435:0020	Ghidra call site
 warlords1	retail-2.10	1583:0ea4	1583:0f0f	3845:04ea	Ghidra call site
 warlords1	retail-2.10	1583:0ea4	1583:0f48	3435:0020	Ghidra call site
 warlords1	retail-2.10	1583:0ea4	1583:0f55	3845:04ea	Ghidra call site
-warlords1	retail-2.10	1583:101e	1583:1071		Ghidra call site
-warlords1	retail-2.10	1583:101e	1583:10a7		Ghidra call site
+warlords1	retail-2.10	1583:101e	1583:1071	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1583:101e	1583:10a7	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1583:10cc	1583:10d8	1583:0006	Ghidra call site
 warlords1	retail-2.10	1583:10cc	1583:10e2	3845:09f2	Ghidra call site
 warlords1	retail-2.10	1583:10cc	1583:10f9	3845:029e	Ghidra call site
@@ -3744,13 +3744,13 @@ warlords1	retail-2.10	16c7:000c	16c7:0118	1b90:0026	Ghidra call site
 warlords1	retail-2.10	16c7:000c	16c7:012d	274c:0088	Ghidra call site
 warlords1	retail-2.10	16c7:0150	16c7:016a	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	16c7:0150	16c7:016f	1b90:0caa	Ghidra call site
-warlords1	retail-2.10	16c7:0150	16c7:018c		Ghidra call site
+warlords1	retail-2.10	16c7:0150	16c7:018c	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	16c7:0150	16c7:01a6	2e41:0296	Ghidra call site
-warlords1	retail-2.10	16c7:0150	16c7:01d6		Ghidra call site
+warlords1	retail-2.10	16c7:0150	16c7:01d6	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	16c7:0150	16c7:01dd	1b90:0cdc	Ghidra call site
 warlords1	retail-2.10	16c7:0150	16c7:01e2	17f0:0486	Ghidra call site
 warlords1	retail-2.10	16c7:01ec	16c7:01ec	1b90:0caa	Ghidra call site
-warlords1	retail-2.10	16c7:01ec	16c7:020d		Ghidra call site
+warlords1	retail-2.10	16c7:01ec	16c7:020d	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	16c7:01ec	16c7:0214	1b90:0cdc	Ghidra call site
 warlords1	retail-2.10	16e8:014c	16e8:0174		Ghidra call site
 warlords1	retail-2.10	16e8:018a	16e8:01af		Ghidra call site
@@ -3824,29 +3824,29 @@ warlords1	retail-2.10	17f0:012c	17f0:018b	36e6:0034	Ghidra call site
 warlords1	retail-2.10	17f0:012c	17f0:01bb	36e6:0054	Ghidra call site
 warlords1	retail-2.10	17f0:01d8	17f0:01e7	36e6:0014	Ghidra call site
 warlords1	retail-2.10	17f0:01d8	17f0:021e	366c:0006	Ghidra call site
-warlords1	retail-2.10	17f0:01d8	17f0:0241		Ghidra call site
-warlords1	retail-2.10	17f0:01d8	17f0:0266		Ghidra call site
+warlords1	retail-2.10	17f0:01d8	17f0:0241	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	17f0:01d8	17f0:0266	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:01d8	17f0:0276	17f0:05ac	Ghidra call site
-warlords1	retail-2.10	17f0:028a	17f0:02be		Ghidra call site
+warlords1	retail-2.10	17f0:028a	17f0:02be	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:028a	17f0:02e2	17f0:012c	Ghidra call site
 warlords1	retail-2.10	17f0:028a	17f0:02fb	3845:029e	Ghidra call site
 warlords1	retail-2.10	17f0:028a	17f0:030b	39e5:09fa	Ghidra call site
 warlords1	retail-2.10	17f0:028a	17f0:031b	3845:0838	Ghidra call site
-warlords1	retail-2.10	17f0:028a	17f0:0369		Ghidra call site
+warlords1	retail-2.10	17f0:028a	17f0:0369	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:028a	17f0:038f	17f0:0662	Ghidra call site
-warlords1	retail-2.10	17f0:028a	17f0:03b4		Ghidra call site
+warlords1	retail-2.10	17f0:028a	17f0:03b4	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:028a	17f0:03bf	3845:094e	Ghidra call site
 warlords1	retail-2.10	17f0:028a	17f0:03f0	17f0:0632	Ghidra call site
 warlords1	retail-2.10	17f0:028a	17f0:043c	36e6:0044	Ghidra call site
-warlords1	retail-2.10	17f0:028a	17f0:0469		Ghidra call site
+warlords1	retail-2.10	17f0:028a	17f0:0469	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:028a	17f0:0479	17f0:05ac	Ghidra call site
-warlords1	retail-2.10	17f0:0486	17f0:04af		Ghidra call site
+warlords1	retail-2.10	17f0:0486	17f0:04af	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:0486	17f0:04bf	17f0:05ac	Ghidra call site
-warlords1	retail-2.10	17f0:04c6	17f0:04ef		Ghidra call site
+warlords1	retail-2.10	17f0:04c6	17f0:04ef	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	17f0:04f8	17f0:0506	17f0:051e	Ghidra call site
 warlords1	retail-2.10	17f0:04f8	17f0:0518	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	17f0:0554	17f0:0569	36e6:0014	Ghidra call site
-warlords1	retail-2.10	17f0:05ac	17f0:05f2		Ghidra call site
+warlords1	retail-2.10	17f0:05ac	17f0:05f2	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	17f0:05fa	17f0:05fe	3845:094e	Ghidra call site
 warlords1	retail-2.10	17f0:0608	17f0:060f	17f0:051e	Ghidra call site
 warlords1	retail-2.10	17f0:0608	17f0:061a	17f0:04c6	Ghidra call site
@@ -4010,12 +4010,12 @@ warlords1	retail-2.10	1888:0a5e	1888:0a95	1312:104e	Ghidra call site
 warlords1	retail-2.10	1888:0a5e	1888:0a9e	34b7:0370	Ghidra call site
 warlords1	retail-2.10	1888:0a5e	1888:0aaa	24ef:032e	Ghidra call site
 warlords1	retail-2.10	1888:0a5e	1888:0b24	3587:0138	Ghidra call site
-warlords1	retail-2.10	1888:0a5e	1888:0b6f		Ghidra call site
+warlords1	retail-2.10	1888:0a5e	1888:0b6f	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1888:0a5e	1888:0b8d	3587:0138	Ghidra call site
 warlords1	retail-2.10	1888:0a5e	1888:0bc7	3587:0138	Ghidra call site
-warlords1	retail-2.10	1888:0a5e	1888:0bec		Ghidra call site
+warlords1	retail-2.10	1888:0a5e	1888:0bec	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1888:0a5e	1888:0c29	3587:0138	Ghidra call site
-warlords1	retail-2.10	1888:0a5e	1888:0c67		Ghidra call site
+warlords1	retail-2.10	1888:0a5e	1888:0c67	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1888:0a5e	1888:0c80	17f0:0486	Ghidra call site
 warlords1	retail-2.10	1888:0c8c	1888:0c8c	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	1888:0c8c	1888:0ca6	1888:14da	Ghidra call site
@@ -4161,7 +4161,7 @@ warlords1	retail-2.10	19d8:01bc	19d8:02bf	366c:0006	Ghidra call site
 warlords1	retail-2.10	19d8:01bc	19d8:02cd	366c:0014	Ghidra call site
 warlords1	retail-2.10	19d8:01bc	19d8:0311	366c:0055	Ghidra call site
 warlords1	retail-2.10	19d8:01bc	19d8:0332	17f0:0486	Ghidra call site
-warlords1	retail-2.10	19d8:01bc	19d8:0364		Ghidra call site
+warlords1	retail-2.10	19d8:01bc	19d8:0364	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	1a12:007e	1a12:0107	2289:1075	Ghidra call site
 warlords1	retail-2.10	1a12:007e	1a12:0116	31e1:04e0	Ghidra call site
 warlords1	retail-2.10	1a12:007e	1a12:011f	1a12:0000	Ghidra call site
@@ -4189,27 +4189,27 @@ warlords1	retail-2.10	1a12:0214	1a12:02ae	16e8:1086	Ghidra call site
 warlords1	retail-2.10	1a12:0214	1a12:02c5	1a12:02d0	Ghidra call site
 warlords1	retail-2.10	1a12:02d0	1a12:0303	1312:1ab4	Ghidra call site
 warlords1	retail-2.10	1a12:02d0	1a12:0313	1312:1ab4	Ghidra call site
-warlords1	retail-2.10	1a12:02d0	1a12:0349		Ghidra call site
-warlords1	retail-2.10	1a12:02d0	1a12:03b8		Ghidra call site
-warlords1	retail-2.10	1a12:02d0	1a12:03fa		Ghidra call site
-warlords1	retail-2.10	1a12:0412	1a12:04ac		Ghidra call site
+warlords1	retail-2.10	1a12:02d0	1a12:0349	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:02d0	1a12:03b8	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:02d0	1a12:03fa	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:0412	1a12:04ac	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1a12:0412	1a12:04ba	1a12:08da	Ghidra call site
 warlords1	retail-2.10	1a12:0412	1a12:04c7	1a12:0536	Ghidra call site
 warlords1	retail-2.10	1a12:0412	1a12:04f3	3435:0020	Ghidra call site
 warlords1	retail-2.10	1a12:0412	1a12:0525	34ef:0070	Ghidra call site
 warlords1	retail-2.10	1a12:0536	1a12:077c	1a12:07a0	Ghidra call site
-warlords1	retail-2.10	1a12:07a0	1a12:0808		Ghidra call site
-warlords1	retail-2.10	1a12:07a0	1a12:083b		Ghidra call site
-warlords1	retail-2.10	1a12:07a0	1a12:087d		Ghidra call site
-warlords1	retail-2.10	1a12:07a0	1a12:08cd		Ghidra call site
-warlords1	retail-2.10	1a12:08da	1a12:0980		Ghidra call site
-warlords1	retail-2.10	1a12:09a4	1a12:0a15		Ghidra call site
+warlords1	retail-2.10	1a12:07a0	1a12:0808	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:07a0	1a12:083b	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:07a0	1a12:087d	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:07a0	1a12:08cd	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:08da	1a12:0980	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1a12:09a4	1a12:0a15	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1a12:0a42	1a12:0a7c	1a12:0214	Ghidra call site
 warlords1	retail-2.10	1a12:0a84	1a12:0b13	1a12:0214	Ghidra call site
 warlords1	retail-2.10	1a12:0b1c	1a12:0b4d	1a12:0214	Ghidra call site
 warlords1	retail-2.10	1a12:0b9a	1a12:0bb8	1a12:0214	Ghidra call site
 warlords1	retail-2.10	1a12:0bc0	1a12:0bc6	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	1a12:0bc0	1a12:0c3b		Ghidra call site
+warlords1	retail-2.10	1a12:0bc0	1a12:0c3b	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	1a12:0bc0	1a12:0c4c	12ab:0048	Ghidra call site
 warlords1	retail-2.10	1a12:0bc0	1a12:0c5d	39e5:2ef2	Ghidra call site
 warlords1	retail-2.10	1a12:0bc0	1a12:0c81	39e5:2ef2	Ghidra call site
@@ -4241,22 +4241,22 @@ warlords1	retail-2.10	1ae7:021c	1ae7:049d	34ef:00ac	Ghidra call site
 warlords1	retail-2.10	1ae7:04d2	1ae7:04e1	11a6:0388	Ghidra call site
 warlords1	retail-2.10	1ae7:04d2	1ae7:0692	3435:0020	Ghidra call site
 warlords1	retail-2.10	1ae7:04d2	1ae7:069f	34ef:0372	Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:06c8		Ghidra call site
+warlords1	retail-2.10	1ae7:04d2	1ae7:06c8	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1ae7:04d2	1ae7:06f5	3435:0020	Ghidra call site
 warlords1	retail-2.10	1ae7:04d2	1ae7:0702	34ef:0372	Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0740		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:07a1		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:07e5		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0818		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0856		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0889		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:08bd		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:090b		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0931		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:096f		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:09b9		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0a00		Ghidra call site
-warlords1	retail-2.10	1ae7:04d2	1ae7:0a4a		Ghidra call site
+warlords1	retail-2.10	1ae7:04d2	1ae7:0740	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:07a1	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:07e5	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:0818	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:0856	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:0889	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:08bd	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:090b	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:0931	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:096f	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:09b9	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:0a00	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	1ae7:04d2	1ae7:0a4a	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	1ae7:04d2	1ae7:0a61	3435:0020	Ghidra call site
 warlords1	retail-2.10	1ae7:04d2	1ae7:0a79	34ef:0070	Ghidra call site
 warlords1	retail-2.10	1ae7:04d2	1ae7:0a88	11a6:0452	Ghidra call site
@@ -4362,19 +4362,19 @@ warlords1	retail-2.10	1b90:09de	1b90:0a11	19d8:0056	Ghidra call site
 warlords1	retail-2.10	1b90:0a1c	1b90:0a30	3845:09f2	Ghidra call site
 warlords1	retail-2.10	1b90:0a1c	1b90:0a44	3845:029e	Ghidra call site
 warlords1	retail-2.10	1b90:0a1c	1b90:0a54	39e5:09fa	Ghidra call site
-warlords1	retail-2.10	1b90:0a1c	1b90:0a9a		Ghidra call site
+warlords1	retail-2.10	1b90:0a1c	1b90:0a9a	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1b90:0a1c	1b90:0ab5	3435:0020	Ghidra call site
 warlords1	retail-2.10	1b90:0a1c	1b90:0ae1	34ef:00ac	Ghidra call site
 warlords1	retail-2.10	1b90:0aee	1b90:0b3e	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	1b90:0aee	1b90:0bc1		Ghidra call site
-warlords1	retail-2.10	1b90:0aee	1b90:0bea		Ghidra call site
+warlords1	retail-2.10	1b90:0aee	1b90:0bc1	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1b90:0aee	1b90:0bea	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1b90:0aee	1b90:0c0d	3435:0020	Ghidra call site
 warlords1	retail-2.10	1b90:0aee	1b90:0c39	34ef:00ac	Ghidra call site
 warlords1	retail-2.10	1b90:0aee	1b90:0c41	366c:0006	Ghidra call site
 warlords1	retail-2.10	1b90:0aee	1b90:0c46	366c:0006	Ghidra call site
 warlords1	retail-2.10	1b90:0aee	1b90:0c9c	17f0:0486	Ghidra call site
-warlords1	retail-2.10	1b90:0caa	1b90:0cd0		Ghidra call site
-warlords1	retail-2.10	1b90:0cdc	1b90:0d08		Ghidra call site
+warlords1	retail-2.10	1b90:0caa	1b90:0cd0	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	1b90:0cdc	1b90:0d08	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	1b90:0cdc	1b90:0d23	3435:0020	Ghidra call site
 warlords1	retail-2.10	1b90:0cdc	1b90:0d4f	34ef:00ac	Ghidra call site
 warlords1	retail-2.10	1c65:000c	1c65:0012	39e5:0264	Ghidra call site
@@ -4618,12 +4618,12 @@ warlords1	retail-2.10	200c:0516	200c:0b86	1312:1b0e	Ghidra call site
 warlords1	retail-2.10	200c:0516	200c:0b92	1312:10c0	Ghidra call site
 warlords1	retail-2.10	200c:0516	200c:0b9e	1312:10c0	Ghidra call site
 warlords1	retail-2.10	200c:0516	200c:0baa	1312:10c0	Ghidra call site
-warlords1	retail-2.10	200c:0516	200c:0bce		Ghidra call site
+warlords1	retail-2.10	200c:0516	200c:0bce	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	200c:0516	200c:0bd5	17f0:0486	Ghidra call site
-warlords1	retail-2.10	200c:0be4	200c:0c04		Ghidra call site
-warlords1	retail-2.10	200c:0be4	200c:0c90		Ghidra call site
+warlords1	retail-2.10	200c:0be4	200c:0c04	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	200c:0be4	200c:0c90	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	200c:0be4	200c:0cb8	2e41:032c	Ghidra call site
-warlords1	retail-2.10	200c:0be4	200c:0d4c		Ghidra call site
+warlords1	retail-2.10	200c:0be4	200c:0d4c	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	200c:0d7c	200c:0db0	3435:0020	Ghidra call site
 warlords1	retail-2.10	200c:0d7c	200c:0dd0	34ef:00ac	Ghidra call site
 warlords1	retail-2.10	200c:0dda	200c:0e20	3257:1b8f	Ghidra call site
@@ -4740,10 +4740,10 @@ warlords1	retail-2.10	200c:1a7a	200c:1e42	1312:1b0e	Ghidra call site
 warlords1	retail-2.10	200c:1a7a	200c:1e4b	200c:1e64	Ghidra call site
 warlords1	retail-2.10	200c:1a7a	200c:1e53	200c:1fd2	Ghidra call site
 warlords1	retail-2.10	200c:1a7a	200c:1e59	17f0:0486	Ghidra call site
-warlords1	retail-2.10	200c:1e64	200c:1e84		Ghidra call site
-warlords1	retail-2.10	200c:1e64	200c:1ee2		Ghidra call site
-warlords1	retail-2.10	200c:1e64	200c:1f3d		Ghidra call site
-warlords1	retail-2.10	200c:1e64	200c:1f60		Ghidra call site
+warlords1	retail-2.10	200c:1e64	200c:1e84	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	200c:1e64	200c:1ee2	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	200c:1e64	200c:1f3d	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	200c:1e64	200c:1f60	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	200c:1f6e	200c:1fa0	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	200c:1f6e	200c:1fa6	200c:1a7a	Ghidra call site
 warlords1	retail-2.10	200c:1f6e	200c:1fb1	1312:1b0e	Ghidra call site
@@ -4768,10 +4768,10 @@ warlords1	retail-2.10	200c:2168	200c:22a2	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	200c:2168	200c:22a8	200c:1a7a	Ghidra call site
 warlords1	retail-2.10	200c:2168	200c:22ab	17f0:0486	Ghidra call site
 warlords1	retail-2.10	200c:22b6	200c:22be	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	200c:22b6	200c:22db		Ghidra call site
+warlords1	retail-2.10	200c:22b6	200c:22db	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	200c:22b6	200c:22e2	2d3c:0000	Ghidra call site
-warlords1	retail-2.10	200c:22b6	200c:2397		Ghidra call site
-warlords1	retail-2.10	200c:22b6	200c:23e0		Ghidra call site
+warlords1	retail-2.10	200c:22b6	200c:2397	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	200c:22b6	200c:23e0	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	200c:22b6	200c:23e7	17f0:0486	Ghidra call site
 warlords1	retail-2.10	200c:22b6	200c:23f0	1312:2016	Ghidra call site
 warlords1	retail-2.10	200c:22b6	200c:23f8	2d3c:00b8	Ghidra call site
@@ -4840,7 +4840,7 @@ warlords1	retail-2.10	2289:067a	2289:075e	1b90:0026	Ghidra call site
 warlords1	retail-2.10	2289:067a	2289:0775	1b90:0026	Ghidra call site
 warlords1	retail-2.10	2289:090f	2289:0915	39e5:0264	Ghidra call site
 warlords1	retail-2.10	2289:090f	2289:0942	1a12:0214	Ghidra call site
-warlords1	retail-2.10	2289:090f	2289:0979		Ghidra call site
+warlords1	retail-2.10	2289:090f	2289:0979	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	2289:090f	2289:0994	3435:0020	Ghidra call site
 warlords1	retail-2.10	2289:090f	2289:09ac	34ef:0070	Ghidra call site
 warlords1	retail-2.10	2289:09c0	2289:09c6	39e5:0264	Ghidra call site
@@ -4958,20 +4958,20 @@ warlords1	retail-2.10	26d5:0008	26d5:00c5	34ef:0070	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:00dd	3435:0020	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:00f5	34ef:0070	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:0100	1260:03d0	Ghidra call site
-warlords1	retail-2.10	26d5:0008	26d5:0124		Ghidra call site
-warlords1	retail-2.10	26d5:0008	26d5:014a		Ghidra call site
-warlords1	retail-2.10	26d5:0008	26d5:0178		Ghidra call site
+warlords1	retail-2.10	26d5:0008	26d5:0124	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	26d5:0008	26d5:014a	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	26d5:0008	26d5:0178	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	26d5:0008	26d5:0183	34b7:0370	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:01ac	26d5:03d4	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:01c0	3587:0138	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:01e0	17f0:0486	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:01e8	26d5:046a	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:01f2	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	26d5:0008	26d5:0217		Ghidra call site
+warlords1	retail-2.10	26d5:0008	26d5:0217	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	26d5:0008	26d5:021e	17f0:0486	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:0224	26d5:0690	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:0233	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	26d5:0008	26d5:0258		Ghidra call site
+warlords1	retail-2.10	26d5:0008	26d5:0258	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	26d5:0008	26d5:025f	17f0:0486	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:027e	1698:0002	Ghidra call site
 warlords1	retail-2.10	26d5:0008	26d5:028a	3845:094e	Ghidra call site
@@ -4986,8 +4986,8 @@ warlords1	retail-2.10	26d5:030c	26d5:035a	26d5:03d4	Ghidra call site
 warlords1	retail-2.10	26d5:030c	26d5:03a8	39e5:24c2	Ghidra call site
 warlords1	retail-2.10	26d5:030c	26d5:03c0	3587:020e	Ghidra call site
 warlords1	retail-2.10	26d5:030c	26d5:03c8	17f0:0486	Ghidra call site
-warlords1	retail-2.10	26d5:03d4	26d5:0405		Ghidra call site
-warlords1	retail-2.10	26d5:03d4	26d5:0441		Ghidra call site
+warlords1	retail-2.10	26d5:03d4	26d5:0405	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	26d5:03d4	26d5:0441	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	26d5:03d4	26d5:045e	3587:020e	Ghidra call site
 warlords1	retail-2.10	26d5:046a	26d5:0470	352b:003a	Ghidra call site
 warlords1	retail-2.10	26d5:046a	26d5:047f	3457:000e	Ghidra call site
@@ -5004,10 +5004,10 @@ warlords1	retail-2.10	26d5:050c	26d5:05b5	17f0:051e	Ghidra call site
 warlords1	retail-2.10	26d5:0690	26d5:06a6	34ef:0000	Ghidra call site
 warlords1	retail-2.10	26d5:0690	26d5:06c2	3435:0020	Ghidra call site
 warlords1	retail-2.10	26d5:0690	26d5:06cb	3435:01e6	Ghidra call site
-warlords1	retail-2.10	26d5:0690	26d5:06f2		Ghidra call site
-warlords1	retail-2.10	26d5:0690	26d5:0719		Ghidra call site
-warlords1	retail-2.10	26d5:0690	26d5:0740		Ghidra call site
-warlords1	retail-2.10	26d5:0690	26d5:0767		Ghidra call site
+warlords1	retail-2.10	26d5:0690	26d5:06f2	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	26d5:0690	26d5:0719	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	26d5:0690	26d5:0740	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	26d5:0690	26d5:0767	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	274c:0000	274c:000b	274c:01ea	Ghidra call site
 warlords1	retail-2.10	274c:0000	274c:0012	274c:0274	Ghidra call site
 warlords1	retail-2.10	274c:0000	274c:003f	1a12:0000	Ghidra call site
@@ -5058,7 +5058,7 @@ warlords1	retail-2.10	277d:0610	277d:0636	17f0:051e	Ghidra call site
 warlords1	retail-2.10	277d:0610	277d:065c	3435:0020	Ghidra call site
 warlords1	retail-2.10	277d:0610	277d:0668	17f0:051e	Ghidra call site
 warlords1	retail-2.10	277d:06aa	277d:06bb	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	277d:06aa	277d:06f5		Ghidra call site
+warlords1	retail-2.10	277d:06aa	277d:06f5	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	277d:06aa	277d:06fc	17f0:0486	Ghidra call site
 warlords1	retail-2.10	27ed:0006	27ed:007e	29b2:05a8	Ghidra call site
 warlords1	retail-2.10	27ed:0006	27ed:00d4	1b90:0026	Ghidra call site
@@ -5414,9 +5414,9 @@ warlords1	retail-2.10	2e41:0002	2e41:0170	1312:2016	Ghidra call site
 warlords1	retail-2.10	2e41:0002	2e41:0178	2d3c:00b8	Ghidra call site
 warlords1	retail-2.10	2e41:0186	2e41:018d	2e41:01de	Ghidra call site
 warlords1	retail-2.10	2e41:0186	2e41:01cf	1312:2016	Ghidra call site
-warlords1	retail-2.10	2e41:0296	2e41:0301		Ghidra call site
+warlords1	retail-2.10	2e41:0296	2e41:0301	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2e41:0296	2e41:0311	2e41:032c	Ghidra call site
-warlords1	retail-2.10	2e41:032c	2e41:0369		Ghidra call site
+warlords1	retail-2.10	2e41:032c	2e41:0369	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2e41:0372	2e41:0381	16c7:0150	Ghidra call site
 warlords1	retail-2.10	2e41:0372	2e41:0389	2d3c:0000	Ghidra call site
 warlords1	retail-2.10	2e41:0372	2e41:0393	2e41:0b48	Ghidra call site
@@ -5448,13 +5448,13 @@ warlords1	retail-2.10	2e41:04e8	2e41:0576	17f0:0486	Ghidra call site
 warlords1	retail-2.10	2e41:04e8	2e41:057e	1312:2016	Ghidra call site
 warlords1	retail-2.10	2e41:04e8	2e41:0586	2d3c:00b8	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:059c	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	2e41:0594	2e41:05b9		Ghidra call site
+warlords1	retail-2.10	2e41:0594	2e41:05b9	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2e41:0594	2e41:05c0	2d3c:0000	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:05ca	2e41:0b48	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:05ef	2e41:0856	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:05ff	2e41:0856	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:062c	1b90:0caa	Ghidra call site
-warlords1	retail-2.10	2e41:0594	2e41:064d		Ghidra call site
+warlords1	retail-2.10	2e41:0594	2e41:064d	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2e41:0594	2e41:065f	2e41:0bf6	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:0671	17f0:0486	Ghidra call site
 warlords1	retail-2.10	2e41:0594	2e41:0679	1312:2016	Ghidra call site
@@ -5472,8 +5472,8 @@ warlords1	retail-2.10	2e41:069c	2e41:080f	34ef:001e	Ghidra call site
 warlords1	retail-2.10	2e41:069c	2e41:081c	34ef:001e	Ghidra call site
 warlords1	retail-2.10	2e41:069c	2e41:0829	34ef:001e	Ghidra call site
 warlords1	retail-2.10	2e41:069c	2e41:0847	17f0:0486	Ghidra call site
-warlords1	retail-2.10	2e41:0856	2e41:0ac2		Ghidra call site
-warlords1	retail-2.10	2e41:0856	2e41:0b25		Ghidra call site
+warlords1	retail-2.10	2e41:0856	2e41:0ac2	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	2e41:0856	2e41:0b25	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2e41:0b48	2e41:0b4b	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	2e41:0b48	2e41:0b60	34ef:0000	Ghidra call site
 warlords1	retail-2.10	2e41:0b48	2e41:0b74	3486:013a	Ghidra call site
@@ -5528,7 +5528,7 @@ warlords1	retail-2.10	2f0e:066a	2f0e:0783	1312:1b0e	Ghidra call site
 warlords1	retail-2.10	2f0e:066a	2f0e:07b2	1312:1b0e	Ghidra call site
 warlords1	retail-2.10	2f0e:066a	2f0e:07c4	1312:20d8	Ghidra call site
 warlords1	retail-2.10	2f0e:07d2	2f0e:07f0	11a6:067c	Ghidra call site
-warlords1	retail-2.10	2f0e:07d2	2f0e:0821		Ghidra call site
+warlords1	retail-2.10	2f0e:07d2	2f0e:0821	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2f0e:07d2	2f0e:082c	3845:094e	Ghidra call site
 warlords1	retail-2.10	2f0e:07d2	2f0e:0838	34b7:0370	Ghidra call site
 warlords1	retail-2.10	2f0e:07d2	2f0e:085d	3587:0138	Ghidra call site
@@ -5572,13 +5572,13 @@ warlords1	retail-2.10	2f0e:0f26	2f0e:0f68	1312:2016	Ghidra call site
 warlords1	retail-2.10	2f0e:0fe6	2f0e:0ff6	16c7:0150	Ghidra call site
 warlords1	retail-2.10	2f0e:1010	2f0e:105e	2b32:027c	Ghidra call site
 warlords1	retail-2.10	2f0e:1010	2f0e:1153	2b32:0252	Ghidra call site
-warlords1	retail-2.10	2f0e:1196	2f0e:11db	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original callback replay
-warlords1	retail-2.10	2f0e:11e4	2f0e:120a		Ghidra call site
+warlords1	retail-2.10	2f0e:1196	2f0e:11db	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
+warlords1	retail-2.10	2f0e:11e4	2f0e:120a	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2f0e:11e4	2f0e:1218	16c7:0150	Ghidra call site
 warlords1	retail-2.10	2f0e:11e4	2f0e:123a	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:11e4	2f0e:12d6	2e41:032c	Ghidra call site
 warlords1	retail-2.10	2f0e:11e4	2f0e:1310	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	2f0e:11e4	2f0e:1337		Ghidra call site
+warlords1	retail-2.10	2f0e:11e4	2f0e:1337	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	2f0e:11e4	2f0e:1340	16c7:01ec	Ghidra call site
 warlords1	retail-2.10	2f0e:11e4	2f0e:1345	17f0:0486	Ghidra call site
 warlords1	retail-2.10	3043:0000	3043:007a	1312:2016	Ghidra call site
@@ -5895,10 +5895,10 @@ warlords1	retail-2.10	34b7:006a	34b7:0090	352b:0040	Ghidra call site
 warlords1	retail-2.10	34b7:006a	34b7:0104	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	34b7:006a	34b7:0130	3435:0020	Ghidra call site
 warlords1	retail-2.10	34b7:006a	34b7:0147	3845:029e	Ghidra call site
-warlords1	retail-2.10	34b7:006a	34b7:0172		Ghidra call site
+warlords1	retail-2.10	34b7:006a	34b7:0172	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	34b7:006a	34b7:0180	352b:0040	Ghidra call site
 warlords1	retail-2.10	34b7:006a	34b7:0188	17f0:0486	Ghidra call site
-warlords1	retail-2.10	34b7:0194	34b7:01be		Ghidra call site
+warlords1	retail-2.10	34b7:0194	34b7:01be	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	34b7:0194	34b7:01cc	3845:094e	Ghidra call site
 warlords1	retail-2.10	34b7:0194	34b7:01de	39e5:1d0a	Ghidra call site
 warlords1	retail-2.10	34b7:0194	34b7:01f0	39e5:1d0a	Ghidra call site
@@ -5907,26 +5907,26 @@ warlords1	retail-2.10	34b7:0218	34b7:0237	34b7:0214	Ghidra call site
 warlords1	retail-2.10	34b7:0218	34b7:0249	34b7:01fa	Ghidra call site
 warlords1	retail-2.10	34b7:0252	34b7:025e	34b7:01fa	Ghidra call site
 warlords1	retail-2.10	34ef:001e	34ef:0021	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	34ef:001e	34ef:003d		Ghidra call site
+warlords1	retail-2.10	34ef:001e	34ef:003d	37bd:000a	EGA mode indirect far CALL through DS:cc84; original setup replay
 warlords1	retail-2.10	34ef:001e	34ef:0044	17f0:0486	Ghidra call site
-warlords1	retail-2.10	34ef:004c	34ef:0066		Ghidra call site
+warlords1	retail-2.10	34ef:004c	34ef:0066	37bd:000a	EGA mode indirect far CALL through DS:cc84; original setup replay
 warlords1	retail-2.10	34ef:0070	34ef:0073	17f0:04c6	Ghidra call site
-warlords1	retail-2.10	34ef:0070	34ef:009d		Ghidra call site
+warlords1	retail-2.10	34ef:0070	34ef:009d	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	34ef:0070	34ef:00a4	17f0:0486	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:00b1	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:00e1	3845:029e	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:00f0	3845:0838	Ghidra call site
-warlords1	retail-2.10	34ef:00ac	34ef:0117		Ghidra call site
+warlords1	retail-2.10	34ef:00ac	34ef:0117	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	34ef:00ac	34ef:0132	3845:02ce	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:0142	3845:0838	Ghidra call site
-warlords1	retail-2.10	34ef:00ac	34ef:0164		Ghidra call site
-warlords1	retail-2.10	34ef:00ac	34ef:0191		Ghidra call site
+warlords1	retail-2.10	34ef:00ac	34ef:0164	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	34ef:00ac	34ef:0191	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	34ef:00ac	34ef:019c	3845:094e	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:01a8	3845:094e	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:01c3	3845:029e	Ghidra call site
 warlords1	retail-2.10	34ef:00ac	34ef:01d2	3845:0838	Ghidra call site
-warlords1	retail-2.10	34ef:00ac	34ef:01f9		Ghidra call site
-warlords1	retail-2.10	34ef:00ac	34ef:0223		Ghidra call site
+warlords1	retail-2.10	34ef:00ac	34ef:01f9	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	34ef:00ac	34ef:0223	37bd:0732	EGA mode indirect far CALL through DS:b7d8; original setup replay
 warlords1	retail-2.10	34ef:00ac	34ef:0230	17f0:0486	Ghidra call site
 warlords1	retail-2.10	34ef:023a	34ef:023e	17f0:04c6	Ghidra call site
 warlords1	retail-2.10	34ef:023a	34ef:024d	34ef:0000	Ghidra call site
@@ -6056,8 +6056,8 @@ warlords1	retail-2.10	36f1:075e	36f1:0785	3845:03ce	Ghidra call site
 warlords1	retail-2.10	36f1:075e	36f1:07b7	3845:045e	Ghidra call site
 warlords1	retail-2.10	36f1:09e2	36f1:0a09	3845:03ce	Ghidra call site
 warlords1	retail-2.10	36f1:09e2	36f1:0a3b	3845:045e	Ghidra call site
-warlords1	retail-2.10	36f1:0c66	36f1:0c77		Ghidra call site
-warlords1	retail-2.10	36f1:0c66	36f1:0c8d		Ghidra call site
+warlords1	retail-2.10	36f1:0c66	36f1:0c77	37bd:00e4	EGA mode indirect far CALL through DS:b7e0; original setup replay
+warlords1	retail-2.10	36f1:0c66	36f1:0c8d	37bd:000a	EGA mode indirect far CALL through DS:cc84; original setup replay
 warlords1	retail-2.10	37bd:01ba	37bd:01ed	37bd:04ce	Ghidra call site
 warlords1	retail-2.10	37bd:01ba	37bd:0225	366c:0043	Ghidra call site
 warlords1	retail-2.10	37bd:01ba	37bd:022d	366c:0036	Ghidra call site
@@ -6074,13 +6074,13 @@ warlords1	retail-2.10	3845:0064	3845:00a1	3947:0008	Ghidra call site
 warlords1	retail-2.10	3845:0064	3845:00bb	3435:0020	Ghidra call site
 warlords1	retail-2.10	3845:029e	3845:02c5	3845:0a06	Ghidra call site
 warlords1	retail-2.10	3845:02ce	3845:02f1	3845:0a06	Ghidra call site
-warlords1	retail-2.10	3845:02fa	3845:0310		Ghidra call site
-warlords1	retail-2.10	3845:02fa	3845:0322		Ghidra call site
+warlords1	retail-2.10	3845:02fa	3845:0310	37bd:00e4	EGA mode indirect far CALL through DS:b7e0; original setup replay
+warlords1	retail-2.10	3845:02fa	3845:0322	37bd:000a	EGA mode indirect far CALL through DS:cc84; original setup replay
 warlords1	retail-2.10	3845:035e	3845:0365	3845:0370	Ghidra call site
-warlords1	retail-2.10	3845:03ce	3845:03fb		Ghidra call site
-warlords1	retail-2.10	3845:03ce	3845:0435		Ghidra call site
-warlords1	retail-2.10	3845:045e	3845:0488		Ghidra call site
-warlords1	retail-2.10	3845:045e	3845:04c1		Ghidra call site
+warlords1	retail-2.10	3845:03ce	3845:03fb	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	3845:03ce	3845:0435	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	3845:045e	3845:0488	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
+warlords1	retail-2.10	3845:045e	3845:04c1	37bd:01ba	EGA mode indirect far CALL through DS:a6b0; original setup replay
 warlords1	retail-2.10	3845:04ea	3845:05a8	366c:0014	Ghidra call site
 warlords1	retail-2.10	3845:04ea	3845:06b2	3845:035e	Ghidra call site
 warlords1	retail-2.10	3845:0838	3845:0844	3845:0370	Ghidra call site
