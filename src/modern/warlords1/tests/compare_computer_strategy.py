@@ -82,6 +82,8 @@ def compare(lib,version,research,dosbox):
         if mode==8: g.players[side*20+18]=1
         if mode==9: g.dip.human[third]=0;g.players[side*20+4]=1
         if mode==10: g.city_counts[third]=g.city_counts[rival]=g.city_counts[side]
+        if mode==11: g.city_counts[side]=3
+        if mode==12: g.city_counts[side]=4
         gold=(0,99,200,499,500,999,1001)[case%7]
         struct.pack_into("<h",g.players,side*20+2,gold)
         g.players[side*20+16]=case%4
@@ -112,6 +114,11 @@ def compare(lib,version,research,dosbox):
                 demo_segment[alias]=(rival if u.owner==side else side)
                 if demo: trace.write(alias,bytes([demo_segment[alias]]))
         context=Context()
+        if mode in (11, 12):
+            # Cross the reserve threshold with zero to three friendly heroes.
+            for i, unit in enumerate(units):
+                if unit.owner == side:
+                    unit.type = 15 if i // 3 < (case // 13) % 4 else 1
         context.movement[:]=[rng.randrange(6) for _ in range(16)]
         seed=ct.c_uint32(rng.getrandbits(32))
         if serial_case or (mode in (0,4,5,7,8,9,11,12) and case%3): seed.value=1

@@ -223,12 +223,17 @@ int w1_prepare_ai_strategy(W1Edition edition, W1SavedGame *g, W1ComputerContext 
     }
     if (living < 2)
         for (int i = 0; i < 8; ++i) g->diplomacy.human[i] = 1;
-    int heroes = 0;
-    for (int i = 0; i < g->production.high_water; ++i)
-        if (g->production.armies[i].owner == side && g->production.armies[i].type == 15) ++heroes;
     int16_t *reserve = &p->reserved10[3];
-    if (g->city_counts[side] > 3 && p->gold < 500 &&
-        ((heroes < 2 && w1_dice(rng, 1, 8, -1) == 0) || !heroes) && *reserve < 3) ++*reserve;
+    if (g->city_counts[side] > 3 && p->gold < 500) {
+        int heroes = 0;
+        for (int i = 0; i < g->production.high_water && heroes < 2; ++i) {
+            const W1Army *army = &g->production.armies[i];
+            if (army->owner == side && army->type == 15) ++heroes;
+        }
+        /* DOS rolls even when there are no heroes or the reserve is already full. */
+        if (heroes < 2 && (w1_dice(rng, 1, 8, -1) == 0 || !heroes) && *reserve < 3)
+            ++*reserve;
+    }
     if (p->gold > 1000) *reserve = 0;
     if ((unsigned)*reserve <= 3 && p->gold < rules->reserve_gold[*reserve] &&
         g->income[side] < (int16_t)((uint16_t)g->production.upkeep[side] + 20u) && *reserve < 3)
