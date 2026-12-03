@@ -79,6 +79,10 @@ warlords1	demo-1.02	1fb6:160e	FUN_1fb6_160e	1fb6:1862	1000:5858	w1_toggle_observ
 warlords1	demo-1.02	1fb6:18c4	FUN_1fb6_18c4	1fb6:197a	1fb6:ef24	w1_draw_label_field	Ghidra call site
 warlords1	demo-1.02	1fb6:1a0e	FUN_1fb6_1a0e	1fb6:1a18	1fb6:ef24	w1_draw_label_field	Ghidra call site
 warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	1fb6:204b	1fb6:2052	w1_advance_city_production	Ghidra call site
+warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	1fb6:25f1	1fb6:2652	w1_hit_test_vector_arrival_buttons	Ghidra call site
+warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	1fb6:2609	1fb6:26ec	w1_draw_vector_arrival_button	Ghidra call site
+warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	1fb6:262c	1fb6:26ec	w1_draw_vector_arrival_button	Ghidra call site
+warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	1fb6:263e	1fb6:26c6	w1_decode_vector_arrival_key	Ghidra call site
 warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0	1fb6:6f84	1fb6:57e4	w1_format_army_name	Ghidra call site
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7bcf	1fb6:ae62	w1_locate_magic_item	Ghidra call site
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7bdd	1fb6:ad3c	w1_reveal_site	Ghidra call site
@@ -222,6 +226,10 @@ warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:027e	1698:0002	w1_toggle_obse
 warlords1	retail-2.10	26d5:030c	FUN_26d5_030c	26d5:03c0	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4	26d5:045e	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	274c:0318	FUN_274c_0318	274c:0319	277d:0010	w1_advance_city_production	Ghidra call site
+warlords1	retail-2.10	277d:056a	FUN_277d_056a	277d:05af	277d:0610	w1_hit_test_vector_arrival_buttons	Ghidra call site
+warlords1	retail-2.10	277d:056a	FUN_277d_056a	277d:05c7	277d:06aa	w1_draw_vector_arrival_button	Ghidra call site
+warlords1	retail-2.10	277d:056a	FUN_277d_056a	277d:05ea	277d:06aa	w1_draw_vector_arrival_button	Ghidra call site
+warlords1	retail-2.10	277d:056a	FUN_277d_056a	277d:05fc	277d:0684	w1_decode_vector_arrival_key	Ghidra call site
 warlords1	retail-2.10	2b32:1082	FUN_2b32_1082	2b32:10eb	31e1:0042	attack_cursor_direction	Ghidra call site
 warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348	2d3c:0432	2b32:0632	w1_format_army_name	Ghidra call site
 warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	2e03:03b1	307e:10c8	w1_locate_magic_item	Ghidra call site

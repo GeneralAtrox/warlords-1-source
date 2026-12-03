@@ -257,12 +257,12 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         update_bitmap(board);
         InvalidateRect(window, NULL, FALSE);
         return 0;
-    } else if (message == WM_RBUTTONDOWN && board) {
+    } else if (message == WM_RBUTTONDOWN && board && !w1_board_showing_vector_arrival()) {
         w1_board_deselect(board);
         update_bitmap(board);
         InvalidateRect(window, NULL, FALSE);
         return 0;
-    } else if ((message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK) && board) {
+    } else if ((message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK || message == WM_RBUTTONDOWN) && board) {
         RECT area = board_area(window);
         int w = area.right - area.left, h = area.bottom - area.top;
         if (w > 0 && h > 0) {

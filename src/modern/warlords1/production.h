@@ -32,6 +32,12 @@ typedef struct {
 W1Army *w1_produce_city_unit(W1Production *world, int16_t city, int16_t x, int16_t y,
                              int16_t vector_city);
 int16_t w1_advance_city_production(W1Production *world);
+typedef struct {
+    int16_t next_army, pending_army, city;
+} W1DeliveryPass;
+int w1_continue_vector_deliveries(W1Production *world, W1DeliveryPass *pass, int show_notices);
+int w1_decode_vector_arrival_key(unsigned key);
+int w1_hit_test_vector_arrival_buttons(int x, int y);
 void w1_deliver_vectored_units(W1Production *world);
 int w1_repeat_city_production(W1ProductionCity *city, int enhanced, int16_t *gold);
 int w1_queue_city_unit(W1Production *world, int16_t city, int16_t type, int16_t destination,

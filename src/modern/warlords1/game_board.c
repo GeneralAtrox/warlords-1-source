@@ -205,9 +205,14 @@ static void clear_order_list(W1GameBoard *board)
         w1_draw_board_text(&board->frame, &font_sheet, 0, 2, y, "", 42);
 }
 
+int w1_board_showing_vector_arrival(void)
+{
+    return turns.phase == W1_TURN_VECTOR_ARRIVAL && war_notices.index >= war_notices.count;
+}
+
 int w1_board_uses_dialog_focus(void)
 {
-    return vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
+    return w1_board_showing_vector_arrival() || vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
 }
 
 static W1Rectangle quit_button(enum W1QuitChoice choice)
@@ -615,6 +620,22 @@ static void draw_turn_panel(W1GameBoard *board)
             w1_draw_board_text(&board->frame,&font_sheet,0,1,178,notice,78);
         return;
     }
+    if (turns.phase == W1_TURN_VECTOR_ARRIVAL) {
+        const W1Army *unit = &armies[turns.deliveries.pending_army];
+        const W1ProductionCity *cities = game.production.cities;
+        char name[80] = "", caption[81];
+        if ((unsigned)unit->type < 16) {
+            const char *home = (unsigned)unit->home_city < W1_CITY_COUNT ? cities[unit->home_city].name : "";
+            w1_format_army_name(unit->serial, home, unit->type, production_dialog.report.units, name, sizeof name);
+        }
+        snprintf(caption, sizeof caption, "%.50s reaches %.20s", name, cities[turns.deliveries.city].name);
+        unsigned width = (unsigned)strlen(caption) * 8;
+        w1_fill_rectangle(&board->frame, 8, 167, 625, 33, 3);
+        w1_draw_label_field(&board->frame, &font_sheet, 0, (640-width)/2, 172, caption, width + 1, 3);
+        w1_draw_vector_arrival_button(&board->frame, &army_sheet, 1, 0);
+        w1_draw_vector_arrival_button(&board->frame, &army_sheet, 0, 0);
+        return;
+    }
     sprintf(status, "Turn %d  Side %d  Gold %d", game.turn, side, game.player_records[side].gold);
     switch (turns.phase) {
     case W1_TURN_HUMAN:
@@ -831,7 +852,14 @@ static void draw_board(W1GameBoard *board)
     w1_draw_visible_armies(&game, &sprites, orders.selection.leader, !orders.selection.group_active, -1, -1);
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
-    if (vector_review.active && vector_review.target >= 0)
+    if (w1_board_showing_vector_arrival()) {
+        int home = armies[turns.deliveries.pending_army].home_city;
+        const W1ProductionCity *cities = game.production.cities;
+        int dest = turns.deliveries.city;
+        if ((unsigned)home < W1_CITY_COUNT)
+            w1_draw_strategic_marker(&army_sheet, &board->frame, 408, 5, cities[home].x, cities[home].y, 1);
+        w1_draw_strategic_marker(&army_sheet, &board->frame, 408, 5, cities[dest].x, cities[dest].y, 0);
+    } else if (vector_review.active && vector_review.target >= 0)
         w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5,
                                     vector_review.displayed_destination >= 0 ? vector_review.displayed_destination : vector_review.city);
     else if (vector_review.active)
@@ -1215,6 +1243,11 @@ static int open_campaign_picker(W1GameBoard *board, int saving, int original_sho
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (w1_board_showing_vector_arrival()) {
+        w1_answer_vector_arrival(&turns, w1_decode_vector_arrival_key(key));
+        redraw_handoff(board);
+        return 1;
+    }
     if (vector_review.active) {
         unsigned control = 0;
         if (key >= 0x13f && key <= 0x142)
@@ -1554,6 +1587,11 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
+    if (w1_board_showing_vector_arrival()) {
+        int choice = w1_hit_test_vector_arrival_buttons(pixel_x, pixel_y);
+        if (choice >= 0) return w1_board_answer(board, choice ? 13 : 27);
+        return 1;
+    }
     if (vector_review.active) {
         vector_review_click(pixel_x, pixel_y);
         draw_board(board);

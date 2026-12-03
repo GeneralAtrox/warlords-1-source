@@ -4,17 +4,20 @@ import argparse
 import ctypes as ct
 from pathlib import Path
 import struct
+import random
+
+from compare_board_overlays import Picture
 
 from compare_armies import Army, VERSIONS
 from compare_city_orders import address, event
-from compare_production import City, LAYOUT as PRODUCTION
+from compare_production import City, Production, LAYOUT as PRODUCTION
 from compare_dos import EDITIONS
 from compare_endgame import hook
 from compare_gameplay import Trace, words
 from compare_saves import LAYOUT
 
 
-def compare(research, dosbox, edition):
+def compare(research, dosbox, edition, library=None):
     demo = edition == "demo-1.02"
     if demo:
         poll, hit, key, button, icon = ("1fb6:25ac", "1fb6:2652", "1fb6:26c6", "1fb6:26ec", "1fb6:99c0")
@@ -59,11 +62,30 @@ def compare(research, dosbox, edition):
         sx, sy, x, width = button_positions[which]
         trace.expect(0x540, words([sheet, sx, sy + pressed * 13, width, 13, screen, x, 183]))
 
+    if library:
+        rng = random.Random(42)
+        plane = ct.c_uint8 * (80 * 200)
+        art = [plane.from_buffer_copy(rng.randbytes(len(plane()))) for _ in range(4)]
+        sheet_picture = Picture(640, 200, 80, (ct.POINTER(ct.c_uint8) * 4)(*art))
     for which in (0, 1):
         for pressed in (0, 1):
             trace.group = f"arrival button {which}, pressed {pressed}"
             event(trace, address(button), [which, pressed])
             expect_button(which, pressed)
+            if library:
+                output = [plane() for _ in range(4)]
+                target = Picture(640, 200, 80, (ct.POINTER(ct.c_uint8) * 4)(*output))
+                library.w1_draw_vector_arrival_button(ct.byref(target), ct.byref(sheet_picture), which, pressed)
+                sx, sy, x, width = button_positions[which]
+                for source, actual in zip(art, output):
+                    expected = bytearray(len(actual))
+                    for dy in range(13):
+                        for dx in range(width):
+                            col = sx + dx
+                            if source[(sy + 13 * pressed + dy) * 80 + col // 8] & (128 >> (col % 8)):
+                                col = x + dx
+                                expected[(183 + dy) * 80 + col // 8] |= 128 >> (col % 8)
+                    assert bytes(actual) == expected
 
     for palette, unit, x, y in ((0, 0, 44, 12), (1, 5, 192, 55), (2, 9, 23, 146), (3, 15, 398, 121)):
         trace.group = f"city production icon {unit}, palette row {palette}"
@@ -76,10 +98,14 @@ def compare(research, dosbox, edition):
                            (48, 182, -1), (48, 196, -1), (520, 196, -1)):
         trace.group = f"arrival button point {x},{y}"
         trace.write(pointer, words([x, y]))
+        if library:
+            assert library.w1_hit_test_vector_arrival_buttons(x, y) == expected
         trace.invoke(address(hit), [], expected)
 
     for value, expected in ((27, 0), (ord("e"), 0), (ord("E"), 1), (13, 1), (0x153, 1), (0, 1)):
         trace.group = f"arrival key {value:#x}"
+        if library:
+            assert library.w1_decode_vector_arrival_key(value) == expected
         trace.invoke(address(key), [value], expected)
 
     events = [(7, 27, 0, 0, 0), (7, ord("e"), 0, 0, 0), (7, 13, 0, 0, 1),
@@ -161,6 +187,23 @@ def compare(research, dosbox, edition):
         in_transit = [army_at((-1, -1), 1) for _ in range(3)]
         for unit, timer in zip(in_transit, [101, 101, 100]):
             unit.destination_x, unit.destination_y = 0, timer
+        if library:
+            world = Production()
+            pool = (Army * len(in_transit))(*in_transit)
+            tiles = (ct.c_uint16 * (109 * 156))()
+            world.pool, world.tiles, world.high, world.player = pool, tiles, len(pool), 1
+            world.tx[:], world.ty[:] = (0, 1, 0, 1), (0, 0, 1, 1)
+            world.cities[0] = city[0]
+            delivery = (ct.c_int16 * 3)(len(pool), -1, -1)
+            displayed = 0
+            show = not automatic
+            while library.w1_continue_vector_deliveries(ct.byref(world), ct.byref(delivery), show):
+                assert delivery[1] == 1 - displayed and delivery[2] == 0
+                assert bool(tiles[109 * point[1] + point[0]] & 0x800) == bool(displayed)
+                displayed += 1
+                show = library.w1_decode_vector_arrival_key(answer)
+            assert displayed == notices and world.dialog == 0
+            assert tiles[109 * point[1] + point[0]] == 0x800
         trace.write(high, words([len(in_transit)]))
         trace.write(0, b"".join(bytes(unit) for unit in in_transit), army_seg)
         trace.write(0x532, words([answer, 0]))
@@ -174,7 +217,10 @@ def compare(research, dosbox, edition):
                 unit.destination_x = unit.destination_y = -1
             else:
                 unit.destination_y = 101
-        trace.expect(0, b"".join(bytes(unit) for unit in in_transit), army_seg)
+        expected_pool = b"".join(bytes(unit) for unit in in_transit)
+        trace.expect(0, expected_pool, army_seg)
+        if library:
+            assert bytes(pool) == expected_pool
     trace.execute(dosbox, research, edition)
     print(f"{edition}: 42 original arrival input, delivery, blocked production and icon checks matched.")
 
@@ -183,9 +229,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--research", required=True, type=Path, help="Warlords 1 decompilation directory")
     parser.add_argument("--dosbox", required=True, type=Path, help="background DOSBox launcher")
+    parser.add_argument('--library', type=Path, help='also compare the rebuilt gameplay library')
     args = parser.parse_args()
+    library = ct.CDLL(str(args.library.resolve())) if args.library else None
     for edition in EDITIONS:
-        compare(args.research, args.dosbox, edition)
+        compare(args.research, args.dosbox, edition, library)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ class Ending(ct.Structure):
 
 class Turns(ct.Structure):
     _fields_=[("edition",ct.c_int),("game",ct.POINTER(SavedGame)),("heroes",ct.POINTER(Rules)),
-              ("rng",ct.POINTER(ct.c_uint32)),("offer",Offer),("phase",ct.c_int),("production",ct.c_void_p),("ending",Ending)]
+              ("rng",ct.POINTER(ct.c_uint32)),("offer",Offer),("phase",ct.c_int),("production",ct.c_void_p),("ending",Ending),("deliveries",ct.c_int16*3)]
 
 
 class ProductionDialog(ct.Structure):
@@ -389,7 +389,7 @@ def compare(lib,version,research,dosbox,cli,folder):
     assert visited==[(1+(i//8),i%8) for i in range(1,19)]
     assert production_choices == {0x17,0x18,0x19}
     print(f"{version}: {len(outputs)} saves, {sum(map(len,outputs.values())):,} bytes, "
-          f"all eight sides through rounds 1–3; hero decisions {sorted(hero_decisions)}")
+          f"all eight sides through rounds 1â€“3; hero decisions {sorted(hero_decisions)}")
     boundaries(lib,version,research,dosbox,folder,initial,hero,image,base,g,army)
     production_boundaries(lib,version,research,dosbox,image,base,initial,local_text,g,army,tiles)
 

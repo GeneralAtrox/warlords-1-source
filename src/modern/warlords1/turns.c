@@ -21,6 +21,23 @@ static int offer_surrender(W1TurnController *t)
     return 0;
 }
 
+static enum W1TurnPhase continue_arrivals(W1TurnController *t, int show_remaining)
+{
+    W1Production *world = &t->game->production;
+    if (w1_continue_vector_deliveries(world, &t->deliveries, show_remaining))
+        return t->phase = W1_TURN_VECTOR_ARRIVAL;
+    t->game->player_records[world->player].reserved10[1] = 1;
+    if (w1_begin_production_reports(t->production, t->edition, t->game))
+        return t->phase = W1_TURN_PRODUCTION;
+    return t->phase = W1_TURN_HUMAN;
+}
+
+enum W1TurnPhase w1_answer_vector_arrival(W1TurnController *t, int show_remaining)
+{
+    if (t->phase != W1_TURN_VECTOR_ARRIVAL) return t->phase;
+    return continue_arrivals(t, show_remaining);
+}
+
 static enum W1TurnPhase finish_human_setup(W1TurnController *t)
 {
     W1SavedGame *g = t->game;
@@ -28,12 +45,13 @@ static enum W1TurnPhase finish_human_setup(W1TurnController *t)
     W1SavedPlayer *p = &g->player_records[w->player];
     if (g->turn == 1) p->reserved10[1] = 1;
     else if (p->reserved10[0] && !p->reserved10[1] && !g->war_over) {
-        w1_deliver_vectored_units(w);
         if (t->production) {
-            p->reserved10[1] = 1;
-            if (w1_begin_production_reports(t->production, t->edition, g))
-                return t->phase = W1_TURN_PRODUCTION;
-        } else for (int i = 0; i < W1_CITY_COUNT; ++i) {
+            t->deliveries.next_army = w->high_water;
+            t->deliveries.pending_army = -1;
+            return continue_arrivals(t, 1);
+        }
+        w1_deliver_vectored_units(w);
+        for (int i = 0; i < W1_CITY_COUNT; ++i) {
             int shown = w1_report_city_production(t->edition,w,NULL,(int16_t)i,NULL,0);
             /* Acknowledging a report resumes at the next city. The original
              * continuation treats index 79 as the end when a report at 78 stopped it. */

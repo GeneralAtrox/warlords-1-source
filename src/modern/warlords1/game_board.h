@@ -35,6 +35,7 @@ int w1_board_observe_turn(W1GameBoard *board);
 int w1_board_end_turn(W1GameBoard *board);
 int w1_take_board_alert(void);
 int w1_board_naming_hero(void);
+int w1_board_showing_vector_arrival(void);
 int w1_board_uses_dialog_focus(void);
 int w1_board_prompt_active(void);
 int w1_board_menu_active(void);

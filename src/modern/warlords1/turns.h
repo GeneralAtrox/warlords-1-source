@@ -9,7 +9,7 @@ enum W1TurnPhase {
     W1_TURN_COMPUTER_STRATEGY, W1_TURN_PRODUCTION, W1_TURN_COMPUTER_HERO_ORDERS,
     W1_TURN_COMPUTER_ARMIES, W1_TURN_COMPUTER_CITIES, W1_TURN_COMPUTER_CITY_ORDERS,
     W1_TURN_COMPUTER_OFFENSIVES, W1_TURN_COMPUTER_SPECIAL_ORDERS, W1_TURN_COMPUTER_SECOND_MARCH,
-    W1_TURN_OBSERVER_CONFIRM
+    W1_TURN_OBSERVER_CONFIRM, W1_TURN_VECTOR_ARRIVAL
 };
 
 typedef struct {
@@ -21,6 +21,7 @@ typedef struct {
     enum W1TurnPhase phase;
     W1HumanProduction *production;
     W1WarEnding ending;
+    W1DeliveryPass deliveries;
 } W1TurnController;
 
 /* Attach to an existing human's gameplay checkpoint. */
@@ -31,6 +32,7 @@ int w1_city_ai_indices_valid(W1Edition edition, const W1SavedGame *game);
 enum W1TurnPhase w1_end_human_turn(W1TurnController *turns);
 enum W1TurnPhase w1_turn_hero_input(W1TurnController *turns, enum W1HeroInput input, const char *name);
 enum W1TurnPhase w1_answer_surrender(W1TurnController *turns, int accept);
+enum W1TurnPhase w1_answer_vector_arrival(W1TurnController *turns, int show_remaining);
 enum W1TurnPhase w1_turn_production_input(W1TurnController *turns, enum W1ProductionChoice choice);
 /* Run side finances, movement, recruitment and production. A computer that
  * already owns a hero requires its live strategy context for possible new recruits. */

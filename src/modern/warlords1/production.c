@@ -152,11 +152,28 @@ static int find_free_city_tile(W1Production *world, int16_t *x, int16_t *y)
     return 0;
 }
 
-/* The city-turn routine requests silent arrivals. Its return value, which the
- * original UI variant can leave uninitialized off-screen, is unused here. */
-void w1_deliver_vectored_units(W1Production *world)
+int w1_decode_vector_arrival_key(unsigned key)
 {
-    for (int i = world->high_water - 1; i >= 0; --i) {
+    return key != 27 && key != 'e';
+}
+
+int w1_hit_test_vector_arrival_buttons(int x, int y)
+{
+    if (y < 183 || y >= 196) return -1;
+    if (x >= 48 && x < 96) return 1;
+    if (x >= 520 && x < 616) return 0;
+    return -1;
+}
+
+int w1_continue_vector_deliveries(W1Production *world, W1DeliveryPass *pass, int show_notices)
+{
+    if (pass->pending_army >= 0) {
+        w1_mark_army_tile_occupied(world->tiles, &world->armies[pass->pending_army]);
+        pass->pending_army = -1;
+    }
+    world->arrival_dialog = (int16_t)show_notices;
+    while (pass->next_army > 0) {
+        int i = --pass->next_army;
         W1Army *unit = &world->armies[i];
         if (unit->owner != world->player) continue;
         if (unit->destination_y == 100) {
@@ -164,7 +181,8 @@ void w1_deliver_vectored_units(W1Production *world)
             continue;
         }
         if (unit->destination_y != 101) continue;
-        W1ProductionCity *city = &world->cities[unit->destination_x];
+        int16_t destination = unit->destination_x;
+        W1ProductionCity *city = &world->cities[destination];
         unit->destination_x = unit->destination_y = -1;
         int tile;
         for (tile = 0; tile < 4; ++tile) {
@@ -174,6 +192,11 @@ void w1_deliver_vectored_units(W1Production *world)
             if (city->owner == world->player) {
                 unit->x = x;
                 unit->y = y;
+                if (show_notices) {
+                    pass->pending_army = (int16_t)i;
+                    pass->city = destination;
+                    return 1;
+                }
                 w1_mark_army_tile_occupied(world->tiles, unit);
             }
             break;
@@ -182,6 +205,15 @@ void w1_deliver_vectored_units(W1Production *world)
             w1_release_army_slot(unit, world->upkeep);
     }
     world->arrival_dialog = 0;
+    return 0;
+}
+
+void w1_deliver_vectored_units(W1Production *world)
+{
+    W1DeliveryPass pass;
+    pass.next_army = world->high_water;
+    pass.pending_army = -1;
+    w1_continue_vector_deliveries(world, &pass, 0);
 }
 
 int16_t w1_advance_city_production(W1Production *world)

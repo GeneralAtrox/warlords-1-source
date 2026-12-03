@@ -231,6 +231,13 @@ static void draw_report_picture(W1Picture *screen, const W1Picture *sprites, uns
     }
 }
 
+void w1_draw_vector_arrival_button(W1Picture *screen, const W1Picture *sprites, int keep_showing, int pressed)
+{
+    unsigned sy = keep_showing ? 153 : 127;
+    draw_report_picture(screen, sprites, keep_showing ? 464 : 416, sy + (pressed ? 13 : 0),
+                        keep_showing ? 48 : 96, 13, keep_showing ? 39 : 520, 183);
+}
+
 void w1_draw_route_notice(W1Picture *screen, const W1Picture *scenery, enum W1RouteNotice notice)
 {
     unsigned y = notice == W1_ROUTE_FULL ? 165 : notice == W1_ROUTE_SELF ? 181 : 0;
