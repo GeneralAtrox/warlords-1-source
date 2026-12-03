@@ -75,7 +75,10 @@ def compare(args, edition, folder):
             keys+="u\r"
             if slots:
                 event(trace,select,[slots[0],0])
-                keys+=str(slots[0]+1)*2+"\r"
+                # The first case keeps the numeric shortcut. The DOS replay
+                # also drives the extended keyboard codes for F5 through F7.
+                pick = str(slots[0]+1) if i==0 else chr(0)+chr(0x3f+slots[0])
+                keys+=pick*2+"\r"
             event(trace,events,[{"build":0x1a,"vector":0x1b,"stop":0x1c,"exit":0x1d}[action]])
             if action=="vector": event(trace,place,[target.x,target.y])
             keys+=key_steps[action]

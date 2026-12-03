@@ -1,4 +1,4 @@
-"""Compare the original city roster's repeated selection and unit detail drawing."""
+"""Compare the original city roster function keys and unit detail drawing."""
 import argparse
 import ctypes as ct
 from pathlib import Path
@@ -51,7 +51,8 @@ def compare(lib, research, installation, dosbox, edition):
     roster = 0xa8d6 if demo else 0xb6b2
     city_ptr = 0x67e8 if demo else 0x737e
     city_base = 0x3a90 if demo else 0x4632
-    select = address("1fb6:8ee8" if demo else "2f0e:066a")
+    slots = 0x8858 if demo else 0x9392
+    keyboard = address("1000:29c6" if demo else "1312:0540")
     with tempfile.TemporaryDirectory() as tmp:
         font, art, canvas = Picture(), Picture(), Picture()
         for name, desc in ((filename, font_desc), ("WLC.PCK", 0x2ee)):
@@ -83,9 +84,14 @@ def compare(lib, research, installation, dosbox, edition):
                 city.strength[unit] = (unit+1) % 10
                 trace.write(city_base, bytes(city))
                 trace.write(city_ptr, words([city_base]))
-                trace.write(roster, words([(unit+3)%10, unit]))
-                trace.write(0x7c, words([2, -1]), 0x8858 if demo else 0x9392)
-                trace.write(0x960 if demo else 0xb94, words([0]))
+                slot = unit % 4
+                scan = 0x13f + slot
+                units = [(unit+index+1)%10 for index in range(4)]
+                units[slot] = unit
+                trace.write(roster, words(units))
+                trace.write(0x7c, words([4, -1]), slots)
+                trace.write(0x960 if demo else 0xb94, words([0, 0]))
+                trace.write(0x20c8 if demo else 0x2a04, words([1]))
                 trace.write(0x7378 if demo else 0x7ea6, words([0]))
                 trace.write(0x17aa if demo else 0x20ae, words([2]))
                 for p in range(4):
@@ -93,14 +99,16 @@ def compare(lib, research, installation, dosbox, edition):
                     trace.write(0, pixels, screen+10+2*p)
                     ct.memmove(canvas.planes[p], pixels, len(pixels))
 
-                orders = CityMenu(mode=2, slot=-1, count=2)
-                orders.types[0], orders.types[1] = (unit+3)%10, unit
-                event(trace, select, [1, 0])
+                orders = CityMenu(mode=2, slot=-1, count=len(units))
+                orders.types[:len(units)] = units
+                event(trace, keyboard, [scan, 0])
+                trace.expect(0x7e, words([slot]), slots)
                 trace.expect(0x630, words([0x1b]))
-                assert lib.w1_choose_city_unit(ct.byref(orders), 1) and orders.mode == 2
-                event(trace, select, [1, 0])
+                assert lib.w1_choose_city_unit(ct.byref(orders), slot) and orders.mode == 2
+                event(trace, keyboard, [scan, 0])
+                trace.expect(0x7e, words([slot]), slots)
                 trace.expect(0x630, words([0x39]))
-                assert lib.w1_choose_city_unit(ct.byref(orders), 1) and orders.mode == 4
+                assert lib.w1_choose_city_unit(ct.byref(orders), slot) and orders.mode == 4
                 assert bool(lib.w1_load_city_unit_art(ct.byref(art), int(demo),
                                                        bytes(Path(tmp)/("WLC.LBM" if demo else "WLC.PCK")),
                                                        unit)) != demo
@@ -110,7 +118,7 @@ def compare(lib, research, installation, dosbox, edition):
         trace.execute(dosbox, research/"decompilation", edition, files=files)
         for picture in (font, art, canvas):
             lib.w1_release_picture(ct.byref(picture))
-    print(f"{edition}: repeated selection and all four planes of 20 unit detail dialogs matched DOS.")
+    print(f"{edition}: F5 through F8 and all four planes of 20 unit detail dialogs matched DOS.")
 
 
 if __name__ == "__main__":
