@@ -63,6 +63,24 @@ def run(demo, cli, dos_cli, dosbox, research, installation, folder):
         trace.write(0x1e80, b"\0" + name.encode("ascii") + b"\0")
         trace.invoke(load, (atlas, 0x1e81) if demo else (atlas, 0x1e80, 0x1e81), 0 if demo else 1)
 
+    if demo:
+        # Ruin order 122 reads the high byte of this descriptor's parent.
+        # The release contains no raze picture. Exercise the original failed
+        # lookup and a successful load/free cycle with each available image.
+        raze_picture = 0x6a34
+        parent = raze_picture + 28
+        trace.expect(parent, words([0]))
+        trace.write(0x1e81, b"ERAZE.LBM\0")
+        trace.invoke(load, (raze_picture, 0x1e81), -9)
+        trace.expect(parent, words([0]))
+        for name in sorted(art):
+            trace.group = "raze descriptor with " + name
+            trace.write(0x1e81, name.encode("ascii") + b"\0")
+            trace.invoke(load, (raze_picture, 0x1e81), 0)
+            trace.expect(parent, words([0]))
+            trace.command(10, 0x1fac, 0x2a68, 2, words([raze_picture]))
+            trace.expect(parent, words([0]))
+
     for name in sorted(art):
         trace.group = name
         load_original(name)

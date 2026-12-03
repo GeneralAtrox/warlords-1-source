@@ -126,7 +126,9 @@ static int demo_truce_order_owner(const W1Production *world, int16_t order, cons
      * Orders 117 and 118 read the high bytes of picture
      * coordinates. Orders 119 and 120 read a message terminator and padding.
      * The two other bytes are printable characters, outside the side range. */
-    if (order >= 115 && order <= 121)
+    /* Order 122 reads the high byte of the raze picture's parent descriptor.
+     * This independently loaded picture has no parent. */
+    if (order >= 115 && order <= 122)
         return order == 116 || order == 121 ? 15 : 0;
     /* These ruin orders index fixed library and encounter text. */
     if (order >= 123 && order <= 139)

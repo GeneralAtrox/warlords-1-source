@@ -57,7 +57,7 @@ def compare(lib,version,research,dosbox):
     # Each tuple sets the order, the side it aliases (if any), and a side
     # to test at each end of the truce for ordinary armies and heroes.
     fixed_orders = [(order, 1 if order == 201 else None, 1) for order in range(200, 204)]
-    fixed_orders += [(order, None if order in (116, 121) else 0, 0) for order in range(115, 122)]
+    fixed_orders += [(order, None if order in (116, 121) else 0, 0) for order in range(115, 123)]
     fixed_cases = [(order, owner, (side - 3) % 8 if reverse else side, hero)
                    for order, owner, side in fixed_orders
                    for reverse in (False, True) for hero in (False, True)]
