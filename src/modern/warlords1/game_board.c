@@ -11,6 +11,7 @@
 #include "board_overlays.h"
 #include "board_text.h"
 #include "city_orders.h"
+#include "vector_review.h"
 #include "city_strategy.h"
 #include "city_reinforcements.h"
 #include "computer_strategy.h"
@@ -63,6 +64,7 @@ static W1TurnController turns;
 static W1ProductionText production_text;
 static W1HumanProduction production_dialog;
 static W1CityOrders city_orders;
+static W1VectorReview vector_review;
 static W1Picture city_unit_art;
 static char *city_picture_path;
 static W1ConstructionOrder construction;
@@ -203,7 +205,7 @@ static void clear_order_list(W1GameBoard *board)
 
 int w1_board_uses_dialog_focus(void)
 {
-    return faction_options.active || quit_choice != W1_QUIT_CLOSED;
+    return vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
 }
 
 static W1Rectangle quit_button(enum W1QuitChoice choice)
@@ -363,6 +365,89 @@ static void draw_city_orders(W1GameBoard *board)
         snprintf(line, sizeof line, "Strength %d   Movement %d", city->strength[type], city->moves[type]);
         w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 130, line, 42);
     }
+}
+
+/* Positions relative to the retail 332 by 146 production client. */
+static const struct { int x, y, width; const char *label; } review_buttons[] = {
+    {267,132,60," OK "}, {156,56,60,"Prod"}, {222,56,48,"Loc"},
+    {156,56,60," <- "}, {276,56,54," -> "}, {222,56,48," * "},
+    {276,56,54,"Stop"}, {5,56,60,"Next"}, {70,56,60,"Prev"},
+    {4,73,28," ^ "}, {4,88,28," ^ "}, {4,103,28," ^ "}, {4,118,28," ^ "}, {4,133,36," -> "}
+};
+
+static int review_button_visible(unsigned control)
+{
+    int destination_button = control >= W1_REVIEW_FORWARD && control <= W1_REVIEW_CONFIRM;
+    if (destination_button) return vector_review.target >= 0;
+    return vector_review.target < 0 || control == W1_REVIEW_OK;
+}
+
+static void review_label(W1Picture *frame, int x, int y, unsigned width, const char *text)
+{
+    w1_draw_label_field(frame, &font_sheet, 0, 22+x, 12+y, text, width, 0);
+}
+
+static void draw_vector_review(W1GameBoard *board)
+{
+    W1Picture *frame = &board->frame;
+    const W1Rectangle client = {22,12,332,146};
+    const W1ProductionCity *cities = game.production.cities;
+    const W1ProductionCity *city = &cities[vector_review.city];
+    char line[55];
+    w1_draw_dialog_border(frame, &client, 1);
+    w1_fill_rectangle(frame, client.x, client.y, client.width, client.height, 0);
+    snprintf(line, sizeof line, "%.20s  Gold %d", city->name, game.player_records[game.production.player].gold);
+    review_label(frame, 5, 3, 320, line);
+    if (vector_review.target >= 0) {
+        snprintf(line, sizeof line, "Send to %.20s", cities[vector_review.target].name);
+        review_label(frame, 5, 26, 320, line);
+    } else {
+        for (int slot = 0; slot < vector_review.count; ++slot) {
+            int type = vector_review.types[slot];
+            snprintf(line, sizeof line, "%c%.9s %dT %dG", vector_review.selected == slot ? '>' : ' ',
+                     production_text.units[type], city->build_time[type], city->cost[type]);
+            review_label(frame, 5+165*(slot/2), 24+16*(slot%2), 164, line);
+        }
+        for (int row = 0; row < W1_INCOMING_ROUTES; ++row) {
+            int source = vector_review.routes.sources[row];
+            if (source >= 0) review_label(frame, 36, 75+15*row, 205, cities[source].name);
+        }
+        if (vector_review.routes.destination >= 0)
+            review_label(frame, 44, 135, 200, cities[vector_review.routes.destination].name);
+    }
+    for (unsigned control = W1_REVIEW_OK; control <= W1_REVIEW_OUTGOING; ++control) {
+        if (!review_button_visible(control)) continue;
+        unsigned i = control - W1_REVIEW_OK;
+        W1Rectangle rect = {0,0,0,13};
+        rect.x = 22+review_buttons[i].x;
+        rect.y = 12+review_buttons[i].y;
+        rect.width = review_buttons[i].width;
+        int enabled = w1_review_control_enabled(&vector_review, &game, control);
+        if (fantasy_font.height)
+            w1_draw_text_button(frame, &fantasy_font, report_text.glyph_width, &rect, review_buttons[i].label, enabled, 1);
+        else if (enabled) review_label(frame, review_buttons[i].x, review_buttons[i].y, rect.width, review_buttons[i].label);
+    }
+}
+
+static void vector_review_click(int x, int y)
+{
+    if (x >= 411 && x < 629 && y >= 7 && y < 163) {
+        w1_review_map_click(&vector_review, &game, (int16_t)((x-411)/2), (int16_t)(y-7));
+        return;
+    }
+    x -= 22;
+    y -= 12;
+    for (unsigned control = W1_REVIEW_OK; control <= W1_REVIEW_OUTGOING; ++control) {
+        if (!review_button_visible(control)) continue;
+        unsigned i = control - W1_REVIEW_OK;
+        if (x >= review_buttons[i].x && x < review_buttons[i].x+review_buttons[i].width &&
+            y >= review_buttons[i].y && y < review_buttons[i].y+13) {
+            w1_apply_review_control(&vector_review, &game, control);
+            return;
+        }
+    }
+    if (vector_review.target < 0 && x >= 5 && x < 330 && y >= 24 && y < 54)
+        w1_select_review_unit(&vector_review, (x >= 169 ? 2 : 0) + (y >= 40));
 }
 
 static int ruin_choice_active(void)
@@ -535,6 +620,11 @@ static void draw_turn_panel(W1GameBoard *board)
                 second = "";
             }
             third = "";
+        } else if (vector_review.active) {
+            draw_vector_review(board);
+            strcpy(message, vector_review.target >= 0 ? "Choose a city on the map or use the arrows and star." :
+                   "F5-F8 choose a unit. Select Prod or Loc to place the order.");
+            action = second = third = "";
         } else if (faction_options.active) {
             w1_draw_faction_options(&faction_options, &game, &board->frame, &font_sheet, advice_names.factions);
             strcpy(message,"Choose a faction setting. Select OK to return to the board.");
@@ -727,7 +817,11 @@ static void draw_board(W1GameBoard *board)
     w1_draw_visible_armies(&game, &sprites, orders.selection.leader, !orders.selection.group_active, -1, -1);
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
-    if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO)
+    if (vector_review.active && vector_review.target >= 0)
+        w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5, vector_review.city);
+    else if (vector_review.active)
+        w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, vector_review.city);
+    else if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO)
         w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
     else if (city_orders.mode == W1_PICK_VECTOR)
         w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
@@ -1106,6 +1200,22 @@ static int open_campaign_picker(W1GameBoard *board, int saving, int original_sho
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (vector_review.active) {
+        unsigned control = 0;
+        if (key >= 0x13f && key <= 0x142)
+            w1_select_review_unit(&vector_review, (int)(key - 0x13f));
+        else switch (key) {
+        case 'p': case 'P': control = W1_REVIEW_PRODUCE; break;
+        case 'l': case 'L': control = W1_REVIEW_LOCATE; break;
+        case 's': case 'S': control = W1_REVIEW_STOP; break;
+        case ']': control = vector_review.target >= 0 ? W1_REVIEW_FORWARD : W1_REVIEW_NEXT; break;
+        case '[': control = vector_review.target >= 0 ? W1_REVIEW_BACKWARD : W1_REVIEW_PREV; break;
+        case 13: control = vector_review.target >= 0 ? W1_REVIEW_CONFIRM : W1_REVIEW_OK; break;
+        }
+        if (control) w1_apply_review_control(&vector_review, &game, control);
+        draw_board(board);
+        return 1;
+    }
     if (quit_choice != W1_QUIT_CLOSED) {
         if (key == 9 || key == 0x14d) quit_choice = W1_QUIT_CANCEL;
         else if (key == 0x10f || key == 0x14b) quit_choice = W1_QUIT_EXIT;
@@ -1345,6 +1455,11 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     if (turns.phase == W1_TURN_HUMAN && have_city_rules && font_sheet.height &&
         (key == 'b' || key == 'B' || key == 'r' || key == 'R'))
         return construction_key(board, key);
+    if (turns.phase == W1_TURN_HUMAN && turns.production && font_sheet.height &&
+        active_edition == W1_RETAIL_210 && (key == 'l' || key == 'L')) {
+        if (w1_open_vector_review(&vector_review, &game.production, game.view.x, game.view.y)) draw_board(board);
+        return 1;
+    }
     if (turns.phase == W1_TURN_HUMAN && turns.production && font_sheet.height && (key == 'u' || key == 'U')) {
         w1_deselect_player_army(&orders);
         city_orders.mode = W1_PICK_CITY;
@@ -1418,6 +1533,11 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
+    if (vector_review.active) {
+        vector_review_click(pixel_x, pixel_y);
+        draw_board(board);
+        return 1;
+    }
     if (quit_choice != W1_QUIT_CLOSED) {
         for (int choice = W1_QUIT_EXIT; choice <= W1_QUIT_CANCEL; ++choice) {
             W1Rectangle button = quit_button(choice);
@@ -2005,7 +2125,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
                   uint16_t session_seed)
 {
     W1Edition edition;
-    static W1ScenarioSetup setup;
+    W1ScenarioSetup *setup = malloc(sizeof *setup);
     static W1HeroRules hero_rules;
     W1PaletteTables palettes;
     FILE *file = fopen(tables, "rb");
@@ -2031,8 +2151,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     war_notices.index = war_notices.count = 0;
     have_notice_text = 0;
     game.production.tiles = tiles;
-    loaded = w1_read_scenario_tables(file, &edition, &game, &setup) &&
+    loaded = setup && w1_read_scenario_tables(file, &edition, &game, setup) &&
              w1_read_hero_rules(file, &hero_rules) && w1_read_palette_tables(file, &palettes);
+    free(setup);
     allow_orders = 0;
     if (loaded) {
         int next = fgetc(file);
@@ -2106,6 +2227,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         showing_search_items = 0;
         showing_scores = W1_NO_CHART;
         showing_stack = showing_heroes = 0;
+        vector_review.active = 0;
         faction_options.active = 0;
         quit_choice = W1_QUIT_CLOSED;
         disband = W1_DISBAND_IDLE;

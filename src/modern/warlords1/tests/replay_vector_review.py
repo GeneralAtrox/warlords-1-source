@@ -1,0 +1,99 @@
+"""Compare the playable retail Production dialog with saved orders from the DOS original."""
+import argparse
+from pathlib import Path
+import tempfile
+
+import win32con
+import win32gui
+
+from check_board_window import capture, click
+from compare_board_vector_review import (RETAIL, REVIEW_CITY, CITY_TABLE, PLAYER, MODAL,
+                                         prepare_review, load_board, save_board)
+from compare_city_orders import address, event
+from compare_gameplay import words
+from replay_board_saves import replay
+
+
+def compare(windows, dos, tables, pictures, save, research, dosbox):
+    data = save.read_bytes()
+    trace, keyboard = prepare_review(research, dosbox)
+    load_board(trace, RETAIL)
+    trace.capture("side", PLAYER, 2)
+    trace.capture("owners", CITY_TABLE, 8000)
+    trace.execute(dosbox, research, RETAIL, files={"BOARD.SAV": data})
+    side = int.from_bytes(trace.captures["side"], "little")
+    cities = trace.captures["owners"]
+    source = next(i for i in range(80) if cities[100*i+25] == side and cities[100*i+26])
+    target = next(i for i in range(80) if i != source)
+    trace, keyboard = prepare_review(research, dosbox)
+    load_board(trace, RETAIL)
+    for i in range(80):
+        if i == target or i == source:
+            trace.write(CITY_TABLE+100*i+25, bytes([side]))
+        elif cities[100*i+25] == side:
+            trace.write(CITY_TABLE+100*i+25, bytes([15]))
+    trace.write(0xaf00, cities[100*source:100*source+2])
+    trace.write(0xaf04, cities[100*source+2:100*source+4])
+    trace.write(0x20e0+20*side, words([400]))
+    trace.write(0xb8c, words([1]))
+    trace.write(0x2a04, bytes(2))
+    trace.write(MODAL, bytes(2))
+    save_board(trace, RETAIL, data[:16], "START.SAV")
+
+    def button(control):
+        event(trace, address("1312:11e0"), [control])
+
+    event(trace, keyboard, [ord("L"), 0])
+    trace.expect(REVIEW_CITY, words([source]))
+    event(trace, keyboard, [0x13f, 0])
+    button(0x5d)
+    save_board(trace, RETAIL, data[:16], "LOCAL.SAV")
+    event(trace, keyboard, [0x13f, 0])
+    button(0x5e)
+    button(0x5f)
+    button(0x61)
+    save_board(trace, RETAIL, data[:16], "ROUTE.SAV")
+    button(0x62)
+    button(0x5c)
+    save_board(trace, RETAIL, data[:16], "STOP.SAV")
+    files = trace.execute(dosbox, research, RETAIL, files={"BOARD.SAV": data},
+                          output_files=["START.SAV", "LOCAL.SAV", "ROUTE.SAV", "STOP.SAV"])
+    assert len(set(files.values())) == 4
+
+    def windows_input(window, case):
+        def key(value):
+            win32gui.SendMessage(window, win32con.WM_CHAR, value, 0)
+
+        board = capture(window).tobytes()
+        key(ord("l"))
+        panel = capture(window).tobytes()
+        assert board != panel
+        key(27)
+        assert capture(window).tobytes() == panel
+        win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F5, 0)
+        click(window, 183, 72)
+        if case >= 1:
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F5, 0)
+            click(window, 248, 72)
+            click(window, 183, 72)
+            click(window, 248, 72)
+        if case == 2:
+            click(window, 304, 72)
+        click(window, 294, 149)
+
+    with tempfile.TemporaryDirectory() as folder:
+        start = Path(folder) / "start.sav"
+        start.write_bytes(files["START.SAV"])
+        local = b"l\x1b\xe0\x3fp"
+        route = local + b"\xe0\x3fl]\r"
+        cases = [(start, files[name], 1, keys+b"\r") for name, keys in
+                 [("LOCAL.SAV", local), ("ROUTE.SAV", route), ("STOP.SAV", route+b"s")]]
+        replay(windows, dos, tables, pictures, dosbox, cases, windows_input)
+    print("Windows and DOS Production review matched the complete original local, routed and stopped saves.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("windows", "dos", "tables", "pictures", "save", "research", "dosbox"):
+        parser.add_argument(name, type=Path)
+    compare(**{key: value.resolve() for key, value in vars(parser.parse_args()).items()})

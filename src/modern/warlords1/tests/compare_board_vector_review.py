@@ -55,6 +55,26 @@ def compare_demo(research, dosbox, data):
     print(f"Demo L leaves the board and all {len(data):,} save bytes unchanged.")
 
 
+def prepare_review(research, dosbox):
+    trace, keyboard, image = prepare(research, dosbox, RETAIL)
+    for entry in ("17f0:04c6", "17f0:0486", "169c:004c", "1888:0fca", "1312:0ed8", "1a12:0214",
+                  "34b7:0370", "3587:020e", "34ef:023a", "34ef:0070", "34ef:0000", "3435:01e6",
+                  "200c:0be4", "200c:0d7c", "2e41:032c", "2f0e:11e4", "16c7:0150"):
+        write_entry(trace, entry, b"\xb8\x01\x00\xcb")
+    trace.pointer(0xA6B0, 0x570)
+    trace.write(0x570, b"\xcb")
+    hook(trace, "3552:000c", """
+        push bp; mov bp,sp; push si; mov si,[bp+8];
+        mov ax,[si]; mov [0x582],ax; mov ax,[si+2]; mov [0x584],ax;
+        mov ax,[si+4]; mov [0x586],ax; mov ax,[si+6]; mov [0x588],ax;
+        mov ax,1; pop si; pop bp; .byte 0xcb
+    """)
+    seg, offset = address("1312:23b8")
+    pos = struct.unpack_from("<H", image, 8)[0] * 16 + seg * 16 + offset
+    write_entry(trace, "1312:23b8", image[pos:pos + 4])
+    return trace, keyboard
+
+
 def compare_retail(research, dosbox, data):
     files = {"BOARD.SAV": data}
     board, _, _ = prepare(research, dosbox, RETAIL)
@@ -81,22 +101,7 @@ def compare_retail(research, dosbox, data):
     start.unused26[:10] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0]
     start.cost[0], start.cost[5], start.unused26[10] = 12, 13, 4
 
-    trace, keyboard, image = prepare(research, dosbox, RETAIL)
-    for entry in ("17f0:04c6", "17f0:0486", "169c:004c", "1888:0fca", "1312:0ed8", "1a12:0214",
-                  "34b7:0370", "3587:020e", "34ef:023a", "34ef:0070", "34ef:0000", "3435:01e6",
-                  "200c:0be4", "200c:0d7c", "2e41:032c", "2f0e:11e4", "16c7:0150"):
-        write_entry(trace, entry, b"\xb8\x01\x00\xcb")
-    trace.pointer(0xA6B0, 0x570)
-    trace.write(0x570, b"\xcb")
-    hook(trace, "3552:000c", """
-        push bp; mov bp,sp; push si; mov si,[bp+8];
-        mov ax,[si]; mov [0x582],ax; mov ax,[si+2]; mov [0x584],ax;
-        mov ax,[si+4]; mov [0x586],ax; mov ax,[si+6]; mov [0x588],ax;
-        mov ax,1; pop si; pop bp; .byte 0xcb
-    """)
-    seg, offset = address("1312:23b8")
-    pos = struct.unpack_from("<H", image, 8)[0] * 16 + seg * 16 + offset
-    write_entry(trace, "1312:23b8", image[pos:pos + 4])
+    trace, keyboard = prepare_review(research, dosbox)
     load_board(trace, RETAIL)
     trace.write(CITY_TABLE, bytes(cities))
     gold = 0x20E0 + 20 * side

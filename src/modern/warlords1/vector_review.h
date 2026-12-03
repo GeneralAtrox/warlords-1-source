@@ -1,0 +1,23 @@
+#ifndef WARLORDS1_VECTOR_REVIEW_H
+#define WARLORDS1_VECTOR_REVIEW_H
+
+#include "city_orders.h"
+
+enum W1ReviewControl {
+    W1_REVIEW_OK = 0x5c, W1_REVIEW_PRODUCE, W1_REVIEW_LOCATE, W1_REVIEW_FORWARD,
+    W1_REVIEW_BACKWARD, W1_REVIEW_CONFIRM, W1_REVIEW_STOP, W1_REVIEW_NEXT, W1_REVIEW_PREV,
+    W1_REVIEW_INCOMING, W1_REVIEW_OUTGOING = W1_REVIEW_INCOMING + W1_INCOMING_ROUTES
+};
+
+typedef struct {
+    int active;
+    int16_t city, target, selected, types[4], count;
+    W1CityRoutes routes;
+} W1VectorReview;
+
+int w1_open_vector_review(W1VectorReview *panel, const W1Production *world, int16_t x, int16_t y);
+void w1_select_review_unit(W1VectorReview *panel, int slot);
+int w1_review_control_enabled(const W1VectorReview *panel, const W1SavedGame *game, unsigned control);
+void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned control);
+void w1_review_map_click(W1VectorReview *panel, W1SavedGame *game, int16_t x, int16_t y);
+#endif
