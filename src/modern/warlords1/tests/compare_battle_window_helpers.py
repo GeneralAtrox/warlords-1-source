@@ -101,6 +101,56 @@ def compare_window(research, dosbox, edition):
     print(f"{edition}: original window construction, nested activation and release matched.")
 
 
+def compare_drawing_context(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    if demo:
+        initialize, release, select, current, push, pop = (
+            "1fb6:e080", "1fb6:e1aa", "1fb6:e210", "1fb6:e22a", "1fb6:e22e", "1fb6:e268")
+        point_to_window, rectangle_to_window = "1fb6:e338", "1fb6:e36c"
+        selected, stack, fallback = 0xA0C6, 0x7ABA, 0x9F6C
+    else:
+        initialize, release, select, current, push, pop = (
+            "34b7:006a", "34b7:0194", "34b7:01fa", "34b7:0214", "34b7:0218", "34b7:0252")
+        point_to_window, rectangle_to_window = "34b7:0322", "34b7:0356"
+        selected, stack, fallback = 0xAE2E, 0x85EC, 0xACCE
+    trace = Trace()
+    first, second, rectangle, point, stack_base = 0x560, 0x5A0, 0x640, 0x650, 0x780
+    trace.write(first, b"\xa5" * 64)
+    trace.write(second, b"\x5a" * 64)
+    trace.write(rectangle, words([17, 23, 97, 75]))
+    trace.write(fallback, words([0x8130]))
+    trace.group = "initialize a supplied context with explicit and default pictures"
+    trace.invoke(address(initialize), [first, 0x6970, rectangle, 0], first)
+    trace.invoke(address(initialize), [second, 0, rectangle, 0], second)
+    for context, picture in ((first, 0x6970), (second, 0x8130)):
+        trace.expect(context, words([picture, 17, 23, 97, 75, 17, 23, 97, 75]) + bytes(40) + words([15, 0, 0]))
+    event(trace, address(release), [first])
+    trace.expect(first, words([0x6970, 17, 23, 97, 75]))
+
+    trace.group = "select, push and restore the separate drawing context stack"
+    trace.write(stack, words([stack_base]))
+    trace.write(selected, words([0]))
+    trace.invoke(address(select), [first], 0)
+    trace.invoke(address(current), [], first)
+    event(trace, address(push), [second])
+    trace.expect(stack_base, words([first]))
+    trace.expect(stack, words([stack_base + 2]))
+    trace.invoke(address(current), [], second)
+    event(trace, address(pop))
+    trace.expect(stack, words([stack_base]))
+    trace.invoke(address(current), [], first)
+
+    trace.group = "convert screen coordinates to window coordinates"
+    trace.write(point, words([15, 37]))
+    trace.write(rectangle, words([80, 55, 27, 29]))
+    event(trace, address(point_to_window), [point])
+    event(trace, address(rectangle_to_window), [rectangle])
+    trace.expect(point, words([0xFFFE, 14]))
+    trace.expect(rectangle, words([63, 32, 27, 29]))
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: original drawing context initialization, stack and coordinates matched.")
+
+
 def compare_keyboard(research, dosbox, edition):
     bios_key = "2fac:7f1a" if edition == "demo-1.02" else "39e5:2ede"
     trace = Trace()
@@ -147,6 +197,7 @@ def main():
     args = parser.parse_args()
     for edition in EDITIONS:
         compare_window(args.research, args.dosbox, edition)
+        compare_drawing_context(args.research, args.dosbox, edition)
         compare_keyboard(args.research, args.dosbox, edition)
         compare_stack_allocation(args.research, args.dosbox, edition)
 

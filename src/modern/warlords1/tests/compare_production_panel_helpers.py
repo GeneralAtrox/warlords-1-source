@@ -129,6 +129,7 @@ def compare_fill_geometry(research, dosbox, edition):
             "34ef:0000", "1c65:00fa", "3435:01e6", "3486:0108", "3486:013a", "3845:0b56", "3845:0e04")
         hide, show = "17f0:04c6", "17f0:0486"
         context = 0xAE2E
+    explicit_fill = "1fb6:e708" if demo else "34ef:0372"
     trace = Trace()
     surface, context_data, rectangle = 0x500, 0x540, 0x590
     width, height = 64, 32
@@ -173,6 +174,10 @@ def compare_fill_geometry(research, dosbox, edition):
     pixels(7, 6, 21, 1, 5)
     event(trace, address(vertical), [8, 5, 14])
     pixels(11, 9, 1, 14, 5)
+    trace.group = "fill the supplied picture with explicit coordinates and ink"
+    trace.write(rectangle, words([13, 5, 19, 7]))
+    event(trace, address(explicit_fill), [surface, rectangle, 10])
+    pixels(13, 5, 19, 7, 10)
     trace.group = "draw explicit planar spans without a drawing context"
     event(trace, address(planar_horizontal), [surface, 23, 22, 11, 13])
     pixels(23, 22, 11, 1, 13)
@@ -181,6 +186,7 @@ def compare_fill_geometry(research, dosbox, edition):
     trace.group = "zero-height rectangle leaves all planes intact"
     trace.write(rectangle, words([7, 8, 11, 0]))
     event(trace, address(fill), [rectangle])
+    event(trace, address(explicit_fill), [surface, rectangle, 15])
     check_planes(trace, surface, b"".join(expected))
     trace.invoke(release, [surface], 1)
     trace.execute(dosbox, research, edition)
