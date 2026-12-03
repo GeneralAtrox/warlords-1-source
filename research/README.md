@@ -6,7 +6,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | --- | --- |
 | [Editions](editions.tsv) | Identity and research location of the original binaries |
 | [Coverage](coverage.tsv) | Indexed, compiled and remaining function entries by edition, plus the number of unported direct callers of the reconstructed routines |
-| [Shared leaf routines](shared-leaf-caller-names.tsv) | Fifteen matching routines per edition identified from identical instruction bytes and original DOS execution. Tests cover rectangle changes, string and memory operations, signed decimal conversion and EGA plane selection. |
+| [Shared leaf routines](shared-leaf-caller-names.tsv) | Seventeen matching routines per edition identified from identical instruction bytes and original DOS execution. Tests cover rectangle changes, string and memory operations, signed decimal conversion EGA plane selection and masked sprite copies. |
 | [Functions](functions.tsv) | Every indexed entry with its original listing label, available naming evidence and C name where reconstructed |
 | [DOS interrupt functions](dos-interrupt-symbols.tsv) | Seven shared library names recovered in retail 2.10 and demo 1.02, with the original Warlords I addresses and hashes. The [companion program index](dos-interrupt-donors.tsv) identifies the seven Warlords II files that preserve these names. |
 | [Board caller names](board-caller-names.tsv) | Descriptive names for paired demo and retail board routines, with original call sites and unpacked byte hashes |

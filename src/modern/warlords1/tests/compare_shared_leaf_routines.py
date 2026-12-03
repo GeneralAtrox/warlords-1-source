@@ -8,6 +8,42 @@ from compare_city_orders import address, event
 from compare_gameplay import Trace, words
 
 
+def check_masked_copy(trace, entry, separate):
+    # The fixture uses DS, DS+10h and DS+20h to distinguish the three segments.
+    # Each segment starts 256 bytes past the previous one. The single-segment
+    # entry reaches the same test buffers via three different offsets.
+    segment, offset = entry
+    for width, height in ((1, 1), (3, 2), (4, 3)):
+        source_stride, dest_stride, mask_stride = width+1, width+2, width+3
+        source = bytes((i*31 + 17) & 255 for i in range(64))
+        dest = bytes((i*13 + 51) & 255 for i in range(64))
+        mask = (bytes([255, 0, 85, 170, 1, 128, 0, 255]) * 8)
+        expected = bytearray(dest)
+        for y in range(height):
+            for x in range(2*width):
+                si, di, mi = (1 + 2*y*stride + x for stride in (source_stride, dest_stride, mask_stride))
+                expected[di] = (dest[di] & mask[mi]) | (source[si] & ~mask[mi])
+        for start, data in ((0x800, source), (0x900, dest), (0xa00, mask)):
+            trace.write(start, data)
+        # Supply relocated segment arguments and call the original entry in its code segment.
+        args = ["ds", 0x801, source_stride]
+        if separate:
+            args += ["bx", 0x801, dest_stride, width, height, "cx", 0x801, mask_stride]
+        else:
+            args += [0x901, dest_stride, width, height, 0xa01, mask_stride]
+        push_args = "; ".join(f"mov ax,{value}; push ax" for value in reversed(args))
+        stub = f"""
+            push bx; push cx; mov bx,ds; add bx,0x10; mov cx,bx; add cx,0x10;
+            {push_args}; push cs; lea ax,[returned]; push ax; push cs; mov ax,{offset}; push ax; .byte 0xcb;
+            returned: add sp,{len(args)*2}; pop cx; pop bx; .byte 0xcb
+        """
+        code = bytes(Ks(KS_ARCH_X86, KS_MODE_16).asm(stub, addr=0x500)[0])
+        trace.command(1,segment,0x500,len(code),code)
+        trace.command(10,segment,0x500,0)
+        for start, data in ((0x800,source), (0x900,expected), (0xa00,mask)):
+            trace.expect(start,data)
+
+
 def compare(research, dosbox, edition):
     table = Path(__file__).resolve().parents[4] / "research/shared-leaf-caller-names.tsv"
     with table.open(encoding="utf8") as labels:
@@ -89,6 +125,10 @@ def compare(research, dosbox, edition):
         invoke("select_ega_write_plane", [other], (1 << other) * 256 + 2)
         t.command(10, 0xffff, 0x580, 0)
         t.expect(0x620, bytes([plane,1 << other]))
+    for name in ("masked_copy_words_separate_segments", "masked_copy_words_single_segment"):
+        t.group = name
+        check_masked_copy(t, entries[name], name.endswith("separate_segments"))
+        seen.add(name)
     assert seen == entries.keys()
     t.execute(dosbox,research,edition)
     print(f"{edition}: checked {len(seen)} shared routines.")

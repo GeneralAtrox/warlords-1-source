@@ -526,8 +526,8 @@ warlords1	demo-1.02	1fb6:f7ea	FUN_1fb6_f7ea	select_ega_read_write_plane	Writes s
 warlords1	demo-1.02	1fb6:f80c	FUN_1fb6_f80c				13
 warlords1	demo-1.02	1fb6:f819	FUN_1fb6_f819				18
 warlords1	demo-1.02	1fb6:f82b	FUN_1fb6_f82b				149
-warlords1	demo-1.02	1fb6:f8c0	FUN_1fb6_f8c0				129
-warlords1	demo-1.02	1fb6:f941	FUN_1fb6_f941				116
+warlords1	demo-1.02	1fb6:f8c0	FUN_1fb6_f8c0	masked_copy_words_separate_segments	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Takes three independent segment words. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.		129
+warlords1	demo-1.02	1fb6:f941	FUN_1fb6_f941	masked_copy_words_single_segment	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Uses one segment for all three buffers. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.		116
 warlords1	demo-1.02	1fb6:f9c6	FUN_1fb6_f9c6	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
 warlords1	demo-1.02	1fb6:f9f9	FUN_1fb6_f9f9	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		37
 warlords1	demo-1.02	1fb6:fa1e	FUN_1fb6_fa1e	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
@@ -1429,8 +1429,8 @@ warlords1	retail-2.10	366c:0014	FUN_366c_0014	select_ega_read_write_plane	Writes
 warlords1	retail-2.10	366c:0036	FUN_366c_0036				13
 warlords1	retail-2.10	366c:0043	FUN_366c_0043				18
 warlords1	retail-2.10	366c:0055	FUN_366c_0055				149
-warlords1	retail-2.10	366c:00ea	FUN_366c_00ea				129
-warlords1	retail-2.10	366c:016b	FUN_366c_016b				116
+warlords1	retail-2.10	366c:00ea	FUN_366c_00ea	masked_copy_words_separate_segments	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Takes three independent segment words. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.		129
+warlords1	retail-2.10	366c:016b	FUN_366c_016b	masked_copy_words_single_segment	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Uses one segment for all three buffers. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.		116
 warlords1	retail-2.10	368a:0010	FUN_368a_0010	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
 warlords1	retail-2.10	368a:0043	FUN_368a_0043	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		37
 warlords1	retail-2.10	368a:0068	FUN_368a_0068	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
