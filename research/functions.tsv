@@ -1,6 +1,6 @@
 family	edition	entry	listing_label	evidence_label	naming_evidence	compiled_name	indexed_bytes
 warlords1	demo-1.02	1000:0000	FUN_1000_0000	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
-warlords1	demo-1.02	1000:008e	FUN_1000_008e	scan_saved_game_slots	Clears the selected slot, checks the eight save filenames and loads each readable slot label from its header. Failed opens mark empty slots. Retail also records whether each occupied file matches its expected format. The later load_game_dialog.cpp enumerates saves from its directory.		282
+warlords1	demo-1.02	1000:008e	FUN_1000_008e	scan_saved_game_slots	"Sets the selection to -1 and scans war8.sav through war1.sav. DS:00ba holds eight filename pointers. Open failure clears occupancy and copies ""not used"" from DS:00cd. An open file supplies its label from the first 16 bytes. The demo records occupancy without checking a version word. The later load_game_dialog.cpp enumerates saves from its directory."		282
 warlords1	demo-1.02	1000:01aa	FUN_1000_01aa				47
 warlords1	demo-1.02	1000:01da	FUN_1000_01da	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
 warlords1	demo-1.02	1000:032e	FUN_1000_032e				84
@@ -827,7 +827,7 @@ warlords1	demo-1.02	2fac:8e70	FUN_2fac_8e70				173
 warlords1	demo-1.02	2fac:9015	FUN_2fac_9015				66
 warlords1	demo-1.02	43c3:4e6e	FUN_43c3_4e6e				34
 warlords1	retail-2.10	1000:0000	caseD_37	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
-warlords1	retail-2.10	1000:008e	FUN_1000_008e	scan_saved_game_slots	Clears the selected slot, checks the eight save filenames and loads each readable slot label from its header. Failed opens mark empty slots. Retail also records whether each occupied file matches its expected format. The later load_game_dialog.cpp enumerates saves from its directory.		339
+warlords1	retail-2.10	1000:008e	FUN_1000_008e	scan_saved_game_slots	"Sets the selection to -1 and scans war8.sav through war1.sav. DS:00ba holds eight filename pointers. Open failure clears occupancy and copies ""not used"" from DS:00cd. An open file supplies its label from the first 16 bytes. Retail reads a little-endian word at offset 16. Value 2000 sets both slot compatibility and the global compatible-save flag. An open file with another value leaves the prior per-slot compatibility flag untouched; a failed open clears it. The later load_game_dialog.cpp enumerates saves from its directory."		339
 warlords1	retail-2.10	1000:01e4	FUN_1000_01e4				47
 warlords1	retail-2.10	1000:0214	FUN_1000_0214	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
 warlords1	retail-2.10	1000:0368	FUN_1000_0368				72
