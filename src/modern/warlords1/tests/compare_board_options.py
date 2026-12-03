@@ -53,7 +53,7 @@ def compare_demo(research, dosbox):
     print("Demo: O leaves the normal controls active.")
 
 
-def compare_retail(research, dosbox):
+def prepare_retail_panel(research, dosbox):
     trace, keyboard, image = prepare(research, dosbox, RETAIL)
     # Keep the original keyboard and button dispatch, control table, option
     # palette selection, and dialog lifecycle. Replace only graphics calls.
@@ -75,6 +75,11 @@ def compare_retail(research, dosbox):
     trace.write(BOARD_STATE, words([1]))
     trace.write(0x2A04, bytes(2))
     trace.write(MODAL, bytes(2))
+    return trace, keyboard
+
+
+def compare_retail(research, dosbox):
+    trace, keyboard = prepare_retail_panel(research, dosbox)
 
     observe, intense, enhance = 0x208E, 0x2088, 0x209E
     human, difficulty, alive = 0x7E86, 0x7E96, 0x2322

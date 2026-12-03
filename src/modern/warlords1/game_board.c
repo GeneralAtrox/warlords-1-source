@@ -1,5 +1,6 @@
 #include "game_board.h"
 #include "text_editor.h"
+#include "faction_options.h"
 #include "alert_sound.h"
 #include "army_dispatch.h"
 #include "army_cycle.h"
@@ -46,6 +47,7 @@ int w1_take_board_alert(void)
 static W1ArmyCycle cycle;
 static W1StackReport stack_report;
 static int showing_stack, showing_heroes;
+static W1FactionOptions faction_options;
 static W1HeroReport hero_report;
 static W1Picture minimap;
 static W1Disband disband;
@@ -193,6 +195,11 @@ static void clear_order_list(W1GameBoard *board)
 {
     for (unsigned y = 10; y < 162; y += 8)
         w1_draw_board_text(&board->frame, &font_sheet, 0, 2, y, "", 42);
+}
+
+int w1_board_faction_options_active(void)
+{
+    return faction_options.active;
 }
 
 static void draw_stack_report(W1GameBoard *board)
@@ -489,6 +496,10 @@ static void draw_turn_panel(W1GameBoard *board)
                 second = "";
             }
             third = "";
+        } else if (faction_options.active) {
+            w1_draw_faction_options(&faction_options, &game, &board->frame, &font_sheet, advice_names.factions);
+            strcpy(message,"Choose a faction setting. Select OK to return to the board.");
+            action = second = third = "";
         } else if (showing_heroes) {
             draw_hero_report(board);
             strcpy(message, "Choose a hero on the map, or use Next and Prev.");
@@ -766,7 +777,7 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return disband != W1_DISBAND_IDLE || showing_heroes || showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+    return faction_options.active || disband != W1_DISBAND_IDLE || showing_heroes || showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
            construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
            advice.mode != W1_ADVICE_CLOSED;
 }
@@ -1056,6 +1067,16 @@ static int open_save_picker(W1GameBoard *board);
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (faction_options.active) {
+        if (key == 13) {
+            w1_apply_faction_option(&faction_options, &game, faction_options.focus);
+        } else if (key == 9 || key == 0x10f || key == 0x148 || key == 0x150 ||
+                   key == 0x14b || key == 0x14d) {
+            w1_move_option_focus(&faction_options, key);
+        }
+        draw_board(board);
+        return 1;
+    }
     if (key == 19) return open_save_picker(board);
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
@@ -1172,6 +1193,12 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         return 1;
     }
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
+        if (active_edition == W1_RETAIL_210 && font_sheet.height && (key == 'o' || key == 'O')) {
+            w1_open_faction_options(&faction_options, &game);
+            board_feedback = NULL;
+            draw_board(board);
+            return 1;
+        }
         if (key == 0x118) {
             w1_toggle_observe(&march_state.observe_all);
             board_feedback = march_state.observe_all ? "Observe on." : "Observe off.";
@@ -1330,6 +1357,15 @@ void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect)
 {
+    if (faction_options.active) {
+        unsigned control = w1_faction_option_at(pixel_x, pixel_y);
+        if (control) {
+            faction_options.focus = control;
+            w1_apply_faction_option(&faction_options, &game, control);
+            draw_board(board);
+        }
+        return 1;
+    }
     if (war_notices.index<war_notices.count) return w1_board_answer(board,13);
     if (disband != W1_DISBAND_IDLE) {
         if (disband == W1_DISBAND_HERO_ONLY) return w1_board_answer(board,13);
@@ -1949,6 +1985,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         showing_search_items = 0;
         showing_scores = W1_NO_CHART;
         showing_stack = showing_heroes = 0;
+        faction_options.active = 0;
         disband = W1_DISBAND_IDLE;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;
