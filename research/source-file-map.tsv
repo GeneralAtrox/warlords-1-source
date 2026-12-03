@@ -1,0 +1,12 @@
+previous_path	current_path
+src/modern/warlords1/board_overlays.c	src/modern/warlords1/graphics/board_overlays.c
+src/modern/warlords1/board_overlays.h	src/modern/warlords1/graphics/board_overlays.h
+src/modern/warlords1/board_text.c	src/modern/warlords1/graphics/board_text.c
+src/modern/warlords1/board_text.h	src/modern/warlords1/graphics/board_text.h
+src/modern/warlords1/ilbm.c	src/modern/warlords1/graphics/ilbm.c
+src/modern/warlords1/palette.c	src/modern/warlords1/graphics/palette.c
+src/modern/warlords1/palette.h	src/modern/warlords1/graphics/palette.h
+src/modern/warlords1/picture.c	src/modern/warlords1/graphics/picture.c
+src/modern/warlords1/picture.h	src/modern/warlords1/graphics/picture.h
+src/modern/warlords1/terrain_view.c	src/modern/warlords1/graphics/terrain_view.c
+src/modern/warlords1/terrain_view.h	src/modern/warlords1/graphics/terrain_view.h

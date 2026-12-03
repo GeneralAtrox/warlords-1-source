@@ -5,6 +5,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | Index | Contents |
 | --- | --- |
 | [Editions](editions.tsv) | Identity and research location of the original binaries |
+| [Source file map](source-file-map.tsv) | Previous and current paths for files moved during source organization. |
 | [Coverage](coverage.tsv) | Indexed, compiled and remaining function entries by edition, plus the number of unported direct callers of the reconstructed routines |
 | [Shared leaf routines](shared-leaf-caller-names.tsv) | Seventeen matching routines per edition identified from identical instruction bytes and original DOS execution. Tests cover rectangle changes, string and memory operations, signed decimal conversion EGA plane selection and masked sprite copies. |
 | [Functions](functions.tsv) | Every indexed entry with its original listing label, available naming evidence and C name where reconstructed |
