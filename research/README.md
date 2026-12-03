@@ -68,3 +68,5 @@ The [retail Production review](retail-vector-review.md) records the plain L shor
 The [vector arrival controls replay](../src/modern/warlords1/tests/compare_vector_arrival_controls.py) checks 42 original cases per edition, including notice dismissal while units continue arriving, blocked production and the city roster icon draw calls.
 
 The [production panel helper replay](../src/modern/warlords1/tests/compare_production_panel_helpers.py) checks both editions for city control initialization, caption placement, font metrics, glyph advances, original CRT formatting, and all four EGA planes for rectangle and span drawing.
+
+The [army and combat helper replay](../src/modern/warlords1/tests/compare_army_combat_helpers.py) checks cursor actions, marker state, aligned sprites and original BIOS tick handling in both DOS editions.

@@ -186,7 +186,7 @@ warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 1fb6:f2ca expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
 warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Quit opener passes 264 by 72 in both editions.		47
-warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
+warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a	record_board_selection_marker	Stores the marker x and y, marker type and palette color while preserving the animation phase. The selected army cursor routine calls it before drawing.		29
 warlords1	demo-1.02	1000:8a68	FUN_1000_8a68	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
 warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa				69
@@ -425,7 +425,7 @@ warlords1	demo-1.02	1fb6:b3ce	FUN_1fb6_b3ce			w1_player_pointer_tile	57
 warlords1	demo-1.02	1fb6:b408	FUN_1fb6_b408				4
 warlords1	demo-1.02	1fb6:b40c	FUN_1fb6_b40c			attack_cursor_direction	1123
 warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a				47
-warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa				57
+warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
 warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4				4
 warlords1	demo-1.02	1fb6:b8e8	FUN_1fb6_b8e8			w1_order_player_pixel	345
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
@@ -484,10 +484,10 @@ warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352	window_rectangle_to_screen	Adds the 
 warlords1	demo-1.02	1fb6:e36c	FUN_1fb6_e36c				25
 warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
 warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
-warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4				45
+warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4	plot_context_point	Adds the drawing context origin to the supplied point and passes the active picture, adjusted coordinates and ink to the plot callback. The Army Info report uses it for its marker points.		45
 warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2				35
 warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
-warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442				397
+warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442	draw_aligned_masked_context_sprite	Offsets the sprite by the drawing context, aligns the destination x down to a 16-pixel boundary, and shifts the scratch copies by the remainder. The planar branch builds a matching temporary mask before the final composite. Both branches release their scratch pictures. War3/Combat.cpp:605 draw_combat renders the later battle formations.		397
 warlords1	demo-1.02	1fb6:e5d0	FUN_1fb6_e5d0			w1_draw_beveled_frame	232
 warlords1	demo-1.02	1fb6:e6ba	FUN_1fb6_e6ba				78
 warlords1	demo-1.02	1fb6:e708	FUN_1fb6_e708				77
@@ -783,7 +783,7 @@ warlords1	demo-1.02	2fac:7e42	FUN_2fac_7e42				21
 warlords1	demo-1.02	2fac:7e58	FUN_2fac_7e58				178
 warlords1	demo-1.02	2fac:7f0c	FUN_2fac_7f0c				13
 warlords1	demo-1.02	2fac:7f1a	FUN_2fac_7f1a				20
-warlords1	demo-1.02	2fac:7f2e	FUN_2fac_7f2e				46
+warlords1	demo-1.02	2fac:7f2e	FUN_2fac_7f2e	read_or_set_bios_tick_count	BIOS interrupt 1Ah wrapper. Argument zero reads the daily tick counter as low and high words and returns the midnight flag. Argument one sets the virtual BIOS counter. Other arguments return minus one without updating the output.		46
 warlords1	demo-1.02	2fac:7f5c	FUN_2fac_7f5c	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	demo-1.02	2fac:7f70	FUN_2fac_7f70				156
 warlords1	demo-1.02	2fac:800c	FUN_2fac_800c				52
@@ -1042,7 +1042,7 @@ warlords1	retail-2.10	1888:140a	FUN_1888_140a	open_retail_board_options	Called b
 warlords1	retail-2.10	1888:144a	FUN_1888_144a	open_vector_review_window	Creates the 332 by 146 Production review client at board position 22,12, clears the control descriptor and draws the initial selected city and route information. The later openVector in src/modern/game/ui/world/vector_dialog.cpp:52 installs the vector dialog.		63
 warlords1	retail-2.10	1888:148a	FUN_1888_148a	open_hero_report_window	Allocates the retail Heroes report window, enables its exit control and calls the report panel renderer. The later openHeroListDialog in src/modern/game/ui/armies/hero_list_dialog.cpp:81 provides the corresponding hero list.		79
 warlords1	retail-2.10	1888:14da	FUN_1888_14da	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Options opener passes 332 by 146.		47
-warlords1	retail-2.10	19d8:001a	FUN_19d8_001a				29
+warlords1	retail-2.10	19d8:001a	FUN_19d8_001a	record_board_selection_marker	Stores the marker x and y, marker type and palette color while preserving the animation phase. The selected army cursor routine calls it before drawing.		29
 warlords1	retail-2.10	19d8:0038	FUN_19d8_0038	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
 warlords1	retail-2.10	19d8:0056	FUN_19d8_0056	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	retail-2.10	19d8:007a	FUN_19d8_007a				1
@@ -1332,7 +1332,7 @@ warlords1	retail-2.10	31e1:0004	FUN_31e1_0004			w1_player_pointer_tile	57
 warlords1	retail-2.10	31e1:003e	FUN_31e1_003e				4
 warlords1	retail-2.10	31e1:0042	FUN_31e1_0042			attack_cursor_direction	1123
 warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0				47
-warlords1	retail-2.10	31e1:04e0	FUN_31e1_04e0				57
+warlords1	retail-2.10	31e1:04e0	FUN_31e1_04e0	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
 warlords1	retail-2.10	31e1:051a	FUN_31e1_051a				4
 warlords1	retail-2.10	3232:000e	FUN_3232_000e			w1_order_player_pixel	392
 warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
@@ -1389,10 +1389,10 @@ warlords1	retail-2.10	34b7:033c	FUN_34b7_033c	window_rectangle_to_screen	Adds th
 warlords1	retail-2.10	34b7:0356	FUN_34b7_0356				25
 warlords1	retail-2.10	34b7:0370	FUN_34b7_0370	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
 warlords1	retail-2.10	34ef:0000	FUN_34ef_0000	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
-warlords1	retail-2.10	34ef:001e	FUN_34ef_001e				45
+warlords1	retail-2.10	34ef:001e	FUN_34ef_001e	plot_context_point	Adds the drawing context origin to the supplied point and passes the active picture, adjusted coordinates and ink to the plot callback. The Army Info report uses it for its marker points.		45
 warlords1	retail-2.10	34ef:004c	FUN_34ef_004c				35
 warlords1	retail-2.10	34ef:0070	FUN_34ef_0070	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
-warlords1	retail-2.10	34ef:00ac	FUN_34ef_00ac				397
+warlords1	retail-2.10	34ef:00ac	FUN_34ef_00ac	draw_aligned_masked_context_sprite	Offsets the sprite by the drawing context, aligns the destination x down to a 16-pixel boundary, and shifts the scratch copies by the remainder. The planar branch builds a matching temporary mask before the final composite. Both branches release their scratch pictures. War3/Combat.cpp:605 draw_combat renders the later battle formations.		397
 warlords1	retail-2.10	34ef:023a	FUN_34ef_023a			w1_draw_beveled_frame	232
 warlords1	retail-2.10	34ef:0324	FUN_34ef_0324				78
 warlords1	retail-2.10	34ef:0372	FUN_34ef_0372				77
@@ -1639,7 +1639,7 @@ warlords1	retail-2.10	39e5:2e06	FUN_39e5_2e06				21
 warlords1	retail-2.10	39e5:2e1c	FUN_39e5_2e1c				178
 warlords1	retail-2.10	39e5:2ed0	FUN_39e5_2ed0				13
 warlords1	retail-2.10	39e5:2ede	FUN_39e5_2ede				20
-warlords1	retail-2.10	39e5:2ef2	FUN_39e5_2ef2				46
+warlords1	retail-2.10	39e5:2ef2	FUN_39e5_2ef2	read_or_set_bios_tick_count	BIOS interrupt 1Ah wrapper. Argument zero reads the daily tick counter as low and high words and returns the midnight flag. Argument one sets the virtual BIOS counter. Other arguments return minus one without updating the output.		46
 warlords1	retail-2.10	39e5:2f20	FUN_39e5_2f20	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	retail-2.10	39e5:2f34	FUN_39e5_2f34				25
 warlords1	retail-2.10	39e5:2f4e	FUN_39e5_2f4e				156
