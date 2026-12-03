@@ -184,7 +184,7 @@ int w1_run_board_window(W1GameBoard *board)
         changed = 0;
         if (!interactive || kbhit()) {
             key = getch();
-            if ((key == 27 && !w1_board_menu_active()) || key == EOF) break;
+            if ((key == 27 && !board->picker && !w1_board_menu_active()) || key == EOF) break;
             board->pick.ticks = *ticks;
             unsigned modifiers = shift_keys();
             board->pick.alt_down = (modifiers & 8) != 0;

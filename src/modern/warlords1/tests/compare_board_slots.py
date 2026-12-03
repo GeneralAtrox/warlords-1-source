@@ -80,6 +80,32 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
                              cwd=work) as (window, process):
                 click(window, 450, 44)
                 assert process.wait(timeout=10) == 0 and not (work / "CANCEL.SAV").exists()
+        # Save from a live human turn, cancel an empty slot, then overwrite the
+        # occupied slot with a shorter label after a real board order.
+        def send_chars(window, data):
+            for key in data:
+                win32gui.SendMessage(window, win32con.WM_CHAR, key, 0)
+        write_first = b"\x134First\r\r"
+        cancel = b"\x132Discard\x1b\x1b"
+        write_second = b"\x134X\r\r"
+        with game_window([windows, "SCEN.DAT", ".", "war7.sav", "--seed", "17"], cwd=work) as (window, process):
+            screen = capture(window).tobytes()
+            send_chars(window, cancel)
+            assert capture(window).tobytes() == screen and not (work / "war2.sav").exists()
+            send_chars(window, write_first)
+            first = (work / "war4.sav").read_bytes()
+            assert capture(window).tobytes() == screen
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RIGHT, 0)
+            send_chars(window, write_second)
+            second = (work / "war4.sav").read_bytes()
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
+            assert process.wait(timeout=10) == 0
+        (work / "war4.sav").unlink()
+        (work / "SAVE1.BIN").write_bytes(cancel + write_first + b"\x1b")
+        (work / "SAVE2.BIN").write_bytes(b"6" + write_second + b"\x1b")
+        batch.extend(["play scen.dat . war7.sav --seed 17 <SAVE1.BIN", "if errorlevel 1 goto done",
+                      "copy war4.sav KEEP.SAV >nul",
+                      "play scen.dat . war7.sav --seed 17 <SAVE2.BIN", "if errorlevel 1 goto done"])
         (work / "RUN.BAT").write_bytes("\r\n".join([*batch, ":done", ""]).encode())
         cfg = work / "RUN.CONF"
         cfg.write_text("[sdl]\nfullscreen=false\n[cpu]\ncycles=max\n[mixer]\nnosound=true\n"
@@ -88,13 +114,18 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
                        timeout=45, creationflags=subprocess.CREATE_NO_WINDOW)
         baseline = (work / "W0.SAV").read_bytes()
         moved = (work / "W1.SAV").read_bytes()
+        assert first[:6] == b"First\0" and first[16:] == baseline[16:]
+        assert second[:6] == b"X\0rst\0" and second[16:] == moved[16:]
+        verify(work / "KEEP.SAV", first)
+        verify(work / "war4.sav", second)
+        assert not (work / "war2.sav").exists()
         assert baseline != moved, "Fixture must allow moving the board focus right"
         for name in ("D1.SAV", "D2.SAV", "W2.SAV", "W4.SAV", "D4.SAV"):
             verify(work / name, moved)
         for name in ("D0.SAV", "D3.SAV", "W3.SAV", "W5.SAV", "D5.SAV"):
             verify(work / name, baseline)
         verify(work / "war7.sav", save.read_bytes())
-        print("Slot and direct loads matched on both platforms before and after a board order.")
+        print("Windows and DOS matched direct loads, in-game slot creation, cancellation and replacement.")
 
 
 if __name__ == "__main__":

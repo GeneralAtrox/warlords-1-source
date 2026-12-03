@@ -2,6 +2,10 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "savegame.h"
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 #include <fcntl.h>
 #include <sys/stat.h>
 #if defined(_WIN32) || defined(__DOS__)
@@ -50,8 +54,10 @@ void w1_scan_saved_game_slots(W1Edition edition, W1SaveSlot slots[W1_SAVE_SLOT_C
             strcpy(slot->label, "not used");
             continue;
         }
-        size_t bytes = fread(slot->label, 1, 16, file);
-        slot->label[bytes] = '\0';
+        char label[17];
+        size_t bytes = fread(label, 1, 16, file);
+        label[bytes] = '\0';
+        strcpy(slot->label, label);
         if (edition == W1_DEMO_102) {
             slot->compatible = 1;
         } else if (bytes == 16) {
@@ -103,6 +109,36 @@ int w1_write_new_save(const char *path, W1Edition edition, const W1SavedGame *st
     }
     remove(path);
     fprintf(stderr, "Could not finish writing %s.\n", path);
+    return 0;
+}
+
+/* Stage the complete slot before replacing an existing game. All three names
+ * are in the same directory and are valid DOS 8.3 names. */
+int w1_write_save_slot(unsigned index, W1Edition edition, const W1SavedGame *state)
+{
+    const char *path = w1_save_slot_filename(index);
+    char temporary[] = "war1.tmp", backup[] = "war1.bak";
+    if (!path) return 0;
+    temporary[3] = backup[3] = path[3];
+    if (!w1_write_new_save(temporary, edition, state)) return 0;
+#ifdef _WIN32
+    if (MoveFileExA(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 1;
+#else
+    if (!rename(temporary, path)) return 1;
+#ifdef __DOS__
+    /* DOS rename cannot replace an existing file. Preserve it until the new
+     * file is in place. DOS also refuses to overwrite an existing backup. */
+    if (!rename(path, backup)) {
+        if (!rename(temporary, path)) {
+            remove(backup);
+            return 1;
+        }
+        if (rename(backup, path))
+            fprintf(stderr, "Previous save is in %s.\n", backup);
+    }
+#endif
+#endif
+    remove(temporary);
     return 0;
 }
 

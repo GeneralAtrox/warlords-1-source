@@ -151,8 +151,11 @@ static void remember_color(void *context, unsigned index, W1VgaColor color)
     board->palette[index] = color;
 }
 
+static void close_save_picker(W1GameBoard *board);
+
 void w1_close_board(W1GameBoard *board)
 {
+    if (w1_picker_is_saving(board)) close_save_picker(board);
     free(city_picture_path);
     city_picture_path = NULL;
     w1_release_picture(&city_unit_art);
@@ -1041,8 +1044,11 @@ static void show_tile_info(W1GameBoard *board, int x, int y)
     draw_board(board);
 }
 
+static int open_save_picker(W1GameBoard *board);
+
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (key == 19) return open_save_picker(board);
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
     if (war_notices.index<war_notices.count) {
@@ -1564,7 +1570,11 @@ struct W1SlotPicker {
     W1SaveSlot slots[W1_SAVE_SLOT_COUNT];
     W1SaveControls controls;
     W1Rectangle client;
-    int accepted;
+    int accepted, saving, editing, replace_text, write_failed;
+    FILE *previous;
+    uint8_t *background;
+    char edited[16];
+
 };
 
 static void paint_picker(W1GameBoard *board)
@@ -1573,7 +1583,7 @@ static void paint_picker(W1GameBoard *board)
     W1Rectangle *client = &picker->client;
     if (fantasy_font.height) {
         w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, 32, 1, 1, client->x, client->y);
-        w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, 34,
+        w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, picker->saving ? 33 : 34,
                             picker->controls.selected >= 0, 1, client->x, client->y);
         for (unsigned i = 0; i < W1_SAVE_SLOT_COUNT; ++i)
             w1_draw_save_button(&board->frame, &fantasy_font, report_text.glyph_width, 36 + i,
@@ -1581,13 +1591,99 @@ static void paint_picker(W1GameBoard *board)
     }
     w1_draw_save_slot_rows(&board->frame, &font_sheet, picker->slots, picker->controls.selected,
                            1, client->x, client->y);
+    if (picker->saving) {
+        const char *message = picker->write_failed ? "Save failed" :
+                              picker->editing ? "Name: type, then Enter" : "Choose slot, then Save";
+        w1_draw_label_field(&board->frame, &font_sheet, 0, client->x + 98, client->y + 7, message, 207, 3);
+        if (picker->editing) {
+            int index = picker->controls.selected;
+            w1_draw_label_field(&board->frame, &font_sheet, 0, client->x + (index < 4 ? 70 : 261),
+                                client->y + 28 + 20 * (index % 4), picker->edited, 121, 3);
+        }
+    }
+}
+
+/* Save just the bytes touched by the dialog. A second 640x200 framebuffer
+ * exhausts conventional memory while the DOS board and its artwork are live. */
+static int transfer_picker_background(W1GameBoard *board, W1SlotPicker *picker, int restore)
+{
+    const W1Rectangle *r = &picker->client;
+    unsigned first = (r->x - 14) / 8;
+    unsigned bytes = (r->x + r->width + 14 + 7) / 8 - first;
+    if (!restore) {
+        picker->background = malloc(4u * bytes * (r->height + 14));
+        if (!picker->background && !(picker->previous = tmpfile())) return 0;
+    }
+    uint8_t *cursor = picker->background;
+    for (int p = 0; p < 4; ++p) {
+        for (int y = r->y - 7; y < r->y + r->height + 7; ++y) {
+            uint8_t *row = board->frame.planes[p] + y * board->frame.stride + first;
+            if (cursor) {
+                if (restore) memcpy(row, cursor, bytes);
+                else memcpy(cursor, row, bytes);
+                cursor += bytes;
+                continue;
+            }
+            size_t count = restore ? fread(row, 1, bytes, picker->previous) :
+                                     fwrite(row, 1, bytes, picker->previous);
+            if (count != bytes) return 0;
+        }
+    }
+    return 1;
+}
+
+static void close_save_picker(W1GameBoard *board)
+{
+    W1SlotPicker *picker = board->picker;
+    if (!transfer_picker_background(board, picker, 1)) draw_board(board);
+    if (picker->previous) fclose(picker->previous);
+    free(picker->background);
+    board->picker = NULL;
+    free(picker);
+}
+
+int w1_picker_is_saving(const W1GameBoard *board)
+{
+    return board->picker && board->picker->saving;
+}
+
+static int open_save_picker(W1GameBoard *board)
+{
+    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
+    W1SlotPicker *picker = calloc(1, sizeof *picker);
+    if (!picker) return 0;
+    w1_position_dialog(&picker->client, 640, 200, 402, 100, 0);
+    if (!transfer_picker_background(board, picker, 0) ||
+        (picker->previous && fseek(picker->previous, 0L, SEEK_SET))) {
+        if (picker->previous) fclose(picker->previous);
+        free(picker->background);
+        free(picker);
+        return 0;
+    }
+    board->picker = picker;
+    picker->saving = 1;
+    picker->controls.selected = -1;
+    w1_scan_saved_game_slots(active_edition, picker->slots);
+    w1_refresh_save_controls(&picker->controls, active_edition, 1, picker->slots);
+    w1_draw_dialog_border(&board->frame, &picker->client, 1);
+    w1_fill_rectangle(&board->frame, picker->client.x, picker->client.y, 402, 100, 3);
+    paint_picker(board);
+    return 1;
 }
 
 static void pick_slot(W1GameBoard *board, int index)
 {
     W1SlotPicker *picker = board->picker;
     if (!(picker->controls.enabled_rows & (1u << index))) return;
-    if (picker->controls.selected == index) {
+    if (picker->saving) {
+        picker->controls.selected = index;
+        picker->editing = picker->replace_text = 1;
+        picker->write_failed = 0;
+        memcpy(picker->edited, picker->slots[index].occupied ? picker->slots[index].label : "Warlords game",
+               picker->slots[index].occupied ? 15 : sizeof "Warlords game");
+        picker->edited[15] = 0;
+        paint_picker(board);
+    } else if (picker->controls.selected == index) {
         picker->accepted = 1;
         board->finished = 1;
     } else {
@@ -1598,6 +1694,45 @@ static void pick_slot(W1GameBoard *board, int index)
 
 void w1_picker_key(W1GameBoard *board, unsigned key)
 {
+    W1SlotPicker *picker = board->picker;
+    int index = picker->controls.selected;
+    if (picker->saving && picker->editing) {
+        size_t length = strlen(picker->edited);
+        if (key == 13 || key == 27) {
+            if (key == 13) memcpy(picker->slots[index].label, picker->edited, length + 1);
+            else if (!picker->slots[index].occupied) picker->controls.selected = -1;
+            picker->editing = 0;
+        } else if (key == 8) {
+            if (length) picker->edited[length - 1] = 0;
+            picker->replace_text = 0;
+        } else if (key >= 32 && key < 127) {
+            if (picker->replace_text) length = 0;
+            picker->replace_text = 0;
+            if (length < 15) {
+                picker->edited[length] = (char)key;
+                picker->edited[length + 1] = 0;
+            }
+        }
+        paint_picker(board);
+        return;
+    }
+    if (picker->saving && key == 27) {
+        close_save_picker(board);
+        return;
+    }
+    if (picker->saving && key == 13 && index >= 0) {
+        char previous[16];
+        memcpy(previous, game.name, sizeof previous);
+        memcpy(game.name, picker->slots[index].label, sizeof game.name);
+        if (w1_write_save_slot(index, active_edition, &game)) {
+            close_save_picker(board);
+        } else {
+            memcpy(game.name, previous, sizeof previous);
+            picker->write_failed = 1;
+            paint_picker(board);
+        }
+        return;
+    }
     if (key == 27) board->finished = 1;
     else if (key >= '1' && key <= '8') pick_slot(board, key - '1');
     else if (key == 13 && board->picker->controls.selected >= 0)
@@ -1609,13 +1744,14 @@ void w1_picker_click(W1GameBoard *board, int x, int y)
     W1Rectangle *client = &board->picker->client;
     x -= client->x;
     y -= client->y;
+    if (board->picker->editing) return;
     if (fantasy_font.height) {
         for (unsigned id = 32; id <= 43; ++id) {
-            if (id == 33 || id == 35) continue;
+            if (id == (board->picker->saving ? 34 : 33) || id == 35) continue;
             W1Rectangle r = w1_save_button_bounds(id, report_text.glyph_width);
             if (x < r.x || x >= r.x + r.width || y < r.y || y >= r.y + r.height) continue;
             if (id == 32) w1_picker_key(board, 27);
-            else if (id == 34) w1_picker_key(board, 13);
+            else if (id == 33 || id == 34) w1_picker_key(board, 13);
             else pick_slot(board, id - 36);
             return;
         }
