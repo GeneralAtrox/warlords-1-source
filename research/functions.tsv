@@ -209,7 +209,7 @@ warlords1	demo-1.02	1000:9794	FUN_1000_9794				134
 warlords1	demo-1.02	1000:982c	FUN_1000_982c			w1_page_map	123
 warlords1	demo-1.02	1000:98aa	FUN_1000_98aa			w1_center_selected_army	37
 warlords1	demo-1.02	1000:98d0	FUN_1000_98d0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
-warlords1	demo-1.02	1000:99c4	FUN_1000_99c4				148
+warlords1	demo-1.02	1000:99c4	FUN_1000_99c4	dispatch_map_navigation_key	Maps keypad direction digits to a one-tile focus step followed by a viewport redraw, and the four extended navigation keys to viewport paging. It returns zero when the key is outside those sets.		148
 warlords1	demo-1.02	1000:9a60	FUN_1000_9a60	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.		131
 warlords1	demo-1.02	1000:9ae4	FUN_1000_9ae4	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.		405
 warlords1	demo-1.02	1000:9c7c	FUN_1000_9c7c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.		688
@@ -364,7 +364,7 @@ warlords1	demo-1.02	1fb6:6b80	FUN_1fb6_6b80				127
 warlords1	demo-1.02	1fb6:6c00	FUN_1fb6_6c00				269
 warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10				214
 warlords1	demo-1.02	1fb6:6de6	FUN_1fb6_6de6				186
-warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0				436
+warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.		436
 warlords1	demo-1.02	1fb6:7058	FUN_1fb6_7058			describe_city	254
 warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156			describe_site	384
 warlords1	demo-1.02	1fb6:72da	FUN_1fb6_72da			describe_terrain	241
@@ -374,7 +374,7 @@ warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680			w1_place_ruin_contents	409
 warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
 warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
 warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e				311
-warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8				83
+warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.		83
 warlords1	demo-1.02	1fb6:7bfe	FUN_1fb6_7bfe			w1_winning_scores	387
 warlords1	demo-1.02	1fb6:7d82	FUN_1fb6_7d82			w1_settle_turn_treasury	87
 warlords1	demo-1.02	1fb6:7dda	FUN_1fb6_7dda			w1_recalculate_side_finances	183
@@ -392,7 +392,7 @@ warlords1	demo-1.02	1fb6:88ce	FUN_1fb6_88ce			w1_send_selected_city_unit	653
 warlords1	demo-1.02	1fb6:8b5e	FUN_1fb6_8b5e			w1_build_selected_city_unit	212
 warlords1	demo-1.02	1fb6:8c34	FUN_1fb6_8c34			w1_stop_city_order	65
 warlords1	demo-1.02	1fb6:8c76	FUN_1fb6_8c76			w1_close_city_orders	38
-warlords1	demo-1.02	1fb6:8c9c	FUN_1fb6_8c9c				586
+warlords1	demo-1.02	1fb6:8c9c	FUN_1fb6_8c9c	draw_city_production_review	Initializes the roster by scanning the ten producible unit types, clears the selected slot, formats each available unit price and build time, and draws the source city and route markers. The compare_city_vector_map.py replay checks the map output against the DOS executables. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 provides the corresponding city production review.		586
 warlords1	demo-1.02	1fb6:8ee8	FUN_1fb6_8ee8			w1_choose_city_unit	359
 warlords1	demo-1.02	1fb6:9050	FUN_1fb6_9050			w1_draw_city_unit_details	342
 warlords1	demo-1.02	1fb6:91a8	FUN_1fb6_91a8			finish_human_setup	65
@@ -1065,7 +1065,7 @@ warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84				98
 warlords1	retail-2.10	1a12:0b1c	FUN_1a12_0b1c			w1_page_map	123
 warlords1	retail-2.10	1a12:0b9a	FUN_1a12_0b9a			w1_center_selected_army	37
 warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
-warlords1	retail-2.10	1a12:0cb4	FUN_1a12_0cb4				148
+warlords1	retail-2.10	1a12:0cb4	FUN_1a12_0cb4	dispatch_map_navigation_key	Maps keypad direction digits to a one-tile focus step followed by a viewport redraw, and the four extended navigation keys to viewport paging. It returns zero when the key is outside those sets.		148
 warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.		131
 warlords1	retail-2.10	1ae7:0084	FUN_1ae7_0084	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.		405
 warlords1	retail-2.10	1ae7:021c	FUN_1ae7_021c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.		688
@@ -1145,14 +1145,14 @@ warlords1	retail-2.10	200c:0292	FUN_200c_0292				644
 warlords1	retail-2.10	200c:0516	FUN_200c_0516				1737
 warlords1	retail-2.10	200c:0be4	FUN_200c_0be4				407
 warlords1	retail-2.10	200c:0d7c	FUN_200c_0d7c				93
-warlords1	retail-2.10	200c:0dda	FUN_200c_0dda				126
+warlords1	retail-2.10	200c:0dda	FUN_200c_0dda	find_initial_vector_dialog_city	Scans the current side cities backwards and uses tile_distance to choose the one nearest the board focus. Equal distances keep the first city found in the reverse scan. This is part of the retail vector dialog.		126
 warlords1	retail-2.10	200c:0e5a	FUN_200c_0e5a				36
 warlords1	retail-2.10	200c:0e7e	FUN_200c_0e7e				90
-warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8				407
+warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	pick_vector_dialog_city	Finds the closest owned city to the selected map coordinate and ignores distances above six. Review mode changes the current city. Destination mode rejects the source and targets already receiving four routes before applying the order. The later vectorEvent in src/modern/game/ui/world/vector_dialog.cpp:81 handles selection and route commands with different limits.		407
 warlords1	retail-2.10	200c:1072	FUN_200c_1072				424
 warlords1	retail-2.10	200c:121c	FUN_200c_121c				97
-warlords1	retail-2.10	200c:1280	FUN_200c_1280				141
-warlords1	retail-2.10	200c:130e	FUN_200c_130e				227
+warlords1	retail-2.10	200c:1280	FUN_200c_1280	cycle_vector_dialog_city	Steps through the owned cities in either direction, wraps at the ends of the city table, and redraws the vector destination map and city name upon a change.		141
+warlords1	retail-2.10	200c:130e	FUN_200c_130e	dispatch_vector_dialog_order	Dispatches the retail vector dialog control action. It can clear the selected city route, enter destination selection with its button set, or reset the stored production and vector fields before refreshing the review.		227
 warlords1	retail-2.10	200c:13f4	FUN_200c_13f4			w1_set_production_order	158
 warlords1	retail-2.10	200c:1492	FUN_200c_1492			w1_list_report_heroes	461
 warlords1	retail-2.10	200c:1662	FUN_200c_1662				1047
@@ -1271,7 +1271,7 @@ warlords1	retail-2.10	2d3c:0038	FUN_2d3c_0038				127
 warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8				251
 warlords1	retail-2.10	2d3c:01b8	FUN_2d3c_01b8				214
 warlords1	retail-2.10	2d3c:028e	FUN_2d3c_028e				186
-warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348				456
+warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.		456
 warlords1	retail-2.10	2d3c:0512	FUN_2d3c_0512			describe_city	229
 warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8			describe_site	359
 warlords1	retail-2.10	2d3c:0762	FUN_2d3c_0762			describe_terrain	216
@@ -1281,7 +1281,7 @@ warlords1	retail-2.10	2de9:0004	FUN_2de9_0004			w1_place_ruin_contents	409
 warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450
 warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143
 warlords1	retail-2.10	2e03:0252	FUN_2e03_0252				311
-warlords1	retail-2.10	2e03:038c	FUN_2e03_038c				83
+warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.		83
 warlords1	retail-2.10	2e41:0002	FUN_2e41_0002			w1_winning_scores	387
 warlords1	retail-2.10	2e41:0186	FUN_2e41_0186			w1_settle_turn_treasury	87
 warlords1	retail-2.10	2e41:01de	FUN_2e41_01de			w1_recalculate_side_finances	183
@@ -1299,7 +1299,7 @@ warlords1	retail-2.10	2f0e:0002	FUN_2f0e_0002			w1_send_selected_city_unit	683
 warlords1	retail-2.10	2f0e:02b2	FUN_2f0e_02b2			w1_build_selected_city_unit	257
 warlords1	retail-2.10	2f0e:03b6	FUN_2f0e_03b6			w1_stop_city_order	65
 warlords1	retail-2.10	2f0e:03f8	FUN_2f0e_03f8			w1_close_city_orders	38
-warlords1	retail-2.10	2f0e:041e	FUN_2f0e_041e				586
+warlords1	retail-2.10	2f0e:041e	FUN_2f0e_041e	draw_city_production_review	Initializes the roster by scanning the ten producible unit types, clears the selected slot, formats each available unit price and build time, and draws the source city and route markers. The compare_city_vector_map.py replay checks the map output against the DOS executables. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 provides the corresponding city production review.		586
 warlords1	retail-2.10	2f0e:066a	FUN_2f0e_066a			w1_choose_city_unit	359
 warlords1	retail-2.10	2f0e:07d2	FUN_2f0e_07d2			w1_draw_city_unit_details	326
 warlords1	retail-2.10	2f0e:091a	FUN_2f0e_091a			finish_human_setup	65

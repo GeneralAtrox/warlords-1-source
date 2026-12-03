@@ -16,6 +16,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Save caller names](save-caller-names.tsv) | Names for slot scanning, the save/load dialog, save/load dispatch and removable-media prompts |
 | [Resource caller names](resource-caller-names.tsv) | Names for DOS startup, disk probes and interface and world picture loading |
 | [Setup menu names](menu-caller-names.tsv) | Names for faction control selection, drawing and menu input |
+| [Production and board action names](production-action-caller-names.tsv) | Original production review and vectoring, inventory dispatch, status and navigation callers |
 | [Calls](calls.tsv) | Calls from the analysis export, including unresolved sites. For a corrected near call, the evidence column preserves the exported target and gives the original instruction bytes. |
 | [Calls within the compiled modules](call-map.tsv) | Direct calls between reconstructed routines |
 | [Callers still to reconstruct](callers.tsv) | Unported game routines that call a recovered function |
