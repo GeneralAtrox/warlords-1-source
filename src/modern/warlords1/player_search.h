@@ -15,6 +15,15 @@ typedef struct {
 } W1PlayerSearch;
 
 void w1_spend_search_movement(W1Selection *selection, W1Army *hero, int16_t cost);
+typedef struct {
+    char intro[2][48], messages[6][48], sayings[12][64], regions[8][24], guardians[10][16];
+    char following_site_name[20], following_guardian[16];
+} W1LibraryText;
+
+/* Returns 1 when loaded, 0 when absent and -1 for a malformed extension. */
+int w1_read_library_text(FILE *file, W1LibraryText *text);
+/* Returns whether the original waited for the player after displaying the clue. */
+int w1_search_library(W1PlayerOrders *orders, const W1LibraryText *text, char message[96]);
 int16_t w1_bless_selected_armies(W1Selection *selection, int16_t site);
 W1SearchResult w1_search_player_tile(W1PlayerOrders *orders, W1PlayerSearch *result);
 

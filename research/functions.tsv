@@ -409,12 +409,12 @@ warlords1	demo-1.02	1fb6:9b0c	FUN_1fb6_9b0c			w1_offer_razing	29
 warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a				332
 warlords1	demo-1.02	1fb6:9c7a	FUN_1fb6_9c7a			w1_raze_city	324
 warlords1	demo-1.02	1fb6:9dc0	FUN_1fb6_9dc0				892
-warlords1	demo-1.02	1fb6:a13f	FUN_1fb6_a13f				1088
+warlords1	demo-1.02	1fb6:a13f	FUN_1fb6_a13f			w1_enter_hero_ruin	1088
 warlords1	demo-1.02	1fb6:a585	FUN_1fb6_a585			w1_guardian_kills_hero	315
-warlords1	demo-1.02	1fb6:a6c0	FUN_1fb6_a6c0				195
-warlords1	demo-1.02	1fb6:a783	FUN_1fb6_a783				236
+warlords1	demo-1.02	1fb6:a6c0	FUN_1fb6_a6c0			w1_pray_at_altar	195
+warlords1	demo-1.02	1fb6:a783	FUN_1fb6_a783			w1_sit_on_throne	236
 warlords1	demo-1.02	1fb6:a86f	FUN_1fb6_a86f			w1_bless_selected_armies	520
-warlords1	demo-1.02	1fb6:aa7a	FUN_1fb6_aa7a				590
+warlords1	demo-1.02	1fb6:aa7a	FUN_1fb6_aa7a			w1_search_library	590
 warlords1	demo-1.02	1fb6:acce	FUN_1fb6_acce				55
 warlords1	demo-1.02	1fb6:ad05	FUN_1fb6_ad05				55
 warlords1	demo-1.02	1fb6:ad3c	FUN_1fb6_ad3c				294
@@ -1316,12 +1316,12 @@ warlords1	retail-2.10	3043:0000	FUN_3043_0000			w1_offer_razing	152
 warlords1	retail-2.10	3043:009a	FUN_3043_009a			w1_raze_fortification	315
 warlords1	retail-2.10	3043:01d8	FUN_3043_01d8			w1_raze_city	479
 warlords1	retail-2.10	307e:000c	FUN_307e_000c				892
-warlords1	retail-2.10	307e:038b	FUN_307e_038b				1093
+warlords1	retail-2.10	307e:038b	FUN_307e_038b			w1_enter_hero_ruin	1093
 warlords1	retail-2.10	307e:07d6	FUN_307e_07d6			w1_guardian_kills_hero	315
-warlords1	retail-2.10	307e:0911	FUN_307e_0911				195
-warlords1	retail-2.10	307e:09d4	FUN_307e_09d4				257
+warlords1	retail-2.10	307e:0911	FUN_307e_0911			w1_pray_at_altar	195
+warlords1	retail-2.10	307e:09d4	FUN_307e_09d4			w1_sit_on_throne	257
 warlords1	retail-2.10	307e:0ad5	FUN_307e_0ad5			w1_bless_selected_armies	520
-warlords1	retail-2.10	307e:0ce0	FUN_307e_0ce0				590
+warlords1	retail-2.10	307e:0ce0	FUN_307e_0ce0			w1_search_library	590
 warlords1	retail-2.10	307e:0f34	FUN_307e_0f34				55
 warlords1	retail-2.10	307e:0f6b	FUN_307e_0f6b				55
 warlords1	retail-2.10	307e:0fa2	FUN_307e_0fa2				294

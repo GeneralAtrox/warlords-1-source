@@ -167,6 +167,22 @@ def extract(source, deark=None):
             raise ValueError("Unknown city transfer message")
         city_text = padded_string(0x67ea if edition else 0x7380, 64)
         append_extension(result, b"W1CITYUI", city_text + b"".join(span.ljust(40,b"\0") for span in spans))
+        # The library stores its sayings and place names as near pointers in DGROUP.
+        offsets = ((0x6f56, 0x6f73, 0x6f9c, 0x6fb9, 0x6fd0, 0x6fe5, 0x7000, 0x7012)
+                   if edition else (0x7a84, 0x7aa1, 0x7aca, 0x7ae7, 0x7afe, 0x7b13, 0x7b2e, 0x7b40))
+        library = bytearray().join(padded_string(offset, 48) for offset in offsets)
+        for table, count, width in ((0x6cec if edition else 0x781a, 12, 64),
+                                    (0x5d0e if edition else 0x68a4, 8, 24),
+                                    (0x1b2a if edition else 0x242e, 10, 16)):
+            for pointer in struct.unpack_from(f"<{count}H", image, ds + table):
+                library.extend(padded_string(pointer, width))
+        # A maximum DOS roll can select the record immediately beyond the site array.
+        after_sites = (0x7398 if edition else 0x7ec6) + 40 * 28
+        guardian = image[ds + after_sites + 26]
+        pointer, = struct.unpack_from("<H", image, ds + (0x1b2a if edition else 0x242e) + 2 * guardian)
+        library.extend(padded_string(after_sites + 4, 20))
+        library.extend(padded_string(pointer, 16))
+        append_extension(result, b"W1LIBTXT", library)
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

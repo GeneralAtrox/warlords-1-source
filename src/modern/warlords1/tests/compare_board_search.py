@@ -1,4 +1,4 @@
-"""Replay temple visits and ground searches on the original, Windows and DOS boards."""
+"""Replay temple visits, ground searches and library clues on the original and both boards."""
 import argparse
 import ctypes as ct
 from pathlib import Path
@@ -29,18 +29,22 @@ def compare(args, work):
     search = search_entries(trace, ed)[0]
     load, save, filename, slot, label, *_ = LAYOUT[ed]
     files, cases, mouse = {}, [], []
-    for i, (site, visits) in enumerate(((0, 1), (2, 2), (5, 1), (6, 1), (-1, 1), (-2, 1), (-3, 1))):
+    fixtures = [(0, 1, 71), (2, 2, 71), (5, 1, 71), (6, 1, 71),
+                (-1, 1, 71), (-2, 1, 71), (-3, 1, 71),
+                (3, 2, 71), (4, 1, 5000), (3, 1, 7000)]
+    for i, (site, visits, seed) in enumerate(fixtures):
         assert lib.w1_test_load(bytes(args.base), demo, ct.byref(game))
         unit = pool[0]
         assert unit.type == 15 and unit.owner == game.prod.player
         if site >= 0:
             old = Army.from_buffer_copy(unit)
-            temple = game.inv.sites[site]
-            assert temple.type == 3
-            unit.x, unit.y = temple.x, temple.y
+            place = game.inv.sites[site]
+            assert place.type == (1 if site in (3, 4) else 3)
+            unit.x, unit.y = place.x, place.y
             lib.w1_refresh_army_tile_occupancy(tiles, pool, game.prod.high, ct.byref(old))
             pos = 109*unit.y + unit.x
             tiles[pos] = (tiles[pos] & 0xf87f) | unit.owner << 7
+            if place.type == 1: tiles[pos] &= 0x7fff
             lib.w1_mark_army_tile_occupied(tiles, ct.byref(unit))
             unit.strength = 9 if site == 6 else 5
             unit.flags &= 0xe1
@@ -58,17 +62,20 @@ def compare(args, work):
         trace.invoke(load, [], 1)
         if not demo: trace.write(0x4516, words([-1, -1]))
         trace.invoke((0xfb6, 0x559a) if demo else (0x1b32, 0x36a), [0], 1)
+        trace.write(EDITIONS[ed][-1], seed.to_bytes(4, "little"))
         for _ in range(visits):
             trace.invoke(search, [], int(unit.moves > 0))
         trace.write(label, before[:16])
         trace.write(slot, words([0]))
         trace.write(filename, output.encode() + b"\0")
         trace.invoke(save, [], 1)
-        keys = b"\r" + b"s" * visits + (b"\r" if site == -2 else b"")
-        cases.append((source, output, 71, keys))
+        close = site in (-2, 3, 4)
+        keys = b"\r" + (b"s\r" if close else b"s") * visits
+        cases.append((source, output, seed, keys))
         clicks = [(28 + 40*(unit.x - game.view.left), 15 + 20*(unit.y - game.view.top))]
-        clicks.extend([(560, 172)] * visits)
-        if site == -2: clicks.append((40, 193))
+        for _ in range(visits):
+            clicks.append((560, 172))
+            if close: clicks.append((40, 193))
         mouse.append(clicks)
     original = trace.execute(args.dosbox, args.research, ed, files=files, output_files=[c[1] for c in cases])
     def play(window, index):

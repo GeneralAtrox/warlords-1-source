@@ -10,6 +10,7 @@
 #include "hero_recruitment.h"
 #include "player_orders.h"
 #include "player_search.h"
+#include "ruin_encounter.h"
 #include "scenario.h"
 #include "scenario_extensions.h"
 #include "terrain_view.h"
@@ -34,6 +35,10 @@ static int highlighted_city;
 static W1HeroItemMenu item_menu;
 static int highlighted_item;
 static int showing_search_items;
+static W1RuinEncounter ruin;
+static W1LibraryText library_text;
+static int have_library_text, showing_library;
+static char library_clue[96];
 static char search_message[79];
 static const char *board_feedback;
 static struct { char gold[64], transfer[3][40]; } city_text;
@@ -162,6 +167,41 @@ static void draw_city_orders(W1GameBoard *board)
     }
 }
 
+static int ruin_choice_active(void)
+{
+    return ruin.outcome == W1_RUIN_ALTAR || ruin.outcome == W1_RUIN_THRONE;
+}
+
+static void describe_ruin(void)
+{
+    switch (ruin.outcome) {
+    case W1_RUIN_HERO_SLAIN: board_feedback = "The guardian slew your hero."; break;
+    case W1_RUIN_EMPTY: board_feedback = "The ruin is empty."; break;
+    case W1_RUIN_ARTIFACT:
+        snprintf(search_message,sizeof search_message,"Found %.20s. It lies on this tile.",
+                 game.inventory.items[ruin.amount].name);
+        board_feedback = search_message;
+        break;
+    case W1_RUIN_GOLD:
+        snprintf(search_message,sizeof search_message,"Your hero found %d gold.",ruin.amount);
+        board_feedback = search_message;
+        break;
+    case W1_RUIN_ALLIES:
+        snprintf(search_message,sizeof search_message,"%d %s joined your side.",ruin.amount,
+                 ruin.amount == 1 ? "ally" : "allies");
+        board_feedback = search_message;
+        break;
+    case W1_RUIN_ALTAR: board_feedback = "Your hero finds an altar. Pray here?"; break;
+    case W1_RUIN_THRONE: board_feedback = "Your hero finds an ancient throne. Sit on it?"; break;
+    case W1_RUIN_LEFT: board_feedback = "Your hero left the ruin."; break;
+    case W1_RUIN_STRENGTH:
+        board_feedback = ruin.amount > 0 ? "Your hero gained a point of strength." :
+                         ruin.amount < 0 ? "Your hero lost a point of strength." : "Your hero's strength stayed the same.";
+        break;
+    default: board_feedback = "This hero encounter is still under reconstruction."; break;
+    }
+}
+
 static void draw_turn_panel(W1GameBoard *board)
 {
     char status[79], message[79] = "";
@@ -175,7 +215,20 @@ static void draw_turn_panel(W1GameBoard *board)
         if (turns.production) second = "City production (P)";
         third = have_city_rules ? "Hero items (I)  Build (B)  Raze (R)" : "Hero items (I)";
         if (board_feedback) snprintf(message, sizeof message, "%s", board_feedback);
-        if (showing_search_items) {
+        if (ruin_choice_active()) {
+            action = ruin.outcome == W1_RUIN_ALTAR ? "Pray (Y)" : "Sit (Y)";
+            second = "Leave (N)";
+            third = "";
+        } else if (showing_library) {
+            snprintf(status, sizeof status, "%s", library_text.intro[0]);
+            snprintf(message, sizeof message, "%s", library_text.intro[1]);
+            action = "Close (Enter)";
+            second = third = "";
+            clear_order_list(board);
+            w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 25, library_clue, 42);
+            if (strlen(library_clue) > 42)
+                w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 34, library_clue + 42, 42);
+        } else if (showing_search_items) {
             clear_order_list(board);
             w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 12, "Items found here", 42);
             for (int i = 0; i < game.inventory.list.count; ++i)
@@ -331,7 +384,7 @@ int w1_board_prompt_active(void)
 int w1_board_menu_active(void)
 {
     return city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
-           construction.action != W1_NO_CONSTRUCTION || showing_search_items;
+           construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active();
 }
 
 static void next_owned_city(int step)
@@ -509,10 +562,18 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
+    if (ruin_choice_active()) {
+        if (!yes && !no && key != 27) return 0;
+        w1_answer_hero_ruin(&orders,&ruin,yes);
+        describe_ruin();
+        draw_board(board);
+        return 1;
+    }
     if (city_orders.mode != W1_CITY_CLOSED) return city_key(board, key);
     if (construction.action != W1_NO_CONSTRUCTION) return construction_key(board, key);
-    if (showing_search_items) {
+    if (showing_search_items || showing_library) {
         if (key != 13 && key != 27 && key != 'x' && key != 'X') return 0;
+        showing_library = 0;
         showing_search_items = 0;
         board_feedback = NULL;
         draw_board(board);
@@ -537,7 +598,21 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
                      search.newly_blessed == 1 ? "army" : "armies");
             board_feedback = search_message;
             break;
-        case W1_SEARCH_HERO_ENCOUNTER: board_feedback = "This hero encounter is still under reconstruction."; break;
+        case W1_SEARCH_HERO_ENCOUNTER:
+            if (game.inventory.sites[search.site].type == 1) {
+                if (have_library_text) {
+                    showing_library = w1_search_library(&orders, &library_text, library_clue);
+                    board_feedback = showing_library ? NULL : library_text.intro[1];
+                } else {
+                    board_feedback = "Reimport the scenario tables for the Library text.";
+                }
+            } else if (!have_march_rules || !turns.heroes) {
+                board_feedback = "Import the original scenario tables to search this site.";
+            } else {
+                w1_enter_hero_ruin(&orders,search.site,march_rules.guardian_strength,turns.heroes->templates,&ruin);
+                describe_ruin();
+            }
+            break;
         }
         draw_board(board);
         return 1;
@@ -608,7 +683,14 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
-    if (showing_search_items) {
+    if (ruin_choice_active()) {
+        if (pixel_y >= 188 && pixel_y < 199) {
+            if (pixel_x >= 8 && pixel_x < 144) return w1_board_answer(board,'y');
+            if (pixel_x >= 160 && pixel_x < 272) return w1_board_answer(board,'n');
+        }
+        return 0;
+    }
+    if (showing_search_items || showing_library) {
         if (pixel_y >= 188 && pixel_y < 199 && pixel_x >= 8 && pixel_x < 152)
             return w1_board_answer(board, 13);
         return 0;
@@ -743,6 +825,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     have_city_rules = 0;
     have_offensive_rules = 0;
     have_city_text = 0;
+    have_library_text = 0;
     game.production.armies = armies;
     game.production.tiles = tiles;
     loaded = w1_read_scenario_tables(file, &edition, &game, &setup) &&
@@ -771,7 +854,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
             for (int i = 0; i < 3; ++i)
                 if (!memchr(city_text.transfer[i], 0, sizeof city_text.transfer[i])) have_city_text = -1;
         }
-        loaded = have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
+        have_library_text = w1_read_library_text(file, &library_text);
+        loaded = have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
                  have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }
@@ -800,6 +884,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (loaded) {
         active_edition = edition;
         showing_search_items = 0;
+        ruin.outcome = W1_RUIN_UNAVAILABLE;
+        showing_library = 0;
         item_menu = W1_ITEMS_CLOSED;
         construction.action = W1_NO_CONSTRUCTION;
         w1_close_city_orders(&city_orders);
