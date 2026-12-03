@@ -6064,6 +6064,10 @@ warlords1	retail-2.10	37bd:01ba	37bd:022d	366c:0036	Ghidra call site
 warlords1	retail-2.10	37bd:01ba	37bd:0331	366c:0043	Ghidra call site
 warlords1	retail-2.10	37bd:01ba	37bd:038a	366c:0014	Ghidra call site
 warlords1	retail-2.10	37bd:04ce	37bd:06e4	366c:0014	Ghidra call site
+warlords1	retail-2.10	37bd:0732	37bd:07b0	366c:0014	Ghidra call site; original dispatcher replay, exported caller 39e5:0f86
+warlords1	retail-2.10	37bd:0732	37bd:07ee	366c:0055	Ghidra call site; original dispatcher replay, exported caller 39e5:0f86
+warlords1	retail-2.10	37bd:0732	37bd:082e	366c:0014	Ghidra call site; original dispatcher replay, exported caller 39e5:0f86
+warlords1	retail-2.10	37bd:0732	37bd:0868	366c:00ea	Ghidra call site; original dispatcher replay, exported caller 39e5:0f86
 warlords1	retail-2.10	3845:0064	3845:0086	3845:0008	Ghidra call site
 warlords1	retail-2.10	3845:0064	3845:0094	3845:0222	Ghidra call site
 warlords1	retail-2.10	3845:0064	3845:00a1	3947:0008	Ghidra call site
@@ -6226,10 +6230,6 @@ warlords1	retail-2.10	39e5:0e78	39e5:0efc	39e5:2286	Ghidra call site
 warlords1	retail-2.10	39e5:0e78	39e5:0f0b	39e5:0f16	Ghidra call site
 warlords1	retail-2.10	39e5:0f16	39e5:0f62	39e5:1bcc	Ghidra call site
 warlords1	retail-2.10	39e5:0f86	37bd:012b	366c:0014	Ghidra call site
-warlords1	retail-2.10	39e5:0f86	37bd:07b0	366c:0014	Ghidra call site
-warlords1	retail-2.10	39e5:0f86	37bd:07ee	366c:0055	Ghidra call site
-warlords1	retail-2.10	39e5:0f86	37bd:082e	366c:0014	Ghidra call site
-warlords1	retail-2.10	39e5:0f86	37bd:0868	366c:00ea	Ghidra call site
 warlords1	retail-2.10	39e5:0f86	39e5:0f8e	39e5:0264	Ghidra call site
 warlords1	retail-2.10	39e5:0f86	39e5:1031	39e5:184e	Ghidra call site
 warlords1	retail-2.10	39e5:0f86	39e5:1041	39e5:17ce	Ghidra call site

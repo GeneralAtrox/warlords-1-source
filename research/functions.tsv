@@ -574,7 +574,7 @@ warlords1	demo-1.02	2fac:0dd4	FUN_2fac_0dd4				217
 warlords1	demo-1.02	2fac:0eae	FUN_2fac_0eae				213
 warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84				782
 warlords1	demo-1.02	2fac:1298	FUN_2fac_1298				610
-warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc				341
+warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks the memory-picture branch with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. The screen descriptor selects a different inner loop. See compare_masked_picture.py.		341
 warlords1	demo-1.02	2fac:1652	FUN_2fac_1652	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
 warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		205
 warlords1	demo-1.02	2fac:1872	FUN_2fac_1872	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124
@@ -1469,7 +1469,7 @@ warlords1	retail-2.10	36f1:0c66	FUN_36f1_0c66				100
 warlords1	retail-2.10	37bd:00e4	FUN_37bd_00e4				3
 warlords1	retail-2.10	37bd:01ba	FUN_37bd_01ba				782
 warlords1	retail-2.10	37bd:04ce	FUN_37bd_04ce				610
-warlords1	retail-2.10	37bd:0732	FUN_37bd_0732				54
+warlords1	retail-2.10	37bd:0732	FUN_37bd_0732	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks the memory-picture branch with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. The screen descriptor selects a different inner loop. See compare_masked_picture.py.		54
 warlords1	retail-2.10	3845:0008	FUN_3845_0008	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
 warlords1	retail-2.10	3845:0064	FUN_3845_0064	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		211
 warlords1	retail-2.10	3845:0222	FUN_3845_0222	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124

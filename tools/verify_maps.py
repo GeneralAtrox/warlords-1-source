@@ -55,7 +55,19 @@ def original_calls(folder, index, version):
             if actual in index and actual != target:
                 evidence = f"Original DOS near CALL {image[at:at+3].hex(' ')}; exported target {target or 'unresolved'}"
                 target = actual
-        yield row["caller"], site, target, evidence
+        caller = row["caller"]
+        # The retail export assigned the tail of this EGA dispatcher to a
+        # different function. Both original binaries execute this contiguous
+        # instruction sequence from the descriptor setup through the far return.
+        if version == "retail-2.10" and site in {
+                "37bd:07b0", "37bd:07ee", "37bd:082e", "37bd:0868"}:
+            start = header + (0x37bd - 0x1000) * 16 + 0x0732
+            digest = hashlib.sha256(image[start:start+342]).hexdigest()
+            if digest != "dbed5bfbf56140e97b0e2cae7687b4f4c9838a81c5861846587f3eada2c6e9ff":
+                raise ValueError("Unexpected retail masked picture dispatcher")
+            evidence += f"; original dispatcher replay, exported caller {caller}"
+            caller = "37bd:0732"
+        yield caller, site, target, evidence
 
 
 def evidence_labels(folder):
