@@ -11,6 +11,7 @@ from compare_board_vector_review import (RETAIL, REVIEW_CITY, CITY_TABLE, PLAYER
                                          prepare_review, load_board, save_board)
 from compare_city_orders import address, event
 from compare_gameplay import words
+from compare_saves import LAYOUT
 from replay_board_saves import replay
 
 
@@ -56,9 +57,21 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
     button(0x62)
     button(0x5c)
     save_board(trace, RETAIL, data[:16], "STOP.SAV")
+    load, _, filename, *_ = LAYOUT[RETAIL]
+    trace.write(filename, b"START.SAV\0")
+    trace.invoke(load, [], 1)
+    trace.write(CITY_TABLE+100*target+25, bytes([15]))
+    save_board(trace, RETAIL, data[:16], "SINGLE.SAV")
+    event(trace, keyboard, [ord("l"), 0])
+    event(trace, keyboard, [0x13f, 0])
+    button(0x63)
+    button(0x64)
+    button(0x5d)
+    button(0x5c)
+    save_board(trace, RETAIL, data[:16], "ONEORDER.SAV")
     files = trace.execute(dosbox, research, RETAIL, files={"BOARD.SAV": data},
-                          output_files=["START.SAV", "LOCAL.SAV", "ROUTE.SAV", "STOP.SAV"])
-    assert len(set(files.values())) == 4
+                          output_files=["START.SAV", "LOCAL.SAV", "ROUTE.SAV", "STOP.SAV", "SINGLE.SAV", "ONEORDER.SAV"])
+    assert len(set(files.values())) == 6
 
     def windows_input(window, case):
         def key(value):
@@ -74,6 +87,9 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         key(27)
         assert capture(window).tobytes() == panel
         click(window, 65, 39)  # First roster icon in the retail panel.
+        if case == 3:
+            click(window, 32, 72)
+            click(window, 98, 72)
         if case == 1:
             arrow(win32con.VK_DOWN, 0x50)
             key(9)
@@ -92,7 +108,7 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
                     for dy in range(14) for dx in range(32)]
         roster = portrait(63, 36)
         assert len(set(roster)) > 1 and roster == portrait(205, 17)
-        if case >= 1:
+        if case in (1, 2):
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F5, 0)
             if case == 1:
                 key(9)
@@ -121,8 +137,11 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         route = local + b"\xe0\x3f\t\r\xe0\x0f\r\t\r"
         cases = [(start, files[name], 1, keys+b"\xe0\x50"*5+b"\r") for name, keys in
                  [("LOCAL.SAV", local), ("ROUTE.SAV", route), ("STOP.SAV", route+b"\t\r")]]
+        single = Path(folder) / "single.sav"
+        single.write_bytes(files["SINGLE.SAV"])
+        cases.append((single, files["ONEORDER.SAV"], 1, b"l\xe0\x3f][p\r"))
         replay(windows, dos, tables, pictures, dosbox, cases, windows_input)
-    print("Windows and DOS Production review matched the complete original local, routed and stopped saves.")
+    print("Windows and DOS Production review matched the complete original local, routed, stopped and single-city order saves.")
 
 
 if __name__ == "__main__":

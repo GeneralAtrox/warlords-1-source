@@ -108,6 +108,27 @@ static int16_t cycle_review_city(const W1Production *world, int index, int step)
     return (int16_t)index;
 }
 
+static void w1_cycle_vector_review_city(W1VectorReview *panel, const W1Production *world, int step)
+{
+    int16_t next = cycle_review_city(world, panel->city, step);
+    if (next != panel->city) review_city(panel, world, next);
+}
+
+static void w1_cycle_vector_dialog_city(W1VectorReview *panel, const W1Production *world, int step)
+{
+    int16_t next = cycle_review_city(world, panel->target, step);
+    if (next != panel->target) {
+        panel->displayed_destination = next;
+        panel->target = next;
+    }
+}
+
+static void w1_review_vector_linked_city(W1VectorReview *panel, const W1Production *world, int row)
+{
+    int16_t city = row ? panel->routes.sources[row-1] : panel->routes.destination;
+    review_city(panel, world, city);
+}
+
 static void confirm_target(W1VectorReview *panel, W1SavedGame *game, int16_t destination)
 {
     W1Production *world = &game->production;
@@ -141,9 +162,7 @@ void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned 
         if (panel->focus) panel->focus = W1_REVIEW_CONFIRM;
         return;
     case W1_REVIEW_FORWARD: case W1_REVIEW_BACKWARD:
-        index = cycle_review_city(world, panel->target, control == W1_REVIEW_FORWARD ? 1 : -1);
-        if (index != panel->target) panel->displayed_destination = index;
-        panel->target = index;
+        w1_cycle_vector_dialog_city(panel, world, control == W1_REVIEW_FORWARD ? 1 : -1);
         return;
     case W1_REVIEW_CONFIRM:
         w1_pick_vector_dialog_city(panel, game, world->cities[panel->target].x, world->cities[panel->target].y);
@@ -157,10 +176,11 @@ void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned 
         world->cities[index].vector_enabled = 0;
         break;
     case W1_REVIEW_NEXT: case W1_REVIEW_PREV:
-        index = cycle_review_city(world, index, control == W1_REVIEW_NEXT ? 1 : -1);
-        break;
-    case W1_REVIEW_OUTGOING: index = panel->routes.destination; break;
-    default: index = panel->routes.sources[control - W1_REVIEW_INCOMING]; break;
+        w1_cycle_vector_review_city(panel, world, control == W1_REVIEW_NEXT ? 1 : -1);
+        return;
+    default:
+        w1_review_vector_linked_city(panel, world, control == W1_REVIEW_OUTGOING ? 0 : control-W1_REVIEW_INCOMING+1);
+        return;
     }
     review_city(panel, world, index);
 }

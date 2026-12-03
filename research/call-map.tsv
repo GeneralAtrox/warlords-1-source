@@ -643,6 +643,9 @@ warlords1	retail-2.10	w1_create_named_hero	2cad:0438	2cad:05c0	w1_allocate_army_
 warlords1	retail-2.10	w1_create_named_hero	2cad:0438	2cad:0670	w1_mark_army_tile_occupied	2b32:0252	Ghidra call site
 warlords1	retail-2.10	w1_create_named_hero	2cad:0438	2cad:06b2	w1_settle_hero_hire	2cad:030e	Ghidra call site
 warlords1	retail-2.10	w1_cycle_report_hero	200c:1f6e	200c:1fa6	w1_describe_report_hero	200c:1a7a	Ghidra call site
+warlords1	retail-2.10	w1_cycle_vector_dialog_city	200c:1280	200c:12d4	w1_draw_city_vector_targets	2f0e:11e4	Ghidra call site
+warlords1	retail-2.10	w1_cycle_vector_dialog_city	200c:1280	200c:12ff	w1_draw_label_field	3587:020e	Ghidra call site
+warlords1	retail-2.10	w1_cycle_vector_review_city	200c:0e7e	200c:0ecb	w1_collect_vector_review_routes	200c:000c	Ghidra call site
 warlords1	retail-2.10	w1_defend_group	1c8b:00d6	1c8b:0136	w1_next_group	1c8b:0076	Ghidra call site
 warlords1	retail-2.10	w1_deliver_vectored_units	277d:0286	277d:033a	w1_find_army	2b32:0008	Ghidra call site
 warlords1	retail-2.10	w1_deliver_vectored_units	277d:0286	277d:037f	w1_release_army_slot	2b32:0318	Ghidra call site
@@ -988,6 +991,7 @@ warlords1	retail-2.10	w1_reveal_site	307e:0fa2	307e:1040	w1_draw_war_notice	1312
 warlords1	retail-2.10	w1_reveal_site	307e:0fa2	307e:106b	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_reveal_site	307e:0fa2	307e:109f	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_reveal_site	307e:0fa2	307e:10b1	w1_spend_search_movement	307e:153b	Ghidra call site
+warlords1	retail-2.10	w1_review_vector_linked_city	200c:0e5a	200c:0e75	w1_collect_vector_review_routes	200c:000c	Ghidra call site
 warlords1	retail-2.10	w1_run_ai_marches	27ed:0a3e	27ed:0b47	w1_select_ai_city	27ed:144c	Ghidra call site
 warlords1	retail-2.10	w1_run_ai_marches	27ed:0a3e	27ed:0d02	w1_redirect_retail_march	27ed:0eec	Ghidra call site
 warlords1	retail-2.10	w1_run_ai_marches	27ed:0a3e	27ed:0d5d	w1_calculate_group_travel	1cdf:07b2	Ghidra call site

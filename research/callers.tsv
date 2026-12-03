@@ -198,11 +198,9 @@ warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0aa2	3587:020e	w1_draw_label_
 warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0ae9	200c:0d7c	w1_draw_report_army_icon	Ghidra call site
 warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0b1e	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0b68	200c:0d7c	w1_draw_report_army_icon	Ghidra call site
-warlords1	retail-2.10	200c:0e5a	FUN_200c_0e5a	200c:0e75	200c:000c	w1_collect_vector_review_routes	Ghidra call site
-warlords1	retail-2.10	200c:0e7e	FUN_200c_0e7e	200c:0ecb	200c:000c	w1_collect_vector_review_routes	Ghidra call site
+warlords1	retail-2.10	200c:121c	FUN_200c_121c	200c:123a	200c:1280	w1_cycle_vector_dialog_city	Ghidra call site
 warlords1	retail-2.10	200c:121c	FUN_200c_121c	200c:1266	200c:0ed8	w1_pick_vector_dialog_city	Ghidra call site
-warlords1	retail-2.10	200c:1280	FUN_200c_1280	200c:12d4	2f0e:11e4	w1_draw_city_vector_targets	Ghidra call site
-warlords1	retail-2.10	200c:1280	FUN_200c_1280	200c:12ff	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:121c	FUN_200c_121c	200c:1271	200c:1280	w1_cycle_vector_dialog_city	Ghidra call site
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	200c:1335	200c:13f4	w1_set_production_order	Ghidra call site
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	200c:1368	2f0e:11e4	w1_draw_city_vector_targets	Ghidra call site
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	200c:13e9	200c:000c	w1_collect_vector_review_routes	Ghidra call site
