@@ -188,11 +188,11 @@ warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
 warlords1	demo-1.02	1000:8a68	FUN_1000_8a68				30
-warlords1	demo-1.02	1000:8a86	FUN_1000_8a86				35
+warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa				69
 warlords1	demo-1.02	1000:8af0	FUN_1000_8af0				74
 warlords1	demo-1.02	1000:8b3a	FUN_1000_8b3a				75
-warlords1	demo-1.02	1000:8b86	FUN_1000_8b86				73
+warlords1	demo-1.02	1000:8b86	FUN_1000_8b86	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
 warlords1	demo-1.02	1000:8bd0	FUN_1000_8bd0				317
 warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e				44
 warlords1	demo-1.02	1000:8d3c	FUN_1000_8d3c			w1_refresh_side_movement	109
@@ -228,7 +228,7 @@ warlords1	demo-1.02	1000:a756	FUN_1000_a756				15
 warlords1	demo-1.02	1000:a786	FUN_1000_a786				61
 warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4				61
 warlords1	demo-1.02	1000:a802	FUN_1000_a802				209
-warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4				443
+warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
 warlords1	demo-1.02	1000:aa90	FUN_1000_aa90				49
 warlords1	demo-1.02	1000:aac2	FUN_1000_aac2				127
 warlords1	demo-1.02	1000:ab42	FUN_1000_ab42				22
@@ -280,12 +280,12 @@ warlords1	demo-1.02	1000:d59a	FUN_1000_d59a				53
 warlords1	demo-1.02	1000:d611	FUN_1000_d611				16
 warlords1	demo-1.02	1000:d6b0	FUN_1000_d6b0			w1_attack_player_tile	1051
 warlords1	demo-1.02	1000:dacb	FUN_1000_dacb			w1_move_attacking_stack	493
-warlords1	demo-1.02	1000:dcb8	FUN_1000_dcb8				39
+warlords1	demo-1.02	1000:dcb8	FUN_1000_dcb8	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39
 warlords1	demo-1.02	1000:dcdf	FUN_1000_dcdf			w1_resolve_battle	596
 warlords1	demo-1.02	1000:df39	FUN_1000_df39				186
 warlords1	demo-1.02	1000:dff3	FUN_1000_dff3			w1_apply_battle_result	1663
 warlords1	demo-1.02	1000:e672	FUN_1000_e672			w1_relocate_captured_capital	297
-warlords1	demo-1.02	1000:e79b	FUN_1000_e79b	resolve_computer_attack	Runs an attack from a computer army order. Prepares the opposing armies, resolves and applies the outcome, and rebuilds occupancy. Timed battle messages and the casualty presentation run when Observe is enabled or the defender is human. War3/Fight.cpp:1746 msgFightActual also separates resolving combat, applying results and displaying the animation.	w1_attack_ai_target	487
+warlords1	demo-1.02	1000:e79b	FUN_1000_e79b			w1_attack_ai_target	487
 warlords1	demo-1.02	1000:e982	FUN_1000_e982			w1_drop_fallen_hero_items	173
 warlords1	demo-1.02	1000:ea30	FUN_1000_ea30			w1_prepare_battle	2906
 warlords1	demo-1.02	1000:f596	FUN_1000_f596			w1_resolve_neutral_assault	818
@@ -305,9 +305,9 @@ warlords1	demo-1.02	1fb6:1c48	FUN_1fb6_1c48				222
 warlords1	demo-1.02	1fb6:1d28	FUN_1fb6_1d28			w1_begin_computer_strategy	135
 warlords1	demo-1.02	1fb6:1db0	FUN_1fb6_1db0			w1_initialize_ai_hostility	251
 warlords1	demo-1.02	1fb6:1eac	FUN_1fb6_1eac				110
-warlords1	demo-1.02	1fb6:1f1c	FUN_1fb6_1f1c				137
+warlords1	demo-1.02	1fb6:1f1c	FUN_1fb6_1f1c	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.		137
 warlords1	demo-1.02	1fb6:1fa6	FUN_1fb6_1fa6			w1_rebuild_army_occupancy	163
-warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a				8
+warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.		8
 warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052			w1_advance_city_production	620
 warlords1	demo-1.02	1fb6:22c4	FUN_1fb6_22c4				4
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8			w1_deliver_vectored_units	734
@@ -368,7 +368,7 @@ warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0				436
 warlords1	demo-1.02	1fb6:7058	FUN_1fb6_7058			describe_city	254
 warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156			describe_site	384
 warlords1	demo-1.02	1fb6:72da	FUN_1fb6_72da			describe_terrain	241
-warlords1	demo-1.02	1fb6:73cc	FUN_1fb6_73cc				83
+warlords1	demo-1.02	1fb6:73cc	FUN_1fb6_73cc	draw_board_status_line	For a non-null string, measures it in the selected font, clears the message strip and draws it centered at (320,178). The computer turn banner uses this non-blocking display path.		83
 warlords1	demo-1.02	1fb6:7420	FUN_1fb6_7420			w1_inspect_tile	407
 warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680			w1_place_ruin_contents	409
 warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
@@ -1044,11 +1044,11 @@ warlords1	retail-2.10	1888:148a	FUN_1888_148a				79
 warlords1	retail-2.10	1888:14da	FUN_1888_14da				47
 warlords1	retail-2.10	19d8:001a	FUN_19d8_001a				29
 warlords1	retail-2.10	19d8:0038	FUN_19d8_0038				30
-warlords1	retail-2.10	19d8:0056	FUN_19d8_0056				35
+warlords1	retail-2.10	19d8:0056	FUN_19d8_0056	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
 warlords1	retail-2.10	19d8:007a	FUN_19d8_007a				1
 warlords1	retail-2.10	19d8:00c0	FUN_19d8_00c0				74
 warlords1	retail-2.10	19d8:010a	FUN_19d8_010a				103
-warlords1	retail-2.10	19d8:0172	FUN_19d8_0172				73
+warlords1	retail-2.10	19d8:0172	FUN_19d8_0172	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
 warlords1	retail-2.10	19d8:01bc	FUN_19d8_01bc				435
 warlords1	retail-2.10	19d8:0372	FUN_19d8_0372				44
 warlords1	retail-2.10	1a12:0000	FUN_1a12_0000			w1_refresh_side_movement	124
@@ -1084,7 +1084,7 @@ warlords1	retail-2.10	1b90:0970	FUN_1b90_0970				15
 warlords1	retail-2.10	1b90:09a0	FUN_1b90_09a0				61
 warlords1	retail-2.10	1b90:09de	FUN_1b90_09de				61
 warlords1	retail-2.10	1b90:0a1c	FUN_1b90_0a1c				209
-warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee				443
+warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.		443
 warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa				49
 warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc				127
 warlords1	retail-2.10	1c65:000c	FUN_1c65_000c				22
@@ -1169,12 +1169,12 @@ warlords1	retail-2.10	200c:271c	FUN_200c_271c				120
 warlords1	retail-2.10	200c:2796	FUN_200c_2796				61
 warlords1	retail-2.10	2289:0004	FUN_2289_0004			w1_attack_player_tile	1122
 warlords1	retail-2.10	2289:0466	FUN_2289_0466			w1_move_attacking_stack	493
-warlords1	retail-2.10	2289:0653	FUN_2289_0653				39
+warlords1	retail-2.10	2289:0653	FUN_2289_0653	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39
 warlords1	retail-2.10	2289:067a	FUN_2289_067a			w1_resolve_battle	655
 warlords1	retail-2.10	2289:090f	FUN_2289_090f				177
 warlords1	retail-2.10	2289:09c0	FUN_2289_09c0			w1_apply_battle_result	1717
 warlords1	retail-2.10	2289:1075	FUN_2289_1075			w1_relocate_captured_capital	297
-warlords1	retail-2.10	2289:119e	FUN_2289_119e	resolve_computer_attack	Runs an attack from a computer army order. Prepares the opposing armies, resolves and applies the outcome, and rebuilds occupancy. Timed battle messages and the casualty presentation run when Observe is enabled or the defender is human. War3/Fight.cpp:1746 msgFightActual also separates resolving combat, applying results and displaying the animation.	w1_attack_ai_target	512
+warlords1	retail-2.10	2289:119e	FUN_2289_119e			w1_attack_ai_target	512
 warlords1	retail-2.10	2289:139e	FUN_2289_139e			w1_drop_fallen_hero_items	173
 warlords1	retail-2.10	23cd:000c	FUN_23cd_000c			w1_prepare_battle	3012
 warlords1	retail-2.10	23cd:0bdc	FUN_23cd_0bdc			w1_hero_strength_item_bonus	107
@@ -1199,9 +1199,9 @@ warlords1	retail-2.10	26d5:0690	FUN_26d5_0690				222
 warlords1	retail-2.10	274c:0000	FUN_274c_0000			w1_begin_computer_strategy	135
 warlords1	retail-2.10	274c:0088	FUN_274c_0088			w1_initialize_ai_hostility	240
 warlords1	retail-2.10	274c:017a	FUN_274c_017a				110
-warlords1	retail-2.10	274c:01ea	FUN_274c_01ea				137
+warlords1	retail-2.10	274c:01ea	FUN_274c_01ea	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.		137
 warlords1	retail-2.10	274c:0274	FUN_274c_0274			w1_rebuild_army_occupancy	163
-warlords1	retail-2.10	274c:0318	FUN_274c_0318				8
+warlords1	retail-2.10	274c:0318	FUN_274c_0318	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. The near call enters 274c:0320, the same bytes indexed as 277d:0010. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.		8
 warlords1	retail-2.10	277d:0010	FUN_277d_0010			w1_advance_city_production	620
 warlords1	retail-2.10	277d:0282	FUN_277d_0282				4
 warlords1	retail-2.10	277d:0286	FUN_277d_0286			w1_deliver_vectored_units	734
@@ -1275,7 +1275,7 @@ warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348				456
 warlords1	retail-2.10	2d3c:0512	FUN_2d3c_0512			describe_city	229
 warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8			describe_site	359
 warlords1	retail-2.10	2d3c:0762	FUN_2d3c_0762			describe_terrain	216
-warlords1	retail-2.10	2d3c:083a	FUN_2d3c_083a				83
+warlords1	retail-2.10	2d3c:083a	FUN_2d3c_083a	draw_board_status_line	For a non-null string, measures it in the selected font, clears the message strip and draws it centered at (320,178). The computer turn banner uses this non-blocking display path.		83
 warlords1	retail-2.10	2d3c:088e	FUN_2d3c_088e			w1_inspect_tile	398
 warlords1	retail-2.10	2de9:0004	FUN_2de9_0004			w1_place_ruin_contents	409
 warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450

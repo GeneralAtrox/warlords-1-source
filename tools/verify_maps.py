@@ -63,12 +63,16 @@ def evidence_labels(folder):
             for r in read_table(folder.parent / "verified-names.tsv") if r["edition"] == folder.name}
 
 
+def linear_address(address):
+    segment, offset = (int(part, 16) for part in address.split(":"))
+    return segment * 16 + offset
+
+
 def verify_caller_labels(rows, unpacked, header, index, calls):
     labels = {}
     for row in rows:
         entry = row["entry"]
-        segment, ip = (int(part, 16) for part in entry.split(":"))
-        start = header + (segment - 0x1000) * 16 + ip
+        start = header + linear_address(entry) - 0x10000
         size = int(row["bytes"])
         if (int(index[entry]["body_bytes"]) != size or
                 hashlib.sha256(unpacked[start:start+size]).hexdigest() != row["sha256"]):
@@ -87,7 +91,9 @@ def verify_caller_labels(rows, unpacked, header, index, calls):
                 actual = f"{paragraph + 0x1000:04x}:{offset:04x}"
             else:
                 raise ValueError(f"Expected a direct DOS CALL at {row['edition']} {site}")
-            if target != actual or calls.get((entry, site)) != actual:
+            # A near call can enter the same bytes the export attributes to
+            # another logical code segment, as in retail city production.
+            if linear_address(target) != linear_address(actual) or calls.get((entry, site)) != target:
                 raise ValueError(f"Incorrect caller target at {row['edition']} {site}")
 
         basis = row["evidence"]
@@ -121,8 +127,8 @@ def main():
                 raise ValueError(f"Invalid or duplicate entry {entry} {address}")
             maps[entry][address] = row
 
-    caller_names = [row for label_table in ("board-caller-names.tsv", "combat-caller-names.tsv")
-                    for row in read_table(RESEARCH / label_table)]
+    caller_names = [row for path in sorted(RESEARCH.glob("*-caller-names.tsv"))
+                    for row in read_table(path)]
     inventory, graph, ported, callers, coverage = [], [], [], [], []
     for edition in editions:
         family, version = edition["family"], edition["edition"]
@@ -163,8 +169,11 @@ def main():
             labels[address] = row["name"], row["evidence"] + f" Verified by {replay}."
         calls = list(original_calls(folder, index, version))
         targets = {(caller, site): target for caller, site, target, _ in calls}
-        labels.update(verify_caller_labels(
-            (row for row in caller_names if row["edition"] == version), unpacked, header, index, targets))
+        caller_labels = verify_caller_labels(
+            (row for row in caller_names if row["edition"] == version), unpacked, header, index, targets)
+        if names.keys() & caller_labels.keys():
+            raise ValueError(f"Caller evidence duplicates an implemented name in {version}")
+        labels.update(caller_labels)
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,
