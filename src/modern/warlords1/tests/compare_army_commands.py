@@ -124,6 +124,8 @@ def compare(a):
         ("center preserves selection", n("ordinary") + "c "),
         ("deselect keeps camera", n("pair") + "c-q"),
         ("center command button", n("pair") + "c@"),
+        ("F9 single troop", n("pair") + "-JqY"),
+        ("F10 whole stack", n("pair") + "-KqY"),
     ]
     read, write, path, slot, label, pool_seg, _, _, ds = LAYOUT[ed]
     q = Trace()
@@ -209,6 +211,21 @@ def compare(a):
             elif action == "!":
                 assert pending == 2
                 pending = 0
+            elif action in "JK":
+                # The normal redraw classifies the keyboard cursor after minus
+                # clears the leader. The fixture skips the blit in that redraw.
+                t.command(
+                    1,
+                    *address("1000:3c34" if demo else "1312:1ab4"),
+                    4,
+                    bytes.fromhex("b8 01 00 cb"),
+                )
+                t.write(0x718, b"\xcb")
+                t.pointer(0xAA06 if demo else 0xB7D8, 0x718)
+                event(t, address("1000:8fe0" if demo else "1a12:02d0"))
+                t.expect(0xBC2E, words([3]), 0x886E if demo else 0x93A8)
+                event(t, key, [0x143 if action == "J" else 0x144, 0])
+                assert lib.w1_select_player_tile(ct.byref(o), g.view.x, g.view.y, action == "K")
             elif action == "T":
                 # Select one friendly troop through the original picker. The
                 # existing graphical board exposes this on Enter or a tile click.
@@ -229,8 +246,10 @@ def compare(a):
                 assert lib.w1_step_player_army(ct.byref(o), d)
         if case in ("whole stack", "heroes survive"):
             assert removed
-        if case == "one troop":
+        if case in ("one troop", "F9 single troop"):
             assert removed == 1
+        if case == "F10 whole stack":
+            assert removed > 1
         if case == "heroes survive":
             assert any(
                 unit.type == 15
@@ -271,6 +290,7 @@ def compare(a):
         cases = []
         for i, (_, orders) in enumerate(settings):
             keys = orders.lower().replace("t", "\r").replace("!", "\r").replace("@", " ").encode()
+            keys = keys.replace(b"j", b"\x00C").replace(b"k", b"\x00D")
             cases.append((a.base, (work / f"R{i}.SAV").read_bytes(), 71, keys))
 
         def play(window, i):
@@ -281,6 +301,13 @@ def compare(a):
                     click(window, 388, 108)
                 elif k == "!":
                     click(window, 50, 193)
+                elif k in "JK":
+                    win32gui.SendMessage(
+                        window,
+                        win32con.WM_KEYDOWN,
+                        win32con.VK_F9 if k == "J" else win32con.VK_F10,
+                        0,
+                    )
                 elif k == "T":
                     win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_RETURN, 0)
                 elif k == "q" and settings[i][0] in ("decline", "heroes survive"):
@@ -302,7 +329,7 @@ def compare(a):
         + "".join(f"{case}\tR{i}.SAV\t{keys}\n" for i, (case, keys) in enumerate(settings))
     )
     print(
-        f"{ed}: nine complete original camera and disband saves matched, including a mixed hero stack."
+        f"{ed}: eleven complete original camera and disband saves matched, including a mixed hero stack."
     )
 
 

@@ -227,6 +227,9 @@ warlords1	demo-1.02	w1_initialize_ai_hostility	1fb6:1db0	1fb6:1e50	w1_dice	1000:
 warlords1	demo-1.02	w1_initialize_world_state	1000:5ad8	1000:5be6	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_initialize_world_state	1000:5ad8	1000:5bf9	w1_initialize_ai_hostility	1fb6:1db0	Ghidra call site
 warlords1	demo-1.02	w1_initialize_world_state	1000:9f4e	1000:9f50	w1_initialize_world_state	1000:5ad8	Ghidra call site
+warlords1	demo-1.02	w1_inspect_tile	1fb6:7420	1fb6:7520	describe_city	1fb6:7058	Ghidra call site
+warlords1	demo-1.02	w1_inspect_tile	1fb6:7420	1fb6:7570	describe_site	1fb6:7156	Ghidra call site
+warlords1	demo-1.02	w1_inspect_tile	1fb6:7420	1fb6:75b0	describe_terrain	1fb6:72da	Ghidra call site
 warlords1	demo-1.02	w1_launch_demo_assaults	1fb6:3740	1fb6:3795	w1_choose_flying_target	1fb6:40c4	Ghidra call site
 warlords1	demo-1.02	w1_launch_demo_assaults	1fb6:3740	1fb6:37b3	w1_redirect_demo_assault	1fb6:432c	Ghidra call site
 warlords1	demo-1.02	w1_launch_demo_assaults	1fb6:3740	1fb6:3849	w1_dice	1000:9f58	Ghidra call site
@@ -274,6 +277,7 @@ warlords1	demo-1.02	w1_order_player_pixel	1fb6:b8e8	1fb6:b93c	w1_send_selected_c
 warlords1	demo-1.02	w1_order_player_pixel	1fb6:b8e8	1fb6:b9da	w1_deselect_player_army	1fb6:5aca	Ghidra call site
 warlords1	demo-1.02	w1_order_player_pixel	1fb6:b8e8	1fb6:b9ea	w1_select_player_tile	1fb6:559a	Ghidra call site
 warlords1	demo-1.02	w1_order_player_pixel	1fb6:b8e8	1fb6:ba03	w1_move_player_to	1000:b2d0	Ghidra call site
+warlords1	demo-1.02	w1_order_player_pixel	1fb6:b8e8	1fb6:ba1d	w1_inspect_tile	1fb6:7420	Ghidra call site
 warlords1	demo-1.02	w1_order_player_pixel	1fb6:b8e8	1fb6:ba28	w1_attack_player_tile	1000:d6b0	Ghidra call site
 warlords1	demo-1.02	w1_organize_city_garrison	1fb6:02a2	1fb6:03e4	w1_dice	1000:9f58	Ghidra call site
 warlords1	demo-1.02	w1_organize_city_garrison	1fb6:02a2	1fb6:0407	w1_plan_city_defense	1fb6:48de	Original DOS near CALL e8 d4 44; exported target 1000:443e
@@ -669,6 +673,9 @@ warlords1	retail-2.10	w1_initialize_ai_hostility	274c:0088	274c:0137	w1_dice	1b9
 warlords1	retail-2.10	w1_initialize_world_state	16c7:000c	16c7:0118	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_initialize_world_state	16c7:000c	16c7:012d	w1_initialize_ai_hostility	274c:0088	Ghidra call site
 warlords1	retail-2.10	w1_initialize_world_state	1b90:001c	1b90:001c	w1_initialize_world_state	16c7:000c	Ghidra call site
+warlords1	retail-2.10	w1_inspect_tile	2d3c:088e	2d3c:0980	describe_city	2d3c:0512	Ghidra call site
+warlords1	retail-2.10	w1_inspect_tile	2d3c:088e	2d3c:09d6	describe_site	2d3c:05f8	Ghidra call site
+warlords1	retail-2.10	w1_inspect_tile	2d3c:088e	2d3c:0a16	describe_terrain	2d3c:0762	Ghidra call site
 warlords1	retail-2.10	w1_launch_ready_assaults	27ed:11c8	27ed:1218	w1_choose_flying_target	27ed:1770	Ghidra call site
 warlords1	retail-2.10	w1_launch_ready_assaults	27ed:11c8	27ed:13f7	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_launch_ready_assaults	27ed:11c8	27ed:141c	w1_launch_ready_assaults	27ed:1438	Ghidra call site
@@ -721,6 +728,7 @@ warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:0060	w1_send_selected
 warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:00fe	w1_deselect_player_army	2b32:0918	Ghidra call site
 warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:0111	w1_select_player_tile	2b32:036a	Ghidra call site
 warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:012b	w1_move_player_to	1cdf:0000	Ghidra call site
+warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:0146	w1_inspect_tile	2d3c:088e	Ghidra call site
 warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:0163	w1_deselect_player_army	2b32:0918	Ghidra call site
 warlords1	retail-2.10	w1_order_player_pixel	3232:000e	3232:017a	w1_attack_player_tile	2289:0004	Ghidra call site
 warlords1	retail-2.10	w1_organize_city_garrison	24ef:040e	24ef:0590	w1_release_army_slot	2b32:0318	Ghidra call site

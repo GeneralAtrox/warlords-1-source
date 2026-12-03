@@ -198,6 +198,15 @@ def extract(source, deark=None):
                    (0x344c,0x3490,0x34ab,0x34cf,0x34f4,0x3512,0x3538,0x355c,0x357a,0x359c,
                     0x35c1,0x35de,0x35fe,0,0,0xb6c))
         append_extension(result,b"W1ENDTXT",b"".join(padded_string(ptr,64) if ptr else bytes(64) for ptr in endings))
+        inspection = bytearray()
+        for ptr in struct.unpack_from("<12H", image, ds + (0x1b52 if edition else 0x2456)):
+            inspection.extend(padded_string(ptr, 12))
+        # Five far pointers name the two ruin states, healers, sage and library.
+        for i in range(5):
+            ptr, = struct.unpack_from("<H", image, ds + (0x5d26 if edition else 0x68bc) + 4*i)
+            inspection.extend(padded_string(ptr, 16))
+        inspection.extend(padded_string(0x5fdd if edition else 0x6b73, 16))
+        append_extension(result, b"W1TILTXT", inspection)
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

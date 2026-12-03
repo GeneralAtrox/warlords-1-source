@@ -198,7 +198,7 @@ warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e				44
 warlords1	demo-1.02	1000:8d3c	FUN_1000_8d3c			w1_refresh_side_movement	109
 warlords1	demo-1.02	1000:8daa	FUN_1000_8daa			w1_begin_side_turn	376
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24				186
-warlords1	demo-1.02	1000:8fe0	FUN_1000_8fe0				320
+warlords1	demo-1.02	1000:8fe0	FUN_1000_8fe0			w1_keyboard_focus_action	320
 warlords1	demo-1.02	1000:9122	FUN_1000_9122				291
 warlords1	demo-1.02	1000:9246	FUN_1000_9246			w1_draw_visible_armies	616
 warlords1	demo-1.02	1000:94b0	FUN_1000_94b0			w1_draw_army_stack	314
@@ -365,11 +365,11 @@ warlords1	demo-1.02	1fb6:6c00	FUN_1fb6_6c00				269
 warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10				214
 warlords1	demo-1.02	1fb6:6de6	FUN_1fb6_6de6				186
 warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0				436
-warlords1	demo-1.02	1fb6:7058	FUN_1fb6_7058				254
-warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156				384
-warlords1	demo-1.02	1fb6:72da	FUN_1fb6_72da				241
+warlords1	demo-1.02	1fb6:7058	FUN_1fb6_7058			describe_city	254
+warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156			describe_site	384
+warlords1	demo-1.02	1fb6:72da	FUN_1fb6_72da			describe_terrain	241
 warlords1	demo-1.02	1fb6:73cc	FUN_1fb6_73cc				83
-warlords1	demo-1.02	1fb6:7420	FUN_1fb6_7420				407
+warlords1	demo-1.02	1fb6:7420	FUN_1fb6_7420			w1_inspect_tile	407
 warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680			w1_place_ruin_contents	409
 warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
 warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
@@ -1054,7 +1054,7 @@ warlords1	retail-2.10	19d8:0372	FUN_19d8_0372				44
 warlords1	retail-2.10	1a12:0000	FUN_1a12_0000			w1_refresh_side_movement	124
 warlords1	retail-2.10	1a12:007e	FUN_1a12_007e			w1_begin_side_turn	403
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214				186
-warlords1	retail-2.10	1a12:02d0	FUN_1a12_02d0				320
+warlords1	retail-2.10	1a12:02d0	FUN_1a12_02d0			w1_keyboard_focus_action	320
 warlords1	retail-2.10	1a12:0412	FUN_1a12_0412				291
 warlords1	retail-2.10	1a12:0536	FUN_1a12_0536			w1_draw_visible_armies	616
 warlords1	retail-2.10	1a12:07a0	FUN_1a12_07a0			w1_draw_army_stack	314
@@ -1272,11 +1272,11 @@ warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8				251
 warlords1	retail-2.10	2d3c:01b8	FUN_2d3c_01b8				214
 warlords1	retail-2.10	2d3c:028e	FUN_2d3c_028e				186
 warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348				456
-warlords1	retail-2.10	2d3c:0512	FUN_2d3c_0512				229
-warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8				359
-warlords1	retail-2.10	2d3c:0762	FUN_2d3c_0762				216
+warlords1	retail-2.10	2d3c:0512	FUN_2d3c_0512			describe_city	229
+warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8			describe_site	359
+warlords1	retail-2.10	2d3c:0762	FUN_2d3c_0762			describe_terrain	216
 warlords1	retail-2.10	2d3c:083a	FUN_2d3c_083a				83
-warlords1	retail-2.10	2d3c:088e	FUN_2d3c_088e				398
+warlords1	retail-2.10	2d3c:088e	FUN_2d3c_088e			w1_inspect_tile	398
 warlords1	retail-2.10	2de9:0004	FUN_2de9_0004			w1_place_ruin_contents	409
 warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450
 warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143

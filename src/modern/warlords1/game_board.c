@@ -3,6 +3,7 @@
 #include "army_cycle.h"
 #include "army_commands.h"
 #include "stack_report.h"
+#include "tile_info.h"
 #include "board_overlays.h"
 #include "board_text.h"
 #include "city_orders.h"
@@ -35,6 +36,10 @@ static W1ArmyCycle cycle;
 static W1StackReport stack_report;
 static int showing_stack;
 static W1Disband disband;
+static W1TileLabels tile_labels;
+static W1FocusAction keyboard_focus;
+static char tile_heading[79], tile_detail[79];
+static int have_tile_labels;
 static int cycle_side, cycle_turn;
 static W1TurnController turns;
 static W1ProductionText production_text;
@@ -485,6 +490,8 @@ static void draw_turn_panel(W1GameBoard *board)
         draw_winning_report(board);
         return;
     }
+    if (board_feedback == tile_detail && !w1_board_menu_active())
+        snprintf(status, sizeof status, "%s", tile_heading);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
     if (turns.phase == W1_TURN_HUMAN && active_edition == W1_RETAIL_210 && !w1_board_menu_active())
         w1_draw_board_text(&board->frame,&font_sheet,0,36,169,"Stack (M)",10);
@@ -503,6 +510,8 @@ static void draw_turn_panel(W1GameBoard *board)
 static void draw_board(W1GameBoard *board)
 {
     W1BoardSprites sprites;
+    if (allow_orders && !orders.selection.leader && !w1_board_menu_active())
+        keyboard_focus = w1_keyboard_focus_action(&game, 0);
     sprites.army_sheet = &army_sheet;
     sprites.viewport = &terrain;
     sprites.transparent_color = 0;
@@ -517,6 +526,7 @@ static void draw_board(W1GameBoard *board)
 void w1_center_board(W1GameBoard *board, int x, int y)
 {
     W1Viewport *view = &game.view;
+    if (board_feedback == tile_detail) board_feedback = NULL;
     x = x < 0 ? 0 : x >= W1_MAP_WIDTH ? W1_MAP_WIDTH - 1 : x;
     y = y < 0 ? 0 : y >= W1_MAP_HEIGHT ? W1_MAP_HEIGHT - 1 : y;
     board->focus_x = view->x = (int16_t)x;
@@ -797,6 +807,26 @@ static int w1_search_selected_tile(void)
     return result != W1_SEARCH_NO_ARMY && result != W1_SEARCH_EXHAUSTED;
 }
 
+static void show_tile_info(W1GameBoard *board, int x, int y)
+{
+    W1TileInfo info;
+    if (!have_tile_labels) {
+        board_feedback = "Import the original scenario tables to see tile information.";
+    } else if (w1_inspect_tile(&game, &player_rules, &tile_labels, library_text.regions,
+                               advice_names.factions, x, y, &info)) {
+        snprintf(tile_heading, sizeof tile_heading, "Info %d',%d' %s", x, y, info.name);
+        if (info.kind == W1_INFO_CITY)
+            snprintf(tile_detail, sizeof tile_detail, "%s    Defense %d    Income %d gp",
+                     info.owner, info.defense, info.income);
+        else if (info.site_status[0])
+            snprintf(tile_detail, sizeof tile_detail, "%s    %s", info.region, info.site_status);
+        else
+            snprintf(tile_detail, sizeof tile_detail, "%s", info.region);
+        board_feedback = tile_detail;
+    }
+    draw_board(board);
+}
+
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
@@ -888,6 +918,15 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
+        if (key == '+' || key == '=' || key == '*') {
+            if (keyboard_focus == W1_FOCUS_INFO)
+                show_tile_info(board, board->focus_x, board->focus_y);
+            else if (keyboard_focus == W1_FOCUS_PICK) {
+                w1_select_player_tile(&orders, (int16_t)board->focus_x, (int16_t)board->focus_y, key == '*');
+                after_order(board);
+            }
+            return 1;
+        }
         if (key == 'q' || key == 'Q') {
             disband = w1_request_disband(&orders);
             board_feedback = disband == W1_DISBAND_IDLE ? "Select troops to disband." : NULL;
@@ -988,7 +1027,7 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
     }
 }
 
-int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
+int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack, int inspect)
 {
     if (war_notices.index<war_notices.count) return w1_board_answer(board,13);
     if (disband != W1_DISBAND_IDLE) {
@@ -1124,6 +1163,11 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack
         return 1;
     }
     if (allow_orders && pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164) {
+        int16_t x, y;
+        if (w1_inspect_player_pixel(&orders, pixel_x, pixel_y, inspect, &x, &y)) {
+            show_tile_info(board, x, y);
+            return 1;
+        }
         w1_order_player_pixel(&orders, (int16_t)pixel_x, (int16_t)pixel_y, whole_stack);
         after_order(board);
         return 1;
@@ -1179,7 +1223,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     have_city_rules = 0;
     have_offensive_rules = 0;
     have_city_text = 0;
-    have_library_text = have_report_text = 0;
+    have_library_text = have_report_text = have_tile_labels = 0;
+    keyboard_focus = W1_FOCUS_TOOL;
     game.production.armies = armies;
     board->finished = 0;
     war_notices.index = war_notices.count = 0;
@@ -1219,7 +1264,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
                 if (!memchr(city_text.transfer[i], 0, sizeof city_text.transfer[i])) have_city_text = -1;
         }
         have_library_text = w1_read_library_text(file, &library_text);
-        loaded = have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
+        have_tile_labels = w1_read_tile_labels(file, &tile_labels);
+        if (have_tile_labels == 1 && (!have_library_text || !have_advice_names)) have_tile_labels = 0;
+        loaded = have_tile_labels >= 0 && have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
                  have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }

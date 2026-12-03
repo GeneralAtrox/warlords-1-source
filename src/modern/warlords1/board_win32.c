@@ -91,6 +91,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             w1_board_direction(board, keypad[key - VK_NUMPAD1]);
         else if (key == VK_UP || key == VK_RIGHT || key == VK_DOWN || key == VK_LEFT)
             w1_board_direction(board, key == VK_UP ? 0 : key == VK_RIGHT ? 2 : key == VK_DOWN ? 4 : 6);
+        else if (key == VK_F9 || key == VK_F10)
+            w1_board_answer(board, key == VK_F9 ? '+' : '*');
         else if (key == VK_HOME)
             w1_center_on_capital(board);
         else if (key == VK_RETURN || key == VK_NUMPAD5)
@@ -114,7 +116,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         if (w > 0 && h > 0) {
             int x = ((short)LOWORD(data) - area.left) * 640 / w;
             int y = ((short)HIWORD(data) - area.top) * 200 / h;
-            if (w1_board_click(board, x, y, message == WM_LBUTTONDBLCLK || GetKeyState(VK_MENU) < 0)) {
+            if (w1_board_click(board, x, y, message == WM_LBUTTONDBLCLK || GetKeyState(VK_MENU) < 0,
+                               (key & MK_SHIFT) != 0)) {
                 if (board->finished) { DestroyWindow(window); return 0; }
                 update_bitmap(board);
                 InvalidateRect(window, NULL, FALSE);

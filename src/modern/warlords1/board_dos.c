@@ -48,7 +48,8 @@ static int board_key(W1GameBoard *board, int key)
         key = getch();
         if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */
         if (w1_board_prompt_active()) return 0;
-        if (key == 71) w1_center_on_capital(board);
+        if (key == 67 || key == 68) w1_board_answer(board, key == 67 ? '+' : '*');
+        else if (key == 71) w1_center_on_capital(board);
         else if (key == 72) w1_board_direction(board, 0);
         else if (key == 73) w1_board_direction(board, 1);
         else if (key == 77) w1_board_direction(board, 2);
@@ -115,7 +116,9 @@ int w1_run_board_window(W1GameBoard *board)
                 w1_board_deselect(board);
                 changed = 1;
             } else if (pressed & 1) {
-                changed |= w1_board_click(board, regs.w.cx, regs.w.dx, (shift_keys() & 8) != 0);
+                unsigned modifiers = shift_keys();
+                changed |= w1_board_click(board, regs.w.cx, regs.w.dx, (modifiers & 8) != 0,
+                                          (modifiers & 3) != 0);
             }
         }
         if (board->finished) break;
