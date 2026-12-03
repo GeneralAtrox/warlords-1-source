@@ -228,7 +228,10 @@ int16_t w1_move_player_to(W1PlayerOrders *o, int16_t x, int16_t y)
         }
     }
     const int16_t *costs = selected_costs(o);
-    if (!landing && costs[terrain] == 66) return 0;
+    if (!landing && costs[terrain] == 66) {
+        o->blocked_move_alert = 1;
+        return 0;
+    }
     W1PathMap map;
     map.edition = o->edition;
     map.tiles = w->tiles;

@@ -22,7 +22,7 @@ class Rules(ct.Structure):
 
 class Orders(ct.Structure):
     _fields_ = [("edition", ct.c_int), ("game", ct.POINTER(SavedGame)), ("rules", ct.POINTER(Rules)),
-                ("rng", ct.POINTER(ct.c_uint32)), ("selection", Selection), ("hero", AP)]
+                ("rng", ct.POINTER(ct.c_uint32)), ("selection", Selection), ("hero", AP), ("blocked_move_alert", ct.c_uint8)]
 
 
 def hardware(trace, demo):
@@ -153,6 +153,13 @@ def compare(lib, edition, research, dosbox):
     hardware(trace,demo)
     hero = 0xa546 if demo else 0xb2b6
     nselect = nwalk = nstep = nattack = nclick = 0
+    # Mark a private byte following the stub whenever the original requests
+    # the movement alert. CS override leaves DS and the game state intact.
+    alert_seg, alert_off = (0,0x1ddc) if demo else (0x224,4)
+    marker = alert_off + 12
+    alert_stub = b"\x2e\xc6\x06" + struct.pack("<H", marker) + b"\x01\xb8\x01\0\xcb"
+    trace.command(1, alert_seg, alert_off, len(alert_stub), alert_stub)
+    alert_cases = set()
     outcomes = set()
     directions = set()
     names = {"prod.upkeep","income","city_counts","players","inv.items","inv.active","dip.hostility",
@@ -259,11 +266,17 @@ def compare(lib, edition, research, dosbox):
             trace.invoke(step,[2,1],answer)
             nstep+=1
         else:
+            trace.command(1, alert_seg, marker, 1, b"\0")
+            o.blocked_move_alert = 0
             answer=lib.w1_move_player_to(ct.byref(o),dx,dy)
             trace.invoke(walk,[dx,dy],answer)
+            trace.command(2, alert_seg, marker, 1)
+            trace.checks.append((f"{trace.group} alert", bytes([o.blocked_move_alert])))
+            alert_cases.add(o.blocked_move_alert)
             nwalk+=1
         verify()
     trace.execute(dosbox,research,edition)
+    assert alert_cases == {0, 1}, alert_cases
     if len(directions)!=8: raise ValueError(f"Cursor attack directions missing: {directions}")
     if not any(m==19 and cap for m,_,cap in outcomes) or not any(m==20 and not cap for m,_,cap in outcomes):
         raise ValueError("Expected both a neutral capture and a defeat")

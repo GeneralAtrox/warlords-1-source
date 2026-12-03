@@ -1,5 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <mmsystem.h>
+#include "alert_sound.h"
 #include "game_board.h"
 
 typedef struct {
@@ -14,6 +16,11 @@ static int alt_held;
 static void update_bitmap(const W1GameBoard *board)
 {
     unsigned x, y, plane;
+    if (w1_take_board_alert()) {
+        static unsigned char wave[W1_ALERT_WAVE_BYTES];
+        if (!wave[0]) w1_render_alert_wave(wave);
+        PlaySoundA((const char *)wave, NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+    }
     for (y = 0; y < 200; ++y) {
         for (x = 0; x < 640; ++x) {
             unsigned color = 0, mask = 0x80U >> (x % 8);

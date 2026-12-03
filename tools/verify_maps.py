@@ -106,6 +106,8 @@ def main():
         labels.update(game_labels(folder))
         speaker_rows = [r for r in read_table(RESEARCH / "speaker-sweeps.tsv") if r["edition"] == version]
         evidence_rows = [(r, "replay_speaker_sweeps.py") for r in speaker_rows]
+        evidence_rows.extend((r, "replay_move_alert.py") for r in read_table(RESEARCH / "movement-alert.tsv")
+                             if r["edition"] == version)
         if version == "retail-2.10":
             evidence_rows.extend((r, "replay_file_services.py")
                                  for r in read_table(RESEARCH / "retail-file-services.tsv"))

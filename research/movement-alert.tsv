@@ -1,0 +1,7 @@
+edition	entry	name	bytes	sha256	evidence
+retail-2.10	1224:0004	playFeedbackTone	53	c6bd817a665a75f167a8888033d14091372aae982aa0b09b5d10e495eda231f4	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence.
+retail-2.10	3952:0040	queueSoundSequence	59	ff89c7ff1e1a0f58e870609e87d4e86fa787edec01bc05ead54443585b6ca2b7	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2.
+retail-2.10	3952:0404	tickSoundChannels	106	3a7851f0783bcf9ecfc24923056f50190d3479dedb87cf630a0889c58844e9ff	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick.
+demo-1.02	1000:1ddc	playFeedbackTone	53	9fb32acb968842a6341e3650c4e974fe25f4c396031323f252e12d1cec19a19e	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence.
+demo-1.02	2fac:483e	queueSoundSequence	59	5855869bb055da40fd26cc9c08b5b2dd2bb1f06087580f25efb8c7ac898ee3df	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2.
+demo-1.02	2fac:4c02	tickSoundChannels	106	ae12b38241f21f48b99c4748dc098435f97e7dddfecb13406ed86a59e2e0595b	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick.

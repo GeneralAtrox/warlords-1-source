@@ -291,3 +291,5 @@ With no army selected, **Home** and **End** page left and right by nine tiles. *
 ### Gold report
 
 Press **G** during a human turn or click **Gold** to compare the eight treasuries. A key or click closes the chart and preserves the selected army. **T** opens the selected hero's pickup menu. The two original executables associate **G** with report command 34. Across both editions, eight complete charts matched the original graphics in all four planes, including EGA and VGA palettes. [Original dispatch and graphics verification](tests/compare_war_report.py) | [Board controls and complete saves](tests/compare_board_hero_items.py)
+
+Both editions play a short speaker note when a selected army is ordered onto impassable terrain. The DOS build programs timer channel 2. Windows plays the corresponding square wave asynchronously. The original programs used a divisor of 5,409 and turned the speaker off on the second timer tick. The comparison checks both the sound registers and the rebuilt waveform. [Original sound trace](../../../tools/replay_move_alert.py) · [Movement-order comparison](tests/compare_player_orders.py)

@@ -22,7 +22,7 @@ warlords1	demo-1.02	1000:1844	FUN_1000_1844				39
 warlords1	demo-1.02	1000:186c	FUN_1000_186c				174
 warlords1	demo-1.02	1000:191a	FUN_1000_191a				551
 warlords1	demo-1.02	1000:1b46	FUN_1000_1b46				660
-warlords1	demo-1.02	1000:1ddc	FUN_1000_1ddc				53
+warlords1	demo-1.02	1000:1ddc	FUN_1000_1ddc	playFeedbackTone	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence. Verified by replay_move_alert.py.		53
 warlords1	demo-1.02	1000:1e11	FUN_1000_1e11				92
 warlords1	demo-1.02	1000:1e6d	FUN_1000_1e6d				49
 warlords1	demo-1.02	1000:1e9e	FUN_1000_1e9e				49
@@ -643,7 +643,7 @@ warlords1	demo-1.02	2fac:45e0	FUN_2fac_45e0				89
 warlords1	demo-1.02	2fac:463a	FUN_2fac_463a				52
 warlords1	demo-1.02	2fac:466e	FUN_2fac_466e				395
 warlords1	demo-1.02	2fac:47fe	FUN_2fac_47fe				62
-warlords1	demo-1.02	2fac:483e	FUN_2fac_483e				59
+warlords1	demo-1.02	2fac:483e	FUN_2fac_483e	queueSoundSequence	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2. Verified by replay_move_alert.py.		59
 warlords1	demo-1.02	2fac:487a	FUN_2fac_487a				163
 warlords1	demo-1.02	2fac:4956	FUN_2fac_4956				237
 warlords1	demo-1.02	2fac:4a46	FUN_2fac_4a46				133
@@ -652,7 +652,7 @@ warlords1	demo-1.02	2fac:4b2a	FUN_2fac_4b2a				57
 warlords1	demo-1.02	2fac:4b64	FUN_2fac_4b64				51
 warlords1	demo-1.02	2fac:4b98	FUN_2fac_4b98				46
 warlords1	demo-1.02	2fac:4bc6	FUN_2fac_4bc6				60
-warlords1	demo-1.02	2fac:4c02	FUN_2fac_4c02				106
+warlords1	demo-1.02	2fac:4c02	FUN_2fac_4c02	tickSoundChannels	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick. Verified by replay_move_alert.py.		106
 warlords1	demo-1.02	2fac:4c6c	FUN_2fac_4c6c				216
 warlords1	demo-1.02	2fac:4d46	FUN_2fac_4d46				57
 warlords1	demo-1.02	2fac:4d80	FUN_2fac_4d80				300
@@ -853,7 +853,7 @@ warlords1	retail-2.10	11a6:0452	FUN_11a6_0452				40
 warlords1	retail-2.10	11a6:047a	FUN_11a6_047a				509
 warlords1	retail-2.10	11a6:067c	FUN_11a6_067c				254
 warlords1	retail-2.10	11a6:077c	FUN_11a6_077c				103
-warlords1	retail-2.10	1224:0004	FUN_1224_0004				53
+warlords1	retail-2.10	1224:0004	FUN_1224_0004	playFeedbackTone	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence. Verified by replay_move_alert.py.		53
 warlords1	retail-2.10	1224:0039	FUN_1224_0039				92
 warlords1	retail-2.10	1224:0095	FUN_1224_0095				49
 warlords1	retail-2.10	1224:00c6	FUN_1224_00c6				49
@@ -1497,7 +1497,7 @@ warlords1	retail-2.10	3947:0036	FUN_3947_0036				18
 warlords1	retail-2.10	3947:0048	FUN_3947_0048				23
 warlords1	retail-2.10	3947:005f	FUN_3947_005f				66
 warlords1	retail-2.10	3952:0000	FUN_3952_0000				62
-warlords1	retail-2.10	3952:0040	FUN_3952_0040				59
+warlords1	retail-2.10	3952:0040	FUN_3952_0040	queueSoundSequence	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2. Verified by replay_move_alert.py.		59
 warlords1	retail-2.10	3952:007c	FUN_3952_007c				163
 warlords1	retail-2.10	3952:0158	FUN_3952_0158				237
 warlords1	retail-2.10	3952:0248	FUN_3952_0248				133
@@ -1506,7 +1506,7 @@ warlords1	retail-2.10	3952:032c	FUN_3952_032c				57
 warlords1	retail-2.10	3952:0366	FUN_3952_0366				51
 warlords1	retail-2.10	3952:039a	FUN_3952_039a				46
 warlords1	retail-2.10	3952:03c8	FUN_3952_03c8				60
-warlords1	retail-2.10	3952:0404	FUN_3952_0404				106
+warlords1	retail-2.10	3952:0404	FUN_3952_0404	tickSoundChannels	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick. Verified by replay_move_alert.py.		106
 warlords1	retail-2.10	3952:046e	FUN_3952_046e				216
 warlords1	retail-2.10	3952:0548	FUN_3952_0548				57
 warlords1	retail-2.10	3952:0582	FUN_3952_0582				300

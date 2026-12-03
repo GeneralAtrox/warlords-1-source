@@ -17,6 +17,7 @@ typedef struct {
     uint32_t *rng;
     W1Selection selection;
     W1Army *hero;
+    uint8_t blocked_move_alert;
 } W1PlayerOrders;
 
 int w1_read_player_rules(FILE *file, W1PlayerRules *rules);

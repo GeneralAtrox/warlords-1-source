@@ -33,6 +33,13 @@ static uint16_t tiles[W1_MAP_WIDTH * W1_MAP_HEIGHT];
 static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
+
+int w1_take_board_alert(void)
+{
+    int pending = orders.blocked_move_alert;
+    orders.blocked_move_alert = 0;
+    return pending;
+}
 static W1ArmyCycle cycle;
 static W1StackReport stack_report;
 static int showing_stack, showing_heroes;

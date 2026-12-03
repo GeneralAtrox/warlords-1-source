@@ -1,9 +1,38 @@
 #include "game_board.h"
+#include "alert_sound.h"
 #include <conio.h>
 #include <dos.h>
 #include <i86.h>
 #include <io.h>
 #include <string.h>
+
+static void (__interrupt __far *previous_timer)(void);
+static volatile unsigned alert_ticks;
+
+static void stop_alert(void)
+{
+    outp(0x61, inp(0x61) & ~3);
+    outp(0x43, 0xb6);
+    outp(0x42, 255);
+    outp(0x42, 255);
+}
+
+static void __interrupt __far tick_alert(void)
+{
+    if (alert_ticks && --alert_ticks == 0) stop_alert();
+    _chain_intr(previous_timer);
+}
+
+static void start_alert(void)
+{
+    _disable();
+    outp(0x43, 0xb6);
+    outp(0x42, W1_ALERT_DIVISOR & 255);
+    outp(0x42, W1_ALERT_DIVISOR >> 8);
+    outp(0x61, inp(0x61) | 3);
+    alert_ticks = W1_ALERT_TICKS;
+    _enable();
+}
 
 static uint32_t bios_ticks(void)
 {
@@ -102,6 +131,8 @@ int w1_run_board_window(W1GameBoard *board)
         mouse_call(8, 0, 199, &regs);
         mouse_call(1, 0, 0, &regs);
     }
+    previous_timer = _dos_getvect(0x1c);
+    _dos_setvect(0x1c, tick_alert);
     last_tick = *ticks;
     for (;;) {
         changed = 0;
@@ -135,6 +166,7 @@ int w1_run_board_window(W1GameBoard *board)
                                           (modifiers & 3) != 0);
             }
         }
+        if (w1_take_board_alert()) start_alert();
         if (board->finished) break;
         if (changed) last_tick = *ticks;
         if (*ticks - last_tick >= 4) {
@@ -149,6 +181,9 @@ int w1_run_board_window(W1GameBoard *board)
             delay(10);
         }
     }
+    _dos_setvect(0x1c, previous_timer);
+    if (alert_ticks) stop_alert();
+    alert_ticks = 0;
     if (mouse) mouse_call(2, 0, 0, &regs);
     video_mode(previous);
     return 1;
