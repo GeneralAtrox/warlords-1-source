@@ -1,4 +1,4 @@
-"""Compare the original Find and command-bar Info strategic maps and captions."""
+"""Compare the original Find and Info strategic maps and captions."""
 import argparse
 import ctypes as ct
 from pathlib import Path
@@ -17,7 +17,8 @@ from compare_turns import branch
 from compare_war_report import ReportText
 
 
-def compare(lib, research, installation, dosbox, edition, movement):
+def compare(lib, research, installation, dosbox, edition, entry):
+    movement = entry != "Find"
     demo = edition == "demo-1.02"
     ext = ".LBM" if demo else ".PCK"
     names = ["FANT"+ext, "STRAT"+ext]
@@ -48,19 +49,20 @@ def compare(lib, research, installation, dosbox, edition, movement):
     trace.write(0xa014 if demo else 0xad76, words([base_context]))
     # Compare the displayed report before waiting and restoring the regular
     # map. The synthetic frame has no movable strategic focus sprite.
-    for entry in (("1000:aa90", "1000:aac2") if demo else ("1b90:0caa", "1b90:0cdc")):
-        trace.command(1, *address(entry), 1, b"\xcb")
+    for focus_draw in (("1000:aa90", "1000:aac2") if demo else ("1b90:0caa", "1b90:0cdc")):
+        trace.command(1, *address(focus_draw), 1, b"\xcb")
     branch(trace, 0 if demo else 0x312, 0x40e0 if demo else 0x207a, 0x4139 if demo else 0x20d3)
     if movement:
         branch(trace, 0xfb6 if demo else 0x1c6f, 0x6041 if demo else 0x1ef, 0x6058 if demo else 0x206)
+    else:
+        branch(trace, 0xfb6 if demo else 0x1c6f, 0x6218 if demo else 0x3c6, 0x622f if demo else 0x3dd)
+    if entry == "Info button":
         menu = 0x1282 if demo else 0x1a8a
         trace.invoke(address("1000:4514" if demo else "155c:000e"), [], menu)
         trace.write(0x9330 if demo else 0x9e74, words([menu]))
         trace.write((0xb36 if demo else 0xda4)+3*22+6, words([1]))
         trace.command(1, *address("1000:3c8e" if demo else "1312:1b0e"), 4, bytes.fromhex("b8 01 00 cb"))
         trace.command(1, *address("1000:6d62" if demo else "16e8:1086"), 4, bytes.fromhex("b8 01 00 cb"))
-    else:
-        branch(trace, 0xfb6 if demo else 0x1c6f, 0x6218 if demo else 0x3c6, 0x622f if demo else 0x3dd)
     pictures = []
     slots = (0x434, 0x2ea) if demo else (0x474, 0x32a)
     with tempfile.TemporaryDirectory() as work:
@@ -88,10 +90,10 @@ def compare(lib, research, installation, dosbox, edition, movement):
             trace.write(0x7bdc if demo else 0x8716, words([vga]))
             event(trace, address("1000:7568" if demo else "1870:000c"))
             for case, side in enumerate((3, 7, 3, 7)):
-                trace.group = f"{edition} palette={vga}, case={case}"
+                trace.group = f"{edition} {entry}, palette={vga}, case={case}"
                 event(trace, address("1fb6:e024" if demo else "34b7:000e"))
                 trace.write(base_context+0x3e, words([0xa9ee if demo else 0xb7c0]))
-                if movement and case == 0:
+                if entry == "Info button" and case == 0:
                     hit = address("1000:3d78" if demo else "1312:1bf8")
                     for x, y, expected in ((370, 84, 3), (405, 100, 3), (369, 84, 0),
                                            (406, 100, 0), (388, 83, 0), (388, 101, 0)):
@@ -130,7 +132,11 @@ def compare(lib, research, installation, dosbox, edition, movement):
                             ct.addressof(map_.planes[plane].contents) + y*map_.stride, 28)
                     ct.memmove(canvas.planes[plane], bytes(pixels), len(pixels))
                 if movement:
-                    event(trace, address("1000:358a" if demo else "1312:11e0"), [3])
+                    if entry == "Info button":
+                        event(trace, address("1000:358a" if demo else "1312:11e0"), [3])
+                    else:
+                        trace.write(0xbc12, words([0x0f]), 0x878e if demo else 0x92b8)
+                        trace.invoke(address("1fb6:5d2e" if demo else "2c5c:000c"), [], 1)
                     caption = lib.w1_draw_army_info(ct.byref(canvas), ct.byref(world), vga)
                     assert caption == captions[0]
                 else:
@@ -144,8 +150,7 @@ def compare(lib, research, installation, dosbox, edition, movement):
         trace.execute(dosbox, research/"decompilation", edition, files=files)
         for picture in [*pictures, canvas]:
             lib.w1_release_picture(ct.byref(picture))
-    report = "army Info" if movement else "Find"
-    print(f"{edition}: all four planes of eight complete {report} reports matched DOS.")
+    print(f"{edition}: all four planes of eight reports matched DOS via {entry}.")
 
 
 if __name__ == "__main__":
@@ -155,5 +160,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     library = ct.CDLL(str(args.library))
     for edition in EDITIONS:
-        for movement in (False, True):
-            compare(library, args.research, args.installation, args.dosbox, edition, movement)
+        for entry in ("Find", "Info button", "Info action"):
+            compare(library, args.research, args.installation, args.dosbox, edition, entry)
