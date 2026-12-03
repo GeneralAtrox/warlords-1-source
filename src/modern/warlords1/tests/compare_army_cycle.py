@@ -224,7 +224,7 @@ def compare(args):
         assert lib.w1_test_save(bytes(work / "NATIVE.SAV"), demo, ct.byref(g))
         assert result == (work / "NATIVE.SAV").read_bytes(), (ed,sequence)
         if not reset:
-            cases.append((base_file, result, 71, sequence.lower().encode()))
+            cases.append((base_file, result, 71, sequence.lower().encode().translate(bytes.maketrans(b"jk",b"\n\v"))))
     after, responses = next_human(args, g, base_file, lib, data, work, image, relocation)
     cases.append((base_file, after, 71, b"\0\x12"+responses+b"n"))
     with (work/"orders.tsv").open("w",encoding="ascii") as record:

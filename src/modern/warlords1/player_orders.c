@@ -72,10 +72,10 @@ void w1_calculate_group_travel(W1SavedGame *g, const W1PlayerRules *rules, W1Sel
     selection->group_moves = g->group_moves;
 }
 
-static void mark_player_selection(W1PlayerOrders *o, int group)
+void w1_mark_player_selection(W1PlayerOrders *o, int group)
 {
     W1Selection *s = &o->selection;
-    s->group_active = group && s->slot[1];
+    s->group_active = s->slot[1] ? (int16_t)group : 0;
     o->hero = NULL;
     for (int i = group ? 7 : 0; i >= 0; --i) {
         W1Army *unit = group ? s->slot[i] : s->leader;
@@ -119,7 +119,7 @@ int16_t w1_select_player_tile(W1PlayerOrders *o, int16_t x, int16_t y, int group
         s->leader = s->slot[i];
     }
     if (group) w1_calculate_group_travel(o->game,o->rules,&o->selection);
-    mark_player_selection(o, group);
+    w1_mark_player_selection(o, group);
     o->game->selected_army_offset = (uint16_t)((s->leader - w->armies) * sizeof(W1Army));
     return 1;
 }

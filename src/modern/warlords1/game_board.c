@@ -1,6 +1,7 @@
 #include "game_board.h"
 #include "army_dispatch.h"
 #include "army_cycle.h"
+#include "stack_report.h"
 #include "board_overlays.h"
 #include "board_text.h"
 #include "city_orders.h"
@@ -30,6 +31,8 @@ static W1Picture scenery, army_sheet, cursor_sheet, terrain, font_sheet;
 static W1PlayerRules player_rules;
 static W1PlayerOrders orders;
 static W1ArmyCycle cycle;
+static W1StackReport stack_report;
+static int showing_stack;
 static int cycle_side, cycle_turn;
 static W1TurnController turns;
 static W1ProductionText production_text;
@@ -144,6 +147,38 @@ static void clear_order_list(W1GameBoard *board)
 {
     for (unsigned y = 10; y < 162; y += 8)
         w1_draw_board_text(&board->frame, &font_sheet, 0, 2, y, "", 42);
+}
+
+static void draw_stack_report(W1GameBoard *board)
+{
+    static const char *const bonuses[] = {"-", "fly", "spc", "s/f"};
+    clear_order_list(board);
+    w1_draw_board_text(&board->frame, &font_sheet, 0, 10, 13, "Name              Bonus Move Strn", 33);
+    for (int row = 0; row < stack_report.count; ++row) {
+        const W1Army *unit = &armies[stack_report.slots[row]];
+        const char *name = (unsigned)unit->type < 16 ? production_text.units[(int)unit->type] : "";
+        int hero = unit->type == 15 && (unsigned)unit->serial < W1_HERO_SLOTS;
+        char line[48], label[6], bonus[8];
+        int y = 25 + row * 15;
+        if (hero) name = (const char *)game.hero_name_bytes + 20 * unit->serial;
+        if (stack_report.kind[row] == W1_STACK_HERO)
+            snprintf(bonus, sizeof bonus, "%+d", stack_report.bonus[row]);
+        else
+            snprintf(bonus, sizeof bonus, "%s", bonuses[stack_report.kind[row]]);
+        snprintf(label,sizeof label,"%d %c",row+1,(stack_report.checked & (1u << row)) ? '+' : '-');
+        w1_draw_board_text(&board->frame,&font_sheet,0,3,y+2,label,4);
+        int show_icon = (unsigned)unit->type < 16 && (unsigned)unit->owner < 8 &&
+                        (!hero || memchr(name,0,16) != NULL);
+        if (show_icon) {
+            for (int plane = 0; plane < 4; ++plane)
+                for (int line_no = 0; line_no < 14; ++line_no)
+                    memcpy(board->frame.planes[plane] + (size_t)(y+line_no)*board->frame.stride + 7,
+                           army_sheet.planes[plane] + (size_t)(14*unit->owner+line_no)*army_sheet.stride + 4*unit->type,4);
+        }
+        snprintf(line,sizeof line,"%-16.*s %4s %3d %4d",show_icon ? 16 : 20,name,bonus,unit->moves,stack_report.strength[row]);
+        w1_draw_board_text(&board->frame,&font_sheet,0,show_icon ? 11 : 7,y+2,line,show_icon ? 32 : 36);
+    }
+    w1_draw_board_text(&board->frame,&font_sheet,0,36,145,"OK",4);
 }
 
 static void draw_hero_items(W1GameBoard *board)
@@ -304,7 +339,12 @@ static void draw_turn_panel(W1GameBoard *board)
         third = have_city_rules ? "Hero items (I)  Build (B)  Raze (R)" : "Hero items (I)";
         if (board_feedback) snprintf(message, sizeof message, "%s", board_feedback);
         else if (war_result_message()) snprintf(message, sizeof message, "%s", war_result_message());
-        if (advice.mode != W1_ADVICE_CLOSED) {
+        if (showing_stack) {
+            draw_stack_report(board);
+            strcpy(message,"Click a unit or press its number to include or exclude it.");
+            action = "OK (Enter)";
+            second = third = "";
+        } else if (advice.mode != W1_ADVICE_CLOSED) {
             w1_show_advice_choices(&game.inventory, &advice, message, &action, &second, &third);
         } else if (ruin_choice_active()) {
             action = ruin.outcome == W1_RUIN_ALTAR ? "Pray (Y)" : "Sit (Y)";
@@ -433,6 +473,8 @@ static void draw_turn_panel(W1GameBoard *board)
         return;
     }
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
+    if (turns.phase == W1_TURN_HUMAN && active_edition == W1_RETAIL_210 && !w1_board_menu_active())
+        w1_draw_board_text(&board->frame,&font_sheet,0,36,169,"Stack (M)",10);
     if (!showing_scores && can_show_scores())
         w1_draw_board_text(&board->frame, &font_sheet, 0, 51, 169, "Winning (W)", 14);
     if (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active())
@@ -490,7 +532,7 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+    return showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
            construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
            advice.mode != W1_ADVICE_CLOSED;
 }
@@ -757,6 +799,16 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         } else draw_board(board);
         return 1;
     }
+    if (showing_stack) {
+        if (key == 13) {
+            w1_apply_stack_report(&orders,&stack_report);
+            showing_stack = 0;
+            after_order(board);
+        } else if (key >= '1' && key <= '8' && w1_toggle_stack_member(&stack_report, key-'1')) {
+            draw_board(board);
+        } else return 0;
+        return 1;
+    }
     if (showing_scores) {
         showing_scores = 0;
         copy_war_panel(board,1);
@@ -810,10 +862,17 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         (turns.phase == W1_TURN_HUMAN && font_sheet.height &&
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
+    if (allow_orders && turns.phase == W1_TURN_HUMAN && active_edition == W1_RETAIL_210 &&
+        (key == 'm' || key == 'M')) {
+        showing_stack = w1_open_stack_report(&orders,&stack_report);
+        board_feedback = showing_stack ? NULL : "Select an army to view its stack.";
+        draw_board(board);
+        return 1;
+    }
     if (allow_orders && turns.phase == W1_TURN_HUMAN &&
-        (key == 'n' || key == 'N' || key == 'j' || key == 'J' || key == 'k' || key == 'K')) {
-        if (key == 'j' || key == 'J') w1_quit_group(&orders, &cycle);
-        else if (key == 'k' || key == 'K') {
+        (key == 'n' || key == 'N' || key == 10 || key == 11)) {
+        if (key == 10) w1_quit_group(&orders, &cycle);
+        else if (key == 11) {
             if (!w1_defend_group(&orders, &cycle)) return 1;
         }
         else w1_next_group(&orders, &cycle);
@@ -893,6 +952,17 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
     if (war_notices.index<war_notices.count) return w1_board_answer(board,13);
+    if (showing_stack) {
+        if ((pixel_x >= 286 && pixel_x < 329 && pixel_y >= 144 && pixel_y < 158) ||
+            (pixel_x >= 8 && pixel_x < 144 && pixel_y >= 188 && pixel_y < 199))
+            return w1_board_answer(board,13);
+        if (pixel_x >= 27 && pixel_x < 59 && pixel_y >= 25 && pixel_y < 26+15*stack_report.count) {
+            int row = (pixel_y-25)/15;
+            if (row == stack_report.count) --row;
+            return w1_board_answer(board,'1'+row);
+        }
+        return 0;
+    }
     if (showing_scores) return w1_board_answer(board,13);
     if (pixel_y >= 168 && pixel_y < 178 && pixel_x >= 408 && pixel_x < 520 && can_show_scores())
         return w1_board_answer(board, 'w');
@@ -989,10 +1059,12 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack
             return w1_board_answer(board, 'n');
     }
     if (w1_board_prompt_active()) return 0;
+    if (active_edition == W1_RETAIL_210 && pixel_x >= 288 && pixel_x < 368 && pixel_y >= 168 && pixel_y < 178)
+        return w1_board_answer(board,'m');
     if (allow_orders && pixel_x >= 370 && pixel_x < 406 && pixel_y >= 118 && pixel_y < 165) {
         unsigned row = (unsigned)(pixel_y - 118);
         if (row % 16 == 15) return 0;
-        return w1_board_answer(board, "njk"[row / 16]);
+        return w1_board_answer(board, "n\n\v"[row / 16]);
     }
     if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163) {
         w1_center_board(board, (pixel_x - 411) / 2, pixel_y - 7);
@@ -1124,6 +1196,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         active_edition = edition;
         showing_search_items = 0;
         showing_scores = 0;
+        showing_stack = 0;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;
         advice.mode = W1_ADVICE_CLOSED;
