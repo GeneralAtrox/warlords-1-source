@@ -655,6 +655,7 @@ warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1b63	w1_lords_dista
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1c74	sort_stack_rows	2b32:0eea	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1cb5	w1_draw_label_field	3587:020e	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1cd3	w1_draw_label_field	3587:020e	Ghidra call site
+warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1e02	w1_draw_report_army_icon	200c:0d7c	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1e4b	w1_draw_hero_report_map	200c:1e64	Ghidra call site
 warlords1	retail-2.10	w1_describe_report_hero	200c:1a7a	200c:1e53	w1_scroll_hero_items	200c:1fd2	Ghidra call site
 warlords1	retail-2.10	w1_deselect_player_army	2b32:0918	2b32:097b	attack_cursor_direction	31e1:0042	Ghidra call site

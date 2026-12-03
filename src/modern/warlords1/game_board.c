@@ -387,6 +387,12 @@ static void review_label(W1Picture *frame, int x, int y, unsigned width, const c
     w1_draw_label_field(frame, &font_sheet, 0, 22+x, 12+y, text, width, 0);
 }
 
+static void review_unit_icon(W1Picture *frame, int type, unsigned x, unsigned y)
+{
+    if ((unsigned)type < 16)
+        w1_draw_report_army_icon(frame, &army_sheet, game.production.player, (unsigned)type, 22+x, 12+y, 0);
+}
+
 static void draw_vector_review(W1GameBoard *board)
 {
     W1Picture *frame = &board->frame;
@@ -396,24 +402,42 @@ static void draw_vector_review(W1GameBoard *board)
     char line[55];
     w1_draw_dialog_border(frame, &client, 1);
     w1_fill_rectangle(frame, client.x, client.y, client.width, client.height, 0);
-    snprintf(line, sizeof line, "%.20s  Gold %d", city->name, game.player_records[game.production.player].gold);
-    review_label(frame, 5, 3, 320, line);
+    review_label(frame, 44, 7, 130, city->name);
+    if (city->remaining) {
+        review_unit_icon(frame, city->unit_type, 183, 5);
+        snprintf(line, sizeof line, "%dt", city->remaining);
+        review_label(frame, 230, 8, 30, line);
+    }
+    for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
+        review_unit_icon(frame, vector_review.routes.departing_units[stage], 262+36*stage, 5);
     if (vector_review.target >= 0) {
         snprintf(line, sizeof line, "Send to %.20s", cities[vector_review.target].name);
         review_label(frame, 5, 26, 320, line);
     } else {
         for (int slot = 0; slot < vector_review.count; ++slot) {
             int type = vector_review.types[slot];
-            snprintf(line, sizeof line, "%c%.9s %dT %dG", vector_review.selected == slot ? '>' : ' ',
-                     production_text.units[type], city->build_time[type], city->cost[type]);
-            review_label(frame, 5+165*(slot/2), 24+16*(slot%2), 164, line);
+            unsigned x = 41+169*(slot/2), y = 24+16*(slot%2);
+            snprintf(line, sizeof line, "F%d", slot+5);
+            review_label(frame, x-34, y+2, 25, line);
+            if (vector_review.selected == slot)
+                w1_draw_beveled_frame(frame, 22+x-1, 12+y-1, 34, 16, 15, 8);
+            review_unit_icon(frame, type, x, y);
+            snprintf(line, sizeof line, "%dt/%dgp", city->build_time[type], city->cost[type]);
+            review_label(frame, x+48, y+2, 74, line);
         }
         for (int row = 0; row < W1_INCOMING_ROUTES; ++row) {
             int source = vector_review.routes.sources[row];
-            if (source >= 0) review_label(frame, 36, 75+15*row, 205, cities[source].name);
+            if (source < 0) continue;
+            unsigned y = 72+15*row;
+            review_label(frame, 44, y+4, 130, cities[source].name);
+            review_unit_icon(frame, cities[source].unit_type, 183, y);
+            snprintf(line, sizeof line, "%dt", cities[source].remaining);
+            review_label(frame, 230, y+2, 30, line);
+            for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
+                review_unit_icon(frame, vector_review.routes.arriving_units[row][stage], 262+36*stage, y);
         }
         if (vector_review.routes.destination >= 0)
-            review_label(frame, 44, 135, 200, cities[vector_review.routes.destination].name);
+            review_label(frame, 44, 136, 130, cities[vector_review.routes.destination].name);
     }
     for (unsigned control = W1_REVIEW_OK; control <= W1_REVIEW_OUTGOING; ++control) {
         if (!review_button_visible(control)) continue;
@@ -446,8 +470,13 @@ static void vector_review_click(int x, int y)
             return;
         }
     }
-    if (vector_review.target < 0 && x >= 5 && x < 330 && y >= 24 && y < 54)
-        w1_select_review_unit(&vector_review, (x >= 169 ? 2 : 0) + (y >= 40));
+    if (vector_review.target < 0) {
+        for (int slot = 0; slot < vector_review.count; ++slot) {
+            int left = 41+169*(slot/2), top = 24+16*(slot%2);
+            if (x >= left && x < left+32 && y >= top && y < top+14)
+                w1_select_review_unit(&vector_review, slot);
+        }
+    }
 }
 
 static int ruin_choice_active(void)

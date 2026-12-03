@@ -146,6 +146,19 @@ def compare(lib, demo, key, research, installation, dosbox, folder):
         trace.command(10, *draw_stack, 12, words((extra_descriptor, *args)))
         check_planes(trace, extra_descriptor, bytes_of(extra))
         check_planes(trace, viewport, bytes_of(view))
+    if not demo:
+        # The report renderer takes its drawing origin from the active window.
+        trace.write(0xae2e, words([0x1e40]))
+        trace.write(0x1e40, words([extra_descriptor, 22, 12]))
+        trace.write(0x8712, words([1]))
+        trace.write(0x24b0, words([1]))
+        for index in range(32):
+            side, unit = index % 8, index % 16
+            x, y = 20 + index, 24 + index * 3
+            trace.group = f"retail report icon {index}, mask {key}"
+            trace.command(10, 0x100c, 0x0d7c, 8, words([side, unit, x, y]))
+            lib.w1_draw_report_army_icon(ct.byref(extra), ct.byref(sheet), side, unit, x+22, y+12, key)
+            check_planes(trace, extra_descriptor, bytes_of(extra))
     trace.execute(dosbox, research / "decompilation", version, files={file: raw})
     assert changed_items >= 12 and changed_armies >= 12, (changed_items, changed_armies)
     lib.w1_release_picture(ct.byref(view))

@@ -70,8 +70,19 @@ def compare(windows, dos, tables, pictures, save, research, dosbox):
         assert board != panel
         key(27)
         assert capture(window).tobytes() == panel
-        win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F5, 0)
+        click(window, 65, 39)  # First roster icon in the retail panel.
         click(window, 183, 72)
+        # The current-production portrait must now show the F5 roster unit.
+        # Sample each logical pixel at its center within the scaled window.
+        image = capture(window)
+        width, height = image.size
+        w, h = min(width, height * 4 // 3), min(height, width * 3 // 4)
+        def portrait(x, y):
+            return [image.getpixel(((width-w)//2 + ((2*(x+dx)+1)*w)//1280,
+                                    (height-h)//2 + ((2*(y+dy)+1)*h)//400))
+                    for dy in range(14) for dx in range(32)]
+        roster = portrait(63, 36)
+        assert len(set(roster)) > 1 and roster == portrait(205, 17)
         if case >= 1:
             win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_F5, 0)
             click(window, 248, 72)

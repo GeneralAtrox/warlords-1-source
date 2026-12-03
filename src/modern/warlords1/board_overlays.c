@@ -43,6 +43,29 @@ static void draw_masked_sprite(const W1BoardSprites *sprites, W1Picture *destina
     }
 }
 
+void w1_draw_report_army_icon(W1Picture *frame, const W1Picture *sheet, unsigned side, unsigned type,
+                             unsigned x, unsigned y, unsigned transparent)
+{
+    if (side >= 9 || type >= 16 || x > frame->width || 32u > frame->width-x ||
+        y > frame->height || 14u > frame->height-y) return;
+    for (unsigned row = 0; row < 14; ++row) {
+        size_t source = (side * 14 + row) * sheet->stride + type * 4;
+        for (unsigned column = 0; column < 32; ++column) {
+            unsigned color = 0;
+            unsigned source_bit = 0x80u >> (column % 8);
+            for (unsigned p = 0; p < 4; ++p)
+                if (sheet->planes[p][source + column/8] & source_bit) color |= 1u << p;
+            if (color == transparent) continue;
+            size_t offset = (y+row)*frame->stride + (x+column)/8;
+            uint8_t bit = (uint8_t)(0x80u >> ((x+column)%8));
+            for (unsigned p = 0; p < 4; ++p) {
+                if (color & (1u << p)) frame->planes[p][offset] |= bit;
+                else frame->planes[p][offset] &= (uint8_t)~bit;
+            }
+        }
+    }
+}
+
 static int tile_in_view(const W1Viewport *view, int x, int y, int tile_x, int tile_y)
 {
     return x >= view->left && x <= view->right && y >= view->top && y <= view->bottom &&
