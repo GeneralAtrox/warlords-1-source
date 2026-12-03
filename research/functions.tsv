@@ -131,7 +131,7 @@ warlords1	demo-1.02	1000:5e66	FUN_1000_5e66				57
 warlords1	demo-1.02	1000:5ea0	FUN_1000_5ea0				101
 warlords1	demo-1.02	1000:5f06	FUN_1000_5f06				71
 warlords1	demo-1.02	1000:5f4e	FUN_1000_5f4e				647
-warlords1	demo-1.02	1000:61e0	FUN_1000_61e0			w1_edit_slot_label	800
+warlords1	demo-1.02	1000:61e0	FUN_1000_61e0			w1_edit_board_text	800
 warlords1	demo-1.02	1000:650a	FUN_1000_650a	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.		15
 warlords1	demo-1.02	1000:651a	FUN_1000_651a				25
 warlords1	demo-1.02	1000:6534	FUN_1000_6534	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
@@ -982,7 +982,7 @@ warlords1	retail-2.10	16e8:018a	FUN_16e8_018a				57
 warlords1	retail-2.10	16e8:01c4	FUN_16e8_01c4				101
 warlords1	retail-2.10	16e8:022a	FUN_16e8_022a				71
 warlords1	retail-2.10	16e8:0272	FUN_16e8_0272				647
-warlords1	retail-2.10	16e8:0504	FUN_16e8_0504			w1_edit_slot_label	800
+warlords1	retail-2.10	16e8:0504	FUN_16e8_0504			w1_edit_board_text	800
 warlords1	retail-2.10	16e8:082e	FUN_16e8_082e	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.		15
 warlords1	retail-2.10	16e8:083e	FUN_16e8_083e				25
 warlords1	retail-2.10	16e8:0858	FUN_16e8_0858	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64

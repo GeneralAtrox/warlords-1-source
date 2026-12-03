@@ -143,7 +143,7 @@ def compare_frame_pixels(version, lib, research, dosbox):
 
 
 class SlotEditor(ct.Structure):
-    _fields_ = [("text", ct.c_ubyte * 16), ("cursor", I), ("end", I), ("alert", I)]
+    _fields_ = [("text", ct.c_ubyte * 20), ("cursor", I), ("end", I), ("alert", I)]
 
 
 def compare_slot_editor(version, lib, research, dosbox):
@@ -165,24 +165,25 @@ def compare_slot_editor(version, lib, research, dosbox):
              (*b"0123456789abcd", 13), (*b"0123456789abcdefgh", 13),
              (ord('{'), ord('z'), 13), (0x147, 0x153, 0x147, 13)]
     cases.extend((ord('X'), k) for k in (9, 27, 0x10f, 0x148, 0x150))
-    for label in (b"", b"Old save", b"abcdefghijklmno"):
-        for keys in cases:
-            initial = (label + b"\0").ljust(16, b"X")
-            editor = SlotEditor()
-            editor.text[:len(label)] = label
-            alerts = 0
-            for key in keys:
-                exit_key = lib.w1_edit_slot_label(ct.byref(editor), key)
-                alerts += editor.alert
-            assert exit_key == keys[-1]
-            t.write(0x5100, words([0x5140, 0]))
-            t.write(0x5140, words(keys))
-            t.write(0x5200, initial)
-            t.invoke((0, 0x61e0) if demo else (0x6e8, 0x0504), (0x5200, 0, 0, 15, 121, 0, 0), exit_key)
-            t.expect(0x5102, words([alerts]))
-            t.expect(0x5200, bytes(editor.text[:15]) + initial[15:] if exit_key == 13 else initial)
+    for width in ((15,) if demo else (15, 19)):
+        for label in (b"", b"Old save", b"abcdefghijklmnopqrs"[:width]):
+            for keys in cases:
+                initial = (label + b"\0").ljust(width + 1, b"X")
+                editor = SlotEditor()
+                editor.text[:len(label)] = label
+                alerts = 0
+                for key in keys:
+                    exit_key = lib.w1_edit_board_text(ct.byref(editor), width, key)
+                    alerts += editor.alert
+                assert exit_key == keys[-1]
+                t.write(0x5100, words([0x5140, 0]))
+                t.write(0x5140, words(keys))
+                t.write(0x5200, initial)
+                t.invoke((0, 0x61e0) if demo else (0x6e8, 0x0504), (0x5200, 0, 0, width, 8 * width + 1, 0, 0), exit_key)
+                t.expect(0x5102, words([alerts]))
+                t.expect(0x5200, bytes(editor.text[:width]) + initial[width:] if exit_key == 13 else initial)
     t.execute(dosbox, research, version)
-    print(f"{version}: 45 original slot editing sessions matched, including exit keys and alerts.")
+    print(f"{version}: {45 if demo else 90} original save and hero editing sessions matched, including exit keys and alerts.")
 
 
 class SaveControls(ct.Structure):

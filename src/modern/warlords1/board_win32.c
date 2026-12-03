@@ -209,6 +209,13 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if ((message == WM_KEYDOWN || (message == WM_SYSKEYDOWN &&
                (key == VK_F9 || key == VK_F10))) && board) {
         sample_pick(board, alt_held || (message == WM_SYSKEYDOWN && (data & (1L << 29))));
+        if (w1_board_naming_hero() && key == VK_ESCAPE) return 0; /* WM_CHAR cancels the edit. */
+        if (w1_board_naming_hero() && (key == VK_HOME || key == VK_END || key == VK_LEFT ||
+            key == VK_RIGHT || key == VK_DELETE || key == VK_UP || key == VK_DOWN)) {
+            w1_board_answer(board, 0x100 + ((data >> 16) & 0xff));
+            present_observed_frame(board, window);
+            return 0;
+        }
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
         if (key >= VK_F5 && key <= VK_F8) {
             if (!(data & (1L << 30)) && w1_board_answer(board, 0x13f + key-VK_F5)) {

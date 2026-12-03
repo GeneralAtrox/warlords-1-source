@@ -115,6 +115,7 @@ static int board_key(W1GameBoard *board, int key)
     static const unsigned direction[9] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
     if (key == 0 || key == 0xe0) {
         key = getch();
+        if (w1_board_naming_hero()) return w1_board_answer(board, 0x100u + key);
         if (key >= 0x3f && key <= 0x42) return w1_board_answer(board, 0x100u + key);
         if ((key == 0x32 || key == 0x18) && !w1_board_prompt_active())
             return w1_board_answer(board, 0x100u + key);
@@ -184,7 +185,7 @@ int w1_run_board_window(W1GameBoard *board)
         changed = 0;
         if (!interactive || kbhit()) {
             key = getch();
-            if ((key == 27 && !board->picker && !w1_board_menu_active()) || key == EOF) break;
+            if ((key == 27 && !board->picker && !w1_board_naming_hero() && !w1_board_menu_active()) || key == EOF) break;
             board->pick.ticks = *ticks;
             unsigned modifiers = shift_keys();
             board->pick.alt_down = (modifiers & 8) != 0;

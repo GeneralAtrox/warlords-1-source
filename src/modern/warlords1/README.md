@@ -349,3 +349,5 @@ The grid, font and border use the original drawing rules. The original fantasy f
 During a human turn, press **Ctrl+S** to open the save dialog. Select a numbered slot, type a label of up to 15 characters, and press Enter to accept it. Click **Save** or press Enter again to write that slot and return to play. Selecting an occupied slot and saving replaces its previous game. Escape cancels a label edit or closes the dialog.
 
 The name editor starts at the first character. Typing overwrites characters, Left and Backspace move the caret left, Delete removes the character under it, and Home and End reposition the caret. [Original editor replay](tests/compare_saves.py)
+
+Hero recruitment uses the same overwrite editor. The original demo accepts 15 characters for a hero name and retail accepts 19. Escape discards the current edit and restores the suggested name in the rebuilt recruitment panel.

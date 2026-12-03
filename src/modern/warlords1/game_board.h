@@ -34,6 +34,7 @@ int w1_board_animate_selection(W1GameBoard *board);
 int w1_board_observe_turn(W1GameBoard *board);
 int w1_board_end_turn(W1GameBoard *board);
 int w1_take_board_alert(void);
+int w1_board_naming_hero(void);
 int w1_board_prompt_active(void);
 int w1_board_menu_active(void);
 int w1_board_answer(W1GameBoard *board, unsigned key);

@@ -33,14 +33,6 @@ typedef struct {
 } W1SaveSlot;
 
 typedef struct {
-    char text[16];
-    int16_t cursor, reached_end, alert;
-} W1SlotEditor;
-
-/* Returns the original terminating key, or zero while editing. */
-int w1_edit_slot_label(W1SlotEditor *editor, unsigned key);
-
-typedef struct {
     int16_t selected, enabled_rows, action_button, action_enabled, button32_enabled;
 } W1SaveControls;
 

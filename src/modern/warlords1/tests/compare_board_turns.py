@@ -19,7 +19,7 @@ def responses(order):
     while words:
         command = words.pop(0)
         if command == "name":
-            keys.extend(b"X\x08" + words.pop(0).encode("ascii") + b"\r")
+            keys.extend(b"Retry\x1bX\x08" + words.pop(0).encode("ascii") + b"\r")
         else:
             keys.extend(commands[command])
     return keys

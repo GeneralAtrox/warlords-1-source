@@ -1,4 +1,5 @@
 #include "game_board.h"
+#include "text_editor.h"
 #include "alert_sound.h"
 #include "army_dispatch.h"
 #include "army_cycle.h"
@@ -99,7 +100,14 @@ static W1Reinforcements city_supply;
 static int have_city_rules;
 static W1OffensiveRules offensive_rules;
 static int have_offensive_rules;
-static char entered_name[20];
+static W1TextEditor hero_editor;
+static int editing_hero;
+
+int w1_board_naming_hero(void)
+{
+    return turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_NAME;
+}
+
 static uint32_t random_state;
 static W1Edition active_edition;
 static int allow_orders;
@@ -560,7 +568,7 @@ static void draw_turn_panel(W1GameBoard *board)
             second = "Decline (N)";
         } else {
             sprintf(message, "Name the hero in %.20s: %s", game.production.cities[turns.offer.city].name,
-                    entered_name[0] ? entered_name : turns.offer.name);
+                    editing_hero ? hero_editor.text : turns.offer.name);
             action = "Confirm (Enter)";
         }
         break;
@@ -978,7 +986,7 @@ int w1_board_end_turn(W1GameBoard *board)
 {
     if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
     board_feedback = NULL;
-    entered_name[0] = 0;
+    editing_hero = 0;
     w1_end_human_turn(&turns);
     collect_war_notices(board);
     if (!watching_computers() && war_notices.index>=war_notices.count) run_computer_sides(0);
@@ -1271,19 +1279,22 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_HIRE && (yes || no)) {
         w1_turn_hero_input(&turns, yes ? W1_ACCEPT_HIRE : W1_DECLINE_HIRE, NULL);
     } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_NAME) {
-        size_t length = strlen(entered_name);
-        if (key == 13) {
-            w1_turn_hero_input(&turns, W1_CONFIRM_HERO_NAME, length ? entered_name : turns.offer.name);
-        } else if (key == 8 && length) {
-            entered_name[length - 1] = 0;
+        unsigned width = active_edition == W1_DEMO_102 ? 15 : 19;
+        if (!editing_hero) {
+            memset(&hero_editor, 0, sizeof hero_editor);
+            strncpy(hero_editor.text, turns.offer.name, width);
+            editing_hero = 1;
+        }
+        unsigned exit_key = w1_edit_board_text(&hero_editor, width, key);
+        if (hero_editor.alert) orders.blocked_move_alert = 1;
+        if (exit_key == 13) {
+            w1_turn_hero_input(&turns, W1_CONFIRM_HERO_NAME, hero_editor.text);
+            editing_hero = 0;
+        } else {
+            if (exit_key) editing_hero = 0;
             draw_turn_panel(board);
             return 1;
-        } else if (key >= 32 && key < 127 && length < (active_edition == W1_DEMO_102 ? 17u : 19u)) {
-            entered_name[length] = (char)key;
-            entered_name[length + 1] = 0;
-            draw_turn_panel(board);
-            return 1;
-        } else return 0;
+        }
     } else return 0;
     draw_board(board);
     return 1;
@@ -1573,7 +1584,7 @@ struct W1SlotPicker {
     int accepted, saving, editing, write_failed;
     FILE *previous;
     uint8_t *background;
-    W1SlotEditor editor;
+    W1TextEditor editor;
 
 };
 
@@ -1703,7 +1714,7 @@ void w1_picker_key(W1GameBoard *board, unsigned key)
     W1SlotPicker *picker = board->picker;
     int index = picker->controls.selected;
     if (picker->saving && picker->editing) {
-        unsigned exit_key = w1_edit_slot_label(&picker->editor, key);
+        unsigned exit_key = w1_edit_board_text(&picker->editor, 15, key);
         if (picker->editor.alert) orders.blocked_move_alert = 1;
         if (exit_key) {
             if (exit_key == 13) {
