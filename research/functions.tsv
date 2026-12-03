@@ -1,19 +1,19 @@
 family	edition	entry	listing_label	evidence_label	naming_evidence	compiled_name	indexed_bytes
 warlords1	demo-1.02	1000:0000	FUN_1000_0000				141
-warlords1	demo-1.02	1000:008e	FUN_1000_008e				282
+warlords1	demo-1.02	1000:008e	FUN_1000_008e	scan_saved_game_slots	Clears the selected slot, checks the eight save filenames and loads each readable slot label from its header. Failed opens mark empty slots. Retail also records whether each occupied file matches its expected format. The later load_game_dialog.cpp enumerates saves from its directory.		282
 warlords1	demo-1.02	1000:01aa	FUN_1000_01aa				47
 warlords1	demo-1.02	1000:01da	FUN_1000_01da				340
 warlords1	demo-1.02	1000:032e	FUN_1000_032e				84
-warlords1	demo-1.02	1000:0382	FUN_1000_0382				208
-warlords1	demo-1.02	1000:0454	FUN_1000_0454				255
-warlords1	demo-1.02	1000:0558	FUN_1000_0558				82
+warlords1	demo-1.02	1000:0382	FUN_1000_0382	select_saved_game_slot	Records the selected slot. In save mode it edits the slot label with the board text editor, copies the edited text back on Enter and refreshes the rows.		208
+warlords1	demo-1.02	1000:0454	FUN_1000_0454	refresh_save_slot_controls	Draws all eight saved-game labels, highlights the current row and enables the controls for save or load mode. Load mode filters absent slots and, in retail, incompatible saves.		255
+warlords1	demo-1.02	1000:0558	FUN_1000_0558	wait_for_resource_disk	Looks up the requested resource mask and repeats a disk prompt until the probe reports an acceptable file set. Callers use it for save media and board resource changes.		82
 warlords1	demo-1.02	1000:05aa	FUN_1000_05aa				138
 warlords1	demo-1.02	1000:0636	FUN_1000_0636				599
 warlords1	demo-1.02	1000:0890	FUN_1000_0890				249
 warlords1	demo-1.02	1000:098a	FUN_1000_098a				35
-warlords1	demo-1.02	1000:09ae	FUN_1000_09ae				30
-warlords1	demo-1.02	1000:09cc	FUN_1000_09cc				125
-warlords1	demo-1.02	1000:0a49	FUN_1000_0a49				157
+warlords1	demo-1.02	1000:09ae	FUN_1000_09ae	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader.		30
+warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	load_selected_save_slot	Appends the selected slot filename to the current disk prefix, calls the saved-game reader and displays an error if the read fails. Retail also displays a separate incompatible-version error. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		125
+warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	save_selected_game_slot	Builds the selected slot filename and calls the writer. On success it flags the slot as occupied. On failure it removes the attempted file, refreshes the slot list and displays an error. The later openSaveas in src/modern/game/ui/turn/save_as_dialog.cpp:51 provides the corresponding save entry point.		157
 warlords1	demo-1.02	1000:0ae6	FUN_1000_0ae6			w1_read_saved_game	1371
 warlords1	demo-1.02	1000:1041	FUN_1000_1041			w1_write_saved_game	1788
 warlords1	demo-1.02	1000:173d	FUN_1000_173d			w1_load_illuria_map	220
@@ -183,7 +183,7 @@ warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates t
 warlords1	demo-1.02	1000:85c4	FUN_1000_85c4				202
 warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
-warlords1	demo-1.02	1000:87e8	FUN_1000_87e8				492
+warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Refreshes the slots, opens the saved-game dialog and draws two columns of four row frames. If the saved-game path is on drive A or B, it first prompts for the disk.		492
 warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
@@ -827,20 +827,20 @@ warlords1	demo-1.02	2fac:8e70	FUN_2fac_8e70				173
 warlords1	demo-1.02	2fac:9015	FUN_2fac_9015				66
 warlords1	demo-1.02	43c3:4e6e	FUN_43c3_4e6e				34
 warlords1	retail-2.10	1000:0000	caseD_37				141
-warlords1	retail-2.10	1000:008e	FUN_1000_008e				339
+warlords1	retail-2.10	1000:008e	FUN_1000_008e	scan_saved_game_slots	Clears the selected slot, checks the eight save filenames and loads each readable slot label from its header. Failed opens mark empty slots. Retail also records whether each occupied file matches its expected format. The later load_game_dialog.cpp enumerates saves from its directory.		339
 warlords1	retail-2.10	1000:01e4	FUN_1000_01e4				47
 warlords1	retail-2.10	1000:0214	FUN_1000_0214				340
 warlords1	retail-2.10	1000:0368	FUN_1000_0368				72
-warlords1	retail-2.10	1000:03bc	FUN_1000_03bc				208
-warlords1	retail-2.10	1000:048e	FUN_1000_048e				266
-warlords1	retail-2.10	1000:059c	FUN_1000_059c				88
+warlords1	retail-2.10	1000:03bc	FUN_1000_03bc	select_saved_game_slot	Records the selected slot. In save mode it edits the slot label with the board text editor, copies the edited text back on Enter and refreshes the rows.		208
+warlords1	retail-2.10	1000:048e	FUN_1000_048e	refresh_save_slot_controls	Draws all eight saved-game labels, highlights the current row and enables the controls for save or load mode. Load mode filters absent slots and, in retail, incompatible saves.		266
+warlords1	retail-2.10	1000:059c	FUN_1000_059c	wait_for_resource_disk	Looks up the requested resource mask and repeats a disk prompt until the probe reports an acceptable file set. Callers use it for save media and board resource changes.		88
 warlords1	retail-2.10	105f:0090	FUN_105f_0090				507
 warlords1	retail-2.10	105f:02ea	FUN_105f_02ea				58
 warlords1	retail-2.10	105f:03ea	FUN_105f_03ea				35
-warlords1	retail-2.10	109f:000e	FUN_109f_000e				30
+warlords1	retail-2.10	109f:000e	FUN_109f_000e	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader.		30
 warlords1	retail-2.10	109f:002c	FUN_109f_002c				30
-warlords1	retail-2.10	109f:004a	FUN_109f_004a				190
-warlords1	retail-2.10	109f:0108	FUN_109f_0108				157
+warlords1	retail-2.10	109f:004a	FUN_109f_004a	load_selected_save_slot	Appends the selected slot filename to the current disk prefix, calls the saved-game reader and displays an error if the read fails. Retail also displays a separate incompatible-version error. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		190
+warlords1	retail-2.10	109f:0108	FUN_109f_0108	save_selected_game_slot	Builds the selected slot filename and calls the writer. On success it flags the slot as occupied. On failure it removes the attempted file, refreshes the slot list and displays an error. The later openSaveas in src/modern/game/ui/turn/save_as_dialog.cpp:51 provides the corresponding save entry point.		157
 warlords1	retail-2.10	109f:01a5	FUN_109f_01a5			w1_read_saved_game	1551
 warlords1	retail-2.10	109f:07b4	FUN_109f_07b4			w1_write_saved_game	2024
 warlords1	retail-2.10	109f:0f9c	FUN_109f_0f9c			w1_load_illuria_map	220
@@ -1035,7 +1035,7 @@ warlords1	retail-2.10	1888:0f00	FUN_1888_0f00				202
 warlords1	retail-2.10	1888:0fca	FUN_1888_0fca	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
-warlords1	retail-2.10	1888:11a8	FUN_1888_11a8				492
+warlords1	retail-2.10	1888:11a8	FUN_1888_11a8	open_save_slot_dialog	Refreshes the slots, opens the saved-game dialog and draws two columns of four row frames. If the saved-game path is on drive A or B, it first prompts for the disk.		492
 warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca				63
 warlords1	retail-2.10	1888:140a	FUN_1888_140a				63
