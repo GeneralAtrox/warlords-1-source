@@ -29,6 +29,8 @@ void w1_board_direction(W1GameBoard *board, int direction);
 void w1_board_select_focus(W1GameBoard *board, int whole_stack);
 void w1_calibrate_board_pick(W1GameBoard *board, W1ReadTicks read_ticks);
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, int inspect);
+enum W1MenuPointerEvent { W1_MENU_PRESS, W1_MENU_MOVE, W1_MENU_RELEASE, W1_MENU_CANCEL };
+int w1_board_menu_pointer(W1GameBoard *board, int x, int y, enum W1MenuPointerEvent event);
 void w1_board_deselect(W1GameBoard *board);
 int w1_board_animate_selection(W1GameBoard *board);
 int w1_board_observe_turn(W1GameBoard *board);

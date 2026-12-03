@@ -199,16 +199,20 @@ int w1_run_board_window(W1GameBoard *board)
             } else changed = board_key(board, key);
         }
         if (mouse) {
-            unsigned current, pressed;
+            unsigned current, pressed, released;
             mouse_call(3, 0, 0, &regs);
             current = regs.w.bx;
             pressed = current & ~buttons;
+            released = buttons & ~current;
             buttons = current;
             if (board->picker) {
                 if (pressed & 1) {
                     w1_picker_click(board, regs.w.cx, regs.w.dx);
                     changed = 1;
                 }
+            } else if (w1_board_menu_pointer(board, regs.w.cx, regs.w.dx,
+                       (released & 3) ? W1_MENU_RELEASE : (pressed & 7) ? W1_MENU_PRESS : W1_MENU_MOVE)) {
+                changed = 1;
             } else if ((pressed & 3) && w1_board_showing_vector_arrival()) {
                 changed |= w1_board_click(board, regs.w.cx, regs.w.dx, 0, 0);
             } else if (pressed & 2) {

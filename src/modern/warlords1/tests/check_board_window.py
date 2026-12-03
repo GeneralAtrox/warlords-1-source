@@ -69,13 +69,17 @@ def game_window(args, *, cwd=None, stdin=None):
         proc.stderr.close()
 
 
-def click(window, x, y):
+def pointer(window, message, buttons, x, y):
     _, _, width, height = win32gui.GetClientRect(window)
     w, h = min(width, height * 4 // 3), min(height, width * 3 // 4)
     # Round up to a display coordinate inside the requested source pixel.
     x = (width-w)//2 + (x*w+639)//640
     y = (height-h)//2 + (y*h+199)//200
-    win32gui.SendMessage(window, win32con.WM_LBUTTONDOWN, 1, x | y << 16)
+    win32gui.SendMessage(window, message, buttons, x | y << 16)
+
+
+def click(window, x, y):
+    pointer(window, win32con.WM_LBUTTONDOWN, 1, x, y)
 
 
 def check(game, tables, pictures, save, screenshot=None, order_output=None):

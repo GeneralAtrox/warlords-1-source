@@ -55,36 +55,37 @@ static W1StackReport stack_report;
 static int showing_stack, showing_heroes;
 static W1FactionOptions faction_options;
 typedef struct {
-    const char *label;
+    const char *label, *shortcut;
     unsigned command;
     int separator_before;
 } W1BoardMenuRow;
 
 typedef struct {
     unsigned accelerator;
-    int x, count;
+    int x, width, shortcut_x, heading_width, count;
     W1BoardMenuRow rows[6];
 } W1BoardMenu;
 
 enum { MENU_ABOUT, MENU_GAME, MENU_COMMANDS, MENU_REPORTS, MENU_HERO, MENU_SETTINGS, MENU_END };
 static const W1BoardMenu board_menus[] = {
-    {0x11e, 8, 1, {{" About Warlords ?", '?'}}},
-    {0x122, 72, 5, {{" Observe Off alt O", 0x118}, {" Sound Off   alt M", 0x132},
-                    {" Save Game   alt S", 0x11f, 1}, {" Load Game   alt L", 0x126},
-                    {" Quit          ^ Q", 17, 1}}},
-    {0x12e, 120, 4, {{" Build       - B", 'b'}, {" Capital     - C", 'c'},
-                      {" Disband     - Q", 'q'}, {" Raze        - R", 'r'}}},
-    {0x113, 200, 6, {{" Armies      - A", 'a'}, {" Cities      - S", 's'},
-                      {" Gold        - G", 'g'}, {" Hatreds     - H", 'h'},
-                      {" Production  - P", 'p'}, {" Winning     - W", 'w'}}},
-    {0x123, 272, 5, {{" Drop        - D", 'd'}, {" Find        - F", 'f'},
-                      {" Inv         - I", 'i'}, {" Search      - Z", 'z'}, {" Take        - T", 't'}}},
-    {0x12f, 336, 5, {{" Stack       - M", 'm'}, {" Production  - L", 'l'},
-                      {" Heroes      - K", 'k'}, {" Ruins       - J", 'j'}, {" Control     - O", 'o', 1}}},
-    {0x114, 384, 1, {{" End Turn    alt E", 0x112}}}
+    {0x11e, 8, 151, 132, 64, 1, {{" About Warlords", "? ", '?'}}},
+    {0x122, 72, 159, 108, 48, 5, {{" Observe Off", "alt O ", 0x118}, {" Sound Off", "alt M ", 0x132},
+                    {" Save Game", "alt S ", 0x11f, 1}, {" Load Game", "alt L ", 0x126},
+                    {" Quit", "^ Q ", 17, 1}}},
+    {0x12e, 120, 111, 76, 80, 4, {{" Build", "- B ", 'b'}, {" Capital", "- C ", 'c'},
+                      {" Disband", "- Q ", 'q'}, {" Raze", "- R ", 'r'}}},
+    {0x113, 200, 135, 100, 72, 6, {{" Armies", "- A ", 'a'}, {" Cities", "- S ", 's'},
+                      {" Gold", "- G ", 'g'}, {" Hatreds", "- H ", 'h'},
+                      {" Production", "- P ", 'p'}, {" Winning", "- W ", 'w'}}},
+    {0x123, 272, 103, 68, 64, 5, {{" Drop", "- D ", 'd'}, {" Find", "- F ", 'f'},
+                      {" Inv", "- I ", 'i'}, {" Search", "- Z ", 'z'}, {" Take", "- T ", 't'}}},
+    {0x12f, 336, 135, 100, 48, 5, {{" Stack", "- M ", 'm'}, {" Production", "- L ", 'l'},
+                      {" Heroes", "- K ", 'k'}, {" Ruins", "- J ", 'j'}, {" Control", "- O ", 'o', 1}}},
+    {0x114, 384, 135, 84, 64, 1, {{" End Turn", "alt E ", 0x112}}}
 };
 enum { MENU_Y = 10 };
-static W1Picture menu_background;
+static W1Picture menu_background, menu_bar_background;
+static int dragging_menu;
 static int menu_heading, menu_row, last_menu_heading, last_menu_row;
 enum W1QuitChoice { W1_QUIT_CLOSED, W1_QUIT_EXIT, W1_QUIT_CANCEL };
 static enum W1QuitChoice quit_choice;
@@ -212,6 +213,8 @@ static int campaign_picker_open(const W1GameBoard *board);
 void w1_close_board(W1GameBoard *board)
 {
     if (campaign_picker_open(board)) close_save_picker(board);
+    w1_release_picture(&menu_bar_background);
+    dragging_menu = 0;
     w1_release_picture(&menu_background);
     free(city_picture_path);
     city_picture_path = NULL;
@@ -259,20 +262,44 @@ static int menu_row_top(int row)
     return y;
 }
 
+static void invert_menu_rectangle(W1Picture *frame, int x, int y, int width, int height, unsigned color)
+{
+    int first = x / 8, last = (x + width - 1) / 8;
+    for (unsigned plane = 0; plane < 4; ++plane) {
+        if (!(color & (1u << plane))) continue;
+        for (int row = y; row < y + height; ++row) {
+            uint8_t *line = frame->planes[plane] + row * frame->stride;
+            for (int column = first; column <= last; ++column) {
+                unsigned mask = column == first ? 255u >> (x % 8) : 255u;
+                if (column == last) mask &= 255u << (7 - (x + width - 1) % 8);
+                line[column] ^= (uint8_t)mask;
+            }
+        }
+    }
+}
+
 static void draw_board_menu(W1GameBoard *board)
 {
     const W1BoardMenu *menu = &board_menus[menu_heading];
-    int x = menu_x(), width = menu_background.width;
-    w1_fill_rectangle(&board->frame, x, MENU_Y, width, menu_background.height, 3);
+    W1Picture *frame = &board->frame;
+    int x = menu_x(), w = menu->width, h = menu_background.height;
+    w1_fill_rectangle(frame, x+1, MENU_Y, w-3, h-2, 1);
+    w1_fill_rectangle(frame, x, MENU_Y+h-2, w-2, 1, 0);
+    w1_fill_rectangle(frame, x+2, MENU_Y+h-1, w-2, 1, 0);
+    w1_fill_rectangle(frame, x, MENU_Y, 1, h-2, 0);
+    w1_fill_rectangle(frame, x+w-2, MENU_Y, 1, h-1, 0);
+    w1_fill_rectangle(frame, x+w-1, MENU_Y+1, 1, h-1, 0);
     for (int row = 0; row < menu->count; ++row) {
         int y = menu_row_top(row);
         const char *label = menu->rows[row].label;
-        if (menu_heading == MENU_GAME && row == 0 && march_state.observe_all) label = " Observe On  alt O";
-        if (menu_heading == MENU_GAME && row == 1 && sound_enabled) label = " Sound On    alt M";
+        if (menu_heading == MENU_GAME && row == 0 && march_state.observe_all) label = " Observe On ";
+        if (menu_heading == MENU_GAME && row == 1 && sound_enabled) label = " Sound On ";
         if (menu->rows[row].separator_before)
-            w1_fill_rectangle(&board->frame, x + 2, y - 2, width - 4, 1, 0);
-        w1_draw_board_text(&board->frame, &font_sheet, row == menu_row ? 1 : 0,
-                           x / 8, y, label, width / 8);
+            w1_fill_rectangle(frame, x+1, y-3, w-2, 1, 0);
+        w1_draw_label_field(frame, &font_sheet, 0, x+3, y, label, menu->shortcut_x-3, 1);
+        w1_draw_label_field(frame, &font_sheet, 0, x+menu->shortcut_x, y, menu->rows[row].shortcut,
+                            w-menu->shortcut_x-1, 1);
+        if (row == menu_row) invert_menu_rectangle(frame, x+1, y-1, w-3, 9, 15);
     }
 }
 
@@ -281,29 +308,42 @@ static int open_board_menu(W1GameBoard *board, int heading, int row)
     menu_heading = heading;
     menu_row = row;
     const W1BoardMenu *menu = &board_menus[heading];
-    int height = menu_row_top(menu->count - 1) - MENU_Y + 10;
-    int width = heading == MENU_GAME || heading == MENU_END ? 152 : 136;
+    int height = menu_row_top(menu->count - 1) - MENU_Y + 11;
+    int width = (menu->width + 7) / 8 * 8;
     if (!w1_create_picture(&menu_background, width, height)) return 0;
+    if (!w1_create_picture(&menu_bar_background, 640, MENU_Y)) {
+        w1_release_picture(&menu_background);
+        return 0;
+    }
+    for (unsigned plane = 0; plane < 4; ++plane) {
+        size_t size = (size_t)MENU_Y * board->frame.stride;
+        memcpy(menu_bar_background.planes[plane], board->frame.planes[plane], size);
+        memcpy(board->frame.planes[plane], army_sheet.planes[plane] + 190 * army_sheet.stride, size);
+    }
     for (unsigned plane = 0; plane < 4; ++plane)
         for (int y = 0; y < height; ++y)
             memcpy(menu_background.planes[plane] + y * menu_background.stride,
                    board->frame.planes[plane] + (y + MENU_Y) * board->frame.stride + menu_x()/8,
                    width/8);
+    invert_menu_rectangle(&board->frame, menu_x(), 0, menu->heading_width, 9, 7);
     draw_board_menu(board);
     return 1;
 }
 
 static void hide_board_menu(W1GameBoard *board)
 {
+    put_picture(&menu_bar_background, &board->frame, 0, 0);
+    w1_release_picture(&menu_bar_background);
     put_picture(&menu_background, &board->frame, menu_x(), MENU_Y);
     w1_release_picture(&menu_background);
 }
 
 static int close_board_menu(W1GameBoard *board, int accept, int remember)
 {
-    unsigned command = board_menus[menu_heading].rows[menu_row].command;
+    unsigned command = accept && menu_row >= 0 ? board_menus[menu_heading].rows[menu_row].command : 0;
+    dragging_menu = 0;
     hide_board_menu(board);
-    if (accept) {
+    if (command) {
         if (remember) {
             last_menu_heading = menu_heading;
             last_menu_row = menu_row;
@@ -312,6 +352,53 @@ static int close_board_menu(W1GameBoard *board, int accept, int remember)
         else w1_board_answer(board, command);
     }
     return 1;
+}
+
+static int pointer_menu_heading(int x, int y)
+{
+    if (x < 8 || x >= 640 || y < 0 || y >= 9) return -1;
+    for (int i = MENU_END; i >= MENU_ABOUT; --i) {
+        if (i == MENU_SETTINGS && active_edition != W1_RETAIL_210) continue;
+        int left = i == MENU_END && active_edition != W1_RETAIL_210 ? board_menus[MENU_SETTINGS].x : board_menus[i].x;
+        if (x >= left) return i;
+    }
+    return -1;
+}
+
+int w1_board_menu_pointer(W1GameBoard *board, int x, int y, enum W1MenuPointerEvent event)
+{
+    if (event == W1_MENU_CANCEL)
+        return dragging_menu ? close_board_menu(board, 0, 0) : 0;
+    if (!dragging_menu && event != W1_MENU_PRESS) return 0;
+    int changed = event == W1_MENU_PRESS;
+    int heading = pointer_menu_heading(x, y);
+    if (!menu_background.height) {
+        if (!allow_orders || !font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active() ||
+            y < 0 || y >= 5 || x < 0 || x >= 639 || (y >= 1 && x >= 405 && x <= 623)) return 0;
+        if (heading < 0) return 0;
+        if (!open_board_menu(board, heading, -1)) return 0;
+    } else if (heading >= 0 && heading != menu_heading) {
+        changed = 1;
+        hide_board_menu(board);
+        if (!open_board_menu(board, heading, -1)) {
+            dragging_menu = 0;
+            return 1;
+        }
+    }
+    dragging_menu = 1;
+    int row = -1;
+    if (x >= menu_x() && x < menu_x() + board_menus[menu_heading].width)
+        for (int i = 0; i < board_menus[menu_heading].count; ++i) {
+            int top = menu_row_top(i);
+            if (y >= top && y < top + 9) { row = i; break; }
+        }
+    if (row != menu_row) {
+        menu_row = row;
+        changed = 1;
+        draw_board_menu(board);
+    }
+    if (event == W1_MENU_RELEASE) return close_board_menu(board, row >= 0, 0);
+    return changed;
 }
 
 int w1_board_showing_vector_arrival(void)
@@ -1419,6 +1506,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         return 1;
     }
     if (menu_background.height) {
+        if (dragging_menu) return 1;
         if (key == 13 || key == 27) return close_board_menu(board, key == 13, 1);
         if (key == 0x14b || key == 0x14d) {
             int step = key == 0x14b ? -1 : 1;
@@ -1794,18 +1882,6 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
             pixel_y >= about_cancel.y && pixel_y < about_cancel.y + about_cancel.height)
             return w1_board_answer(board, 13);
         return 1;
-    }
-    if (menu_background.height) {
-        if (pixel_x >= menu_x() && pixel_x < menu_x() + menu_background.width) {
-            for (int row = 0; row < board_menus[menu_heading].count; ++row) {
-                int top = menu_row_top(row);
-                if (pixel_y >= top && pixel_y < top + 9) {
-                    menu_row = row;
-                    return close_board_menu(board, 1, 0);
-                }
-            }
-        }
-        return close_board_menu(board, 0, 0);
     }
     if (w1_board_showing_vector_arrival()) {
         int choice = w1_hit_test_vector_arrival_buttons(pixel_x, pixel_y);

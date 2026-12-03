@@ -10,9 +10,11 @@ from keystone import Ks, KS_ARCH_X86, KS_MODE_16
 from compare_board_turns import verify
 
 
-def dos_input(events, pointer):
+def dos_input(events, pointer=(0, 0)):
     """A test resident adds scan codes to the BIOS keyboard buffer and supplies INT 33h state."""
-    actions = b"".join(struct.pack("<HHBB", *e) for e in events)
+    # Each sample can override the initial pointer position for drag-and-release sequences.
+    samples = [(*event, *pointer) if len(event) == 4 else event for event in events]
+    actions = b"".join(struct.pack("<HHBBHH", *sample) for sample in samples)
     asm = f"""
         mov ax,0x351c; int 0x21; mov [old],bx; mov [old+2],es
         lea dx,[tick]; mov ax,0x251c; int 0x21
@@ -24,7 +26,7 @@ def dos_input(events, pointer):
         mov word ptr cs:[now],0; mov word ptr cs:[active],1
         mov ax,0xffff; mov bx,2; iret
         read:
-        mov bx,cs:[buttons]; mov cx,{pointer[0]}; mov dx,{pointer[1]}; iret
+        mov bx,cs:[buttons]; mov cx,cs:[px]; mov dx,cs:[py]; iret
         tick:
         pushf; pusha; push es
         cmp word ptr cs:[active],1; jne finish
@@ -34,15 +36,18 @@ def dos_input(events, pointer):
         and byte ptr es:[0x17],0xf7
         mov al,cs:[si+5]; or byte ptr es:[0x17],al
         mov al,cs:[si+4]; xor ah,ah; mov cs:[buttons],ax
+        mov ax,cs:[si+6]; mov cs:[px],ax; mov ax,cs:[si+8]; mov cs:[py],ax
         mov ax,cs:[si+2]; or ax,ax; jz advance
         mov bx,es:[0x1c]; mov dx,bx; add dx,2
         cmp dx,0x3e; jb room; mov dx,0x1e
         room: cmp dx,es:[0x1a]; je finish
         mov es:[bx],ax; mov es:[0x1c],dx
-        advance: add si,6; mov cs:[position],si
+        advance: add si,10; mov cs:[position],si
         cmp word ptr cs:[si],0xffff; jne finish; mov word ptr cs:[active],0
         finish: pop es; popa; popf; .byte 0x2e,0xff,0x2e; .word old
         old: .long 0
+        px: .word {pointer[0]}
+        py: .word {pointer[1]}
         buttons: .word 0
         active: .word 0
         now: .word 0

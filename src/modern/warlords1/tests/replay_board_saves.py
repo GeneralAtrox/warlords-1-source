@@ -11,7 +11,7 @@ from check_board_window import game_window
 from compare_board_turns import verify
 
 
-def replay(windows, dos, tables, pictures, dosbox, cases, windows_inputs, slot_files=None, saved_slots=None):
+def replay(windows, dos, tables, pictures, dosbox, cases, windows_inputs, slot_files=None, saved_slots=None, dos_mouse=None):
     # A case supplies the input save, expected save bytes, session seed, and DOS keystrokes.
     with tempfile.TemporaryDirectory() as directory:
         folder = Path(directory)
@@ -43,7 +43,12 @@ def replay(windows, dos, tables, pictures, dosbox, cases, windows_inputs, slot_f
             assert before == initial.read_bytes()
             (folder / f"S{i}.SAV").write_bytes(before)
             (folder / f"K{i}.BIN").write_bytes(keys + (b"\x1b" if expected is not None else b""))
-            batch.extend([f"warlords scen.dat . S{i}.SAV D{i}.SAV --seed {seed} <K{i}.BIN",
+            redirect = f" <K{i}.BIN"
+            if dos_mouse and i in dos_mouse:
+                (folder / f"I{i}.COM").write_bytes(dos_mouse[i])
+                batch.append(f"I{i}.COM")
+                redirect = ""
+            batch.extend([f"warlords scen.dat . S{i}.SAV D{i}.SAV --seed {seed}{redirect}",
                           "if errorlevel 1 goto done"])
         for name, content in (saved_slots or {}).items():
             verify(windows_slots / name, content)

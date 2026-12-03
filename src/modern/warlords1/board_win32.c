@@ -191,14 +191,39 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if ((message == WM_SYSKEYDOWN || message == WM_SYSKEYUP) && key == VK_MENU) {
         alt_held = message == WM_SYSKEYDOWN;
         return 0;
-    } else if (message == WM_MOUSEMOVE && board) {
+    } else if (message == WM_CAPTURECHANGED && board) {
+        if (w1_board_menu_pointer(board, 0, 0, W1_MENU_CANCEL))
+            present_observed_frame(board, window);
+        return 0;
+    } else if (board && (message == WM_MOUSEMOVE || message == WM_LBUTTONUP || message == WM_RBUTTONUP ||
+               message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK || message == WM_MBUTTONDOWN || message == WM_RBUTTONDOWN)) {
         RECT area = board_area(window);
-        int width = area.right - area.left, height = area.bottom - area.top;
-        if (width && height) {
-            int x = (short)LOWORD(data), y = (short)HIWORD(data);
-            board->pointer_x = (x - area.left) * 640 / width;
-            board->pointer_y = (y - area.top) * 200 / height;
-            board->mouse_present = x >= area.left && x < area.right && y >= area.top && y < area.bottom;
+        int w = area.right - area.left, h = area.bottom - area.top;
+        if (w <= 0 || h <= 0) return 0;
+        int cx = (short)LOWORD(data), cy = (short)HIWORD(data);
+        int x = cx < area.left ? -1 : (cx - area.left) * 640 / w;
+        int y = cy < area.top ? -1 : (cy - area.top) * 200 / h;
+        board->pointer_x = x;
+        board->pointer_y = y;
+        board->mouse_present = x >= 0 && x < 640 && y >= 0 && y < 200;
+        enum W1MenuPointerEvent event = message == WM_MOUSEMOVE ? W1_MENU_MOVE :
+            message == WM_LBUTTONUP || message == WM_RBUTTONUP ? W1_MENU_RELEASE : W1_MENU_PRESS;
+        if (!board->picker && w1_board_menu_pointer(board, x, y, event)) {
+            if (event == W1_MENU_PRESS) SetCapture(window);
+            if (event == W1_MENU_RELEASE && GetCapture() == window) ReleaseCapture();
+            if (board->finished) DestroyWindow(window);
+            else present_observed_frame(board, window);
+        } else if (event == W1_MENU_PRESS && message != WM_MBUTTONDOWN) {
+            if (message == WM_RBUTTONDOWN && !w1_board_showing_vector_arrival()) {
+                w1_board_deselect(board);
+                present_observed_frame(board, window);
+            } else {
+                sample_pick(board, alt_held);
+                if (w1_board_click(board, x, y, board->pick.alt_down, (key & MK_SHIFT) != 0)) {
+                    if (board->finished) DestroyWindow(window);
+                    else present_observed_frame(board, window);
+                }
+            }
         }
         return 0;
     } else if (message == WM_SYSKEYDOWN && board_alt_shortcut(key) &&
@@ -273,26 +298,6 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             return DefWindowProc(window, message, key, data);
         update_bitmap(board);
         InvalidateRect(window, NULL, FALSE);
-        return 0;
-    } else if (message == WM_RBUTTONDOWN && board && !w1_board_showing_vector_arrival()) {
-        w1_board_deselect(board);
-        update_bitmap(board);
-        InvalidateRect(window, NULL, FALSE);
-        return 0;
-    } else if ((message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK || message == WM_RBUTTONDOWN) && board) {
-        RECT area = board_area(window);
-        int w = area.right - area.left, h = area.bottom - area.top;
-        if (w > 0 && h > 0) {
-            int x = ((short)LOWORD(data) - area.left) * 640 / w;
-            int y = ((short)HIWORD(data) - area.top) * 200 / h;
-            sample_pick(board, alt_held);
-            if (w1_board_click(board, x, y, board->pick.alt_down,
-                               (key & MK_SHIFT) != 0)) {
-                if (board->finished) { DestroyWindow(window); return 0; }
-                update_bitmap(board);
-                InvalidateRect(window, NULL, FALSE);
-            }
-        }
         return 0;
     } else if (message == WM_TIMER && key == 1 && board) {
         if (w1_board_observe_turn(board) || w1_board_animate_selection(board)) {
