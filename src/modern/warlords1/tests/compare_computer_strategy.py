@@ -54,14 +54,20 @@ def compare(lib,version,research,dosbox):
     cases = 224 if demo else 160
     # Exercise item orders in the untouched DOS error table before the later
     # synthetic data-segment cases overwrite one of those addresses.
-    first_case = -16 if demo else 0
+    # Each tuple sets the order, the side it aliases (if any), and a side
+    # to test at each end of the truce for ordinary armies and heroes.
+    fixed_orders = [(order, 1 if order == 201 else None, 1) for order in range(200, 204)]
+    fixed_orders += [(order, None if order in (116, 121) else 0, 0) for order in range(115, 122)]
+    fixed_cases = [(order, owner, (side - 3) % 8 if reverse else side, hero)
+                   for order, owner, side in fixed_orders
+                   for reverse in (False, True) for hero in (False, True)]
+    first_case = -len(fixed_cases) if demo else 0
     for case in range(first_case, cases):
         side=case%8
         text_case = demo and (case < 0 or case >= 190)
+        hero_case = False
         if case < 0:
-            side = 1 if case % 8 < 4 else 6
-            text_order = 200 + case % 4
-            text_owner = 1 if text_order == 201 else None
+            text_order, text_owner, side, hero_case = fixed_cases[case - first_case]
         elif text_case:
             side = 0 if case < 207 else 5
             text_order = 123 + (case - 190) % 17
@@ -120,7 +126,7 @@ def compare(lib,version,research,dosbox):
             if i in (3,4) and mode!=10:
                 if text_case:
                     u.destination_x = text_order
-                    if case < -8:
+                    if hero_case:
                         u.type = 15
                     continue
                 if serial_case:
@@ -170,7 +176,7 @@ def compare(lib,version,research,dosbox):
             assert traded
             for slot, opponent in ((3, rival), (4, side)):
                 cancelled = opponent == text_owner
-                if case < -8:
+                if hero_case:
                     assert units[slot].owner == (side if slot == 3 else rival)
                     assert units[slot].destination_x == (-1 if cancelled else text_order)
                 else:
