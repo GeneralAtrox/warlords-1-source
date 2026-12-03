@@ -70,6 +70,36 @@ int main(void)
     for (int edition = 0; edition < 2; ++edition) {
         W1TurnController t;
         start();
+        game.turn = 40;
+        game.surrender_offered = 1;
+        game.player_records[1].capital_x = 23;
+        game.player_records[1].capital_y = 72;
+        game.production.cities[0].x = 23;
+        game.production.cities[0].y = 72;
+        game.production.cities[1].x = 42;
+        game.production.cities[1].y = 83;
+        game.production.cities[79].owner = 1;
+        game.production.cities[79].x = 47;
+        game.production.cities[79].y = 95;
+        game.city_counts[1] = 2;
+        w1_open_turns(&t, (W1Edition)edition, &game, &heroes, &rng);
+        if (w1_end_human_turn(&t) != W1_TURN_HUMAN) return 11;
+        int x = edition == W1_RETAIL_210 ? 47 : 23;
+        int y = edition == W1_RETAIL_210 ? 95 : 72;
+        if (game.player_records[1].capital_x != x || game.player_records[1].capital_y != y ||
+            game.view.x != x || game.view.y != y) return 12;
+        if (edition == W1_DEMO_102) {
+            if (!game.diplomacy.human[7] || !t.ending.show_demo_limit) return 13;
+            game.diplomacy.human[7] = 0;
+            game.alive[2] = 1;
+            t.ending.show_demo_limit = 0;
+            if (w1_end_human_turn(&t) != W1_TURN_HUMAN || game.production.player != 2 ||
+                game.diplomacy.human[7] || t.ending.show_demo_limit) return 14;
+        }
+    }
+    for (int edition = 0; edition < 2; ++edition) {
+        W1TurnController t;
+        start();
         w1_open_turns(&t, (W1Edition)edition, &game, &heroes, &rng);
         game.production.cities[0].owner = 15;
         if (!w1_finish_war_round(t.edition, &game, &t.ending) || !game.war_over ||

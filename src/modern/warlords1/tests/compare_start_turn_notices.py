@@ -70,6 +70,9 @@ def compare(research, dosbox, edition):
     for case, (round_number, captions, first_flag, second_flag) in enumerate(cases):
         trace.group = f"human opener at round {round_number}, call {case}"
         trace.write(0x540, words([0x560]))
+        if demo and case == 4:
+            # A faction setting changed after the first round-40 handoff must survive.
+            trace.write(human + 14, words([0]))
         trace.write(turn, words([round_number]))
         for field in clear:
             trace.write(field, words([0xAA55]))
@@ -85,7 +88,10 @@ def compare(research, dosbox, edition):
                                 (right, x + 4), (bottom, y + 3)):
             trace.expect(where, words([expected]))
         trace.expect(players + 20 * side + 10, words([1]))
-        trace.expect(human, words([1] * 8 if demo and round_number >= 40 else [0, 1, 0, 0, 1, 0, 0, 0]))
+        settings = [0, 1, 0, 0, 1, 0, 0, 0]
+        if demo and round_number >= 40:
+            settings = [1] * 7 + [int(case == 3)]
+        trace.expect(human, words(settings))
         if demo:
             trace.expect(warn_input + 2, words([1, 1] if round_number >= 40 else [0, 0]))
     trace.group = "human opener after its capital has changed hands"

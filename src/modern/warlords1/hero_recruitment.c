@@ -254,10 +254,6 @@ int w1_begin_side_turn(W1Edition edition, W1SavedGame *game, const W1HeroRules *
         game->view.right = p->capital_x + 4;
         game->view.top = p->capital_y - 4;
         game->view.bottom = p->capital_y + 3;
-        if (edition == W1_DEMO_102 && game->turn == 40) {
-            game->war_over = game->surrender_offered = 1;
-            for (int i = 0; i < 8; ++i) game->diplomacy.human[i] = 1;
-        }
     }
     w1_settle_turn_treasury(game, NULL, NULL);
     if (!w1_offer_hero(edition, game, rules, offer, ai, rng) && game->diplomacy.human[side] == 1)

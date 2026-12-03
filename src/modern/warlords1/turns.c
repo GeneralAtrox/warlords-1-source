@@ -75,12 +75,14 @@ static enum W1TurnPhase next_human(W1TurnController *t, int start)
     for (int i = start; i < 8; ++i) {
         if (!g->alive[i] || g->diplomacy.human[i] != 1) continue;
         memset(&t->offer,0,sizeof(t->offer));
-        w1_begin_side_turn(t->edition,g,t->heroes,&t->offer,(int16_t)i,NULL,t->rng);
         if (t->edition == W1_DEMO_102 && g->turn == 40 && !t->ending.demo_limit_shown) {
+            g->war_over = g->surrender_offered = 1;
+            for (int side = 0; side < 8; ++side) g->diplomacy.human[side] = 1;
             t->ending.outcome = W1_DEMO_LIMIT;
             t->ending.demo_limit_shown = 1;
             t->ending.show_demo_limit = 1;
         }
+        w1_begin_side_turn(t->edition,g,t->heroes,&t->offer,(int16_t)i,NULL,t->rng);
         /* The side opener redraws immediately. Apply the original visible-map clamp. */
         W1Viewport *v = &g->view;
         if (v->left < 0) v->left = 0;
