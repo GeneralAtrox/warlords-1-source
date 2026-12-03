@@ -173,3 +173,41 @@ void w1_draw_strategic_cities(const W1Production *world, const W1Picture *sprite
         w1_draw_strategic_marker(sprites, frame, left, top, city->x, city->y, marker);
     }
 }
+
+void w1_draw_city_vector_route(const W1Production *world, const W1Picture *sprites,
+                               W1Picture *frame, int left, int top, int city)
+{
+    if ((unsigned)city >= W1_CITY_COUNT) return;
+    const W1ProductionCity *origin = &world->cities[city];
+    w1_draw_strategic_marker(sprites, frame, left, top, origin->x, origin->y, 0);
+    if (!origin->remaining || !origin->vector_enabled) return;
+
+    w1_draw_strategic_marker(sprites, frame, left, top, origin->x, origin->y, 1);
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const W1ProductionCity *target = &world->cities[i];
+        if (target->x == origin->vector_x && target->y == origin->vector_y) {
+            w1_draw_strategic_marker(sprites, frame, left, top, target->x, target->y, 0);
+            break;
+        }
+    }
+}
+
+void w1_draw_city_vector_targets(const W1Production *world, const W1Picture *sprites,
+                                 W1Picture *frame, int left, int top, int city)
+{
+    if ((unsigned)city >= W1_CITY_COUNT) return;
+    const W1ProductionCity *origin = &world->cities[city];
+    w1_draw_strategic_marker(sprites, frame, left, top, origin->x, origin->y, 1);
+    for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
+        const W1ProductionCity *target = &world->cities[i];
+        if (i == city || target->owner != world->player) continue;
+        int routes = 0;
+        for (int j = W1_CITY_COUNT - 1; j >= 0; --j) {
+            const W1ProductionCity *sender = &world->cities[j];
+            if (sender->owner == world->player && sender->vector_enabled &&
+                sender->vector_x == target->x && sender->vector_y == target->y)
+                ++routes;
+        }
+        w1_draw_strategic_marker(sprites, frame, left, top, target->x, target->y, routes < 4 ? 0 : 3);
+    }
+}

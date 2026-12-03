@@ -24,4 +24,8 @@ void w1_draw_strategic_marker(const W1Picture *sprites, W1Picture *frame, int le
                               int tile_x, int tile_y, int marker);
 void w1_draw_strategic_cities(const W1Production *world, const W1Picture *sprites,
                               W1Picture *frame, int left, int top);
+void w1_draw_city_vector_route(const W1Production *world, const W1Picture *sprites,
+                               W1Picture *frame, int left, int top, int city);
+void w1_draw_city_vector_targets(const W1Production *world, const W1Picture *sprites,
+                                 W1Picture *frame, int left, int top, int city);
 #endif
