@@ -82,3 +82,5 @@ The [original pull-down replay](../src/modern/warlords1/tests/compare_board_menu
 The [original menu display replay](../src/modern/warlords1/tests/compare_board_menu_display.py) checks row layout, highlight rectangles, saved-background restoration, ASCII shortcut folding and button focus in both DOS editions. It records the original panel's drawing and picture callbacks and supplies fixed font metrics.
 
 The [original report menu replay](../src/modern/warlords1/tests/compare_original_report_menu.py) initializes the board menu through its original control-mode transition and opens Cities through Alt+R, Down and Enter. Both DOS editions return the Cities command and scale eight bar values. The replay supplies keyboard events and records menu drawing and report bar calls.
+
+The [original Disband menu replay](../src/modern/warlords1/tests/compare_disband_menu_route.py) selects Disband through Alt+C, Down, Down and Enter in both DOS editions. It checks the confirmation control descriptor, both choices, upkeep and protection of a hero in a group. The fixture supplies menu events and replaces drawing calls.

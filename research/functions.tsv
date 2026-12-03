@@ -85,7 +85,7 @@ warlords1	demo-1.02	1000:4568	FUN_1000_4568				28
 warlords1	demo-1.02	1000:4584	FUN_1000_4584				28
 warlords1	demo-1.02	1000:45a0	FUN_1000_45a0				28
 warlords1	demo-1.02	1000:45bc	FUN_1000_45bc				28
-warlords1	demo-1.02	1000:45d8	FUN_1000_45d8				28
+warlords1	demo-1.02	1000:45d8	FUN_1000_45d8	get_disband_confirmation_control_table	Installs the Disband confirmation button and pointer descriptors and returns the active control table. The original dialog dispatcher selects this entry at demo 1000:41ca and retail 1312:2162. The Alt+C menu replay checks live confirmation controls, cancellation, and removal of a troop while protecting its hero companion. The later doDisband and doActualDisband separate the request and confirmation in src/War3/army.cpp:320 and :342.		28
 warlords1	demo-1.02	1000:45f4	FUN_1000_45f4				28
 warlords1	demo-1.02	1000:4610	FUN_1000_4610	get_quit_confirmation_controls	Board dialog four installs a three-entry control table with a sentinel, Exit button 17 and Cancel button 18. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		28
 warlords1	demo-1.02	1000:462c	FUN_1000_462c				28
@@ -934,7 +934,7 @@ warlords1	retail-2.10	155c:0062	FUN_155c_0062				28
 warlords1	retail-2.10	155c:007e	FUN_155c_007e				28
 warlords1	retail-2.10	155c:009a	FUN_155c_009a				28
 warlords1	retail-2.10	155c:00b6	FUN_155c_00b6				28
-warlords1	retail-2.10	155c:00d2	FUN_155c_00d2				28
+warlords1	retail-2.10	155c:00d2	FUN_155c_00d2	get_disband_confirmation_control_table	Installs the Disband confirmation button and pointer descriptors and returns the active control table. The original dialog dispatcher selects this entry at demo 1000:41ca and retail 1312:2162. The Alt+C menu replay checks live confirmation controls, cancellation, and removal of a troop while protecting its hero companion. The later doDisband and doActualDisband separate the request and confirmation in src/War3/army.cpp:320 and :342.		28
 warlords1	retail-2.10	155c:00ee	FUN_155c_00ee				28
 warlords1	retail-2.10	155c:010a	FUN_155c_010a	get_quit_confirmation_controls	Board dialog four installs a three-entry control table with a sentinel, Exit button 17 and Cancel button 18. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		28
 warlords1	retail-2.10	155c:0126	FUN_155c_0126				28
