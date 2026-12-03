@@ -71,7 +71,7 @@ static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
 enum { W1_NO_CHART, W1_WINNING_CHART, W1_GOLD_CHART, W1_CITIES_CHART, W1_ARMIES_CHART,
-       W1_PRODUCTION_CHART, W1_HATREDS_REPORT, W1_FIND_HEROES };
+       W1_PRODUCTION_CHART, W1_HATREDS_REPORT, W1_FIND_HEROES, W1_ARMY_INFO_REPORT };
 static int showing_scores, have_report_text;
 static W1Picture fantasy_font;
 static W1WarReportText report_text;
@@ -370,14 +370,17 @@ static void collect_war_notices(W1GameBoard *board)
 
 static void draw_report_chart(W1GameBoard *board)
 {
-    if (showing_scores == W1_HATREDS_REPORT || showing_scores == W1_FIND_HEROES) {
+    if (showing_scores == W1_HATREDS_REPORT || showing_scores == W1_FIND_HEROES ||
+        showing_scores == W1_ARMY_INFO_REPORT) {
         const char *prompt;
         if (showing_scores == W1_HATREDS_REPORT) {
             w1_draw_hatreds_report(&board->frame, &fantasy_font, &font_sheet, &army_sheet, &scenery,
                                    &report_text, &game, advice_names.factions, active_edition, 1);
             prompt = "How the other leaders view you";
-        } else {
+        } else if (showing_scores == W1_FIND_HEROES) {
             prompt = w1_draw_find_heroes(&board->frame, &game.production, 1);
+        } else {
+            prompt = w1_draw_army_info(&board->frame, &game.production, 1);
         }
         w1_draw_war_notice(&board->frame, &fantasy_font, &report_text, prompt, 1);
         if (!fantasy_font.height)
@@ -645,9 +648,19 @@ static void draw_board(W1GameBoard *board)
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
     if (showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
-        showing_scores != W1_FIND_HEROES)
+        showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT)
         w1_draw_strategic_cities(&game.production, &army_sheet, &board->frame, 408, 5);
     draw_turn_panel(board);
+}
+
+static int open_board_report(W1GameBoard *board, int report)
+{
+    if (!report_background) report_background = malloc(4*32*80);
+    if (!report_background) return 0;
+    copy_war_panel(board, 0);
+    showing_scores = report;
+    draw_board(board);
+    return 1;
 }
 
 static void present_observed_move(void *context)
@@ -1027,18 +1040,13 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     int find_requested = (key == 'f' || key == 'F') && turns.phase == W1_TURN_HUMAN;
     if ((key == 'w' || key == 'W' || gold_requested || cities_requested || armies_requested ||
          production_requested || hatreds_requested || find_requested) && can_show_scores()) {
-        if (!report_background) report_background=malloc(4*32*80);
-        if (!report_background) return 0;
-        copy_war_panel(board,0);
-        if (find_requested) showing_scores = W1_FIND_HEROES;
-        else if (hatreds_requested) showing_scores = W1_HATREDS_REPORT;
-        else if (production_requested) showing_scores = W1_PRODUCTION_CHART;
-        else if (armies_requested) showing_scores = W1_ARMIES_CHART;
-        else if (cities_requested) showing_scores = W1_CITIES_CHART;
-        else if (gold_requested) showing_scores = W1_GOLD_CHART;
-        else showing_scores = W1_WINNING_CHART;
-        draw_board(board);
-        return 1;
+        if (find_requested) return open_board_report(board, W1_FIND_HEROES);
+        if (hatreds_requested) return open_board_report(board, W1_HATREDS_REPORT);
+        if (production_requested) return open_board_report(board, W1_PRODUCTION_CHART);
+        if (armies_requested) return open_board_report(board, W1_ARMIES_CHART);
+        if (cities_requested) return open_board_report(board, W1_CITIES_CHART);
+        if (gold_requested) return open_board_report(board, W1_GOLD_CHART);
+        return open_board_report(board, W1_WINNING_CHART);
     }
     if (watching_computers()) {
         if (turns.phase == W1_TURN_OBSERVER_CONFIRM) {
@@ -1410,6 +1418,9 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
     }
     if (active_edition == W1_RETAIL_210 && pixel_x >= 288 && pixel_x < 368 && pixel_y >= 168 && pixel_y < 178)
         return w1_board_answer(board,'m');
+    if (allow_orders && turns.phase == W1_TURN_HUMAN && can_show_scores() &&
+        pixel_x >= 370 && pixel_x < 406 && pixel_y >= 84 && pixel_y < 101)
+        return open_board_report(board, W1_ARMY_INFO_REPORT);
     if (allow_orders && pixel_x >= 370 && pixel_x < 406 && pixel_y >= 102 && pixel_y < 117)
         return w1_board_answer(board,' ');
     if (allow_orders && pixel_x >= 370 && pixel_x < 406 && pixel_y >= 118 && pixel_y < 165) {

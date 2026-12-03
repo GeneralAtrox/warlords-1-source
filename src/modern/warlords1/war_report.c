@@ -161,19 +161,21 @@ void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1War
     w1_draw_war_report(screen, font, &heading, bars, vga);
 }
 
+enum ArmyMarkerMode { FACTION_MARKERS, HERO_MARKERS, MOVEMENT_MARKERS };
+
 static int16_t draw_report_army_markers(W1Picture *screen, const W1Production *world, int side,
-                                        int heroes_only, int vga)
+                                        enum ArmyMarkerMode mode, int vga)
 {
     if ((unsigned)side >= 8) return 0;
 
-    unsigned shadow = side == 7 ? (vga ? 13 : 12) : 0;
-    unsigned color = heroes_only ? (vga ? 1 : 15) : report_colors[vga != 0][side];
+    unsigned white = vga ? 1 : 15, red = vga ? 13 : 12;
+    unsigned shadow = side == 7 ? red : 0;
     int16_t count = 0;
     /* Draw all shadows for this faction before drawing its colored dots. */
     if (screen) {
         for (int i = world->high_water - 1; i >= 0; --i) {
             const W1Army *unit = &world->armies[i];
-            if (unit->owner != side || (heroes_only ? unit->type != 15 : unit->x == -1)) continue;
+            if (unit->owner != side || (mode == HERO_MARKERS ? unit->type != 15 : unit->x == -1)) continue;
             unsigned x = 411 + 2*unit->x, y = 7 + unit->y;
             color_rectangle(screen, x+3, y, 1, 1, shadow);
             color_rectangle(screen, x, y+1, 4, 1, shadow);
@@ -181,23 +183,32 @@ static int16_t draw_report_army_markers(W1Picture *screen, const W1Production *w
     }
     for (int i = world->high_water - 1; i >= 0; --i) {
         const W1Army *unit = &world->armies[i];
-        if (unit->owner != side || (heroes_only && unit->type != 15)) continue;
+        if (unit->owner != side || (mode == HERO_MARKERS && unit->type != 15)) continue;
         ++count;
-        if (screen && (heroes_only || unit->x != -1))
-            color_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, color);
+        if (!screen || (mode != HERO_MARKERS && unit->x == -1)) continue;
+        unsigned color = white;
+        if (mode == FACTION_MARKERS) color = report_colors[vga != 0][side];
+        else if (mode == MOVEMENT_MARKERS && unit->moves && (unit->flags & 0x41) == 1) color = red;
+        color_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, color);
     }
     return count;
 }
 
 int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga)
 {
-    return draw_report_army_markers(screen, world, side, 0, vga);
+    return draw_report_army_markers(screen, world, side, FACTION_MARKERS, vga);
 }
 
 const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, int vga)
 {
-    return draw_report_army_markers(screen, world, world->player, 1, vga)
+    return draw_report_army_markers(screen, world, world->player, HERO_MARKERS, vga)
         ? "Your heroes..." : "You have no heroes!";
+}
+
+const char *w1_draw_army_info(W1Picture *screen, const W1Production *world, int vga)
+{
+    draw_report_army_markers(screen, world, world->player, MOVEMENT_MARKERS, vga);
+    return "Your armies ...";
 }
 
 void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,

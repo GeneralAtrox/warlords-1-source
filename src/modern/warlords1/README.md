@@ -316,4 +316,8 @@ Press **H** during a human turn or click **Hatreds** to see how each computer fa
 
 ### Find heroes
 
-Press **F** during a human turn or click **Find** to show your heroes as white markers on the strategic map. The report uses the original captions when heroes are present or absent. Find and Armies temporarily hide the ownership markers so their positions are easier to read. Both original keyboard dispatchers and all four planes of 16 Find reports matched. [Original comparisons](tests/compare_find_heroes.py) | [Routine and caller evidence](name-map.tsv)
+Press **F** during a human turn or click **Find** to show your heroes as white markers on the strategic map. The report uses the original captions when heroes are present or absent. Find and Armies temporarily hide the ownership markers so their positions are easier to read. Both original keyboard dispatchers and all four planes of 16 Find reports matched. [Original comparisons](tests/compare_army_map_reports.py) | [Routine and caller evidence](name-map.tsv)
+
+### Army Info
+
+Click **?** on the command bar to see your armies on the strategic map. Red markers show active armies with movement remaining. White markers show armies with no movement left, armies skipped for the turn and armies on Defend. The original button bounds and all four planes of 16 Info reports matched across both editions. [Original comparisons](tests/compare_army_map_reports.py) | [Routine and caller evidence](name-map.tsv)

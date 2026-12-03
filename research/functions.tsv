@@ -349,7 +349,7 @@ warlords1	demo-1.02	1fb6:5aca	FUN_1fb6_5aca			w1_deselect_player_army	106
 warlords1	demo-1.02	1fb6:5b74	FUN_1fb6_5b74			w1_offer_construction	320
 warlords1	demo-1.02	1fb6:5cb6	FUN_1fb6_5cb6			w1_build_fortification	119
 warlords1	demo-1.02	1fb6:5d2e	FUN_1fb6_5d2e				39
-warlords1	demo-1.02	1fb6:5e5a	FUN_1fb6_5e5a				516
+warlords1	demo-1.02	1fb6:5e5a	FUN_1fb6_5e5a			w1_draw_army_info	516
 warlords1	demo-1.02	1fb6:6062	FUN_1fb6_6062			w1_draw_find_heroes	467
 warlords1	demo-1.02	1fb6:6238	FUN_1fb6_6238			w1_offer_hero	819
 warlords1	demo-1.02	1fb6:6572	FUN_1fb6_6572			w1_settle_hero_hire	298
@@ -1256,7 +1256,7 @@ warlords1	retail-2.10	2b32:1082	FUN_2b32_1082				111
 warlords1	retail-2.10	2c41:0002	FUN_2c41_0002			w1_offer_construction	320
 warlords1	retail-2.10	2c41:0144	FUN_2c41_0144			w1_build_fortification	119
 warlords1	retail-2.10	2c5c:000c	FUN_2c5c_000c				109
-warlords1	retail-2.10	2c6f:0008	FUN_2c6f_0008				516
+warlords1	retail-2.10	2c6f:0008	FUN_2c6f_0008			w1_draw_army_info	516
 warlords1	retail-2.10	2c6f:0210	FUN_2c6f_0210			w1_draw_find_heroes	467
 warlords1	retail-2.10	2cad:0006	FUN_2cad_0006			w1_offer_hero	768
 warlords1	retail-2.10	2cad:030e	FUN_2cad_030e			w1_settle_hero_hire	298
