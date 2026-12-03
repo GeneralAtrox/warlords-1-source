@@ -10,6 +10,7 @@ from compare_city_orders import address, event
 from compare_dos import EDITIONS
 from compare_endgame import hook
 from compare_gameplay import words
+from compare_production import City
 from compare_settings_menu_route import prepare_menu
 
 
@@ -42,7 +43,7 @@ def compare(research, dosbox, edition):
     hook(trace, paint, f"""
         push bp; mov bp,sp; mov ax,[bp+6]; mov [0x712],ax;
         mov word ptr [{state+0x34:#x}],2; mov word ptr [{state+0x36:#x}],12;
-        mov word ptr [{state+0x38:#x}],22;
+        mov word ptr [{state+0x38:#x}],22; mov word ptr [{state+0x3a:#x}],32;
         pop bp; .byte 0xcb
     """)
     dialog = "1000:413e" if demo else "1312:20d8"
@@ -155,8 +156,112 @@ def compare(research, dosbox, edition):
         trace.expect(tile, words([0x0802 if answer == 46 else 0x080A]), map_segment)
         trace.expect(gold, words([50 if answer == 46 else available_gold]))
         trace.expect(0x714, words([success if answer == 46 else 0]))
+    compare_raze(trace, edition, keyboard, state, dispatcher, button)
     trace.execute(dosbox, research, edition)
-    print(f"{edition}: original Disband and Build menu routes and confirmation outcomes matched.")
+    print(f"{edition}: original Disband, Build and Raze menu routes and their outcomes matched.")
+
+
+def compare_raze(trace, edition, keyboard, state, dispatcher, button):
+    demo = edition == DEMO
+    if demo:
+        modal, active_controls, controls, command_segment = 0x960, 0x9330, 0x1282, 0x878E
+        confirm = (0xEDC, 0x121E, 0x1236, 0x1238)
+        terrain, cities, income, counts, hostility = 0x2FC6, 0x3A90, 0x17CA, 0x17AA, 0xAA2E
+        warning, result_caption = 0x698A, 0
+    else:
+        modal, active_controls, controls, command_segment = 0xB94, 0x9E74, 0x1A8A, 0x92B8
+        confirm = (0x1152, 0x1972, 0x1A32, 0x1A34)
+        terrain, cities, income, counts, hostility = 0x3934, 0x4632, 0x20CE, 0x20AE, 0xB804
+        warning, result_caption = 0x750E, 0x7532
+        # Run the city state changes but skip the optional art and caption formatting.
+        for target in ("2d3c:083a", "1000:059c", "16c7:0150", "39e5:24c2"):
+            hook(trace, target, ".byte 0xcb")
+        hook(trace, "11a6:067c", "xor ax,ax; .byte 0xcb")
+
+    _, _, _, _, map_segment, pool, high, player, _, group, _, leader, _, _ = VERSIONS[edition]
+    selected_army = Army()
+    selected_army.type, selected_army.owner, selected_army.x, selected_army.y = 4, 0, 20, 20
+    original_city, feeder = City(), City()
+    original_city.x, original_city.y, original_city.income, original_city.vector = 20, 20, 11, 1
+    feeder.x, feeder.y, feeder.income, feeder.vector = 30, 30, 7, 1
+    feeder.vx, feeder.vy, feeder.type, feeder.remaining = 20, 20, 3, 9
+    ruined = City.from_buffer_copy(bytes(original_city))
+    ruined.owner, ruined.unused82, ruined.vector = 15, 15, 0
+    ruined.end[0] = ruined.end[1] = 255
+    disconnected = City.from_buffer_copy(bytes(feeder))
+    disconnected.vx = disconnected.vy = disconnected.vector = disconnected.remaining = 0
+    disconnected.type = -1
+    tiles_base = 0x42 + (20 * 109 + 20) * 2
+    corners = (tiles_base, tiles_base + 2, tiles_base + 218, tiles_base + 220)
+    trace.write(terrain + 4, words([9]))
+    trace.write(terrain + 20, words([7]))
+    trace.write(terrain + 172, words([10]))
+    for label, tile, selected, choice in (
+        ("no selection", 0x0802, False, None),
+        ("plain selected", 0x080A, True, None),
+        ("enemy tower selected", 0x0882, True, None),
+        ("friendly tower declined", 0x0802, True, 45),
+        ("friendly tower razed", 0x0802, True, 44),
+        ("friendly city razed", 0x0856, True, 44),
+    ):
+        trace.group = f"{edition} Alt+C menu Raze with {label}"
+        trace.write(0x710, words([0x730, 0, 0]))
+        trace.write(0x730, words([0x150, 0x150, 0x150, 13]))
+        trace.write(state + 0x2A, words([0, 1]))
+        trace.write(modal, words([0, 0]))
+        trace.write(0xBC12, words([0]), command_segment)
+        trace.write(0, bytes(selected_army), pool)
+        trace.write(high, words([1]))
+        trace.write(player, words([0]))
+        trace.write(group, words([0]))
+        trace.write(leader, bytes(4))
+        trace.write(cities, bytes(original_city) + bytes(feeder))
+        trace.write(income, words([18]))
+        trace.write(counts, words([2]))
+        trace.write(hostility, bytes(128))
+        for location in corners:
+            trace.write(location, words([tile]), map_segment)
+        if selected:
+            trace.command(0x10B, pool, leader, 0)
+        event(trace, keyboard, [0x12E, 1])
+        trace.expect(0x710, words([0x738, 2]))
+        trace.expect(state + 0x2A, words([2, 4]))
+        trace.expect(0xBC12, words([0x0C]), command_segment)
+        trace.invoke(address(dispatcher), [], 1)
+        trace.expect(0xBC12, words([0]), command_segment)
+        opens = not demo and choice is not None
+        trace.expect(modal, words([int(opens)]))
+        trace.expect(0x714, words([warning if demo or tile == 0x080A else 0]))
+        if opens:
+            trace.expect(active_controls, words([controls]))
+            trace.expect(controls, words(confirm))
+            trace.expect(confirm[0] + 22, words([44]))
+            trace.expect(confirm[0] + 44, words([45]))
+            event(trace, address(button), [choice])
+            trace.expect(modal, words([0]))
+        city_changed = opens and choice == 44 and tile == 0x0856
+        tower_changed = opens and choice == 44 and tile == 0x0802
+        if tower_changed:
+            trace.expect(0x714, words([result_caption]))
+        for location in corners:
+            expected = 0x080C if city_changed or (tower_changed and location == tiles_base) else tile
+            trace.expect(location, words([expected]), map_segment)
+        trace.expect(cities, bytes(ruined) + bytes(disconnected) if city_changed else bytes(original_city) + bytes(feeder))
+        trace.expect(income, words([7 if city_changed else 18]))
+        trace.expect(counts, words([1 if city_changed else 2]))
+        for side in range(8):
+            trace.expect(hostility + side * 16, words([int(city_changed)]))
+
+    if demo:
+        trace.group = "the demo still contains the idle Raze confirmation descriptor"
+        event(trace, address("1000:413e"), [8])
+        trace.expect(modal, words([1]))
+        trace.expect(active_controls, words([controls]))
+        trace.expect(controls, words(confirm))
+        trace.expect(confirm[0] + 22, words([44]))
+        trace.expect(confirm[0] + 44, words([45]))
+        event(trace, address(button), [45])
+        trace.expect(modal, words([0]))
 
 
 def main():
