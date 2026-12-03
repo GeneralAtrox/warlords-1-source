@@ -576,9 +576,9 @@ warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84				782
 warlords1	demo-1.02	2fac:1298	FUN_2fac_1298				610
 warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc				341
 warlords1	demo-1.02	2fac:1652	FUN_2fac_1652				91
-warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae				205
+warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		205
 warlords1	demo-1.02	2fac:1872	FUN_2fac_1872				124
-warlords1	demo-1.02	2fac:18ee	FUN_2fac_18ee				47
+warlords1	demo-1.02	2fac:18ee	FUN_2fac_18ee	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
 warlords1	demo-1.02	2fac:191e	FUN_2fac_191e				43
 warlords1	demo-1.02	2fac:194a	FUN_2fac_194a				99
 warlords1	demo-1.02	2fac:19ae	FUN_2fac_19ae				17
@@ -587,17 +587,17 @@ warlords1	demo-1.02	2fac:1a0c	FUN_2fac_1a0c				18
 warlords1	demo-1.02	2fac:1a1e	FUN_2fac_1a1e				142
 warlords1	demo-1.02	2fac:1aae	FUN_2fac_1aae				139
 warlords1	demo-1.02	2fac:1b3a	FUN_2fac_1b3a				840
-warlords1	demo-1.02	2fac:1e88	FUN_2fac_1e88				245
-warlords1	demo-1.02	2fac:1f80	FUN_2fac_1f80				26
-warlords1	demo-1.02	2fac:1f9a	FUN_2fac_1f9a				113
+warlords1	demo-1.02	2fac:1e88	FUN_2fac_1e88	fill_planar_picture	Fills each plane with zero or all ones according to its bit in the chosen color. The alternate graphics path writes the combined color word to one packed buffer.		245
+warlords1	demo-1.02	2fac:1f80	FUN_2fac_1f80	allocate_picture_plane_words	Converts a word count to DOS paragraphs by doubling it and rounding up to 16 bytes, then returns the allocated segment.		26
+warlords1	demo-1.02	2fac:1f9a	FUN_2fac_1f9a	release_picture_planes	Releases a shared video-memory block or frees each separately allocated DOS segment. Clears the stored plane count after successful release.		113
 warlords1	demo-1.02	2fac:200c	FUN_2fac_200c				19
 warlords1	demo-1.02	2fac:2020	FUN_2fac_2020				29
-warlords1	demo-1.02	2fac:203e	FUN_2fac_203e				19
-warlords1	demo-1.02	2fac:2052	FUN_2fac_2052				335
+warlords1	demo-1.02	2fac:203e	FUN_2fac_203e	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.		19
+warlords1	demo-1.02	2fac:2052	FUN_2fac_2052	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.		335
 warlords1	demo-1.02	2fac:21a2	FUN_2fac_21a2				681
 warlords1	demo-1.02	2fac:2450	FUN_2fac_2450				542
-warlords1	demo-1.02	2fac:289e	FUN_2fac_289e				107
-warlords1	demo-1.02	2fac:290a	FUN_2fac_290a				84
+warlords1	demo-1.02	2fac:289e	FUN_2fac_289e	decode_demo_lbm_stream	Builds the callbacks for IFF picture decoding and passes the opened stream to the container reader.		107
+warlords1	demo-1.02	2fac:290a	FUN_2fac_290a	load_demo_lbm_picture	Opens the demo picture by filename, invokes the IFF loader, and returns zero on success or FFF7h on failure. Retail uses the separately mapped PCK loader.		84
 warlords1	demo-1.02	2fac:295e	FUN_2fac_295e				263
 warlords1	demo-1.02	2fac:2a68	FUN_2fac_2a68				35
 warlords1	demo-1.02	2fac:2a8c	FUN_2fac_2a8c				545
@@ -610,7 +610,7 @@ warlords1	demo-1.02	2fac:2eee	FUN_2fac_2eee				63
 warlords1	demo-1.02	2fac:2f2e	FUN_2fac_2f2e				97
 warlords1	demo-1.02	2fac:2f90	FUN_2fac_2f90				451
 warlords1	demo-1.02	2fac:315a	FUN_2fac_315a				153
-warlords1	demo-1.02	2fac:31fc	FUN_2fac_31fc				185
+warlords1	demo-1.02	2fac:31fc	FUN_2fac_31fc	read_iff_picture_container	Initializes IFF stream state, reads the first chunk identifier and dispatches FORM, LIST or CAT to the corresponding callback. Finalizes the stream state after dispatch.		185
 warlords1	demo-1.02	2fac:32b6	FUN_2fac_32b6				331
 warlords1	demo-1.02	2fac:3406	FUN_2fac_3406				18
 warlords1	demo-1.02	2fac:3418	FUN_2fac_3418				62
@@ -685,10 +685,10 @@ warlords1	demo-1.02	2fac:5674	FUN_2fac_5674				8
 warlords1	demo-1.02	2fac:5687	FUN_2fac_5687				13
 warlords1	demo-1.02	2fac:5694	FUN_2fac_5694				6
 warlords1	demo-1.02	2fac:569a	FUN_2fac_569a				45
-warlords1	demo-1.02	2fac:56c8	FUN_2fac_56c8				200
+warlords1	demo-1.02	2fac:56c8	FUN_2fac_56c8	fclose	Microsoft C fclose equivalent. Flushes and releases stream state, closes the DOS handle, and returns zero on success.		200
 warlords1	demo-1.02	2fac:5790	FUN_2fac_5790				51
-warlords1	demo-1.02	2fac:57c4	FUN_2fac_57c4				42
-warlords1	demo-1.02	2fac:57f0	FUN_2fac_57f0				491
+warlords1	demo-1.02	2fac:57c4	FUN_2fac_57c4	fopen	Microsoft C fopen equivalent. Reserves a stream slot, opens the requested filename and mode, and returns the stream pointer or zero. Both Illuria map loaders use this entry.		42
+warlords1	demo-1.02	2fac:57f0	FUN_2fac_57f0	fread	Microsoft C fread equivalent. Accepts a buffer, element size, element count and stream pointer. Returns the number of complete records, including when the final record ends at EOF.		491
 warlords1	demo-1.02	2fac:59e2	FUN_2fac_59e2				321
 warlords1	demo-1.02	2fac:5b28	FUN_2fac_5b28				66
 warlords1	demo-1.02	2fac:5b6a	FUN_2fac_5b6a				191
@@ -883,7 +883,7 @@ warlords1	retail-2.10	12b7:023c	FUN_12b7_023c				76
 warlords1	retail-2.10	12df:000a	FUN_12df_000a				47
 warlords1	retail-2.10	12df:0039	FUN_12df_0039			w1_decode_picture_planes	128
 warlords1	retail-2.10	12ea:000a	FUN_12ea_000a			w1_load_packed_picture	388
-warlords1	retail-2.10	12ea:0190	FUN_12ea_0190				26
+warlords1	retail-2.10	12ea:0190	FUN_12ea_0190	forward_retail_packed_picture_load	Passes the picture descriptor, directory and filename arguments to the retail packed-picture loader. Returns the loader result.		26
 warlords1	retail-2.10	1304:000a	FUN_1304_000a	open	Create flag bit 3 tries INT 21h/3Ch then falls back to read/write open 3D02h. Verified by replay_file_services.py.		51
 warlords1	retail-2.10	1304:003d	FUN_1304_003d	close	AH=3Eh passes the handle in BX and preserves the DOS result. Verified by replay_file_services.py.		20
 warlords1	retail-2.10	1304:0051	FUN_1304_0051	write	AH=40h receives the count and far buffer and returns FFFFh on carry. Verified by replay_file_services.py.		31
@@ -1471,9 +1471,9 @@ warlords1	retail-2.10	37bd:01ba	FUN_37bd_01ba				782
 warlords1	retail-2.10	37bd:04ce	FUN_37bd_04ce				610
 warlords1	retail-2.10	37bd:0732	FUN_37bd_0732				54
 warlords1	retail-2.10	3845:0008	FUN_3845_0008				91
-warlords1	retail-2.10	3845:0064	FUN_3845_0064				211
+warlords1	retail-2.10	3845:0064	FUN_3845_0064	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		211
 warlords1	retail-2.10	3845:0222	FUN_3845_0222				124
-warlords1	retail-2.10	3845:029e	FUN_3845_029e				47
+warlords1	retail-2.10	3845:029e	FUN_3845_029e	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
 warlords1	retail-2.10	3845:02ce	FUN_3845_02ce				43
 warlords1	retail-2.10	3845:02fa	FUN_3845_02fa				99
 warlords1	retail-2.10	3845:035e	FUN_3845_035e				17
@@ -1482,13 +1482,13 @@ warlords1	retail-2.10	3845:03bc	FUN_3845_03bc				18
 warlords1	retail-2.10	3845:03ce	FUN_3845_03ce				142
 warlords1	retail-2.10	3845:045e	FUN_3845_045e				139
 warlords1	retail-2.10	3845:04ea	FUN_3845_04ea				840
-warlords1	retail-2.10	3845:0838	FUN_3845_0838				250
-warlords1	retail-2.10	3845:0934	FUN_3845_0934				26
-warlords1	retail-2.10	3845:094e	FUN_3845_094e				113
+warlords1	retail-2.10	3845:0838	FUN_3845_0838	fill_planar_picture	Fills each plane with zero or all ones according to its bit in the chosen color. The alternate graphics path writes the combined color word to one packed buffer.		250
+warlords1	retail-2.10	3845:0934	FUN_3845_0934	allocate_picture_plane_words	Converts a word count to DOS paragraphs by doubling it and rounding up to 16 bytes, then returns the allocated segment.		26
+warlords1	retail-2.10	3845:094e	FUN_3845_094e	release_picture_planes	Releases a shared video-memory block or frees each separately allocated DOS segment. Clears the stored plane count after successful release.		113
 warlords1	retail-2.10	3845:09c0	FUN_3845_09c0				19
 warlords1	retail-2.10	3845:09d4	FUN_3845_09d4				29
-warlords1	retail-2.10	3845:09f2	FUN_3845_09f2				19
-warlords1	retail-2.10	3845:0a06	FUN_3845_0a06				335
+warlords1	retail-2.10	3845:09f2	FUN_3845_09f2	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.		19
+warlords1	retail-2.10	3845:0a06	FUN_3845_0a06	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.		335
 warlords1	retail-2.10	3845:0b56	FUN_3845_0b56				681
 warlords1	retail-2.10	3845:0e04	FUN_3845_0e04				542
 warlords1	retail-2.10	3947:0008	FUN_3947_0008				12
@@ -1539,10 +1539,10 @@ warlords1	retail-2.10	39e5:0546	FUN_39e5_0546				8
 warlords1	retail-2.10	39e5:0559	FUN_39e5_0559				13
 warlords1	retail-2.10	39e5:0566	FUN_39e5_0566				6
 warlords1	retail-2.10	39e5:056c	FUN_39e5_056c				45
-warlords1	retail-2.10	39e5:059a	FUN_39e5_059a				200
+warlords1	retail-2.10	39e5:059a	FUN_39e5_059a	fclose	Microsoft C fclose equivalent. Flushes and releases stream state, closes the DOS handle, and returns zero on success.		200
 warlords1	retail-2.10	39e5:0662	FUN_39e5_0662				51
-warlords1	retail-2.10	39e5:0696	FUN_39e5_0696				42
-warlords1	retail-2.10	39e5:06c2	FUN_39e5_06c2				492
+warlords1	retail-2.10	39e5:0696	FUN_39e5_0696	fopen	Microsoft C fopen equivalent. Reserves a stream slot, opens the requested filename and mode, and returns the stream pointer or zero. Both Illuria map loaders use this entry.		42
+warlords1	retail-2.10	39e5:06c2	FUN_39e5_06c2	fread	Microsoft C fread equivalent. Accepts a buffer, element size, element count and stream pointer. Returns the number of complete records, including when the final record ends at EOF.		492
 warlords1	retail-2.10	39e5:08b4	FUN_39e5_08b4				321
 warlords1	retail-2.10	39e5:09fa	FUN_39e5_09fa				66
 warlords1	retail-2.10	39e5:0a3c	FUN_39e5_0a3c				191
