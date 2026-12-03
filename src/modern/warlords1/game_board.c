@@ -993,6 +993,19 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
          (key == 'i' || key == 'I' || key == 'g' || key == 'G' || key == 'd' || key == 'D')))
         return hero_item_key(board, key);
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
+        if (key == 0x147 || key == 0x149 || key == 0x14f || key == 0x151) {
+            if (orders.selection.leader) return 0;
+            W1MapPage direction;
+            switch (key) {
+            case 0x147: direction = W1_PAGE_LEFT; break;  /* Home */
+            case 0x149: direction = W1_PAGE_UP; break;    /* Page Up */
+            case 0x14f: direction = W1_PAGE_RIGHT; break; /* End */
+            default: direction = W1_PAGE_DOWN; break;     /* Page Down */
+            }
+            w1_page_map(&game.view, direction);
+            after_order(board);
+            return 1;
+        }
         if (key == '+' || key == '=' || key == '*' || key == 0x143 || key == 0x144) {
             if (keyboard_focus == W1_FOCUS_INFO)
                 show_tile_info(board, board->focus_x, board->focus_y);

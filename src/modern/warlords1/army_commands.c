@@ -41,3 +41,16 @@ void w1_focus_player_capital(W1SavedGame *game)
     game->view.y = side->capital_y;
     w1_center_viewport(&game->view);
 }
+
+void w1_page_map(W1Viewport *view, W1MapPage direction)
+{
+    /* The originals compare the starting focus to these thresholds. A step
+       from x=98 reaches 107, and pressing right again returns it to 99. */
+    switch (direction) {
+    case W1_PAGE_UP:    view->y = view->y < 9 ? 0 : view->y - 8; break;
+    case W1_PAGE_DOWN:  view->y = view->y < 147 ? view->y + 8 : 147; break;
+    case W1_PAGE_LEFT:  view->x = view->x < 10 ? 0 : view->x - 9; break;
+    case W1_PAGE_RIGHT: view->x = view->x < 99 ? view->x + 9 : 99; break;
+    }
+    w1_center_viewport(view);
+}

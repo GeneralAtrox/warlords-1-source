@@ -54,13 +54,11 @@ static int board_key(W1GameBoard *board, int key)
         if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */
         if (w1_board_prompt_active()) return 0;
         if (key == 67 || key == 68) w1_board_answer(board, key == 67 ? 0x143 : 0x144);
-        else if (key == 71) w1_center_on_capital(board);
+        else if (key == 71 || key == 73 || key == 79 || key == 81)
+            return w1_board_answer(board, 0x100u + key);
         else if (key == 72) w1_board_direction(board, 0);
-        else if (key == 73) w1_board_direction(board, 1);
         else if (key == 77) w1_board_direction(board, 2);
-        else if (key == 81) w1_board_direction(board, 3);
         else if (key == 80) w1_board_direction(board, 4);
-        else if (key == 79) w1_board_direction(board, 5);
         else if (key == 75) w1_board_direction(board, 6);
         else return 0;
     } else if (w1_board_prompt_active()) {

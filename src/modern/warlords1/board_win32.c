@@ -129,8 +129,10 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             w1_board_direction(board, key == VK_UP ? 0 : key == VK_RIGHT ? 2 : key == VK_DOWN ? 4 : 6);
         else if (key == VK_F9 || key == VK_F10)
             w1_board_answer(board, key == VK_F9 ? 0x143 : 0x144);
-        else if (key == VK_HOME)
-            w1_center_on_capital(board);
+        else if (key == VK_HOME || key == VK_END || key == VK_PRIOR || key == VK_NEXT) {
+            unsigned scan = key == VK_HOME ? 0x147 : key == VK_END ? 0x14f : key == VK_PRIOR ? 0x149 : 0x151;
+            w1_board_answer(board, scan);
+        }
         else if (key == VK_RETURN || key == VK_NUMPAD5)
             w1_board_select_focus(board, GetKeyState(VK_SHIFT) < 0);
         else if (key == VK_ESCAPE) {
