@@ -82,14 +82,21 @@ static int16_t read_word(const uint8_t *segment, uint16_t offset)
     return (int16_t)(segment[offset] | (uint16_t)segment[(uint16_t)(offset+1)] << 8);
 }
 
-static int read_order_city(const W1DemoHeroAI *ai, int id, const uint8_t *data, W1City *city)
+static int read_order_city(const W1DemoHeroAI *ai, const W1Production *world, int id,
+                           const uint8_t *data, W1City *city)
 {
     if ((unsigned)id < W1_CITY_COUNT) {
         *city = ai->map->cities[id];
         return 1;
     }
-    if (!data) return 0;
     uint16_t base = (uint16_t)(0x4632u + (uint16_t)id * 100u);
+    if (!data) {
+        /* Some ruin destinations land in the live production serial table.
+         * All three fields must be in that table before rebasing the read. */
+        if (base < 0x6cc0u || base - 0x6cc0u > sizeof(world->serials) - 26u) return 0;
+        data = (const uint8_t *)world->serials;
+        base -= 0x6cc0u;
+    }
     city->x = read_word(data, base);
     city->y = read_word(data, (uint16_t)(base+2));
     city->owner = data[(uint16_t)(base+25)];
@@ -108,11 +115,11 @@ int w1_redirect_retail_march(W1SavedGame *g, const W1DemoHeroAI *ai, W1ArmyMarch
     /* With no previous city, the out-of-table special and item orders either
      * remain untouched or get copied back to every member of this same-order group. */
     if (prior == -1 && (unsigned)goal >= W1_CITY_COUNT) return 0;
-    if (!read_order_city(ai, anchor, data, &home)) return -1;
+    if (!read_order_city(ai, &g->production, anchor, data, &home)) return -1;
     int chosen = -1;
     if (home.owner != 15 && home.owner != side) {
         if (goal == anchor) return 0;
-        if (!read_order_city(ai, goal, data, &target)) return -1;
+        if (!read_order_city(ai, &g->production, goal, data, &target)) return -1;
         if (w1_lords_distance(home.x, home.y, leader->x, leader->y) <
             w1_lords_distance(target.x, target.y, leader->x, leader->y)) chosen = anchor;
     }

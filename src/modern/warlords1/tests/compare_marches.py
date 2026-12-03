@@ -333,8 +333,9 @@ def retail_reassignments(lib,research,dosbox):
     segment=struct.unpack("<H",trace.captures["segment"])[0]
     trace=Trace()
     outcomes=set()
-    for k in range(96):
-        case=k%12
+    for k in range(156):
+        live_serials = k >= 96
+        case = 9 if live_serials else k % 12
         data=(ct.c_uint8*65536)()
         map_segment=(ct.c_uint8*65536)()
         memory=OrderMemory(data,map_segment)
@@ -353,8 +354,19 @@ def retail_reassignments(lib,research,dosbox):
             for j in range(6): player.links[i][j]=(i+j)%80+1
             tiles[c.y*109+c.x]=1 if case%2 else 0
         m.target,m.previous=(8,12) if case<5 else (16,-1) if case<8 else (101,-1) if case==8 else (5,100)
+        if live_serials:
+            order = 100 + (k - 96) % 15
+            variant = (k - 96) // 15
+            m.target, m.previous = (order, 5) if variant % 2 else (5, order)
+            # Use real serial storage for the portable board's no-segment path.
+            # An enemy owner forces the original distance comparison.
+            serial_offset = 0x4632 + 100 * order - 0x6cc0
+            struct.pack_into("<hh", g.prod.serials, serial_offset,
+                             54 if variant < 2 else 90, 61 if variant < 2 else 140)
+            struct.pack_into("B", g.prod.serials, serial_offset + 25, (k+1)%8)
+            trace.write(0x6cc0, bytes(g.prod.serials))
         old=(0x4632+100*m.previous)&65535
-        if m.previous>=80:
+        if m.previous>=80 and not live_serials:
             struct.pack_into("<hh",data,old,55,67)
             data[old+25]=(k+1)%8
             trace.write(old,bytes(data[old:old+26]))
@@ -374,7 +386,9 @@ def retail_reassignments(lib,research,dosbox):
         trace.write(0,bytes(pool),ptr);trace.write(0x20be,bytes(g.prod.upkeep))
         trace.write(0xb2ba,b"".join(words([j*24,segment]) for j in range(8)))
         trace.write(0xb2e2,words([0,segment]))
-        result=lib.w1_redirect_retail_march(ct.byref(g),ct.byref(c.ai),ct.byref(m),data)
+        result=lib.w1_redirect_retail_march(ct.byref(g),ct.byref(c.ai),ct.byref(m),None if live_serials else data)
+        if live_serials:
+            assert result >= 0
         outcomes.add((result,pool[0].destination_x!=m.target))
         trace.invoke((0x17ed,0xeec),[m.previous,m.target,m.special],result)
         trace.expect(0,bytes(pool),ptr);trace.expect(0x20be,bytes(g.prod.upkeep))
@@ -405,7 +419,7 @@ def retail_reassignments(lib,research,dosbox):
         trace.invoke((0xd88,0x1751),[order],answer)
     trace.execute(dosbox,research,ed)
     assert (1,True) in outcomes and (0,True) in outcomes and (0,False) in outcomes
-    print(f"{ed}: 96 original group reassignments and 96 expiry decisions matched, {len(trace.checks)} checks")
+    print(f"{ed}: 156 original group reassignments and 156 expiry decisions matched, {len(trace.checks)} checks")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
