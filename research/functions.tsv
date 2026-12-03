@@ -572,8 +572,8 @@ warlords1	demo-1.02	2fac:0aec	FUN_2fac_0aec				640
 warlords1	demo-1.02	2fac:0d70	FUN_2fac_0d70				100
 warlords1	demo-1.02	2fac:0dd4	FUN_2fac_0dd4				217
 warlords1	demo-1.02	2fac:0eae	FUN_2fac_0eae				213
-warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84				782
-warlords1	demo-1.02	2fac:1298	FUN_2fac_1298				610
+warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84	copy_picture_rectangle	EGA setup installs this eight-argument callback. It checks source x, width and destination x for byte alignment and delegates misaligned rectangles. The memory-picture replay verifies four-plane output with different source and destination strides for six widths, including aligned whole-byte copies.		782
+warlords1	demo-1.02	2fac:1298	FUN_2fac_1298	copy_picture_rectangle_unaligned	Called when source x, width or destination x is not byte aligned. In memory pictures the source x rounds down to a byte; the destination x keeps its bit position. Partial destination bytes retain their surrounding pixels. Verified by compare_picture_copy.py against independent per-pixel expectations.		610
 warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks both memory-picture and EGA screen destinations with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. For the EGA destination the replay reads all 16,000 bytes of each screen plane. See compare_masked_picture.py.		341
 warlords1	demo-1.02	2fac:1652	FUN_2fac_1652	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
 warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		205
@@ -1467,8 +1467,8 @@ warlords1	retail-2.10	36f1:075e	FUN_36f1_075e				640
 warlords1	retail-2.10	36f1:09e2	FUN_36f1_09e2				640
 warlords1	retail-2.10	36f1:0c66	FUN_36f1_0c66				100
 warlords1	retail-2.10	37bd:00e4	FUN_37bd_00e4				3
-warlords1	retail-2.10	37bd:01ba	FUN_37bd_01ba				782
-warlords1	retail-2.10	37bd:04ce	FUN_37bd_04ce				610
+warlords1	retail-2.10	37bd:01ba	FUN_37bd_01ba	copy_picture_rectangle	EGA setup installs this eight-argument callback. It checks source x, width and destination x for byte alignment and delegates misaligned rectangles. The memory-picture replay verifies four-plane output with different source and destination strides for six widths, including aligned whole-byte copies.		782
+warlords1	retail-2.10	37bd:04ce	FUN_37bd_04ce	copy_picture_rectangle_unaligned	Called when source x, width or destination x is not byte aligned. In memory pictures the source x rounds down to a byte; the destination x keeps its bit position. Partial destination bytes retain their surrounding pixels. Verified by compare_picture_copy.py against independent per-pixel expectations.		610
 warlords1	retail-2.10	37bd:0732	FUN_37bd_0732	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks both memory-picture and EGA screen destinations with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. For the EGA destination the replay reads all 16,000 bytes of each screen plane. See compare_masked_picture.py.		54
 warlords1	retail-2.10	3845:0008	FUN_3845_0008	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
 warlords1	retail-2.10	3845:0064	FUN_3845_0064	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		211
