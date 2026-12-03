@@ -72,11 +72,16 @@ static int tile_in_view(const W1Viewport *view, int x, int y, int tile_x, int ti
            (tile_x == -1 || (x == tile_x && y == tile_y));
 }
 
+static int selection_cursor_in_view(int column, int row)
+{
+    return (unsigned)column < 9 && (unsigned)row < 8;
+}
+
 void w1_draw_selection_cursor(const W1Picture *cursor, W1Picture *screen, int column, int row,
                               unsigned cell, unsigned color)
 {
     unsigned line, byte, plane;
-    if (column < 0 || column >= 9 || row < 0 || row >= 8 || cell >= 8)
+    if (!selection_cursor_in_view(column, row) || cell >= 8)
         return;
     for (line = 0; line < 20; ++line) {
         size_t src = ((cell / 4) * 20 + line) * cursor->stride + (cell % 4) * 8;
@@ -86,6 +91,7 @@ void w1_draw_selection_cursor(const W1Picture *cursor, W1Picture *screen, int co
              * chooses plane zero or one for each bit of the side's color. */
             uint8_t on = cursor->planes[0][src + byte], off = cursor->planes[1][src + byte];
             uint8_t keep = (uint8_t)(on & ~off & cursor->planes[2][src + byte] & cursor->planes[3][src + byte]);
+            if (keep == 0xff) continue; /* All eight destination pixels remain visible. */
             for (plane = 0; plane < 4; ++plane) {
                 uint8_t *pixel = &screen->planes[plane][dst + byte];
                 uint8_t pattern = (color & (1U << plane)) ? on : off;

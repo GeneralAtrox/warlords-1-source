@@ -193,8 +193,8 @@ warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa				69
 warlords1	demo-1.02	1000:8af0	FUN_1000_8af0				74
 warlords1	demo-1.02	1000:8b3a	FUN_1000_8b3a	tick_board_marker_animation	On a qualifying clock change, stores the latest clock words and advances the marker tick modulo eight. Demo requires the clock to move forward. Retail accepts changed clock words outside its late-day guard.		75
 warlords1	demo-1.02	1000:8b86	FUN_1000_8b86	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
-warlords1	demo-1.02	1000:8bd0	FUN_1000_8bd0				317
-warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e				44
+warlords1	demo-1.02	1000:8bd0	FUN_1000_8bd0			w1_draw_selection_cursor	317
+warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e			selection_cursor_in_view	44
 warlords1	demo-1.02	1000:8d3c	FUN_1000_8d3c			w1_refresh_side_movement	109
 warlords1	demo-1.02	1000:8daa	FUN_1000_8daa			w1_begin_side_turn	376
 warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	redraw_tactical_view	Draws terrain, ground items and armies, copies the 360 by 160 view to (8,5), then draws the keyboard focus or selected army marker. War3/mapdisp.cpp:464 cMapDisplay::Redraw is the later map redraw.		186
@@ -1049,8 +1049,8 @@ warlords1	retail-2.10	19d8:007a	FUN_19d8_007a				1
 warlords1	retail-2.10	19d8:00c0	FUN_19d8_00c0				74
 warlords1	retail-2.10	19d8:010a	FUN_19d8_010a	tick_board_marker_animation	On a qualifying clock change, stores the latest clock words and advances the marker tick modulo eight. Demo requires the clock to move forward. Retail accepts changed clock words outside its late-day guard.		103
 warlords1	retail-2.10	19d8:0172	FUN_19d8_0172	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
-warlords1	retail-2.10	19d8:01bc	FUN_19d8_01bc				435
-warlords1	retail-2.10	19d8:0372	FUN_19d8_0372				44
+warlords1	retail-2.10	19d8:01bc	FUN_19d8_01bc			w1_draw_selection_cursor	435
+warlords1	retail-2.10	19d8:0372	FUN_19d8_0372			selection_cursor_in_view	44
 warlords1	retail-2.10	1a12:0000	FUN_1a12_0000			w1_refresh_side_movement	124
 warlords1	retail-2.10	1a12:007e	FUN_1a12_007e			w1_begin_side_turn	403
 warlords1	retail-2.10	1a12:0214	FUN_1a12_0214	redraw_tactical_view	Draws terrain, ground items and armies, copies the 360 by 160 view to (8,5), then draws the keyboard focus or selected army marker. War3/mapdisp.cpp:464 cMapDisplay::Redraw is the later map redraw.		186

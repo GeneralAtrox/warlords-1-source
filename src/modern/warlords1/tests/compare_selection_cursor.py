@@ -68,6 +68,10 @@ def compare(lib, research, installation, dosbox, demo):
             ct.memmove(screen.planes[plane], initial, len(initial))
             trace.write(0, initial, scratch)
             transfer_plane(trace, scratch, plane, True)
+        bounds = (0, 0x8d0e) if demo else (0x9d8, 0x372)
+        for row in range(-1, 9):
+            for column in range(-1, 10):
+                trace.invoke(bounds, [13 + column, 29 + row], int(0 <= column < 9 and 0 <= row < 8))
         checks = 0
         for side, color in enumerate((1, 15, 14, 13, 12, 9, 8, 2)):
             for cell in range(8):
@@ -79,8 +83,23 @@ def compare(lib, research, installation, dosbox, demo):
                     transfer_plane(trace, scratch, plane, False)
                     trace.expect(0, ct.string_at(screen.planes[plane], 16000), scratch)
                 checks += 1
+        for x, y in ((-1, 2), (9, 2), (4, -1), (4, 8)):
+            trace.group = f"{edition} cursor outside the view at {x},{y}"
+            lib.w1_draw_selection_cursor(ct.byref(sheet), ct.byref(screen), x, y, 3, 15)
+            trace.command(10, *draw, 10, words([13 + x, 29 + y, 3, 0, 15]))
+            for plane in range(4):
+                transfer_plane(trace, scratch, plane, False)
+                trace.expect(0, ct.string_at(screen.planes[plane], 16000), scratch)
+        transparent = 0
+        for cell in range(8):
+            for line in range(20):
+                start = (cell // 4 * 20 + line) * sheet.stride + cell % 4 * 8
+                for pos in range(start, start + 6):
+                    a, b, c, d = (plane[pos] for plane in sheet.planes)
+                    transparent += (a & ~b & c & d) == 255
+        assert transparent > 0
         trace.execute(dosbox, research / "decompilation", edition, files={name: raw})
-        print(f"{edition}: {checks} cursor draws matched every byte of all four VGA planes")
+        print(f"{edition}: {checks} visible and 4 clipped cursor draws matched all VGA planes; {transparent}/960 sprite bytes fully transparent")
     finally:
         lib.w1_release_picture(ct.byref(screen))
         lib.w1_release_picture(ct.byref(sheet))
