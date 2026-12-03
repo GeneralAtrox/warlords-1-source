@@ -1,4 +1,5 @@
 #include "turns.h"
+#include "war_report.h"
 #include <string.h>
 
 static W1SavedGame game;
@@ -39,10 +40,33 @@ static int scores_match(void)
     return scores[0] == 1 && scores[1] == 500;
 }
 
+static int notice_order(void)
+{
+    static W1WarNoticeText text;
+    static W1WarNotices pages;
+    static const char factions[8][20]={"First kingdom","Second kingdom"};
+    W1WarEnding end={0};
+    strcpy(text.line[0],"Fallen %s");
+    strcpy(text.line[1],"%s defeated");
+    strcpy(text.line[10],"Player %d, %s wins");
+    strcpy(text.line[11],"Victory");
+    strcpy(text.line[12],"Inspect");
+    end.eliminated=3;
+    end.eliminated_humans=1;
+    end.timed_eliminations=1;
+    end.round_notice=W1_WAR_WON;
+    end.winner=1;
+    w1_collect_war_notices(&pages,&end,&text,factions);
+    return pages.count==5 && pages.timed_pages==2 && !end.eliminated && !end.round_notice &&
+           !strcmp(pages.messages[0],"Fallen First kingdom") && !strcmp(pages.messages[1],"Second kingdom defeated") &&
+           !strcmp(pages.messages[2],"Player 2, Second kingdom wins") && !strcmp(pages.messages[4],"Inspect");
+}
+
 int main(void)
 {
     uint32_t rng = 71;
     if (!scores_match()) return 1;
+    if (!notice_order()) return 10;
     for (int edition = 0; edition < 2; ++edition) {
         W1TurnController t;
         start();
@@ -63,7 +87,9 @@ int main(void)
             if (!t.ending.observe_computers || t.phase != W1_TURN_COMPUTER || game.diplomacy.human[1]) return 5;
             t.ending.stop_computers = 1;
             t.phase = W1_TURN_COMPUTER_STRATEGY;
-            w1_finish_computer_turn(&t);
+            if (w1_finish_computer_turn(&t) != W1_TURN_OBSERVER_CONFIRM || game.diplomacy.human[1])
+                return 9;
+            w1_answer_observer(&t,1);
         }
         if (t.phase != W1_TURN_HUMAN || t.ending.observe_computers != (edition == W1_RETAIL_210) ||
             t.ending.stop_computers || game.production.player != 1) return 6;

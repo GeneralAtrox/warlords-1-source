@@ -67,7 +67,7 @@ warlords1	demo-1.02	1000:3e20	FUN_1000_3e20				146
 warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4				72
 warlords1	demo-1.02	1000:3efc	FUN_1000_3efc				72
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44				295
-warlords1	demo-1.02	1000:4086	FUN_1000_4086				182
+warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
 warlords1	demo-1.02	1000:413e	FUN_1000_413e				297
 warlords1	demo-1.02	1000:428a	FUN_1000_428a				70
 warlords1	demo-1.02	1000:42d0	FUN_1000_42d0				81
@@ -386,8 +386,8 @@ warlords1	demo-1.02	1fb6:80e4	FUN_1fb6_80e4				172
 warlords1	demo-1.02	1fb6:8190	FUN_1fb6_8190				264
 warlords1	demo-1.02	1fb6:8298	FUN_1fb6_8298				439
 warlords1	demo-1.02	1fb6:8452	FUN_1fb6_8452				751
-warlords1	demo-1.02	1fb6:8744	FUN_1fb6_8744				174
-warlords1	demo-1.02	1fb6:87f2	FUN_1fb6_87f2				219
+warlords1	demo-1.02	1fb6:8744	FUN_1fb6_8744			w1_draw_war_report_heading	174
+warlords1	demo-1.02	1fb6:87f2	FUN_1fb6_87f2			w1_draw_war_bar	219
 warlords1	demo-1.02	1fb6:88ce	FUN_1fb6_88ce			w1_send_selected_city_unit	653
 warlords1	demo-1.02	1fb6:8b5e	FUN_1fb6_8b5e			w1_build_selected_city_unit	212
 warlords1	demo-1.02	1fb6:8c34	FUN_1fb6_8c34			w1_stop_city_order	65
@@ -917,7 +917,7 @@ warlords1	retail-2.10	1312:1d36	FUN_1312_1d36				74
 warlords1	retail-2.10	1312:1d80	FUN_1312_1d80				74
 warlords1	retail-2.10	1312:1dca	FUN_1312_1dca				225
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84				144
-warlords1	retail-2.10	1312:2016	FUN_1312_2016				192
+warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
 warlords1	retail-2.10	1312:20d8	FUN_1312_20d8				186
 warlords1	retail-2.10	1312:2224	FUN_1312_2224				70
 warlords1	retail-2.10	1312:226a	FUN_1312_226a				81
@@ -1293,8 +1293,8 @@ warlords1	retail-2.10	2e41:04e8	FUN_2e41_04e8				172
 warlords1	retail-2.10	2e41:0594	FUN_2e41_0594				264
 warlords1	retail-2.10	2e41:069c	FUN_2e41_069c				439
 warlords1	retail-2.10	2e41:0856	FUN_2e41_0856				751
-warlords1	retail-2.10	2e41:0b48	FUN_2e41_0b48				174
-warlords1	retail-2.10	2e41:0bf6	FUN_2e41_0bf6				219
+warlords1	retail-2.10	2e41:0b48	FUN_2e41_0b48			w1_draw_war_report_heading	174
+warlords1	retail-2.10	2e41:0bf6	FUN_2e41_0bf6			w1_draw_war_bar	219
 warlords1	retail-2.10	2f0e:0002	FUN_2f0e_0002			w1_send_selected_city_unit	683
 warlords1	retail-2.10	2f0e:02b2	FUN_2f0e_02b2			w1_build_selected_city_unit	257
 warlords1	retail-2.10	2f0e:03b6	FUN_2f0e_03b6			w1_stop_city_order	65

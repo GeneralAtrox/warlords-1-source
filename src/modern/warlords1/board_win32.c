@@ -78,6 +78,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         return 0;
     } else if (message == WM_CHAR && board) {
         if (w1_board_answer(board, (unsigned)key)) {
+            if (board->finished) { DestroyWindow(window); return 0; }
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
         }
@@ -116,13 +117,14 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             int x = ((short)LOWORD(data) - area.left) * 640 / w;
             int y = ((short)HIWORD(data) - area.top) * 200 / h;
             if (w1_board_click(board, x, y, message == WM_LBUTTONDBLCLK || GetKeyState(VK_MENU) < 0)) {
+                if (board->finished) { DestroyWindow(window); return 0; }
                 update_bitmap(board);
                 InvalidateRect(window, NULL, FALSE);
             }
         }
         return 0;
     } else if (message == WM_TIMER && key == 1 && board) {
-        if (w1_board_animate_selection(board)) {
+        if (w1_board_observe_turn(board) || w1_board_animate_selection(board)) {
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
         }

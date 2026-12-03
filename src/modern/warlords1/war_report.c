@@ -1,0 +1,135 @@
+#include "war_report.h"
+#include <string.h>
+
+static void add_notice(W1WarNotices *notices, const char *src, int side, const char *faction)
+{
+    if (!*src || notices->count >= 16) return;
+    char *dest=notices->messages[notices->count++];
+    size_t i=0;
+    while (*src && i<99) {
+        if (src[0]=='%' && src[1]=='d') {
+            dest[i++]=(char)('1'+side);
+            src+=2;
+        } else if (src[0]=='%' && src[1]=='s') {
+            for (unsigned j=0;j<20 && faction[j] && i<99;++j) dest[i++]=faction[j];
+            src+=2;
+        } else dest[i++]=*src++;
+    }
+    dest[i]='\0';
+}
+
+void w1_collect_war_notices(W1WarNotices *pages, W1WarEnding *end, const W1WarNoticeText *text,
+                            const char factions[][20])
+{
+    pages->index=pages->count=0;
+    pages->timed_pages=0;
+    for (unsigned side=0;side<8;++side) {
+        unsigned mask=1u<<side;
+        if (end->eliminated & mask) {
+            if (end->timed_eliminations && !(end->eliminated_humans & mask))
+                pages->timed_pages |= (uint16_t)(1u<<pages->count);
+            add_notice(pages,text->line[(end->eliminated_humans & mask) ? 0 : 1],side,factions[side]);
+        }
+    }
+    int first=0,last=0;
+    switch (end->round_notice) {
+    case W1_NO_SURVIVORS: first=2; last=5; break;
+    case W1_HUMANS_DEFEATED: first=5; last=10; break;
+    case W1_WAR_WON: first=10; last=13; break;
+    default: break;
+    }
+    int winner=(unsigned)end->winner<8 ? end->winner : 0;
+    for (int i=first;i<last;++i) add_notice(pages,text->line[i],winner,factions[winner]);
+    if (end->show_demo_limit) {
+        add_notice(pages,text->line[13],0,"");
+        add_notice(pages,text->line[14],0,"");
+    }
+    end->round_notice=W1_WAR_ONGOING;
+    end->eliminated=end->eliminated_humans=end->show_demo_limit=0;
+}
+
+static void color_rectangle(W1Picture *screen, unsigned x, unsigned y, unsigned width, unsigned height, unsigned color)
+{
+    if (!width || !height || x >= screen->width || y >= screen->height) return;
+    if (width > screen->width-x) width = screen->width-x;
+    if (height > screen->height-y) height = screen->height-y;
+    unsigned first = x/8, last = (x+width-1)/8;
+    uint8_t left = (uint8_t)(0xffu >> (x%8)), right = (uint8_t)(0xffu << (7-(x+width-1)%8));
+    if (first == last) left &= right;
+    for (unsigned p = 0; p < 4; ++p) {
+        uint8_t fill = (color & (1u<<p)) ? 255 : 0;
+        uint8_t *row = screen->planes[p] + y*screen->stride;
+        for (unsigned j = 0; j < height; ++j, row += screen->stride) {
+            row[first] = (row[first] & ~left) | (fill & left);
+            if (last != first) {
+                memset(row+first+1, fill, last-first-1);
+                row[last] = (row[last] & ~right) | (fill & right);
+            }
+        }
+    }
+}
+
+static void draw_fantasy_text(W1Picture *screen, const W1Picture *font, const uint8_t widths[96],
+                              unsigned x, unsigned y, const char *s)
+{
+    if (!font || font->width!=256 || font->height!=54 || y+9>screen->height) return;
+    while (*s) {
+        unsigned c = (unsigned char)*s++;
+        unsigned g = c>=32 && c<128 ? c-32 : 0;
+        unsigned w = widths[g];
+        if (w>16 || x+w>screen->width) return;
+        unsigned sx = (g%16)*16, sy = (g/16)*9;
+        for (unsigned p=0;p<4;++p)
+            for (unsigned j=0;j<9;++j) {
+                const uint8_t *src=font->planes[p]+(sy+j)*font->stride;
+                uint8_t *dst=screen->planes[p]+(y+j)*screen->stride;
+                for (unsigned i=0;i<w;++i) {
+                    unsigned bit=x+i;
+                    uint8_t mask=(uint8_t)(0x80u>>(bit%8));
+                    if (src[(sx+i)/8] & (0x80u>>((sx+i)%8))) dst[bit/8] |= mask;
+                    else dst[bit/8] &= (uint8_t)~mask;
+                }
+            }
+        x+=w;
+    }
+}
+
+void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga)
+{
+    unsigned shadow = vga ? 5 : 8;
+    color_rectangle(screen,535,167,1,32,vga ? 2 : 15);
+    color_rectangle(screen,533,167,1,32,shadow);
+    if (text) draw_fantasy_text(screen,font,text->glyph_width,550,178,text->title);
+    color_rectangle(screen,16,167,2,32,shadow);
+}
+
+void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                        const char *message, int vga)
+{
+    unsigned width=0;
+    for (const char *s=message;*s;++s) {
+        unsigned c=(unsigned char)*s;
+        width+=text->glyph_width[c>=32 && c<128 ? c-32 : 0];
+    }
+    color_rectangle(screen,8,167,624,32,vga ? 3 : 7);
+    draw_fantasy_text(screen,font,text->glyph_width,width<640 ? 320-width/2 : 0,178,message);
+}
+
+void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga)
+{
+    static const uint8_t colors[2][8]={{15,14,11,12,10,5,9,0},{1,15,14,13,12,9,8,5}};
+    if (side>=8 || score<0 || score>500) return;
+    unsigned y=168+4*side;
+    unsigned shadow=vga ? (side==7 ? 13 : 5) : 8;
+    color_rectangle(screen,19,y,(unsigned)score,2,colors[vga!=0][side]);
+    color_rectangle(screen,18,y,1,2,shadow);
+    color_rectangle(screen,18,y+2,score>2 ? (unsigned)score-2 : 1,1,shadow);
+}
+
+void w1_draw_war_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                        const int16_t scores[8], int vga)
+{
+    color_rectangle(screen,8,167,624,32,vga ? 3 : 7);
+    w1_draw_war_report_heading(screen,font,text,vga);
+    for (unsigned side=0;side<8;++side) w1_draw_war_bar(screen,side,scores[side],vga);
+}

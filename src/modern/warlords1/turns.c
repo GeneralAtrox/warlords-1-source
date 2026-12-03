@@ -60,8 +60,8 @@ static enum W1TurnPhase next_human(W1TurnController *t, int start)
         w1_begin_side_turn(t->edition,g,t->heroes,&t->offer,(int16_t)i,NULL,t->rng);
         if (t->edition == W1_DEMO_102 && g->turn == 40 && !t->ending.demo_limit_shown) {
             t->ending.outcome = W1_DEMO_LIMIT;
-            t->ending.winner = -1;
             t->ending.demo_limit_shown = 1;
+            t->ending.show_demo_limit = 1;
         }
         /* The side opener redraws immediately. Apply the original visible-map clamp. */
         W1Viewport *v = &g->view;
@@ -158,16 +158,29 @@ enum W1TurnPhase w1_begin_computer_strategy(W1TurnController *t, const W1DemoHer
     return t->phase = W1_TURN_COMPUTER_STRATEGY;
 }
 
+static enum W1TurnPhase after_computer(W1TurnController *t)
+{
+    if (next_computer(t,t->game->production.player+1) != W1_TURN_FINISHED) return t->phase;
+    return start_next_round(t);
+}
+
 enum W1TurnPhase w1_finish_computer_turn(W1TurnController *t)
 {
     if (t->phase != W1_TURN_COMPUTER_STRATEGY) return t->phase;
     t->game->selected_army_offset = 0;
     if (t->ending.observe_computers && t->ending.stop_computers) {
-        for (int i = 0; i < 8; ++i) t->game->diplomacy.human[i] = 1;
         t->ending.stop_computers = 0;
+        return t->phase = W1_TURN_OBSERVER_CONFIRM;
     }
-    if (next_computer(t,t->game->production.player+1) != W1_TURN_FINISHED) return t->phase;
-    return start_next_round(t);
+    return after_computer(t);
+}
+
+enum W1TurnPhase w1_answer_observer(W1TurnController *t, int stop)
+{
+    if (t->phase != W1_TURN_OBSERVER_CONFIRM) return t->phase;
+    if (stop)
+        for (int i=0;i<8;++i) t->game->diplomacy.human[i]=1;
+    return after_computer(t);
 }
 
 enum W1TurnPhase w1_turn_hero_input(W1TurnController *t, enum W1HeroInput input, const char *name)

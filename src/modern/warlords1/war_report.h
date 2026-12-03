@@ -1,0 +1,29 @@
+#ifndef WARLORDS1_WAR_REPORT_H
+#define WARLORDS1_WAR_REPORT_H
+#include "picture.h"
+#include "endgame.h"
+
+typedef struct {
+    uint8_t glyph_width[96];
+    char title[12];
+} W1WarReportText;
+
+typedef struct { char line[16][64]; } W1WarNoticeText;
+typedef struct {
+    char messages[16][100];
+    uint8_t index, count;
+    uint16_t timed_pages;
+} W1WarNotices;
+
+void w1_collect_war_notices(W1WarNotices *notices, W1WarEnding *end, const W1WarNoticeText *text,
+                            const char factions[][20]);
+void w1_draw_war_notice(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                        const char *message, int vga);
+
+/* The original report uses only the bottom 32 lines of the map screen. */
+void w1_draw_war_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
+                        const int16_t scores[8], int vga);
+void w1_draw_war_bar(W1Picture *screen, unsigned side, int16_t score, int vga);
+void w1_draw_war_report_heading(W1Picture *screen, const W1Picture *font, const W1WarReportText *text, int vga);
+
+#endif

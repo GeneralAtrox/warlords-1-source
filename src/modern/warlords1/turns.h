@@ -8,7 +8,8 @@ enum W1TurnPhase {
     W1_TURN_HUMAN, W1_TURN_HERO, W1_TURN_SURRENDER, W1_TURN_COMPUTER, W1_TURN_FINISHED,
     W1_TURN_COMPUTER_STRATEGY, W1_TURN_PRODUCTION, W1_TURN_COMPUTER_HERO_ORDERS,
     W1_TURN_COMPUTER_ARMIES, W1_TURN_COMPUTER_CITIES, W1_TURN_COMPUTER_CITY_ORDERS,
-    W1_TURN_COMPUTER_OFFENSIVES, W1_TURN_COMPUTER_SPECIAL_ORDERS, W1_TURN_COMPUTER_SECOND_MARCH
+    W1_TURN_COMPUTER_OFFENSIVES, W1_TURN_COMPUTER_SPECIAL_ORDERS, W1_TURN_COMPUTER_SECOND_MARCH,
+    W1_TURN_OBSERVER_CONFIRM
 };
 
 typedef struct {
@@ -37,4 +38,7 @@ enum W1TurnPhase w1_begin_computer_strategy(W1TurnController *turns, const W1Dem
 /* The original runs complete computer strategies before starting the human pass.
  * Resume after the pending computer side's actual strategy has completed. */
 enum W1TurnPhase w1_finish_computer_turn(W1TurnController *turns);
+/* The first Escape interrupts after the current computer's complete strategy.
+ * A second Escape changes all controls before the original scan resumes. */
+enum W1TurnPhase w1_answer_observer(W1TurnController *turns, int stop);
 #endif

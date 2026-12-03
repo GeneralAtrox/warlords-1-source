@@ -10,6 +10,8 @@ typedef struct {
     enum W1WarOutcome outcome;
     int16_t winner;
     uint8_t eliminated, observe_computers, stop_computers, demo_limit_shown;
+    uint8_t eliminated_humans, show_demo_limit, timed_eliminations;
+    enum W1WarOutcome round_notice;
 } W1WarEnding;
 
 /* The Winning report draws one bar for each side in slot order. */

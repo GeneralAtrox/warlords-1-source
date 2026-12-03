@@ -20,7 +20,9 @@ from compare_world_start import Setup, extract
 
 class Ending(ct.Structure):
     _fields_=[("outcome",ct.c_int),("winner",ct.c_int16),("eliminated",ct.c_uint8),
-              ("observe",ct.c_uint8),("stop",ct.c_uint8),("demo_limit_shown",ct.c_uint8)]
+              ("observe",ct.c_uint8),("stop",ct.c_uint8),("demo_limit_shown",ct.c_uint8),
+              ("eliminated_humans",ct.c_uint8),("show_demo_limit",ct.c_uint8),("timed_eliminations",ct.c_uint8),
+              ("round_notice",ct.c_int)]
 
 
 class Turns(ct.Structure):

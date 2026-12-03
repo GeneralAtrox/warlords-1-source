@@ -29,7 +29,7 @@ int main(int argc, char **argv)
     if (!w1_open_board(&board, argv[1], argv[2], argv[3], seed))
         return 1;
     result = w1_run_board_window(&board);
-    if (result && argc == 5)
+    if (result && argc == 5 && !board.finished)
         result = w1_save_board_copy(argv[4]);
     w1_close_board(&board);
     return result ? 0 : 1;

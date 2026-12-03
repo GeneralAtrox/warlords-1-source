@@ -14,7 +14,7 @@ from compare_endgame import hook
 from compare_gameplay import Trace, words
 from compare_recruitment import LAYOUT as HERO
 from compare_saves import LAYOUT, SavedGame
-from compare_turns import enter, setup_trace
+from compare_turns import branch, enter, setup_trace
 from compare_world_start import STARTS, Setup, extract
 
 
@@ -213,7 +213,28 @@ def retail(args,work):
         assert [c.owner for c in after.prod.cities].count(side)==(1 if side==7 else 0)
     assert g.turn==2 and g.war_over and list(g.alive)==[0]*7+[1]
     print("Original retail victory: Illuria started with eight living kingdoms. Seven players razed their own capitals.")
+    original_extinction(game)
     retail_observer(args,work)
+
+
+def original_extinction(game):
+    game.read("C6.SAV")
+    game.resume("C6.SAV",146)
+    raze_capital(game,7)
+    t=game.trace
+    # Observe each original modal argument just before the player acknowledges
+    # it. The authentic formatter still supplies the eight defeated kingdoms.
+    hook(t,"1312:2016","push bp;mov bp,sp;push bx;push cx;push dx;push si;mov si,[bp+6];or si,si;je done;mov dx,si;xor cx,cx; count:cmp byte ptr [si],0;je send;inc cx;inc si;jmp count;send:inc cx;mov bx,1;mov ah,0x40;int 0x21;done:pop si;pop dx;pop cx;pop bx;pop bp;mov ax,1;.byte 0xcb")
+    image=game.image[LAYOUT[game.ed][-1]:]
+    def literal(offset): return image[offset:offset+100].split(b"\0")[0]
+    names=struct.unpack_from("<8H",image,0x7eac)
+    # Skip uninitialized device cleanup, run the original CRT exit(0).
+    branch(t,0x260,0x33c,0x394)
+    game.finish_turn()
+    for ptr in names: t.checks.append(("eliminated faction",literal(0x344c).replace(b"%s",literal(ptr))+b"\0"))
+    for ptr in (0x34ab,0x34cf,0x34f4): t.checks.append(("farewell",literal(ptr)+b"\0"))
+    game.collect()
+    print("All eight human sides razed their capitals. The original printed eleven messages and exited to DOS.")
 
 
 def retail_observer(args,work):
@@ -223,23 +244,25 @@ def retail_observer(args,work):
     game.collect()
     g=game.read("MIXED.SAV")
     assert g.turn==1 and g.prod.player==0 and list(g.dip.human)==[1]+[0]*7
-    game.resume("MIXED.SAV",139)
-    raze_capital(game,0)
-    t=game.trace
-    # The original polls Escape when a computer side finishes and invites
-    # a second press before converting the opponents to human control.
-    hook(t,"16e8:0858","mov word ptr [0x8c6],1; mov ax,1; .byte 0xcb")
-    hook(t,"1312:2016","push bp; mov bp,sp; cmp word ptr [bp+6],0xb6c; jne done; mov word ptr [0x8c6],1; inc word ptr [0x67e]; done: pop bp; mov ax,1; .byte 0xcb")
-    t.write(0x67e,bytes(2))
-    game.finish_turn()
-    enter(t,game.seg,game.main,game.start,game.reports)
-    t.expect(0x67e,words([1]))
-    t.expect(0x2086,words([1]))
-    game.checkpoint("WATCH.SAV")
-    game.collect()
-    g=game.read("WATCH.SAV")
-    assert g.war_over and not g.alive[0] and g.prod.player==1 and list(g.dip.human)==[1]*8
-    print("The original retail observer accepted Escape twice after the first surviving computer turn.")
+    for skip,cancel,checkpoint in ((0,0,"WATCH.SAV"),(2,0,"WATCH3.SAV"),(1,1,"WATCHC.SAV"),(6,0,"WATCH7.SAV")):
+        game.read("MIXED.SAV")
+        game.resume("MIXED.SAV",139)
+        raze_capital(game,0)
+        t=game.trace
+        # The normal keyboard poll first sees Escape after this side's entire
+        # strategy. A declined interruption is retried after the following side.
+        hook(t,"16e8:0858",f"cmp word ptr [0x7ea6],{1+skip}; jl done; mov word ptr [0x8c6],1; done: mov ax,1; .byte 0xcb")
+        hook(t,"1312:2016",f"push bp; mov bp,sp; cmp word ptr [bp+6],0xb6c; jne done; inc word ptr [0x67e]; cmp word ptr [0x67e],{cancel}; jle done; mov word ptr [0x8c6],1; done: pop bp; mov ax,1; .byte 0xcb")
+        t.write(0x67e,bytes(2))
+        game.finish_turn()
+        enter(t,game.seg,game.main,game.start,game.reports)
+        t.expect(0x67e,words([1+cancel]))
+        t.expect(0x2086,words([1]))
+        game.checkpoint(checkpoint)
+        game.collect()
+        g=game.read(checkpoint)
+        assert g.war_over and not g.alive[0] and g.prod.player==1 and list(g.dip.human)==[1]*8
+    print("Four retail spectator replays accepted or declined interruptions after different computer turns.")
 
 
 def replay_orders(args):
@@ -251,29 +274,42 @@ def replay_orders(args):
         orders=[("OPEN.SAV" if side==0 else f"C{side-1}.SAV",f"C{side}.SAV",139+side,
                  f"Player{side+2}" if side<7 else None,
                  "next human" if side<7 else "last living human wins") for side in range(8)]
-        orders.append(("MIXED.SAV","WATCH.SAV",139,None,"retail observer"))
+        for end in ("WATCH.SAV","WATCH3.SAV","WATCHC.SAV","WATCH7.SAV"):
+            orders.append(("MIXED.SAV",end,139,None,"retail observer"))
+        orders.append(("C6.SAV",None,146,None,"no survivors"))
+    spectator_steps={"WATCH.SAV":(0,False),"WATCH3.SAV":(2,False),"WATCHC.SAV":(1,True),"WATCH7.SAV":(6,False)}
+    page_counts={"next human":0,"last living human wins":10,"last human defeated":4,
+                 "retail observer":6,"demo turn limit":2,"no survivors":11}
     with (args.output/"orders.tsv").open("w",newline="") as f:
         out=csv.writer(f,delimiter="\t")
         out.writerow(["original_start","original_finish","session_seed","player_orders","outcome"])
         for before,after,seed,name,outcome in orders:
             action="open Winning, close, "
-            if name or outcome=="retail observer": action+="select capital hero, raze city, confirm, "
+            if name or outcome in ("retail observer","no survivors"): action+="select capital hero, raze city, confirm, "
             action+="Alt+E"
+            if page_counts[outcome]: action+=f", acknowledge {page_counts[outcome]} ending messages"
             if name: action+=", name "+name
-            if outcome=="retail observer": action+=", Escape, Escape"
-            if not name: action+=", open Winning, close"
-            out.writerow([before,after,seed,action,outcome])
+            if outcome=="retail observer":
+                steps,cancel=spectator_steps[after]
+                action+=f", watch {steps} complete sides, Escape"
+                if cancel: action+=", continue, Escape"
+                action+=", Escape"
+            if not name and after: action+=", open Winning, close"
+            out.writerow([before,after or "exit to DOS",seed,action,outcome])
     if not args.windows: return
     import win32gui, win32con
     from check_board_window import click, capture
     from replay_board_saves import replay
     cases=[]
     for before,after,seed,name,outcome in orders:
-        keys=b"w\r"+(b"\rry" if name or outcome=="retail observer" else b"")+b"\0\x12"
-        if outcome=="retail observer": keys+=b"\x1b\x1b"
+        keys=b"w\r"+(b"\rry" if name or outcome in ("retail observer","no survivors") else b"")+b"\0\x12"
+        keys+=b" "*page_counts[outcome]
+        if outcome=="retail observer":
+            steps,cancel=spectator_steps[after]
+            keys+=b"\r"*steps+b"\x1b"+(b"\r\x1b" if cancel else b"")+b"\x1b"
         if name: keys+=name.encode()+b"\r"
-        else: keys+=b"w\r"
-        cases.append((args.output/before,(args.output/after).read_bytes(),seed,keys))
+        elif after: keys+=b"w\r"
+        cases.append((args.output/before,(args.output/after).read_bytes() if after else None,seed,keys))
 
     def inspect(window):
         # Check that the report is visible and can be dismissed without altering the map.
@@ -286,20 +322,33 @@ def replay_orders(args):
     def inputs(window,i):
         name=orders[i][3]
         inspect(window)
-        if name or orders[i][4]=="retail observer":
+        if name or orders[i][4] in ("retail observer","no survivors"):
             win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_RETURN,0)
             click(window,575,193)
             click(window,42,193)
         click(window,38,193)
+        for page_index in range(page_counts[orders[i][4]]):
+            page=capture(window)
+            click(window,320,178)
+            if orders[i][1] or page_index+1 < page_counts[orders[i][4]]:
+                assert capture(window).tobytes()!=page.tobytes(), "Ending message did not advance"
         if orders[i][4]=="retail observer":
+            steps,cancel=spectator_steps[orders[i][1]]
+            # Deliver real Windows timer events so these turns advance without
+            # any player order. DOS uses Enter to advance deterministically.
+            for _ in range(steps): win32gui.SendMessage(window,win32con.WM_TIMER,1,0)
             click(window,200,193)
-            click(window,42,193)
+            if cancel:
+                click(window,320,178)
+                click(window,200,193)
+            win32gui.SendMessage(window,win32con.WM_CHAR,27,0)
         if name:
             for char in name+"\r": win32gui.SendMessage(window,win32con.WM_CHAR,ord(char),0)
-        else: inspect(window)
+        elif orders[i][1]: inspect(window)
 
     replay(args.windows,args.dos,args.output/"SCEN.DAT",args.pictures,args.dosbox,cases,inputs)
-    print(f"{args.edition}: {len(cases)} original saves matched both Windows and 16-bit DOS boards.")
+    print(f"{args.edition}: {len(cases)} original outcomes matched both Windows and 16-bit DOS boards, "
+          f"including {sum(c[1] is not None for c in cases)} complete saves.")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)

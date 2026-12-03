@@ -120,10 +120,11 @@ int w1_run_board_window(W1GameBoard *board)
                 changed |= w1_board_click(board, regs.w.cx, regs.w.dx, (shift_keys() & 8) != 0);
             }
         }
+        if (board->finished) break;
         if (changed) last_tick = *ticks;
         if (*ticks - last_tick >= 4) {
             last_tick = *ticks;
-            changed |= w1_board_animate_selection(board);
+            changed |= w1_board_observe_turn(board) || w1_board_animate_selection(board);
         }
         if (changed) {
             if (mouse) mouse_call(2, 0, 0, &regs);

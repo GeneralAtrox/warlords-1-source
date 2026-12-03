@@ -40,7 +40,9 @@ int w1_finish_war_round(W1Edition edition, W1SavedGame *g, W1WarEnding *end)
     W1Production *w = &g->production;
     int human_slots = 0, humans = 0, computers = 0, survivors = 0, winner = -1;
     w1_count_owned_cities(g);
-    end->eliminated = 0;
+    end->round_notice = W1_WAR_ONGOING;
+    end->eliminated = end->eliminated_humans = 0;
+    end->timed_eliminations = (uint8_t)(edition==W1_RETAIL_210 && (end->observe_computers || g->observe[7]));
     for (int side = 0; side < 8; ++side) {
         if (g->alive[side] && !g->city_counts[side]) {
             for (int j = w->high_water-1; j >= 0; --j) {
@@ -52,6 +54,7 @@ int w1_finish_war_round(W1Edition edition, W1SavedGame *g, W1WarEnding *end)
             }
             g->alive[side] = g->player_records[side].gold = 0;
             end->eliminated |= (uint8_t)(1U << side);
+            if (g->diplomacy.human[side] == 1) end->eliminated_humans |= (uint8_t)(1U << side);
         }
         if (g->alive[side]) ++survivors;
         if (g->diplomacy.human[side] == 1) {
@@ -63,20 +66,20 @@ int w1_finish_war_round(W1Edition edition, W1SavedGame *g, W1WarEnding *end)
         } else if (g->alive[side] && g->diplomacy.human[side] == 0) ++computers;
     }
     if (!survivors) {
-        end->outcome = W1_NO_SURVIVORS;
+        end->round_notice = end->outcome = W1_NO_SURVIVORS;
         end->winner = -1;
         return 0;
     }
     if (!humans && human_slots) {
         g->war_over = 1;
-        end->outcome = W1_HUMANS_DEFEATED;
+        end->round_notice = end->outcome = W1_HUMANS_DEFEATED;
         end->winner = -1;
         if (edition == W1_DEMO_102) {
             for (int i = 0; i < 8; ++i) g->diplomacy.human[i] = 1;
         } else end->observe_computers = 1;
     } else if (!g->war_over && humans == 1 && !computers) {
         g->war_over = 1;
-        end->outcome = W1_WAR_WON;
+        end->round_notice = end->outcome = W1_WAR_WON;
         end->winner = (int16_t)winner;
     }
     return 1;

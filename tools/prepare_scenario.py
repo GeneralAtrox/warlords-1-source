@@ -190,6 +190,14 @@ def extract(source, deark=None):
                 offset = struct.unpack_from("<H", image, ds + table + 2*i)[0]
                 advice_names.extend(padded_string(offset, width))
         append_extension(result, b"W1ADVICE", advice_names)
+        widths = 0x1d62 if edition else 0x2668
+        report = image[ds+widths:ds+widths+96] + padded_string(0x608e if edition else 0x6c24, 12)
+        append_extension(result, b"W1WINREP", report)
+        endings = ((0x2b6e,0x2bb2,0x2bcd,0x2bf1,0x2c16,0x2c34,0x2c5a,0x2c82,0,0,
+                    0x2c9e,0x2cbb,0x2cdb,0x2a20,0x2a4e,0) if edition else
+                   (0x344c,0x3490,0x34ab,0x34cf,0x34f4,0x3512,0x3538,0x355c,0x357a,0x359c,
+                    0x35c1,0x35de,0x35fe,0,0,0xb6c))
+        append_extension(result,b"W1ENDTXT",b"".join(padded_string(ptr,64) if ptr else bytes(64) for ptr in endings))
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

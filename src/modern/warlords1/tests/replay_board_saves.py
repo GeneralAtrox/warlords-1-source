@@ -20,18 +20,22 @@ def replay(windows, dos, tables, pictures, dosbox, cases, windows_inputs):
         suffix = ".PCK" if (pictures / "MAIN.PCK").is_file() else ".LBM"
         for stem in ("MAIN", "STRAT", "SCENERY", "ARMIES", "CURS", "FONTS"):
             shutil.copyfile(pictures / (stem + suffix), folder / (stem + suffix))
+        if (pictures / ("FANT"+suffix)).is_file():
+            shutil.copyfile(pictures / ("FANT"+suffix), folder / ("FANT"+suffix))
         batch = ["@echo off"]
         for i, (initial, expected, seed, keys) in enumerate(cases):
             before = initial.read_bytes()
             output = folder / f"W{i}.SAV"
             with game_window([windows, tables, pictures, initial, output, "--seed", str(seed)]) as (window, process):
                 windows_inputs(window, i)
-                win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
+                if expected is not None:
+                    win32gui.SendMessage(window, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0)
                 assert process.wait(timeout=15) == 0, process.stderr.read().decode(errors="replace")
-            verify(output, expected)
+            if expected is None: assert not output.exists(), "The game wrote a save after extinction"
+            else: verify(output, expected)
             assert before == initial.read_bytes()
             (folder / f"S{i}.SAV").write_bytes(before)
-            (folder / f"K{i}.BIN").write_bytes(keys + b"\x1b")
+            (folder / f"K{i}.BIN").write_bytes(keys + (b"\x1b" if expected is not None else b""))
             batch.extend([f"warlords scen.dat . S{i}.SAV D{i}.SAV --seed {seed} <K{i}.BIN",
                           "if errorlevel 1 goto done"])
         batch.extend(["echo ok>pass.txt", ":done", ""])
@@ -44,4 +48,6 @@ def replay(windows, dos, tables, pictures, dosbox, cases, windows_inputs):
                        creationflags=subprocess.CREATE_NO_WINDOW)
         assert (folder / "PASS.TXT").is_file()
         for i, (_, expected, _, _) in enumerate(cases):
-            verify(folder / f"D{i}.SAV", expected)
+            output=folder / f"D{i}.SAV"
+            if expected is None: assert not output.exists(), "The game wrote a save after extinction"
+            else: verify(output,expected)

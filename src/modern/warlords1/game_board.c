@@ -16,6 +16,7 @@
 #include "scenario_extensions.h"
 #include "terrain_view.h"
 #include "turns.h"
+#include "war_report.h"
 #include "warlords1.h"
 
 #include <stdlib.h>
@@ -44,7 +45,14 @@ static W1SeerAdvice advice;
 static W1AdviceNames advice_names;
 static char search_message[79];
 static const char *board_feedback;
-static int showing_scores, confirm_stop_computers;
+static int showing_scores, have_report_text;
+static W1Picture fantasy_font;
+static W1WarReportText report_text;
+static W1WarNoticeText notice_text;
+static W1WarNotices war_notices;
+static int have_notice_text;
+static unsigned notice_ticks;
+static uint8_t *report_background;
 static struct { char gold[64], transfer[3][40]; } city_text;
 static char city_result[160];
 static int have_city_text;
@@ -66,7 +74,7 @@ static W1Edition active_edition;
 static int allow_orders;
 static unsigned cursor_phase;
 
-static int load_sheet(W1Picture *picture, W1Edition edition, const char *folder, const char *name)
+static int read_sheet(W1Picture *picture, W1Edition edition, const char *folder, const char *name, int required)
 {
     size_t length = strlen(folder);
     char *path;
@@ -79,10 +87,15 @@ static int load_sheet(W1Picture *picture, W1Edition edition, const char *folder,
     sprintf(path, "%s/%s.%s", folder, name, edition == W1_DEMO_102 ? "LBM" : "PCK");
     loaded = edition == W1_DEMO_102 ? w1_load_ilbm_pixels(picture, path)
                                     : w1_load_packed_picture(picture, "", path);
-    if (!loaded)
+    if (!loaded && required)
         fprintf(stderr, "Could not open picture %s\n", path);
     free(path);
     return loaded;
+}
+
+static int load_sheet(W1Picture *picture, W1Edition edition, const char *folder, const char *name)
+{
+    return read_sheet(picture, edition, folder, name, 1);
 }
 
 static void put_picture(const W1Picture *source, W1Picture *frame, int x, int y)
@@ -102,11 +115,14 @@ static void remember_color(void *context, unsigned index, W1VgaColor color)
 
 void w1_close_board(W1GameBoard *board)
 {
+    free(report_background);
+    report_background = NULL;
     w1_release_picture(&board->frame);
     w1_release_picture(&scenery);
     w1_release_picture(&army_sheet);
     w1_release_picture(&cursor_sheet);
     w1_release_picture(&font_sheet);
+    w1_release_picture(&fantasy_font);
     w1_release_picture(&terrain);
 }
 
@@ -208,43 +224,45 @@ static void describe_ruin(void)
 
 static int watching_computers(void)
 {
-    return turns.ending.observe_computers && turns.phase == W1_TURN_COMPUTER;
+    return turns.ending.observe_computers &&
+           (turns.phase == W1_TURN_COMPUTER || turns.phase == W1_TURN_OBSERVER_CONFIRM);
 }
 
 static int can_show_scores(void)
 {
-    return font_sheet.height && (turns.phase == W1_TURN_FINISHED || watching_computers() ||
+    return font_sheet.height && war_notices.index>=war_notices.count && turns.phase != W1_TURN_OBSERVER_CONFIRM &&
+           (turns.phase == W1_TURN_FINISHED || watching_computers() ||
                                  (turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()));
+}
+
+static void copy_war_panel(W1GameBoard *board, int restore)
+{
+    for (unsigned p=0;p<4;++p) {
+        uint8_t *panel=board->frame.planes[p]+167*board->frame.stride;
+        uint8_t *backup=report_background+p*32*80;
+        if (restore) memcpy(panel,backup,32*80);
+        else memcpy(backup,panel,32*80);
+    }
+}
+
+static void collect_war_notices(W1GameBoard *board)
+{
+    if (!have_notice_text || war_notices.index<war_notices.count ||
+        (!turns.ending.eliminated && !turns.ending.show_demo_limit && !turns.ending.round_notice)) return;
+    if (!report_background) report_background=malloc(4*32*80);
+    if (!report_background) return;
+    w1_collect_war_notices(&war_notices,&turns.ending,&notice_text,advice_names.factions);
+    notice_ticks=0;
+    if (war_notices.count) copy_war_panel(board,0);
 }
 
 static void draw_winning_report(W1GameBoard *board)
 {
     int16_t scores[8];
     w1_winning_scores(&game, scores);
-    clear_order_list(board);
-    w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 12, "Winning", 42);
-    for (int side = 0; side < 8; ++side) {
-        char line[44], label[21];
-        if (advice_names.factions[side][0])
-            snprintf(label, sizeof label, "%.19s", advice_names.factions[side]);
-        else snprintf(label, sizeof label, "Side %d", side + 1);
-        snprintf(line, sizeof line, "%-19s %3d", label, scores[side]);
-        w1_draw_board_text(&board->frame, &font_sheet, 0, 2, 28 + 15*side, line, 42);
-        /* The DOS report plots each side's score as a bar, in side order. */
-        static const uint8_t colors[8] = {1, 15, 14, 13, 12, 9, 8, 2};
-        unsigned width = (unsigned)scores[side] / 4;
-        if (scores[side] && !width) width = 1;
-        for (unsigned x = 0; x < width; ++x) {
-            unsigned pixel = 209 + x;
-            for (int y = 30 + 15*side; y < 34 + 15*side; ++y)
-                for (unsigned plane = 0; plane < 4; ++plane) {
-                    uint8_t *byte = board->frame.planes[plane] + (size_t)y * board->frame.stride + pixel/8;
-                    uint8_t mask = (uint8_t)(0x80u >> (pixel % 8));
-                    if (colors[side] & (1u << plane)) *byte |= mask;
-                    else *byte &= (uint8_t)~mask;
-                }
-        }
-    }
+    w1_draw_war_report(&board->frame,&fantasy_font,&report_text,scores,1);
+    if (!have_report_text || !fantasy_font.height)
+        w1_draw_board_text(&board->frame,&font_sheet,0,69,178,"Winning",7);
 }
 
 static const char *war_result_message(void)
@@ -268,6 +286,13 @@ static void draw_turn_panel(W1GameBoard *board)
     const char *action = "", *second = "", *third = "";
     int side = game.production.player;
     if (!font_sheet.height) return;
+    if (war_notices.index<war_notices.count || (turns.phase==W1_TURN_OBSERVER_CONFIRM && have_notice_text)) {
+        const char *notice=war_notices.index<war_notices.count ? war_notices.messages[war_notices.index] : notice_text.line[15];
+        w1_draw_war_notice(&board->frame,&fantasy_font,&report_text,notice,1);
+        if (!fantasy_font.height)
+            w1_draw_board_text(&board->frame,&font_sheet,0,1,178,notice,78);
+        return;
+    }
     sprintf(status, "Turn %d    Side %d    Gold %d", game.turn, side, game.player_records[side].gold);
     switch (turns.phase) {
     case W1_TURN_HUMAN:
@@ -391,19 +416,18 @@ static void draw_turn_panel(W1GameBoard *board)
         break;
     }
     if (watching_computers()) {
-        strcpy(message, confirm_stop_computers ? "Stop computer play and inspect Illuria?" :
+        int confirming = turns.phase == W1_TURN_OBSERVER_CONFIRM;
+        strcpy(message, confirming ? "Stop computer play and inspect Illuria?" :
                                                  "The last human side has fallen. The computers continue the war.");
-        action = confirm_stop_computers ? "Inspect (Esc)" : "Continue (Enter)";
-        second = confirm_stop_computers ? "Continue (Enter)" : "Stop (Esc)";
+        action = confirming ? "Inspect (Esc)" : "Continue (Enter)";
+        second = confirming ? "Continue (Enter)" : "Stop (Esc)";
         third = "";
     }
     if (turns.phase == W1_TURN_FINISHED && war_result_message())
         snprintf(message, sizeof message, "%s", war_result_message());
     if (showing_scores) {
         draw_winning_report(board);
-        message[0] = 0;
-        action = "Close (Enter)";
-        second = third = "";
+        return;
     }
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 169, status, 78);
     if (!showing_scores && can_show_scores())
@@ -463,7 +487,7 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return showing_scores || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+    return showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
            construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
            advice.mode != W1_ADVICE_CLOSED;
 }
@@ -629,6 +653,7 @@ static void run_computer_sides(int watching)
 
 static void redraw_handoff(W1GameBoard *board)
 {
+    collect_war_notices(board);
     if (turns.phase != W1_TURN_SURRENDER) {
         w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
         cursor_phase = 0;
@@ -638,13 +663,31 @@ static void redraw_handoff(W1GameBoard *board)
     draw_board(board);
 }
 
+int w1_board_observe_turn(W1GameBoard *board)
+{
+    if (war_notices.index<war_notices.count) {
+        if (war_notices.timed_pages & (1u<<war_notices.index)) {
+            /* The two frontends call this once per four BIOS clock ticks. */
+            notice_ticks+=4;
+            if (notice_ticks>=100) return w1_board_answer(board,13);
+        }
+        return 0;
+    }
+    if (showing_scores || turns.phase != W1_TURN_COMPUTER || !watching_computers()) return 0;
+    if (turns.ending.stop_computers && have_notice_text && report_background) copy_war_panel(board,0);
+    run_computer_sides(1);
+    redraw_handoff(board);
+    return 1;
+}
+
 int w1_board_end_turn(W1GameBoard *board)
 {
     if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
     board_feedback = NULL;
     entered_name[0] = 0;
     w1_end_human_turn(&turns);
-    if (!watching_computers()) run_computer_sides(0);
+    collect_war_notices(board);
+    if (!watching_computers() && war_notices.index>=war_notices.count) run_computer_sides(0);
     redraw_handoff(board);
     return 1;
 }
@@ -691,28 +734,43 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
 {
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
+    if (war_notices.index<war_notices.count) {
+        notice_ticks=0;
+        if (++war_notices.index==war_notices.count) {
+            copy_war_panel(board,1);
+            if (turns.phase==W1_TURN_FINISHED && turns.ending.outcome==W1_NO_SURVIVORS) {
+                board->finished=1;
+                return 1;
+            }
+            if (!watching_computers()) run_computer_sides(0);
+            redraw_handoff(board);
+        } else draw_board(board);
+        return 1;
+    }
     if (showing_scores) {
-        if (key != 13 && key != 27 && key != 'w' && key != 'W') return 0;
         showing_scores = 0;
+        copy_war_panel(board,1);
         draw_board(board);
         return 1;
     }
     if ((key == 'w' || key == 'W') && can_show_scores()) {
+        if (!report_background) report_background=malloc(4*32*80);
+        if (!report_background) return 0;
+        copy_war_panel(board,0);
         showing_scores = 1;
         draw_board(board);
         return 1;
     }
     if (watching_computers()) {
-        if (key == 27 && !confirm_stop_computers) {
-            confirm_stop_computers = 1;
-            draw_board(board);
-            return 1;
+        if (turns.phase == W1_TURN_OBSERVER_CONFIRM) {
+            if (have_notice_text && report_background) copy_war_panel(board,1);
+            w1_answer_observer(&turns,key==27);
+            redraw_handoff(board);
+        } else {
+            if (key != 13 && key != 27) return 0;
+            turns.ending.stop_computers = key == 27;
+            w1_board_observe_turn(board);
         }
-        if (key != 13 && key != 27) return 0;
-        turns.ending.stop_computers = key == 27;
-        confirm_stop_computers = 0;
-        run_computer_sides(1);
-        redraw_handoff(board);
         return 1;
     }
     if (advice.mode != W1_ADVICE_CLOSED) {
@@ -813,17 +871,16 @@ void w1_board_select_focus(W1GameBoard *board, int whole_stack)
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int whole_stack)
 {
-    if (showing_scores) {
-        if (pixel_y >= 188 && pixel_y < 199 && pixel_x >= 8 && pixel_x < 152)
-            return w1_board_answer(board, 13);
-        return 0;
-    }
+    if (war_notices.index<war_notices.count) return w1_board_answer(board,13);
+    if (showing_scores) return w1_board_answer(board,13);
     if (pixel_y >= 168 && pixel_y < 178 && pixel_x >= 408 && pixel_x < 520 && can_show_scores())
         return w1_board_answer(board, 'w');
     if (watching_computers()) {
+        if (turns.phase==W1_TURN_OBSERVER_CONFIRM && have_notice_text) return w1_board_answer(board,13);
         if (pixel_y >= 188 && pixel_y < 199) {
-            if (pixel_x >= 8 && pixel_x < 152) return w1_board_answer(board, confirm_stop_computers ? 27 : 13);
-            if (pixel_x >= 160 && pixel_x < 312) return w1_board_answer(board, confirm_stop_computers ? 13 : 27);
+            int confirming = turns.phase == W1_TURN_OBSERVER_CONFIRM;
+            if (pixel_x >= 8 && pixel_x < 152) return w1_board_answer(board, confirming ? 27 : 13);
+            if (pixel_x >= 160 && pixel_x < 312) return w1_board_answer(board, confirming ? 13 : 27);
         }
         return 0;
     }
@@ -971,8 +1028,11 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     have_city_rules = 0;
     have_offensive_rules = 0;
     have_city_text = 0;
-    have_library_text = 0;
+    have_library_text = have_report_text = 0;
     game.production.armies = armies;
+    board->finished = 0;
+    war_notices.index = war_notices.count = 0;
+    have_notice_text = 0;
     game.production.tiles = tiles;
     loaded = w1_read_scenario_tables(file, &edition, &game, &setup) &&
              w1_read_hero_rules(file, &hero_rules) && w1_read_palette_tables(file, &palettes);
@@ -990,6 +1050,11 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     }
     if (loaded && allow_orders) {
         memset(&advice_names, 0, sizeof advice_names);
+        have_report_text = w1_read_scenario_extension(file,"W1WINREP",&report_text,sizeof report_text);
+        if (have_report_text > 0 && !memchr(report_text.title,0,sizeof report_text.title)) have_report_text = -1;
+        have_notice_text = w1_read_scenario_extension(file,"W1ENDTXT",&notice_text,sizeof notice_text);
+        for (int i=0;i<16 && have_notice_text>0;++i)
+            if (!memchr(notice_text.line[i],0,sizeof notice_text.line[i])) have_notice_text=-1;
         int have_advice_names = w1_read_scenario_extension(file, "W1ADVICE", &advice_names, sizeof advice_names);
         have_reports = w1_read_scenario_extension(file, "W1REPORT", &production_text, sizeof production_text);
         have_computer_rules = w1_read_computer_rules(file, &computer_rules);
@@ -1003,7 +1068,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
                 if (!memchr(city_text.transfer[i], 0, sizeof city_text.transfer[i])) have_city_text = -1;
         }
         have_library_text = w1_read_library_text(file, &library_text);
-        loaded = have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
+        loaded = have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
                  have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }
@@ -1032,7 +1097,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (loaded) {
         active_edition = edition;
         showing_search_items = 0;
-        showing_scores = confirm_stop_computers = 0;
+        showing_scores = 0;
         ruin.outcome = W1_RUIN_UNAVAILABLE;
         showing_library = 0;
         advice.mode = W1_ADVICE_CLOSED;
@@ -1054,6 +1119,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
             w1_release_picture(&font_sheet);
             fprintf(stderr, "Add the original FONTS picture to enable turn controls.\n");
         }
+        if (have_report_text && read_sheet(&fantasy_font,edition,pictures,"FANT",0) &&
+            (fantasy_font.width != 256 || fantasy_font.height != 54))
+            w1_release_picture(&fantasy_font);
         w1_apply_game_palette(&palettes, 0, 1, remember_color, board);
         put_picture(&minimap, &board->frame, 408, 5);
         if (game.view.right - game.view.left == 8 && game.view.bottom - game.view.top == 7)
