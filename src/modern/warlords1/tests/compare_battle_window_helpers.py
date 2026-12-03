@@ -228,12 +228,16 @@ def compare_gameplay_dialogs(research, dosbox, edition):
         altar, throne, disband = "1000:7942", "1000:79d0", "1000:7cb6"
         hide, show, center, create = "1000:7222", "1000:71e2", "1000:8a0a", "1fb6:e9d2"
         reset, button, font, draw = "1000:33fa", "1000:3c8e", "1fb6:e386", "1fb6:ee4e"
+        surrender = "1000:8482"
+        surrender_text = (0x254D, 0x255E, 0x2582, 0x25A4, 0x25C3, 0x25E6, 0x2608)
         window, group = 0xA922, 0x2E0E
         altar_text, throne_text, disband_text = (0x21D7, 0x21F3), (0x2215, 0x222B, 0x2239), (0x22DF, 0x22C9)
     else:
         altar, throne, disband = "1888:025a", "1888:02e8", "1888:05ce"
         hide, show, center, create = "17f0:04c6", "17f0:0486", "1888:14da", "3552:000c"
         reset, button, font, draw = "1312:104e", "1312:1b0e", "34b7:0370", "3587:0138"
+        surrender = "1888:0dbe"
+        surrender_text = (0x2E9F, 0x2EB0, 0x2ED4, 0x2EF6, 0x2F15, 0x2F38, 0x2F5A)
         window, group = 0xB6F8, 0x377C
         altar_text, throne_text, disband_text = (0x2B39, 0x2B55), (0x2B77, 0x2B8D, 0x2B9B), (0x2C41, 0x2C2B)
 
@@ -261,6 +265,8 @@ def compare_gameplay_dialogs(research, dosbox, edition):
         ("throne", throne, (15, 16), ((8, 6), (8, 16), (8, 30)), throne_text, 0),
         ("single army disband", disband, (48, 49), ((56, 20),), disband_text[:1], 0),
         ("group disband", disband, (48, 49), ((40, 20),), disband_text[1:], 1),
+        ("surrender", surrender, (55, 56), ((64, 6), (8, 20), (8, 32), (8, 44), (8, 56), (8, 68), (8, 80)),
+         surrender_text, 0),
     ):
         trace.group = f"open {detail} confirmation window"
         trace.write(group, words([grouped]))
@@ -272,7 +278,7 @@ def compare_gameplay_dialogs(research, dosbox, edition):
         trace.expect(0x580, words([buttons[0], 1, buttons[1], 1]))
         trace.expect(0x590, words([word for (x, y), label in zip(coordinates, text) for word in (x, y, label)]))
     trace.execute(dosbox, research, edition)
-    print(f"{edition}: altar, throne, and single and group disband confirmations matched.")
+    print(f"{edition}: altar, throne, disband and surrender confirmations matched.")
 
 
 def compare_keyboard(research, dosbox, edition):
