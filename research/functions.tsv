@@ -205,7 +205,7 @@ warlords1	demo-1.02	1000:94b0	FUN_1000_94b0			w1_draw_army_stack	314
 warlords1	demo-1.02	1000:95ea	FUN_1000_95ea			w1_draw_ground_items	201
 warlords1	demo-1.02	1000:96b4	FUN_1000_96b4			w1_draw_viewport_terrain	158
 warlords1	demo-1.02	1000:9752	FUN_1000_9752			w1_focus_player_capital	66
-warlords1	demo-1.02	1000:9794	FUN_1000_9794				134
+warlords1	demo-1.02	1000:9794	FUN_1000_9794	step_tactical_focus	Moves the tactical focus by one square in one of eight directions, leaving the coordinates within the board, and redraws. The original replay checks all directions at two corners and an interior position, plus the redraw on an unrecognized direction.		134
 warlords1	demo-1.02	1000:982c	FUN_1000_982c			w1_page_map	123
 warlords1	demo-1.02	1000:98aa	FUN_1000_98aa			w1_center_selected_army	37
 warlords1	demo-1.02	1000:98d0	FUN_1000_98d0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
@@ -236,7 +236,7 @@ warlords1	demo-1.02	1000:ab58	FUN_1000_ab58	draw_linked_board_captions	Selects t
 warlords1	demo-1.02	1000:abc0	FUN_1000_abc0				107
 warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.		66
 warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d				28
-warlords1	demo-1.02	1000:ac89	FUN_1000_ac89				53
+warlords1	demo-1.02	1000:ac89	FUN_1000_ac89	set_report_palette_ink	Sets the report ink in the active drawing context. The original replay confirms the alternate palette table is applied only in display mode zero. Neighboring context words remain unchanged.		53
 warlords1	demo-1.02	1000:acbe	FUN_1000_acbe				50
 warlords1	demo-1.02	1000:acf0	FUN_1000_acf0	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.	w1_wait_for_input_or_timeout	164
 warlords1	demo-1.02	1000:ad94	FUN_1000_ad94			w1_begin_group_cycle	114
@@ -263,7 +263,7 @@ warlords1	demo-1.02	1000:c8a4	FUN_1000_c8a4			w1_search_ai_site	1114
 warlords1	demo-1.02	1000:cd01	FUN_1000_cd01			w1_demo_assign_hero_errand	930
 warlords1	demo-1.02	1000:d108	FUN_1000_d108				36
 warlords1	demo-1.02	1000:d12c	FUN_1000_d12c				34
-warlords1	demo-1.02	1000:d14e	FUN_1000_d14e				76
+warlords1	demo-1.02	1000:d14e	FUN_1000_d14e	wait_for_bios_ticks	Adds the signed tick count to the initial BIOS clock sample and polls until the clock reaches or exceeds that deadline. Original replay verifies zero and negative intervals, exact and overshot deadlines, and carry across a clock word boundary with fixed clock samples.		76
 warlords1	demo-1.02	1000:d19c	FUN_1000_d19c	play_sampled_effect	Checks the sound setting, loads an uncached sample, installs the timer callback and calls the indexed playback entry with a far buffer pointer and length. Restores the timer and releases the sample unless the retain flag is set for effect zero.		147
 warlords1	demo-1.02	1000:d230	FUN_1000_d230	cache_effect_sample	Loads the effect file with a pointer to the length field, then stores the returned far buffer pointer in the indexed effect record.		51
 warlords1	demo-1.02	1000:d264	FUN_1000_d264				19
@@ -1061,7 +1061,7 @@ warlords1	retail-2.10	1a12:07a0	FUN_1a12_07a0			w1_draw_army_stack	314
 warlords1	retail-2.10	1a12:08da	FUN_1a12_08da			w1_draw_ground_items	201
 warlords1	retail-2.10	1a12:09a4	FUN_1a12_09a4			w1_draw_viewport_terrain	158
 warlords1	retail-2.10	1a12:0a42	FUN_1a12_0a42			w1_focus_player_capital	66
-warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84				98
+warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84	step_tactical_focus	Moves the tactical focus by one square in one of eight directions, leaving the coordinates within the board, and redraws. The original replay checks all directions at two corners and an interior position, plus the redraw on an unrecognized direction.		98
 warlords1	retail-2.10	1a12:0b1c	FUN_1a12_0b1c			w1_page_map	123
 warlords1	retail-2.10	1a12:0b9a	FUN_1a12_0b9a			w1_center_selected_army	37
 warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
@@ -1092,7 +1092,7 @@ warlords1	retail-2.10	1c65:0022	FUN_1c65_0022	draw_linked_board_captions	Selects
 warlords1	retail-2.10	1c65:008f	FUN_1c65_008f				107
 warlords1	retail-2.10	1c65:00fa	FUN_1c65_00fa	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.		66
 warlords1	retail-2.10	1c65:013c	FUN_1c65_013c				28
-warlords1	retail-2.10	1c65:0158	FUN_1c65_0158				53
+warlords1	retail-2.10	1c65:0158	FUN_1c65_0158	set_report_palette_ink	Sets the report ink in the active drawing context. The original replay confirms the alternate palette table is applied only in display mode zero. Neighboring context words remain unchanged.		53
 warlords1	retail-2.10	1c65:018d	FUN_1c65_018d				50
 warlords1	retail-2.10	1c65:01bf	FUN_1c65_01bf	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.	w1_wait_for_input_or_timeout	164
 warlords1	retail-2.10	1c8b:0004	FUN_1c8b_0004			w1_begin_group_cycle	114
@@ -1123,7 +1123,7 @@ warlords1	retail-2.10	1d88:1c60	FUN_1d88_1c60			w1_assign_hero_errand	762
 warlords1	retail-2.10	1d88:1f5a	FUN_1d88_1f5a			w1_assign_warlord_strike	741
 warlords1	retail-2.10	1fac:0064	FUN_1fac_0064				36
 warlords1	retail-2.10	1fac:0088	FUN_1fac_0088				34
-warlords1	retail-2.10	1fac:00aa	FUN_1fac_00aa				76
+warlords1	retail-2.10	1fac:00aa	FUN_1fac_00aa	wait_for_bios_ticks	Adds the signed tick count to the initial BIOS clock sample and polls until the clock reaches or exceeds that deadline. Original replay verifies zero and negative intervals, exact and overshot deadlines, and carry across a clock word boundary with fixed clock samples.		76
 warlords1	retail-2.10	1fac:00f8	FUN_1fac_00f8	play_sampled_effect	Checks the sound setting, loads an uncached sample, installs the timer callback and calls the indexed playback entry with a far buffer pointer and length. Restores the timer and releases the sample unless the retain flag is set for effect zero.		147
 warlords1	retail-2.10	1fac:018c	FUN_1fac_018c	cache_effect_sample	Loads the effect file with a pointer to the length field, then stores the returned far buffer pointer in the indexed effect record.		51
 warlords1	retail-2.10	1fac:01c0	FUN_1fac_01c0				19
