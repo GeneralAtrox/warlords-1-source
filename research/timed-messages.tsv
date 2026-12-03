@@ -1,0 +1,5 @@
+edition	entry	name	bytes	sha256	evidence
+retail-2.10	29b2:0a6a	showTimedMapMessage	89	9cf89f5fa55150759bd0546ac490b55893f33b6d3a6f8e2608c7ff63d02ab02d	Called before and after computer battles. Measures non-null text, uses the configured color, draws it centered at x=320 and y=178, and calls the input wait even for null text.
+retail-2.10	1c65:01bf	waitForInputOrTimeout	164	9c09df03e54322d124d91fa6d06253d590d5267374cd1865a2b135a99a0e88ab	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early.
+demo-1.02	1fb6:51de	showTimedMapMessage	89	67186ee218bdc42e5eec1efb9170249695ed6acec99e1efcfdd702a4fbf7b8c5	Called before and after computer battles. Measures non-null text, uses the configured color, draws it centered at x=320 and y=178, and calls the input wait even for null text.
+demo-1.02	1000:acf0	waitForInputOrTimeout	164	0b8e9531c2deaec89f2f5d4e762c16a46b809e995490a8fba536af9871cdbd0c	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early.
