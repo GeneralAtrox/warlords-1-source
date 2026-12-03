@@ -1208,6 +1208,9 @@ static void present_battle_message(void *context, enum W1BattleMessage kind, int
     char caption[64];
     if (!board->present || !have_battle_text || !have_report_text || !fantasy_font.height) return;
     if (!w1_format_battle_message(caption,&game,advice_names.factions,battle_suffixes,kind,name_index)) return;
+    /* The attack already set the target viewport. Slide from the displayed marker. */
+    if (kind == W1_DEFENDER_ATTACKED)
+        w1_center_board_focus(&game.view, &focus_marker, game.view.x, game.view.y, present_focus_move, board);
     draw_board(board);
     w1_show_timed_map_message(board,caption,30);
 }
