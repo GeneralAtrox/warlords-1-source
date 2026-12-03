@@ -85,6 +85,16 @@ static void present_observed_frame(const W1GameBoard *board, void *unused)
     if (board->mouse_present) mouse_call(1, 0, 0, &regs);
 }
 
+void w1_present_focus_step(W1GameBoard *board)
+{
+    if (!board->present) return;
+    board->present(board, board->display);
+    for (int i = 0; i < 2; ++i) {
+        while (!(inp(0x3da) & 8)) {}
+        while (inp(0x3da) & 8) {}
+    }
+}
+
 static int poll_battle_input(void *context)
 {
     const W1GameBoard *board = context;

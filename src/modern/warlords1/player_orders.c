@@ -162,6 +162,45 @@ void w1_center_viewport(W1Viewport *v)
     v->bottom = v->top + 7;
 }
 
+/* The marker position and tactical viewport have different upper bounds. */
+static int16_t marker_target(int16_t focus, int16_t maximum)
+{
+    if (focus <= 4) return 0;
+    return focus - 4 > maximum ? maximum : focus - 4;
+}
+
+W1FocusMarker w1_focus_marker_target(int16_t x, int16_t y)
+{
+    W1FocusMarker target;
+    target.x = marker_target(x, 209);
+    target.y = marker_target(y, 152);
+    return target;
+}
+
+static int16_t move_marker_axis(int16_t current, int16_t target)
+{
+    if (target - current > 2) return current + 2;
+    if (current - target > 2) return current - 2;
+    return target;
+}
+
+int16_t w1_center_board_focus(W1Viewport *view, W1FocusMarker *marker, int16_t x, int16_t y,
+                                W1FocusStep step, void *context)
+{
+    W1FocusMarker target = w1_focus_marker_target(x, y);
+    if (!step) *marker = target;
+    while (marker->x != target.x || marker->y != target.y) {
+        W1FocusMarker from = *marker;
+        marker->x = move_marker_axis(from.x, target.x);
+        marker->y = move_marker_axis(from.y, target.y);
+        step(context, from, *marker);
+    }
+    view->x = x;
+    view->y = y;
+    w1_center_viewport(view);
+    return 1;
+}
+
 int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
 {
     W1SavedGame *g = o->game;

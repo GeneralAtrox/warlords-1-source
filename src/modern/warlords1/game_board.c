@@ -96,6 +96,9 @@ static W1Rectangle about_cancel = {273, 140, 64, 13};
 static const char *const quit_labels[] = {"", " Exit ", "Cancel"};
 static W1HeroReport hero_report;
 static W1Picture minimap;
+static W1FocusMarker focus_marker;
+static uint8_t focus_background[4][9][4];
+static int focus_drawn;
 static W1Disband disband;
 static W1TileLabels tile_labels;
 static W1FocusAction keyboard_focus;
@@ -215,6 +218,7 @@ void w1_close_board(W1GameBoard *board)
     if (campaign_picker_open(board)) close_save_picker(board);
     w1_release_picture(&menu_bar_background);
     dragging_menu = 0;
+    focus_drawn = 0;
     w1_release_picture(&menu_background);
     free(city_picture_path);
     city_picture_path = NULL;
@@ -1081,8 +1085,42 @@ static void draw_turn_panel(W1GameBoard *board)
     w1_draw_board_text(&board->frame, &font_sheet, 0, 40, 189, third, 39);
 }
 
+static void focus_backing(W1Picture *frame, W1FocusMarker marker, int restore)
+{
+    int x = (411 + 2 * marker.x) / 8, y = 7 + marker.y;
+    int bytes = frame->stride - x;
+    if (bytes > 4) bytes = 4;
+    if (bytes <= 0) return;
+    for (int p = 0; p < 4; ++p) {
+        for (int row = 0; row < 9; ++row) {
+            uint8_t *dest = frame->planes[p] + (y+row)*frame->stride + x;
+            if (restore) memcpy(dest, focus_background[p][row], bytes);
+            else memcpy(focus_background[p][row], dest, bytes);
+        }
+    }
+}
+
+static void draw_focus_sprite(W1Picture *frame, W1FocusMarker marker)
+{
+    focus_backing(frame, marker, 0);
+    w1_draw_focus_marker(&army_sheet, frame, marker.x, marker.y, 0);
+    focus_drawn = 1;
+}
+
+static void present_focus_move(void *context, W1FocusMarker from, W1FocusMarker to)
+{
+    W1GameBoard *board = context;
+    if (focus_drawn) focus_backing(&board->frame, from, 1);
+    draw_focus_sprite(&board->frame, to);
+    w1_present_focus_step(board);
+}
+
 static void draw_board(W1GameBoard *board)
 {
+    if (focus_drawn) {
+        focus_backing(&board->frame, focus_marker, 1);
+        focus_drawn = 0;
+    }
     W1BoardSprites sprites;
     /* The 360x160 map occupies a byte-aligned rectangle of the board's own planes. */
     W1Picture terrain;
@@ -1121,6 +1159,13 @@ static void draw_board(W1GameBoard *board)
              showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT &&
              showing_scores != W1_SPECIAL_LOCATIONS)
         w1_draw_strategic_cities(&game.production, &army_sheet, &board->frame, 408, 5);
+    if (!vector_review.active && !showing_heroes &&
+        showing_scores != W1_PRODUCTION_CHART && showing_scores != W1_ARMIES_CHART &&
+        showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT &&
+        showing_scores != W1_SPECIAL_LOCATIONS) {
+        focus_marker = w1_focus_marker_target(game.view.x, game.view.y);
+        draw_focus_sprite(&board->frame, focus_marker);
+    }
     draw_turn_panel(board);
     if (city_orders.mode == W1_CITY_UNIT_INFO) {
         int type = city_orders.types[city_orders.slot];
@@ -1882,7 +1927,16 @@ int w1_board_click_strategic_map(W1GameBoard *board, int pixel_x, int pixel_y)
     if (w1_board_prompt_active() || pixel_x < 405 || pixel_x >= 623 || pixel_y < 1 || pixel_y >= 157)
         return 0;
     /* Cursor image 9 adds (13,7) before the map origin (411,7) is subtracted. */
-    w1_center_board(board, (pixel_x - 398) / 2, pixel_y);
+    int x = (pixel_x - 398) / 2;
+    int y = pixel_y;
+    if (allow_orders) {
+        x = (pixel_x + player_rules.cursor_hotspots[9][0] - 411) / 2;
+        y = pixel_y + player_rules.cursor_hotspots[9][1] - 7;
+    }
+    if (board_feedback == tile_detail) board_feedback = NULL;
+    w1_center_board_focus(&game.view, &focus_marker, x, y, present_focus_move, board);
+    sync_keyboard_focus(board);
+    draw_board(board);
     return 1;
 }
 

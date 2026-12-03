@@ -168,6 +168,23 @@ int16_t w1_draw_visible_armies(const W1SavedGame *game, const W1BoardSprites *sp
     return 1;
 }
 
+void w1_draw_focus_marker(const W1Picture *sprites, W1Picture *frame, int anchor_x, int anchor_y,
+                          unsigned transparent)
+{
+    if ((unsigned)anchor_x > 209 || (unsigned)anchor_y > 152) return;
+    int x = 411 + 2 * anchor_x, y = 7 + anchor_y;
+    for (int row = 0; row < 9 && y+row < frame->height; ++row) {
+        for (int col = 0; col < 19 && x+col < frame->width; ++col) {
+            size_t src = (128+row)*sprites->stride + (96+col)/8;
+            uint8_t bit = 128u >> (col & 7);
+            unsigned color = 0;
+            for (int p = 0; p < 4; ++p)
+                if (sprites->planes[p][src] & bit) color |= 1u << p;
+            if (color != transparent) w1_fill_rectangle(frame, x+col, y+row, 1, 1, color);
+        }
+    }
+}
+
 void w1_draw_strategic_marker(const W1Picture *sprites, W1Picture *frame, int left, int top,
                               int tile_x, int tile_y, int marker)
 {

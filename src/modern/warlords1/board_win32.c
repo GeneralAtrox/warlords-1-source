@@ -59,6 +59,13 @@ static void present_observed_frame(const W1GameBoard *board, void *context)
     UpdateWindow(window);
 }
 
+void w1_present_focus_step(W1GameBoard *board)
+{
+    if (!board->present) return;
+    board->present(board, board->display);
+    Sleep(29); /* Two refreshes at the DOS display's approximately 70 Hz. */
+}
+
 /* The DOS display's 640 by 200 pixels fill a 4:3 monitor. Keep that aspect
  * ratio when the window is resized and when converting mouse coordinates. */
 static RECT board_area(HWND window)

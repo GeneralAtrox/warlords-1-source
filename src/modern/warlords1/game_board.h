@@ -23,6 +23,7 @@ typedef struct W1GameBoard {
  * same map and composition code. Only one DOS game is active at a time. */
 int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, const char *save,
                   uint16_t session_seed);
+void w1_present_focus_step(W1GameBoard *board);
 void w1_center_board(W1GameBoard *board, int x, int y);
 void w1_center_on_capital(W1GameBoard *board);
 void w1_board_direction(W1GameBoard *board, int direction);

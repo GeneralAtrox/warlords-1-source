@@ -22,6 +22,11 @@ typedef struct {
 
 int w1_read_player_rules(FILE *file, W1PlayerRules *rules);
 void w1_calculate_group_travel(W1SavedGame *game, const W1PlayerRules *rules, W1Selection *selection);
+typedef struct { int16_t x, y; } W1FocusMarker;
+W1FocusMarker w1_focus_marker_target(int16_t x, int16_t y);
+typedef void (*W1FocusStep)(void *context, W1FocusMarker from, W1FocusMarker to);
+int16_t w1_center_board_focus(W1Viewport *view, W1FocusMarker *marker, int16_t x, int16_t y,
+                                W1FocusStep step, void *context);
 void w1_center_viewport(W1Viewport *view);
 void w1_open_player_orders(W1PlayerOrders *orders, W1Edition edition, W1SavedGame *game,
                            const W1PlayerRules *rules, uint32_t *rng);

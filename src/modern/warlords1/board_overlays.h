@@ -21,6 +21,9 @@ void w1_draw_army_stack(const W1BoardSprites *sprites, W1Picture *army_layer, in
 int16_t w1_draw_visible_armies(const W1SavedGame *game, const W1BoardSprites *sprites,
                                const W1Army *selected, int show_selected, int tile_x, int tile_y);
 
+void w1_draw_focus_marker(const W1Picture *sprites, W1Picture *frame, int anchor_x, int anchor_y,
+                          unsigned transparent);
+
 /* Strategic map markers occupy six by three pixels on the 224 by 160 map. */
 void w1_draw_strategic_marker(const W1Picture *sprites, W1Picture *frame, int left, int top,
                               int tile_x, int tile_y, int marker);
