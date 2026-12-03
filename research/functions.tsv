@@ -180,7 +180,7 @@ warlords1	demo-1.02	1000:8146	FUN_1000_8146			w1_draw_hatreds_report	521
 warlords1	demo-1.02	1000:8350	FUN_1000_8350				306
 warlords1	demo-1.02	1000:8482	FUN_1000_8482				242
 warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
-warlords1	demo-1.02	1000:85c4	FUN_1000_85c4				202
+warlords1	demo-1.02	1000:85c4	FUN_1000_85c4	initialize_city_production_review_controls	Clears the control table and caption, disables controls 26 and 27, enables controls 28 and 29 and enables eight pointer areas. Passes the selected city record to the roster renderer and sets the active city production mode. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 opens the city production interface.		202
 warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 1fb6:f2ca expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
@@ -232,7 +232,7 @@ warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4	center_board_focus	Moves the strateg
 warlords1	demo-1.02	1000:aa90	FUN_1000_aa90	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
 warlords1	demo-1.02	1000:aac2	FUN_1000_aac2	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
 warlords1	demo-1.02	1000:ab42	FUN_1000_ab42				22
-warlords1	demo-1.02	1000:ab58	FUN_1000_ab58				104
+warlords1	demo-1.02	1000:ab58	FUN_1000_ab58	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.		104
 warlords1	demo-1.02	1000:abc0	FUN_1000_abc0				107
 warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b				66
 warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d				28
@@ -359,7 +359,7 @@ warlords1	demo-1.02	1fb6:698c	FUN_1fb6_698c			w1_pick_up_listed_item	138
 warlords1	demo-1.02	1fb6:6a18	FUN_1fb6_6a18			w1_open_hero_item_menu	113
 warlords1	demo-1.02	1fb6:6a8a	FUN_1fb6_6a8a			w1_drop_listed_item	75
 warlords1	demo-1.02	1fb6:6ad6	FUN_1fb6_6ad6			w1_open_hero_item_menu	113
-warlords1	demo-1.02	1fb6:6b48	FUN_1fb6_6b48				56
+warlords1	demo-1.02	1fb6:6b48	FUN_1fb6_6b48	clear_board_caption_strip	Chooses background color seven or three from the display palette and fills the caption rectangle bounded by (8,167) and (632,199). Production and vector arrival use the same board strip.		56
 warlords1	demo-1.02	1fb6:6b80	FUN_1fb6_6b80				127
 warlords1	demo-1.02	1fb6:6c00	FUN_1fb6_6c00	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.		269
 warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.		214
@@ -482,7 +482,7 @@ warlords1	demo-1.02	1fb6:e31e	FUN_1fb6_e31e	window_point_to_screen	Adds the acti
 warlords1	demo-1.02	1fb6:e338	FUN_1fb6_e338				25
 warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
 warlords1	demo-1.02	1fb6:e36c	FUN_1fb6_e36c				25
-warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386				15
+warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
 warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396				29
 warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4				45
 warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2				35
@@ -509,14 +509,14 @@ warlords1	demo-1.02	1fb6:eca8	FUN_1fb6_eca8			w1_position_dialog	117
 warlords1	demo-1.02	1fb6:ed1e	FUN_1fb6_ed1e				1
 warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.		151
 warlords1	demo-1.02	1fb6:edb8	FUN_1fb6_edb8				150
-warlords1	demo-1.02	1fb6:ee4e	FUN_1fb6_ee4e				48
+warlords1	demo-1.02	1fb6:ee4e	FUN_1fb6_ee4e	draw_bitmap_text	Draws a NUL-terminated string glyph by glyph at a fixed y. It takes the next x from the glyph renderer and returns the final position.		48
 warlords1	demo-1.02	1fb6:ee80	FUN_1fb6_ee80				57
 warlords1	demo-1.02	1fb6:eeba	FUN_1fb6_eeba				104
 warlords1	demo-1.02	1fb6:ef24	FUN_1fb6_ef24			w1_draw_label_field	112
-warlords1	demo-1.02	1fb6:ef96	FUN_1fb6_ef96				33
-warlords1	demo-1.02	1fb6:efb8	FUN_1fb6_efb8				13
-warlords1	demo-1.02	1fb6:efc6	FUN_1fb6_efc6				46
-warlords1	demo-1.02	1fb6:eff6	FUN_1fb6_eff6				39
+warlords1	demo-1.02	1fb6:ef96	FUN_1fb6_ef96	get_bitmap_glyph_width	Maps the input character to the active font glyph index, then returns its width byte from the font table.		33
+warlords1	demo-1.02	1fb6:efb8	FUN_1fb6_efb8	get_bitmap_font_height	Reads the line height word at offset 12h of the active bitmap font descriptor.		13
+warlords1	demo-1.02	1fb6:efc6	FUN_1fb6_efc6	get_bitmap_text_width	Sums the font width table entries for each glyph in a NUL-terminated string.		46
+warlords1	demo-1.02	1fb6:eff6	FUN_1fb6_eff6	measure_bitmap_text	Writes the string pixel width and active line height through two output pointers. An empty string still receives the font line height.		39
 warlords1	demo-1.02	1fb6:f01e	FUN_1fb6_f01e				90
 warlords1	demo-1.02	1fb6:f078	FUN_1fb6_f078				97
 warlords1	demo-1.02	1fb6:f0da	FUN_1fb6_f0da				29
@@ -757,7 +757,7 @@ warlords1	demo-1.02	2fac:74d0	FUN_2fac_74d0				16
 warlords1	demo-1.02	2fac:74e4	FUN_2fac_74e4				23
 warlords1	demo-1.02	2fac:74fc	FUN_2fac_74fc				128
 warlords1	demo-1.02	2fac:757c	FUN_2fac_757c				114
-warlords1	demo-1.02	2fac:75f0	FUN_2fac_75f0				89
+warlords1	demo-1.02	2fac:75f0	FUN_2fac_75f0	sprintf	Microsoft C sprintf wrapper. Formats variadic arguments into the supplied near buffer, writes the trailing NUL and returns the character count. The city production and report formatters call it for costs, times and unit names.		89
 warlords1	demo-1.02	2fac:764a	FUN_2fac_764a				82
 warlords1	demo-1.02	2fac:769c	FUN_2fac_769c				18
 warlords1	demo-1.02	2fac:76ae	FUN_2fac_76ae				73
@@ -1031,7 +1031,7 @@ warlords1	retail-2.10	1888:0a5e	FUN_1888_0a5e			w1_draw_hatreds_report	556
 warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c				306
 warlords1	retail-2.10	1888:0dbe	FUN_1888_0dbe				242
 warlords1	retail-2.10	1888:0eb0	FUN_1888_0eb0	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
-warlords1	retail-2.10	1888:0f00	FUN_1888_0f00				202
+warlords1	retail-2.10	1888:0f00	FUN_1888_0f00	initialize_city_production_review_controls	Clears the control table and caption, disables controls 26 and 27, enables controls 28 and 29 and enables eight pointer areas. Passes the selected city record to the roster renderer and sets the active city production mode. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 opens the city production interface.		202
 warlords1	retail-2.10	1888:0fca	FUN_1888_0fca	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
@@ -1088,7 +1088,7 @@ warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee	center_board_focus	Moves the strat
 warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
 warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
 warlords1	retail-2.10	1c65:000c	FUN_1c65_000c				22
-warlords1	retail-2.10	1c65:0022	FUN_1c65_0022				109
+warlords1	retail-2.10	1c65:0022	FUN_1c65_0022	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.		109
 warlords1	retail-2.10	1c65:008f	FUN_1c65_008f				107
 warlords1	retail-2.10	1c65:00fa	FUN_1c65_00fa				66
 warlords1	retail-2.10	1c65:013c	FUN_1c65_013c				28
@@ -1266,7 +1266,7 @@ warlords1	retail-2.10	2cad:0734	FUN_2cad_0734			w1_pick_up_listed_item	138
 warlords1	retail-2.10	2cad:07c0	FUN_2cad_07c0			w1_open_hero_item_menu	113
 warlords1	retail-2.10	2cad:0832	FUN_2cad_0832			w1_drop_listed_item	75
 warlords1	retail-2.10	2cad:087e	FUN_2cad_087e			w1_open_hero_item_menu	113
-warlords1	retail-2.10	2d3c:0000	FUN_2d3c_0000				56
+warlords1	retail-2.10	2d3c:0000	FUN_2d3c_0000	clear_board_caption_strip	Chooses background color seven or three from the display palette and fills the caption rectangle bounded by (8,167) and (632,199). Production and vector arrival use the same board strip.		56
 warlords1	retail-2.10	2d3c:0038	FUN_2d3c_0038				127
 warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.		251
 warlords1	retail-2.10	2d3c:01b8	FUN_2d3c_01b8	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.		214
@@ -1387,7 +1387,7 @@ warlords1	retail-2.10	34b7:0308	FUN_34b7_0308	window_point_to_screen	Adds the ac
 warlords1	retail-2.10	34b7:0322	FUN_34b7_0322				25
 warlords1	retail-2.10	34b7:033c	FUN_34b7_033c	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
 warlords1	retail-2.10	34b7:0356	FUN_34b7_0356				25
-warlords1	retail-2.10	34b7:0370	FUN_34b7_0370				15
+warlords1	retail-2.10	34b7:0370	FUN_34b7_0370	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
 warlords1	retail-2.10	34ef:0000	FUN_34ef_0000				29
 warlords1	retail-2.10	34ef:001e	FUN_34ef_001e				45
 warlords1	retail-2.10	34ef:004c	FUN_34ef_004c				35
@@ -1413,14 +1413,14 @@ warlords1	retail-2.10	3552:02e2	FUN_3552_02e2			w1_position_dialog	117
 warlords1	retail-2.10	3552:0358	FUN_3552_0358				1
 warlords1	retail-2.10	3587:000a	FUN_3587_000a	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.		151
 warlords1	retail-2.10	3587:00a2	FUN_3587_00a2				150
-warlords1	retail-2.10	3587:0138	FUN_3587_0138				48
+warlords1	retail-2.10	3587:0138	FUN_3587_0138	draw_bitmap_text	Draws a NUL-terminated string glyph by glyph at a fixed y. It takes the next x from the glyph renderer and returns the final position.		48
 warlords1	retail-2.10	3587:016a	FUN_3587_016a				57
 warlords1	retail-2.10	3587:01a4	FUN_3587_01a4				104
 warlords1	retail-2.10	3587:020e	FUN_3587_020e			w1_draw_label_field	112
-warlords1	retail-2.10	3587:0280	FUN_3587_0280				33
-warlords1	retail-2.10	3587:02a2	FUN_3587_02a2				13
-warlords1	retail-2.10	3587:02b0	FUN_3587_02b0				46
-warlords1	retail-2.10	3587:02e0	FUN_3587_02e0				39
+warlords1	retail-2.10	3587:0280	FUN_3587_0280	get_bitmap_glyph_width	Maps the input character to the active font glyph index, then returns its width byte from the font table.		33
+warlords1	retail-2.10	3587:02a2	FUN_3587_02a2	get_bitmap_font_height	Reads the line height word at offset 12h of the active bitmap font descriptor.		13
+warlords1	retail-2.10	3587:02b0	FUN_3587_02b0	get_bitmap_text_width	Sums the font width table entries for each glyph in a NUL-terminated string.		46
+warlords1	retail-2.10	3587:02e0	FUN_3587_02e0	measure_bitmap_text	Writes the string pixel width and active line height through two output pointers. An empty string still receives the font line height.		39
 warlords1	retail-2.10	3587:0308	FUN_3587_0308				90
 warlords1	retail-2.10	3587:0362	FUN_3587_0362				97
 warlords1	retail-2.10	3587:03c4	FUN_3587_03c4				29
@@ -1611,7 +1611,7 @@ warlords1	retail-2.10	39e5:23a2	FUN_39e5_23a2				16
 warlords1	retail-2.10	39e5:23b6	FUN_39e5_23b6				23
 warlords1	retail-2.10	39e5:23ce	FUN_39e5_23ce				128
 warlords1	retail-2.10	39e5:244e	FUN_39e5_244e				114
-warlords1	retail-2.10	39e5:24c2	FUN_39e5_24c2				89
+warlords1	retail-2.10	39e5:24c2	FUN_39e5_24c2	sprintf	Microsoft C sprintf wrapper. Formats variadic arguments into the supplied near buffer, writes the trailing NUL and returns the character count. The city production and report formatters call it for costs, times and unit names.		89
 warlords1	retail-2.10	39e5:251c	FUN_39e5_251c				82
 warlords1	retail-2.10	39e5:256e	FUN_39e5_256e				101
 warlords1	retail-2.10	39e5:25d4	FUN_39e5_25d4				12
