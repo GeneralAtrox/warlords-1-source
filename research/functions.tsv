@@ -181,10 +181,10 @@ warlords1	demo-1.02	1000:8350	FUN_1000_8350				306
 warlords1	demo-1.02	1000:8482	FUN_1000_8482				242
 warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
 warlords1	demo-1.02	1000:85c4	FUN_1000_85c4				202
-warlords1	demo-1.02	1000:868e	FUN_1000_868e				23
+warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8				492
-warlords1	demo-1.02	1000:89d4	FUN_1000_89d4				53
+warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
 warlords1	demo-1.02	1000:8a68	FUN_1000_8a68				30
@@ -208,11 +208,11 @@ warlords1	demo-1.02	1000:9752	FUN_1000_9752			w1_focus_player_capital	66
 warlords1	demo-1.02	1000:9794	FUN_1000_9794				134
 warlords1	demo-1.02	1000:982c	FUN_1000_982c			w1_page_map	123
 warlords1	demo-1.02	1000:98aa	FUN_1000_98aa			w1_center_selected_army	37
-warlords1	demo-1.02	1000:98d0	FUN_1000_98d0				243
+warlords1	demo-1.02	1000:98d0	FUN_1000_98d0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
 warlords1	demo-1.02	1000:99c4	FUN_1000_99c4				148
-warlords1	demo-1.02	1000:9a60	FUN_1000_9a60				131
-warlords1	demo-1.02	1000:9ae4	FUN_1000_9ae4				405
-warlords1	demo-1.02	1000:9c7c	FUN_1000_9c7c				688
+warlords1	demo-1.02	1000:9a60	FUN_1000_9a60	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.		131
+warlords1	demo-1.02	1000:9ae4	FUN_1000_9ae4	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.		405
+warlords1	demo-1.02	1000:9c7c	FUN_1000_9c7c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.		688
 warlords1	demo-1.02	1000:9f32	FUN_1000_9f32				6
 warlords1	demo-1.02	1000:9f38	FUN_1000_9f38			w1_start_new_game	22
 warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e			w1_initialize_world_state	9
@@ -285,7 +285,7 @@ warlords1	demo-1.02	1000:dcdf	FUN_1000_dcdf			w1_resolve_battle	596
 warlords1	demo-1.02	1000:df39	FUN_1000_df39				186
 warlords1	demo-1.02	1000:dff3	FUN_1000_dff3			w1_apply_battle_result	1663
 warlords1	demo-1.02	1000:e672	FUN_1000_e672			w1_relocate_captured_capital	297
-warlords1	demo-1.02	1000:e79b	FUN_1000_e79b			w1_attack_ai_target	487
+warlords1	demo-1.02	1000:e79b	FUN_1000_e79b	resolve_computer_attack	Runs an attack from a computer army order. Prepares the opposing armies, resolves and applies the outcome, and rebuilds occupancy. Timed battle messages and the casualty presentation run when Observe is enabled or the defender is human. War3/Fight.cpp:1746 msgFightActual also separates resolving combat, applying results and displaying the animation.	w1_attack_ai_target	487
 warlords1	demo-1.02	1000:e982	FUN_1000_e982			w1_drop_fallen_hero_items	173
 warlords1	demo-1.02	1000:ea30	FUN_1000_ea30			w1_prepare_battle	2906
 warlords1	demo-1.02	1000:f596	FUN_1000_f596			w1_resolve_neutral_assault	818
@@ -1032,11 +1032,11 @@ warlords1	retail-2.10	1888:0c8c	FUN_1888_0c8c				306
 warlords1	retail-2.10	1888:0dbe	FUN_1888_0dbe				242
 warlords1	retail-2.10	1888:0eb0	FUN_1888_0eb0	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
 warlords1	retail-2.10	1888:0f00	FUN_1888_0f00				202
-warlords1	retail-2.10	1888:0fca	FUN_1888_0fca				23
+warlords1	retail-2.10	1888:0fca	FUN_1888_0fca	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
 warlords1	retail-2.10	1888:0fe2	FUN_1888_0fe2			w1_suggest_hero_name	189
 warlords1	retail-2.10	1888:10a2	FUN_1888_10a2				261
 warlords1	retail-2.10	1888:11a8	FUN_1888_11a8				492
-warlords1	retail-2.10	1888:1394	FUN_1888_1394				53
+warlords1	retail-2.10	1888:1394	FUN_1888_1394	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
 warlords1	retail-2.10	1888:13ca	FUN_1888_13ca				63
 warlords1	retail-2.10	1888:140a	FUN_1888_140a				63
 warlords1	retail-2.10	1888:144a	FUN_1888_144a				63
@@ -1064,11 +1064,11 @@ warlords1	retail-2.10	1a12:0a42	FUN_1a12_0a42			w1_focus_player_capital	66
 warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84				98
 warlords1	retail-2.10	1a12:0b1c	FUN_1a12_0b1c			w1_page_map	123
 warlords1	retail-2.10	1a12:0b9a	FUN_1a12_0b9a			w1_center_selected_army	37
-warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0				243
+warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
 warlords1	retail-2.10	1a12:0cb4	FUN_1a12_0cb4				148
-warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000				131
-warlords1	retail-2.10	1ae7:0084	FUN_1ae7_0084				405
-warlords1	retail-2.10	1ae7:021c	FUN_1ae7_021c				688
+warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.		131
+warlords1	retail-2.10	1ae7:0084	FUN_1ae7_0084	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.		405
+warlords1	retail-2.10	1ae7:021c	FUN_1ae7_021c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.		688
 warlords1	retail-2.10	1ae7:04d2	FUN_1ae7_04d2				1470
 warlords1	retail-2.10	1b90:0006	FUN_1b90_0006			w1_start_new_game	22
 warlords1	retail-2.10	1b90:001c	FUN_1b90_001c			w1_initialize_world_state	9
@@ -1174,7 +1174,7 @@ warlords1	retail-2.10	2289:067a	FUN_2289_067a			w1_resolve_battle	655
 warlords1	retail-2.10	2289:090f	FUN_2289_090f				177
 warlords1	retail-2.10	2289:09c0	FUN_2289_09c0			w1_apply_battle_result	1717
 warlords1	retail-2.10	2289:1075	FUN_2289_1075			w1_relocate_captured_capital	297
-warlords1	retail-2.10	2289:119e	FUN_2289_119e			w1_attack_ai_target	512
+warlords1	retail-2.10	2289:119e	FUN_2289_119e	resolve_computer_attack	Runs an attack from a computer army order. Prepares the opposing armies, resolves and applies the outcome, and rebuilds occupancy. Timed battle messages and the casualty presentation run when Observe is enabled or the defender is human. War3/Fight.cpp:1746 msgFightActual also separates resolving combat, applying results and displaying the animation.	w1_attack_ai_target	512
 warlords1	retail-2.10	2289:139e	FUN_2289_139e			w1_drop_fallen_hero_items	173
 warlords1	retail-2.10	23cd:000c	FUN_23cd_000c			w1_prepare_battle	3012
 warlords1	retail-2.10	23cd:0bdc	FUN_23cd_0bdc			w1_hero_strength_item_bonus	107

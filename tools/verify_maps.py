@@ -63,7 +63,7 @@ def evidence_labels(folder):
             for r in read_table(folder.parent / "verified-names.tsv") if r["edition"] == folder.name}
 
 
-def verify_board_caller_labels(rows, unpacked, header, index, calls):
+def verify_caller_labels(rows, unpacked, header, index, calls):
     labels = {}
     for row in rows:
         entry = row["entry"]
@@ -72,7 +72,7 @@ def verify_board_caller_labels(rows, unpacked, header, index, calls):
         size = int(row["bytes"])
         if (int(index[entry]["body_bytes"]) != size or
                 hashlib.sha256(unpacked[start:start+size]).hexdigest() != row["sha256"]):
-            raise ValueError(f"Incorrect board caller at {row['edition']} {entry}")
+            raise ValueError(f"Incorrect caller at {row['edition']} {entry}")
 
         for reference in row["calls"].split():
             site, target = reference.split("=")
@@ -88,7 +88,7 @@ def verify_board_caller_labels(rows, unpacked, header, index, calls):
             else:
                 raise ValueError(f"Expected a direct DOS CALL at {row['edition']} {site}")
             if target != actual or calls.get((entry, site)) != actual:
-                raise ValueError(f"Incorrect board caller target at {row['edition']} {site}")
+                raise ValueError(f"Incorrect caller target at {row['edition']} {site}")
 
         basis = row["evidence"]
         if row["w3_context"] != "-":
@@ -121,7 +121,8 @@ def main():
                 raise ValueError(f"Invalid or duplicate entry {entry} {address}")
             maps[entry][address] = row
 
-    board_callers = read_table(RESEARCH / "board-caller-names.tsv")
+    caller_names = [row for label_table in ("board-caller-names.tsv", "combat-caller-names.tsv")
+                    for row in read_table(RESEARCH / label_table)]
     inventory, graph, ported, callers, coverage = [], [], [], [], []
     for edition in editions:
         family, version = edition["family"], edition["edition"]
@@ -162,8 +163,8 @@ def main():
             labels[address] = row["name"], row["evidence"] + f" Verified by {replay}."
         calls = list(original_calls(folder, index, version))
         targets = {(caller, site): target for caller, site, target, _ in calls}
-        labels.update(verify_board_caller_labels(
-            (row for row in board_callers if row["edition"] == version), unpacked, header, index, targets))
+        labels.update(verify_caller_labels(
+            (row for row in caller_names if row["edition"] == version), unpacked, header, index, targets))
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,
