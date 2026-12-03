@@ -60,3 +60,5 @@ The [demo truce item-order aliases](demo-truce-item-aliases.md) trace item order
 The [retail board Options command](retail-board-options.md) records its original keyboard and button paths, the controls, and each setting's immediate effect.
 
 The [original board file shortcuts](board-file-shortcuts.md) record the retail Alt+L and Alt+S slot workflows and the corresponding demo notices.
+
+The [original board quit confirmation](board-quit.md) records Ctrl+Q routing, keyboard focus, and the Exit and Cancel paths in both DOS editions.

@@ -36,13 +36,13 @@ warlords1	demo-1.02	1000:1fe2	FUN_1000_1fe2				60
 warlords1	demo-1.02	1000:201e	FUN_1000_201e				168
 warlords1	demo-1.02	1000:20c6	FUN_1000_20c6	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		612
 warlords1	demo-1.02	1000:2356	FUN_1000_2356	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
-warlords1	demo-1.02	1000:2360	FUN_1000_2360				83
+warlords1	demo-1.02	1000:2360	FUN_1000_2360	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.		83
 warlords1	demo-1.02	1000:23b4	FUN_1000_23b4				47
 warlords1	demo-1.02	1000:23e4	FUN_1000_23e4			w1_apply_game_palette	111
 warlords1	demo-1.02	1000:2456	FUN_1000_2456				56
 warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
-warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. Alt+L and Alt+S display separate unavailable notices and refresh the command panel. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
+warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L and Alt+S display separate unavailable notices and refresh the command panel. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		37
 warlords1	demo-1.02	1000:2de6	FUN_1000_2de6	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1147
@@ -68,7 +68,7 @@ warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4	enable_board_pointer_area	Finds the 
 warlords1	demo-1.02	1000:3efc	FUN_1000_3efc	disable_board_pointer_area	Finds the last pointer area with the requested ID and clears its active word.		72
 warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		295
 warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
-warlords1	demo-1.02	1000:413e	FUN_1000_413e	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The demo jump table begins at CS:4236.		297
+warlords1	demo-1.02	1000:413e	FUN_1000_413e	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 4 opens quit confirmation, 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The demo jump table begins at CS:4236.		297
 warlords1	demo-1.02	1000:428a	FUN_1000_428a	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	demo-1.02	1000:42d0	FUN_1000_42d0	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
 warlords1	demo-1.02	1000:4322	FUN_1000_4322	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.		102
@@ -87,7 +87,7 @@ warlords1	demo-1.02	1000:45a0	FUN_1000_45a0				28
 warlords1	demo-1.02	1000:45bc	FUN_1000_45bc				28
 warlords1	demo-1.02	1000:45d8	FUN_1000_45d8				28
 warlords1	demo-1.02	1000:45f4	FUN_1000_45f4				28
-warlords1	demo-1.02	1000:4610	FUN_1000_4610				28
+warlords1	demo-1.02	1000:4610	FUN_1000_4610	get_quit_confirmation_controls	Board dialog four installs a three-entry control table with a sentinel, Exit button 17 and Cancel button 18. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		28
 warlords1	demo-1.02	1000:462c	FUN_1000_462c				28
 warlords1	demo-1.02	1000:4648	FUN_1000_4648				28
 warlords1	demo-1.02	1000:4664	FUN_1000_4664				28
@@ -169,7 +169,7 @@ warlords1	demo-1.02	1000:76e2	FUN_1000_76e2				238
 warlords1	demo-1.02	1000:77d0	FUN_1000_77d0				369
 warlords1	demo-1.02	1000:7942	FUN_1000_7942				142
 warlords1	demo-1.02	1000:79d0	FUN_1000_79d0				162
-warlords1	demo-1.02	1000:7a72	FUN_1000_7a72				122
+warlords1	demo-1.02	1000:7a72	FUN_1000_7a72	open_quit_confirmation	Opens the 264 by 72 Exit to DOS confirmation at board position 56,49. Enables Exit and Cancel and draws the confirmation message. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		122
 warlords1	demo-1.02	1000:7aec	FUN_1000_7aec				122
 warlords1	demo-1.02	1000:7b66	FUN_1000_7b66	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
 warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6				142
@@ -185,7 +185,7 @@ warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
 warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 1fb6:f2ca expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
 warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
-warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a				47
+warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Quit opener passes 264 by 72 in both editions.		47
 warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a				29
 warlords1	demo-1.02	1000:8a68	FUN_1000_8a68	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
 warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
@@ -868,7 +868,7 @@ warlords1	retail-2.10	1224:0246	FUN_1224_0246				165
 warlords1	retail-2.10	1224:02eb	FUN_1224_02eb			w1_measure_cpu_speed	217
 warlords1	retail-2.10	1260:0004	FUN_1260_0004	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		692
 warlords1	retail-2.10	1260:0332	FUN_1260_0332	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
-warlords1	retail-2.10	1260:033c	FUN_1260_033c				100
+warlords1	retail-2.10	1260:033c	FUN_1260_033c	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.		100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
 warlords1	retail-2.10	1260:0442	FUN_1260_0442				56
 warlords1	retail-2.10	1260:047a	FUN_1260_047a				64
@@ -891,7 +891,7 @@ warlords1	retail-2.10	1304:0070	FUN_1304_0070	read	AH=3Fh receives the count and
 warlords1	retail-2.10	1304:008f	FUN_1304_008f	seekDosFile	AH=42h forwards origin, handle and signed 32-bit displacement. Descriptive name. Verified by replay_file_services.py.		29
 warlords1	retail-2.10	1304:00ac	FUN_1304_00ac	filelength	Three seeks obtain the current position and end position, then restore the current position. Verified by replay_file_services.py.		65
 warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
-warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. Alt+L opens the file-slot dialog in load mode zero and Alt+S opens it in save mode one. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
+warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L opens the file-slot dialog in load mode zero and Alt+S opens it in save mode one. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		64
 warlords1	retail-2.10	1312:0a36	FUN_1312_0a36	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
 warlords1	retail-2.10	1312:0a56	FUN_1312_0a56	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1149
@@ -918,7 +918,7 @@ warlords1	retail-2.10	1312:1d80	FUN_1312_1d80	disable_board_pointer_area	Finds t
 warlords1	retail-2.10	1312:1dca	FUN_1312_1dca	dispatch_pointer_board_area	Checks pointer input against the active panel rectangles. The matching descriptor selects strategic navigation, tactical orders, a menu area or a production roster row. War3/Mainscr.cpp:365 mainscrEvent is the later board event dispatcher.		225
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84	dispatch_held_tactical_pointer	For the held pointer event types one and three passed by the retail board, checks enabled pointer areas and forwards the event to tactical ordering when the pointer is inside area two.		144
 warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
-warlords1	retail-2.10	1312:20d8	FUN_1312_20d8	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The retail jump table at CS:21d0 reaches the three handlers through calls at 1312:214a, 1312:217a and 1312:21c8.		186
+warlords1	retail-2.10	1312:20d8	FUN_1312_20d8	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 4 opens quit confirmation, 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The retail jump table at CS:21d0 reaches the hero naming, Hatreds and city description handlers through calls at 1312:214a, 1312:217a and 1312:21c8.		186
 warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
 warlords1	retail-2.10	1312:226a	FUN_1312_226a	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
 warlords1	retail-2.10	1312:22bc	FUN_1312_22bc	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.		102
@@ -936,7 +936,7 @@ warlords1	retail-2.10	155c:009a	FUN_155c_009a				28
 warlords1	retail-2.10	155c:00b6	FUN_155c_00b6				28
 warlords1	retail-2.10	155c:00d2	FUN_155c_00d2				28
 warlords1	retail-2.10	155c:00ee	FUN_155c_00ee				28
-warlords1	retail-2.10	155c:010a	FUN_155c_010a				28
+warlords1	retail-2.10	155c:010a	FUN_155c_010a	get_quit_confirmation_controls	Board dialog four installs a three-entry control table with a sentinel, Exit button 17 and Cancel button 18. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		28
 warlords1	retail-2.10	155c:0126	FUN_155c_0126				28
 warlords1	retail-2.10	155c:0142	FUN_155c_0142				28
 warlords1	retail-2.10	155c:015e	FUN_155c_015e				28
@@ -1020,7 +1020,7 @@ warlords1	retail-2.10	1881:0040	FUN_1881_0040	sweepSpeakerDataBits	Sets port 61h
 warlords1	retail-2.10	1888:00e8	FUN_1888_00e8				369
 warlords1	retail-2.10	1888:025a	FUN_1888_025a				142
 warlords1	retail-2.10	1888:02e8	FUN_1888_02e8				162
-warlords1	retail-2.10	1888:038a	FUN_1888_038a				122
+warlords1	retail-2.10	1888:038a	FUN_1888_038a	open_quit_confirmation	Opens the 264 by 72 Exit to DOS confirmation at board position 56,49. Enables Exit and Cancel and draws the confirmation message. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		122
 warlords1	retail-2.10	1888:0404	FUN_1888_0404				122
 warlords1	retail-2.10	1888:047e	FUN_1888_047e	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
 warlords1	retail-2.10	1888:05ce	FUN_1888_05ce				142
