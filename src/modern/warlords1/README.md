@@ -353,3 +353,5 @@ The name editor starts at the first character. Typing overwrites characters, Lef
 Hero recruitment uses the same overwrite editor. The original demo accepts 15 characters for a hero name and retail accepts 19. Escape discards the current edit and restores the suggested name in the rebuilt recruitment panel.
 
 During a retail human turn, press **O** for faction options. Click a control or use the arrow keys and Enter. Changes apply immediately. Select **OK** to return to the board. [Control map and original comparisons](../../../research/retail-board-options.md)
+
+Retail supports **Alt+S** to save and **Alt+L** to load during a human turn. Choose a slot, then activate Save or Load. Click Cancel or press C to return to the board. Escape leaves the original shortcut dialogs open. [Control map](../../../research/board-file-shortcuts.md)

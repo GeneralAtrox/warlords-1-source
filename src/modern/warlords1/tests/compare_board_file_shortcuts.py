@@ -140,6 +140,7 @@ def compare_retail(research, dosbox, source):
     assert out["WAR3.SAV"][:4] == b"NEW\0"
     assert out["WAR3.SAV"][16:] == source[16:]
     print(f"Retail: original Alt+L/Alt+S dispatch, eligibility, Cancel, Load/Save and all {len(source):,} save bytes matched.")
+    return out["WAR3.SAV"]
 
 
 def main():

@@ -162,10 +162,11 @@ static void remember_color(void *context, unsigned index, W1VgaColor color)
 }
 
 static void close_save_picker(W1GameBoard *board);
+static int campaign_picker_open(const W1GameBoard *board);
 
 void w1_close_board(W1GameBoard *board)
 {
-    if (w1_picker_is_saving(board)) close_save_picker(board);
+    if (campaign_picker_open(board)) close_save_picker(board);
     free(city_picture_path);
     city_picture_path = NULL;
     w1_release_picture(&city_unit_art);
@@ -1063,7 +1064,7 @@ static void show_tile_info(W1GameBoard *board, int x, int y)
     draw_board(board);
 }
 
-static int open_save_picker(W1GameBoard *board);
+static int open_campaign_picker(W1GameBoard *board, int saving, int original_shortcut);
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
@@ -1077,7 +1078,14 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         draw_board(board);
         return 1;
     }
-    if (key == 19) return open_save_picker(board);
+    if (key == 19) return open_campaign_picker(board, 1, 0);
+    if ((key == 0x11f || key == 0x126) && turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()) {
+        if (active_edition == W1_RETAIL_210)
+            return open_campaign_picker(board, key == 0x11f, 1);
+        board_feedback = key == 0x11f ? "Saving is unavailable in the demo." : "Loading is unavailable in the demo.";
+        draw_board(board);
+        return 1;
+    }
     int yes = key == 'y' || key == 'Y';
     int no = key == 'n' || key == 'N';
     if (war_notices.index<war_notices.count) {
@@ -1617,12 +1625,17 @@ struct W1SlotPicker {
     W1SaveSlot slots[W1_SAVE_SLOT_COUNT];
     W1SaveControls controls;
     W1Rectangle client;
-    int accepted, saving, editing, write_failed;
+    int accepted, saving, editing, write_failed, campaign, original_shortcut;
     FILE *previous;
     uint8_t *background;
     W1TextEditor editor;
 
 };
+
+static int campaign_picker_open(const W1GameBoard *board)
+{
+    return board->picker && board->picker->campaign;
+}
 
 static void paint_picker(W1GameBoard *board)
 {
@@ -1638,9 +1651,10 @@ static void paint_picker(W1GameBoard *board)
     }
     w1_draw_save_slot_rows(&board->frame, &font_sheet, picker->slots, picker->controls.selected,
                            1, client->x, client->y);
-    if (picker->saving) {
-        const char *message = picker->write_failed ? "Save failed" :
-                              picker->editing ? "Name: type, then Enter" : "Choose slot, then Save";
+    if (picker->campaign) {
+        const char *message = picker->write_failed ? (picker->saving ? "Save failed" : "Load failed") :
+                              picker->editing ? "Name: type, then Enter" :
+                              picker->saving ? "Choose slot, then Save" : "Choose slot, then Load";
         w1_draw_label_field(&board->frame, &font_sheet, 0, client->x + 98, client->y + 7, message, 207, 3);
         if (picker->editing) {
             int index = picker->controls.selected;
@@ -1699,7 +1713,7 @@ int w1_picker_is_saving(const W1GameBoard *board)
     return board->picker && board->picker->saving;
 }
 
-static int open_save_picker(W1GameBoard *board)
+static int open_campaign_picker(W1GameBoard *board, int saving, int original_shortcut)
 {
     if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
     W1SlotPicker *picker = calloc(1, sizeof *picker);
@@ -1713,10 +1727,12 @@ static int open_save_picker(W1GameBoard *board)
         return 0;
     }
     board->picker = picker;
-    picker->saving = 1;
+    picker->campaign = 1;
+    picker->saving = saving;
+    picker->original_shortcut = original_shortcut;
     picker->controls.selected = -1;
     w1_scan_saved_game_slots(active_edition, picker->slots);
-    w1_refresh_save_controls(&picker->controls, active_edition, 1, picker->slots);
+    w1_refresh_save_controls(&picker->controls, active_edition, saving, picker->slots);
     w1_draw_dialog_border(&board->frame, &picker->client, 1);
     w1_fill_rectangle(&board->frame, picker->client.x, picker->client.y, 402, 100, 3);
     paint_picker(board);
@@ -1736,13 +1752,32 @@ static void pick_slot(W1GameBoard *board, int index)
         size_t length = strlen(label);
         memcpy(picker->editor.text, label, length < 15 ? length : 15);
         paint_picker(board);
-    } else if (picker->controls.selected == index) {
+    } else if (!picker->campaign && picker->controls.selected == index) {
         picker->accepted = 1;
         board->finished = 1;
     } else {
         picker->controls.selected = index;
         paint_picker(board);
     }
+}
+
+static void reset_campaign_turn(W1GameBoard *board, const W1HeroRules *heroes, W1HumanProduction *production)
+{
+    memset(&war_notices, 0, sizeof war_notices);
+    cycle.x = cycle.y = 0;
+    cycle_side = game.production.player;
+    cycle_turn = game.turn;
+    w1_open_player_orders(&orders, active_edition, &game, &player_rules, &random_state);
+    w1_open_turns(&turns, active_edition, &game, heroes, &random_state);
+    turns.production = production;
+    if (have_computer_rules) w1_open_computer_context(&computer_context, &computer_rules, &player_rules);
+    memset(&city_supply, 0, sizeof city_supply);
+    memset(&march_state, 0, sizeof march_state);
+    march_state.observe_all = 1;
+    march_state.present_move = present_observed_move;
+    march_state.display = board;
+    march_state.present_message = present_battle_message;
+    march_state.initial_ally_city = march_state.last_followup_city = march_state.march.last_city = -1;
 }
 
 void w1_picker_key(W1GameBoard *board, unsigned key)
@@ -1764,8 +1799,30 @@ void w1_picker_key(W1GameBoard *board, unsigned key)
         paint_picker(board);
         return;
     }
-    if (picker->saving && key == 27) {
+    if (picker->original_shortcut && key == 27) return;
+    if (picker->campaign && (key == 27 || key == 'c' || key == 'C')) {
         close_save_picker(board);
+        return;
+    }
+    if (picker->campaign && !picker->saving && key == 13 && index >= 0) {
+        if (w1_load_campaign_slot(index, active_edition, &game) != W1_SAVE_OK) {
+            picker->write_failed = 1;
+            paint_picker(board);
+            return;
+        }
+        close_save_picker(board);
+        reset_campaign_turn(board, turns.heroes, turns.production);
+        board_feedback = NULL;
+        cursor_phase = 0;
+        if (game.view.left < 0 || game.view.top < 0 || game.view.right >= W1_MAP_WIDTH ||
+            game.view.bottom >= W1_MAP_HEIGHT || game.view.right - game.view.left != 8 ||
+            game.view.bottom - game.view.top != 7) {
+            w1_center_on_capital(board);
+        } else {
+            board->focus_x = game.view.x;
+            board->focus_y = game.view.y;
+            draw_board(board);
+        }
         return;
     }
     if (picker->saving && key == 13 && index >= 0) {
@@ -1798,7 +1855,7 @@ void w1_picker_click(W1GameBoard *board, int x, int y)
             if (id == (board->picker->saving ? 34 : 33) || id == 35) continue;
             W1Rectangle r = w1_save_button_bounds(id, report_text.glyph_width);
             if (x < r.x || x >= r.x + r.width || y < r.y || y >= r.y + r.height) continue;
-            if (id == 32) w1_picker_key(board, 27);
+            if (id == 32) w1_picker_key(board, board->picker->campaign ? 'c' : 27);
             else if (id == 33 || id == 34) w1_picker_key(board, 13);
             else pick_slot(board, id - 36);
             return;
@@ -1996,20 +2053,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         board_feedback = NULL;
         cursor_phase = 0;
         w1_ms_srand(&random_state, session_seed);
-        cycle.x = cycle.y = 0;
-        cycle_side = game.production.player;
-        cycle_turn = game.turn;
-        w1_open_player_orders(&orders, edition, &game, &player_rules, &random_state);
-        w1_open_turns(&turns, edition, &game, &hero_rules, &random_state);
-        if (have_reports) turns.production = &production_dialog;
-        if (have_computer_rules) w1_open_computer_context(&computer_context, &computer_rules, &player_rules);
-        memset(&city_supply, 0, sizeof city_supply);
-        memset(&march_state, 0, sizeof march_state);
-        march_state.observe_all = 1;
-        march_state.present_move = present_observed_move;
-        march_state.display = board;
-        march_state.present_message = present_battle_message;
-        march_state.initial_ally_city = march_state.last_followup_city = march_state.march.last_city = -1;
+        reset_campaign_turn(board, &hero_rules, have_reports ? &production_dialog : NULL);
         if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
                              font_sheet.width != 256 || font_sheet.height != 120)) {
             w1_release_picture(&font_sheet);

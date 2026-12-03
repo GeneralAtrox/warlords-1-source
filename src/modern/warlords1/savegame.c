@@ -201,7 +201,7 @@ static int read_payload(FILE *file, W1Edition edition, W1SavedGame *state)
     return 1;
 }
 
-int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state)
+static int16_t read_save(FILE *file, W1Edition edition, W1SavedGame *state, int require_player)
 {
     char name[16];
     uint16_t version, count;
@@ -224,14 +224,15 @@ int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state)
     W1Army *armies = malloc(army_bytes);
     uint16_t *tiles = malloc(tile_bytes());
     int16_t result = W1_SAVE_ERROR;
-    if (loaded && armies && tiles) {
+    int can_stage = loaded && armies && tiles;
+    if (can_stage) {
         *loaded = *state;
         memcpy(loaded->name, name, sizeof(name));
         memcpy(armies, state->production.armies, army_bytes);
         loaded->production.armies = armies;
         loaded->production.tiles = tiles;
         loaded->production.high_water = (int16_t)count;
-        if (read_payload(file, edition, loaded)) {
+        if (read_payload(file, edition, loaded) && (!require_player || (unsigned)loaded->production.player < 8)) {
             memcpy(state->production.armies, armies, army_bytes);
             memcpy(state->production.tiles, tiles, tile_bytes());
             loaded->production.armies = state->production.armies;
@@ -243,6 +244,44 @@ int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state)
     free(tiles);
     free(armies);
     free(loaded);
+#ifdef __DOS__
+    /* Keep the running campaign recoverable when the resident artwork leaves
+     * insufficient conventional memory for another map and army pool. */
+    if (!can_stage) {
+        FILE *backup = tmpfile();
+        if (backup && fwrite(state, 1, sizeof(*state), backup) == sizeof(*state) &&
+            fwrite(state->production.armies, 1, army_bytes, backup) == army_bytes &&
+            fwrite(state->production.tiles, 1, tile_bytes(), backup) == tile_bytes() &&
+            !fseek(backup, 0L, SEEK_SET)) {
+            state->production.high_water = (int16_t)count;
+            if (read_payload(file, edition, state) && (!require_player || (unsigned)state->production.player < 8)) {
+                memcpy(state->name, name, sizeof(name));
+                result = W1_SAVE_OK;
+            } else {
+                if (fread(state, 1, sizeof(*state), backup) != sizeof(*state) ||
+                    fread(state->production.armies, 1, army_bytes, backup) != army_bytes ||
+                    fread(state->production.tiles, 1, tile_bytes(), backup) != tile_bytes())
+                    fprintf(stderr, "Could not restore campaign from temporary file.\n");
+            }
+        }
+        if (backup) fclose(backup);
+    }
+#endif
+    return result;
+}
+
+int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state)
+{
+    return read_save(file, edition, state, 0);
+}
+
+int16_t w1_load_campaign_slot(unsigned slot, W1Edition edition, W1SavedGame *state)
+{
+    const char *path = w1_save_slot_filename(slot);
+    FILE *file = path ? fopen(path, "rb") : NULL;
+    if (!file) return W1_SAVE_ERROR;
+    int16_t result = read_save(file, edition, state, 1);
+    fclose(file);
     return result;
 }
 
