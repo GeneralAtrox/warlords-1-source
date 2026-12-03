@@ -81,7 +81,7 @@ warlords1	demo-1.02	1000:4512	FUN_1000_4512				1
 warlords1	demo-1.02	1000:4514	FUN_1000_4514	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.		28
 warlords1	demo-1.02	1000:4530	FUN_1000_4530	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.		28
 warlords1	demo-1.02	1000:454c	FUN_1000_454c				28
-warlords1	demo-1.02	1000:4568	FUN_1000_4568				28
+warlords1	demo-1.02	1000:4568	FUN_1000_4568	get_construction_confirmation_control_table	Installs the Build confirmation button and pointer descriptors and returns the active control table. The original Alt+C Build replay follows both menu and button dispatch and verifies the 100-gold tower quote, terrain change, and treasury after both decisions.		28
 warlords1	demo-1.02	1000:4584	FUN_1000_4584				28
 warlords1	demo-1.02	1000:45a0	FUN_1000_45a0				28
 warlords1	demo-1.02	1000:45bc	FUN_1000_45bc				28
@@ -930,7 +930,7 @@ warlords1	retail-2.10	1312:24ac	FUN_1312_24ac				1
 warlords1	retail-2.10	155c:000e	FUN_155c_000e	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.		28
 warlords1	retail-2.10	155c:002a	FUN_155c_002a	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.		28
 warlords1	retail-2.10	155c:0046	FUN_155c_0046				28
-warlords1	retail-2.10	155c:0062	FUN_155c_0062				28
+warlords1	retail-2.10	155c:0062	FUN_155c_0062	get_construction_confirmation_control_table	Installs the Build confirmation button and pointer descriptors and returns the active control table. The original Alt+C Build replay follows both menu and button dispatch and verifies the 100-gold tower quote, terrain change, and treasury after both decisions.		28
 warlords1	retail-2.10	155c:007e	FUN_155c_007e				28
 warlords1	retail-2.10	155c:009a	FUN_155c_009a				28
 warlords1	retail-2.10	155c:00b6	FUN_155c_00b6				28

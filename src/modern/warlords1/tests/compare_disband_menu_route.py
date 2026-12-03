@@ -1,4 +1,4 @@
-"""Use the original Alt+C menu to disband selected armies and check the DOS state."""
+"""Use the original Alt+C menu to disband armies and confirm a tower build."""
 
 import argparse
 from pathlib import Path
@@ -34,7 +34,7 @@ def compare(research, dosbox, edition):
         default_table = (0xDA4, 0xE54, 0xFF0, 0xFEE)
         warning, caption = "1312:2016", 0x4552
         display = ("2d3c:00b8", "1b90:0970")
-    _, _, _, _, _, pool, high, player, upkeep, group, _, selected, members, _ = VERSIONS[edition]
+    _, _, _, _, map_segment, pool, high, player, upkeep, group, _, selected, members, _ = VERSIONS[edition]
     state = prepare_menu(trace, demo)
     for target in display:
         hook(trace, target, ".byte 0xcb")
@@ -107,8 +107,56 @@ def compare(research, dosbox, edition):
         trace.expect(upkeep, words([6 if answer == 48 else 10]))
         trace.expect(group, words([0]))
         trace.expect_pool_pointers(selected, pool, [None if slot is None or answer == 48 else slot * 24])
+    if demo:
+        build_panel, build_table, quote, terrain, gold, success = (
+            "1000:7f60", (0xDD4, 0x121E, 0x1246, 0x1248), 0x9530, 0x2FC6, 0x17DC, 0x3A77)
+    else:
+        build_panel, build_table, quote, terrain, gold, success = (
+            "1888:0878", (0x104A, 0x1972, 0x1A42, 0x1A44), 0xA338, 0x3934, 0x20E0, 0x4619)
+    hook(trace, build_panel, """
+        push bp; mov bp,sp; mov ax,[bp+6]; mov [0x716],ax;
+        mov ax,[bp+10]; mov [0x718],ax; pop bp; .byte 0xcb
+    """)
+    tile = 0x42 + (20 * 109 + 20) * 2
+    trace.write(terrain + 20, words([7]))
+    for label, available_gold, answer in (
+        ("quote declined", 150, 47), ("quote accepted", 150, 46),
+    ):
+        trace.group = f"{edition} Alt+C menu Build with {label}"
+        trace.write(0x710, words([0x730, 0, 0, 0, 0]))
+        trace.write(0x730, words([13]))
+        trace.write(state + 0x2A, words([0, 1]))
+        trace.write(state + 0x28, words([1]))
+        trace.write(modal, words([0, 0]))
+        trace.write(0xBC12, words([0]), command_segment)
+        trace.write(0, bytes(troop), pool)
+        trace.write(high, words([1]))
+        trace.write(player, words([0]))
+        trace.write(group, words([0]))
+        trace.write(tile, words([0x080A]), map_segment)
+        trace.write(gold, words([available_gold]))
+        trace.command(0x10B, pool, selected, 0)
+        event(trace, keyboard, [0x12E, 1])
+        trace.expect(0x710, words([0x732, 2]))
+        trace.expect(state + 0x2A, words([2, 1]))
+        trace.expect(0xBC12, words([0x0D]), command_segment)
+        trace.invoke(address(dispatcher), [], 1)
+        trace.expect(0xBC12, words([0]), command_segment)
+        trace.expect(0x716, words([7, 100]))
+        trace.expect(quote, words([100]))
+        trace.expect(modal, words([1]))
+        trace.expect(active_controls, words([controls]))
+        trace.expect(controls, words(build_table))
+        trace.expect(build_table[0] + 22, words([46]))
+        trace.expect(build_table[0] + 44, words([47]))
+        event(trace, address(button), [answer])
+        trace.expect(modal, words([0]))
+        trace.expect(controls, words(default_table))
+        trace.expect(tile, words([0x0802 if answer == 46 else 0x080A]), map_segment)
+        trace.expect(gold, words([50 if answer == 46 else available_gold]))
+        trace.expect(0x714, words([success if answer == 46 else 0]))
     trace.execute(dosbox, research, edition)
-    print(f"{edition}: original Alt+C menu Disband, hero protection and both confirmations matched.")
+    print(f"{edition}: original Disband and Build menu routes and confirmation outcomes matched.")
 
 
 def main():
