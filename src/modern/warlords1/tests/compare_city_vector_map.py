@@ -84,6 +84,12 @@ def compare(lib, research, installation, dosbox, edition, enhanced):
             world.cities[12].owner = (world.player+1)%8
             world.cities[12].vector = 1
             world.cities[12].vx, world.cities[12].vy = destination.x, destination.y
+            # Test senders to the reviewed city and a receiver whose only sender is foreign.
+            world.cities[13].vector = 1
+            world.cities[13].vx, world.cities[13].vy = origin.x, origin.y
+            world.cities[41].vector = 1
+            world.cities[41].vx, world.cities[41].vy = world.cities[30].x, world.cities[30].y
+            world.cities[13].remaining = -1
             trace.write(city_base, bytes(world.cities))
             trace.write(0x7378 if demo else 0x7ea6, words([world.player]))
             for selecting in (False, True):
@@ -107,10 +113,31 @@ def compare(lib, research, installation, dosbox, edition, enhanced):
                     lib.w1_draw_city_vector_route(ct.byref(world), ct.byref(sprites),
                                                   ct.byref(canvas), 408, 5, source_city)
                 check_planes(trace, screen, bytes_of(canvas))
+            if not demo:
+                trace.group = f"retail Production overview, enhanced={enhanced}, case={case}"
+                # A city occupies two rows. Keep route borders in the 160-line
+                # scratch surface, including a right-edge wrap on alternate cases.
+                for city in world.cities:
+                    if city.y == 155: city.y = 154
+                    if city.vy == 155: city.vy = 154
+                destination.x = 107 + case%2
+                for city in world.cities:
+                    if city.vx == 108 and city.vy == destination.y: city.vx = destination.x
+                trace.write(city_base, bytes(world.cities))
+                trace.write(0xa07c, words([source_city]))
+                event(trace, address("200c:0be4"))
+                for p in range(4):
+                    for y in range(160):
+                        ct.memmove(ct.addressof(canvas.planes[p].contents)+(y+5)*80+51,
+                                   ct.addressof(map_.planes[p].contents)+y*28, 28)
+                lib.w1_draw_vector_review_map(ct.byref(canvas), ct.byref(sprites), ct.byref(world), source_city)
+                output = b"".join(ct.string_at(ct.addressof(canvas.planes[p].contents)+(y+5)*80+51, 28)
+                                  for p in range(4) for y in range(160))
+                check_planes(trace, scratch, output)
         trace.execute(dosbox, research/"decompilation", edition, files=files)
         for picture in [*pictures, canvas]:
             lib.w1_release_picture(ct.byref(picture))
-    print(f"{edition} {'enhanced' if enhanced else 'standard'}: 16 full city vector maps matched DOS.")
+    print(f"{edition} {'enhanced' if enhanced else 'standard'}: {16 if demo else 24} full city vector maps matched DOS.")
 
 
 if __name__ == "__main__":

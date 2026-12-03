@@ -12,7 +12,7 @@ enum W1ReviewControl {
 typedef struct {
     int active;
     unsigned focus;
-    int16_t city, target, selected, types[4], count;
+    int16_t city, target, displayed_destination, selected, types[4], count;
     W1CityRoutes routes;
 } W1VectorReview;
 

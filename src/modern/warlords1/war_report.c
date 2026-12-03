@@ -1,3 +1,4 @@
+#include "board_overlays.h"
 #include "war_report.h"
 #include "board_text.h"
 #include "offensive_orders.h"
@@ -237,6 +238,43 @@ static void draw_production_marker(W1Picture *screen, const W1Picture *sprites, 
     if (x+width > 224) width = 224-x;
     if (y+height > 160) height = 160-y;
     draw_report_picture(screen, sprites, sx, sy, width, height, 408+x, 5+y);
+}
+
+static void draw_route_border(W1Picture *screen, const W1Picture *sprites, unsigned sy,
+                              unsigned x, unsigned y)
+{
+    draw_production_marker(screen, sprites, 400, sy, 8, 5, x, y);
+    /* The original scratch picture is 28 bytes wide. A border crossing its
+     * last byte continues at the left edge of the following scanline. */
+    if (x < 224 && x+8 > 224)
+        draw_production_marker(screen, sprites, 400+224-x, sy, x+8-224, 5, 0, y+1);
+}
+
+void w1_draw_vector_review_map(W1Picture *screen, const W1Picture *sprites,
+                             const W1Production *world, int reviewed)
+{
+    if ((unsigned)reviewed >= W1_CITY_COUNT) return;
+    const W1ProductionCity *origin = &world->cities[reviewed];
+    for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
+        const W1ProductionCity *city = &world->cities[i];
+        if (city->owner != world->player || (unsigned)city->x >= W1_MAP_WIDTH ||
+            (unsigned)city->y >= W1_MAP_HEIGHT) continue;
+        unsigned x = 2*city->x + 1, y = city->y + 1;
+        for (int j = W1_CITY_COUNT - 1; j >= 0; --j) {
+            const W1ProductionCity *sender = &world->cities[j];
+            if (sender->vector_enabled && sender->vector_x == city->x && sender->vector_y == city->y) {
+                draw_route_border(screen, sprites, 112, x, y);
+                break;
+            }
+        }
+        int marker = 0;
+        if (i != reviewed) {
+            if (city->vector_enabled && city->vector_x == origin->x && city->vector_y == origin->y)
+                draw_route_border(screen, sprites, 117, x, y);
+            marker = city->remaining ? 4 : 3;
+        }
+        w1_draw_strategic_marker(sprites, screen, 408, 5, city->x, city->y, marker);
+    }
 }
 
 int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,

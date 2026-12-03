@@ -37,6 +37,8 @@ const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, in
 const char *w1_draw_army_info(W1Picture *screen, const W1Production *world, int vga);
 void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                           const W1Production *world, int vga);
+void w1_draw_vector_review_map(W1Picture *screen, const W1Picture *sprites,
+                             const W1Production *world, int reviewed);
 int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
                                       const W1SavedGame *game, int side);
 void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,

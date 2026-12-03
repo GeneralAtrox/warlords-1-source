@@ -51,6 +51,7 @@ static void review_city(W1VectorReview *panel, const W1Production *world, int16_
         if (world->cities[index].available[type])
             panel->types[panel->count++] = (int16_t)type;
     w1_collect_vector_review_routes(world, index, &panel->routes);
+    panel->displayed_destination = panel->routes.destination;
 }
 
 int w1_open_vector_review(W1VectorReview *panel, const W1Production *world, int16_t x, int16_t y)
@@ -67,6 +68,7 @@ void w1_select_review_unit(W1VectorReview *panel, int slot)
     if (slot >= 0 && slot < panel->count && slot != panel->selected) {
         panel->selected = (int16_t)slot;
         panel->target = -1;
+        panel->displayed_destination = panel->routes.destination;
     }
 }
 
@@ -131,7 +133,9 @@ void w1_apply_review_control(W1VectorReview *panel, W1SavedGame *game, unsigned 
         if (panel->focus) panel->focus = W1_REVIEW_CONFIRM;
         return;
     case W1_REVIEW_FORWARD: case W1_REVIEW_BACKWARD:
-        panel->target = cycle_review_city(world, panel->target, control == W1_REVIEW_FORWARD ? 1 : -1);
+        index = cycle_review_city(world, panel->target, control == W1_REVIEW_FORWARD ? 1 : -1);
+        if (index != panel->target) panel->displayed_destination = index;
+        panel->target = index;
         return;
     case W1_REVIEW_CONFIRM: confirm_target(panel, game); return;
     case W1_REVIEW_PRODUCE:

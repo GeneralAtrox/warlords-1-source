@@ -145,6 +145,22 @@ def compare_retail(research, dosbox, data):
     button_state(3, 2)
     button_state(7, 1)
 
+    hook(trace, "2f0e:11e4", """
+        push bp; mov bp,sp; mov ax,[bp+6]; mov [0x590],ax;
+        mov ax,[bp+8]; mov [0x592],ax; pop bp; .byte 0xcb
+    """)
+    trace.group = "Loc highlights the existing route while its destination cursor starts at the source"
+    event(trace, keyboard, [0x13f, 0])
+    button(0x5e)
+    trace.expect(0x590, words([dest, 1]))
+    trace.expect(DESTINATION_CITY, words([source]))
+    button(0x5f)
+    trace.expect(0x590, words([dest, 1]))
+    button(0x60)
+    trace.expect(0x590, words([source, 1]))
+    button(0x61)  # Reject a route to the same city and resume review.
+    production(2, 1, 100)
+
     trace.group = "outgoing and incoming rows review their linked cities"
     button(0x69)
     trace.expect(REVIEW_CITY, words([dest]))

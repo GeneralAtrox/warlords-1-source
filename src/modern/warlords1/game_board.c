@@ -395,35 +395,30 @@ static void draw_vector_review(W1GameBoard *board)
     }
     for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
         review_unit_icon(frame, vector_review.routes.departing_units[stage], 262+36*stage, 5);
-    if (vector_review.target >= 0) {
-        snprintf(line, sizeof line, "Send to %.20s", cities[vector_review.target].name);
-        review_label(frame, 5, 26, 320, line);
-    } else {
-        for (int slot = 0; slot < vector_review.count; ++slot) {
-            int type = vector_review.types[slot];
-            unsigned x = 41+169*(slot/2), y = 24+16*(slot%2);
-            snprintf(line, sizeof line, "F%d", slot+5);
-            review_label(frame, x-34, y+2, 25, line);
-            if (vector_review.selected == slot)
-                w1_draw_beveled_frame(frame, 22+x-1, 12+y-1, 34, 16, 15, 8);
-            review_unit_icon(frame, type, x, y);
-            snprintf(line, sizeof line, "%dt/%dgp", city->build_time[type], city->cost[type]);
-            review_label(frame, x+48, y+2, 74, line);
-        }
-        for (int row = 0; row < W1_INCOMING_ROUTES; ++row) {
-            int source = vector_review.routes.sources[row];
-            if (source < 0) continue;
-            unsigned y = 72+15*row;
-            review_label(frame, 44, y+4, 130, cities[source].name);
-            review_unit_icon(frame, cities[source].unit_type, 183, y);
-            snprintf(line, sizeof line, "%dt", cities[source].remaining);
-            review_label(frame, 230, y+2, 30, line);
-            for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
-                review_unit_icon(frame, vector_review.routes.arriving_units[row][stage], 262+36*stage, y);
-        }
-        if (vector_review.routes.destination >= 0)
-            review_label(frame, 44, 136, 130, cities[vector_review.routes.destination].name);
+    for (int slot = 0; slot < vector_review.count; ++slot) {
+        int type = vector_review.types[slot];
+        unsigned x = 41+169*(slot/2), y = 24+16*(slot%2);
+        snprintf(line, sizeof line, "F%d", slot+5);
+        review_label(frame, x-34, y+2, 25, line);
+        if (vector_review.selected == slot)
+            w1_draw_beveled_frame(frame, 22+x-1, 12+y-1, 34, 16, 15, 8);
+        review_unit_icon(frame, type, x, y);
+        snprintf(line, sizeof line, "%dt/%dgp", city->build_time[type], city->cost[type]);
+        review_label(frame, x+48, y+2, 74, line);
     }
+    for (int row = 0; row < W1_INCOMING_ROUTES; ++row) {
+        int source = vector_review.routes.sources[row];
+        if (source < 0) continue;
+        unsigned y = 72+15*row;
+        review_label(frame, 44, y+4, 130, cities[source].name);
+        review_unit_icon(frame, cities[source].unit_type, 183, y);
+        snprintf(line, sizeof line, "%dt", cities[source].remaining);
+        review_label(frame, 230, y+2, 30, line);
+        for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
+            review_unit_icon(frame, vector_review.routes.arriving_units[row][stage], 262+36*stage, y);
+    }
+    if (vector_review.displayed_destination >= 0)
+        review_label(frame, 44, 136, 130, cities[vector_review.displayed_destination].name);
     for (unsigned control = W1_REVIEW_OK; control <= W1_REVIEW_OUTGOING; ++control) {
         if (!w1_review_button_visible(control, vector_review.target >= 0)) continue;
         unsigned i = control - W1_REVIEW_OK;
@@ -834,9 +829,10 @@ static void draw_board(W1GameBoard *board)
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
     if (vector_review.active && vector_review.target >= 0)
-        w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5, vector_review.city);
+        w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5,
+                                    vector_review.displayed_destination >= 0 ? vector_review.displayed_destination : vector_review.city);
     else if (vector_review.active)
-        w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, vector_review.city);
+        w1_draw_vector_review_map(&board->frame, &army_sheet, &game.production, vector_review.city);
     else if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO)
         w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
     else if (city_orders.mode == W1_PICK_VECTOR)
