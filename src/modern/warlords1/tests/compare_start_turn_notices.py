@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from compare_city_orders import address
+from compare_city_orders import address, event
 from compare_dos import EDITIONS
 from compare_endgame import hook
 from compare_gameplay import Trace, words
@@ -107,6 +107,63 @@ def compare(research, dosbox, edition):
     print(f"{edition}: human turn notice order, flags, focus and round boundaries matched.")
 
 
+def compare_notice_input(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    if demo:
+        notice, wait, drain, clear, text, measure = (
+            "1000:4086", "1fb6:da56", "1000:6534", "1fb6:6b48", "1fb6:ee4e", "1fb6:eff6")
+        hide, show, set_font, cursor_image = "1000:7222", "1000:71e2", "1fb6:e386", "1000:6fe6"
+        cursor_shape, cancelled = 0x77F8, 0x794
+    else:
+        notice, wait, drain, clear, text, measure = (
+            "1312:2016", "3457:0040", "16e8:0858", "2d3c:0000", "3587:0138", "3587:02e0")
+        hide, show, set_font, cursor_image = "17f0:04c6", "17f0:0486", "34b7:0370", "17f0:028a"
+        cursor_shape, cancelled = 0x8326, 0x8C6
+
+    trace = Trace()
+    for entry in (hide, show, set_font, cursor_image):
+        hook(trace, entry, ".byte 0xcb")
+    hook(trace, drain, "inc word ptr [0x542]; .byte 0xcb")
+    hook(trace, clear, "inc word ptr [0x544]; .byte 0xcb")
+    hook(trace, measure, """
+        push bp; mov bp,sp; push bx; mov bx,[bp+8]; mov word ptr [bx],23;
+        mov bx,[bp+10]; mov word ptr [bx],7; pop bx; pop bp; .byte 0xcb
+    """)
+    hook(trace, text, """
+        push bp; mov bp,sp; mov ax,[bp+6]; mov [0x550],ax;
+        mov ax,[bp+8]; mov [0x552],ax; mov ax,[bp+10]; mov [0x554],ax;
+        pop bp; .byte 0xcb
+    """)
+    hook(trace, wait, f"""
+        push bp; mov bp,sp; push bx;
+        mov ax,[bp+6]; mov [0x546],ax; mov ax,[bp+8]; mov [0x548],ax;
+        mov ax,[{cursor_shape:#x}]; mov [0x54a],ax;
+        mov ax,[0x542]; mov [0x54c],ax;
+        mov ax,[0x544]; mov [0x54e],ax;
+        mov bx,[bp+10]; mov ax,[0x560]; mov [bx],ax;
+        mov ax,[0x562]; mov [bx+2],ax;
+        pop bx; pop bp; .byte 0xcb
+    """)
+
+    label = 0x570
+    trace.write(label, b"notice\0")
+    for pointer, kind, key, expected in (
+        (label, 7, 27, 1), (label, 7, 13, 0), (label, 2, 27, 0), (0, 7, 27, 1), (0, 4, 0, 0),
+    ):
+        trace.group = f"war notice pointer {pointer:#x}, event {kind}, input {key}"
+        trace.write(cursor_shape, words([6]))
+        trace.write(cancelled, words([1 - expected]))
+        trace.write(0x542, bytes(20))
+        trace.write(0x560, words([kind, key]))
+        event(trace, address(notice), [pointer])
+        trace.expect(cancelled, words([expected]))
+        trace.expect(cursor_shape, words([6]))
+        trace.expect(0x542, words([1, 2 if pointer else 0, 0xAA, 0, 14, 1, 1 if pointer else 0]))
+        trace.expect(0x550, words([309, 178, label] if pointer else [0, 0, 0]))
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: original war notice acknowledgement, Escape and cursor restoration matched.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--research", required=True, type=Path, help="Warlords 1 decompilation directory")
@@ -114,6 +171,7 @@ def main():
     args = parser.parse_args()
     for edition in EDITIONS:
         compare(args.research, args.dosbox, edition)
+        compare_notice_input(args.research, args.dosbox, edition)
 
 
 if __name__ == "__main__":
