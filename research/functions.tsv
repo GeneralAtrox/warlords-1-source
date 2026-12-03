@@ -167,12 +167,12 @@ warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates po
 warlords1	demo-1.02	1000:76ac	FUN_1000_76ac	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
 warlords1	demo-1.02	1000:76e2	FUN_1000_76e2				238
 warlords1	demo-1.02	1000:77d0	FUN_1000_77d0				369
-warlords1	demo-1.02	1000:7942	FUN_1000_7942				142
-warlords1	demo-1.02	1000:79d0	FUN_1000_79d0				162
+warlords1	demo-1.02	1000:7942	FUN_1000_7942	open_altar_confirmation	Opens the prayer decision when a hero encounters an altar. Original replay checks the active modal window, enabled controls 13 and 14, and the two original label addresses and positions.		142
+warlords1	demo-1.02	1000:79d0	FUN_1000_79d0	open_throne_confirmation	Opens the decision to sit on the throne encountered by a hero. Original replay checks the active modal window, enabled controls 15 and 16, and three original label addresses and positions.		162
 warlords1	demo-1.02	1000:7a72	FUN_1000_7a72	open_quit_confirmation	Opens the 264 by 72 Exit to DOS confirmation at board position 56,49. Enables Exit and Cancel and draws the confirmation message. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		122
 warlords1	demo-1.02	1000:7aec	FUN_1000_7aec				122
 warlords1	demo-1.02	1000:7b66	FUN_1000_7b66	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
-warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6				142
+warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6	open_disband_confirmation	Opens the army disband confirmation. Original replay checks the active modal window, enabled controls 48 and 49 and the original single army and army group caption pointers and positions.		142
 warlords1	demo-1.02	1000:7d44	FUN_1000_7d44				354
 warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
 warlords1	demo-1.02	1000:7f60	FUN_1000_7f60	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
@@ -422,11 +422,11 @@ warlords1	demo-1.02	1fb6:ae62	FUN_1fb6_ae62			w1_locate_magic_item	597
 warlords1	demo-1.02	1fb6:b0ba	FUN_1fb6_b0ba			w1_place_site_ally	539
 warlords1	demo-1.02	1fb6:b2d5	FUN_1fb6_b2d5			w1_spend_search_movement	238
 warlords1	demo-1.02	1fb6:b3ce	FUN_1fb6_b3ce			w1_player_pointer_tile	57
-warlords1	demo-1.02	1fb6:b408	FUN_1fb6_b408				4
+warlords1	demo-1.02	1fb6:b408	FUN_1fb6_b408	get_board_cursor_shape	Reads the current board cursor shape. The demo board pointer dispatcher checks this copy before entering the pull-down menu, and original replay checks its returned value in both editions.		4
 warlords1	demo-1.02	1fb6:b40c	FUN_1fb6_b40c			attack_cursor_direction	1123
-warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a				47
+warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a	get_attack_direction_from_cursor	Returns the fallback attack direction used by the tactical pointer order handler. Cursor shapes 0 through 10 index the original direction table, shape 12 uses the sector stored by the attack cursor updater in a separate relocated data segment, and other shapes return 8. Original replay checks every table entry and both getter copies.		47
 warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
-warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4				4
+warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4	get_board_notice_cursor_shape	Reads the current board cursor shape. The war notice uses this copy to save and restore the original cursor, and original replay checks its returned value in both editions.		4
 warlords1	demo-1.02	1fb6:b8e8	FUN_1fb6_b8e8			w1_order_player_pixel	345
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
 warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00			w1_move_ai_towards	1191
@@ -1018,12 +1018,12 @@ warlords1	retail-2.10	1870:00f6	FUN_1870_00f6				40
 warlords1	retail-2.10	1881:000e	FUN_1881_000e	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
 warlords1	retail-2.10	1881:0040	FUN_1881_0040	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
 warlords1	retail-2.10	1888:00e8	FUN_1888_00e8				369
-warlords1	retail-2.10	1888:025a	FUN_1888_025a				142
-warlords1	retail-2.10	1888:02e8	FUN_1888_02e8				162
+warlords1	retail-2.10	1888:025a	FUN_1888_025a	open_altar_confirmation	Opens the prayer decision when a hero encounters an altar. Original replay checks the active modal window, enabled controls 13 and 14, and the two original label addresses and positions.		142
+warlords1	retail-2.10	1888:02e8	FUN_1888_02e8	open_throne_confirmation	Opens the decision to sit on the throne encountered by a hero. Original replay checks the active modal window, enabled controls 15 and 16, and three original label addresses and positions.		162
 warlords1	retail-2.10	1888:038a	FUN_1888_038a	open_quit_confirmation	Opens the 264 by 72 Exit to DOS confirmation at board position 56,49. Enables Exit and Cancel and draws the confirmation message. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		122
 warlords1	retail-2.10	1888:0404	FUN_1888_0404				122
 warlords1	retail-2.10	1888:047e	FUN_1888_047e	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
-warlords1	retail-2.10	1888:05ce	FUN_1888_05ce				142
+warlords1	retail-2.10	1888:05ce	FUN_1888_05ce	open_disband_confirmation	Opens the army disband confirmation. Original replay checks the active modal window, enabled controls 48 and 49 and the original single army and army group caption pointers and positions.		142
 warlords1	retail-2.10	1888:065c	FUN_1888_065c				354
 warlords1	retail-2.10	1888:07c2	FUN_1888_07c2	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
 warlords1	retail-2.10	1888:0878	FUN_1888_0878	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
@@ -1329,11 +1329,11 @@ warlords1	retail-2.10	307e:10c8	FUN_307e_10c8			w1_locate_magic_item	597
 warlords1	retail-2.10	307e:1320	FUN_307e_1320			w1_place_site_ally	539
 warlords1	retail-2.10	307e:153b	FUN_307e_153b			w1_spend_search_movement	238
 warlords1	retail-2.10	31e1:0004	FUN_31e1_0004			w1_player_pointer_tile	57
-warlords1	retail-2.10	31e1:003e	FUN_31e1_003e				4
+warlords1	retail-2.10	31e1:003e	FUN_31e1_003e	get_board_cursor_shape	Reads the current board cursor shape. The demo board pointer dispatcher checks this copy before entering the pull-down menu, and original replay checks its returned value in both editions.		4
 warlords1	retail-2.10	31e1:0042	FUN_31e1_0042			attack_cursor_direction	1123
-warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0				47
+warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0	get_attack_direction_from_cursor	Returns the fallback attack direction used by the tactical pointer order handler. Cursor shapes 0 through 10 index the original direction table, shape 12 uses the sector stored by the attack cursor updater in a separate relocated data segment, and other shapes return 8. Original replay checks every table entry and both getter copies.		47
 warlords1	retail-2.10	31e1:04e0	FUN_31e1_04e0	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
-warlords1	retail-2.10	31e1:051a	FUN_31e1_051a				4
+warlords1	retail-2.10	31e1:051a	FUN_31e1_051a	get_board_notice_cursor_shape	Reads the current board cursor shape. The war notice uses this copy to save and restore the original cursor, and original replay checks its returned value in both editions.		4
 warlords1	retail-2.10	3232:000e	FUN_3232_000e			w1_order_player_pixel	392
 warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
 warlords1	retail-2.10	3257:0004	FUN_3257_0004			w1_move_ai_towards	1191

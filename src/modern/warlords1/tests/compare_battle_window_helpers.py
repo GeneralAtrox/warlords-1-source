@@ -222,6 +222,59 @@ def compare_elapsed_pacing_clock(research, dosbox, edition):
     print(f"{edition}: original pacing clock elapsed milliseconds and word rollover matched.")
 
 
+def compare_gameplay_dialogs(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    if demo:
+        altar, throne, disband = "1000:7942", "1000:79d0", "1000:7cb6"
+        hide, show, center, create = "1000:7222", "1000:71e2", "1000:8a0a", "1fb6:e9d2"
+        reset, button, font, draw = "1000:33fa", "1000:3c8e", "1fb6:e386", "1fb6:ee4e"
+        window, group = 0xA922, 0x2E0E
+        altar_text, throne_text, disband_text = (0x21D7, 0x21F3), (0x2215, 0x222B, 0x2239), (0x22DF, 0x22C9)
+    else:
+        altar, throne, disband = "1888:025a", "1888:02e8", "1888:05ce"
+        hide, show, center, create = "17f0:04c6", "17f0:0486", "1888:14da", "3552:000c"
+        reset, button, font, draw = "1312:104e", "1312:1b0e", "34b7:0370", "3587:0138"
+        window, group = 0xB6F8, 0x377C
+        altar_text, throne_text, disband_text = (0x2B39, 0x2B55), (0x2B77, 0x2B8D, 0x2B9B), (0x2C41, 0x2C2B)
+
+    trace = Trace()
+    for entry in (hide, show, reset, font):
+        hook(trace, entry, ".byte 0xcb")
+    hook(trace, center, "mov ax,0x5a0; .byte 0xcb")
+    hook(trace, create, """
+        push bp; mov bp,sp; mov ax,[bp+8]; mov [0x544],ax;
+        mov ax,0x5c0; pop bp; .byte 0xcb
+    """)
+    hook(trace, button, """
+        push bp; mov bp,sp; push bx; mov bx,[0x540];
+        mov ax,[bp+6]; mov [bx],ax; mov ax,[bp+8]; mov [bx+2],ax;
+        add bx,4; mov [0x540],bx; pop bx; pop bp; .byte 0xcb
+    """)
+    hook(trace, draw, """
+        push bp; mov bp,sp; push bx; mov bx,[0x542];
+        mov ax,[bp+6]; mov [bx],ax; mov ax,[bp+8]; mov [bx+2],ax;
+        mov ax,[bp+10]; mov [bx+4],ax;
+        add bx,6; mov [0x542],bx; pop bx; pop bp; .byte 0xcb
+    """)
+    for detail, target, buttons, coordinates, text, grouped in (
+        ("altar", altar, (13, 14), ((8, 10), (8, 30)), altar_text, 0),
+        ("throne", throne, (15, 16), ((8, 6), (8, 16), (8, 30)), throne_text, 0),
+        ("single army disband", disband, (48, 49), ((56, 20),), disband_text[:1], 0),
+        ("group disband", disband, (48, 49), ((40, 20),), disband_text[1:], 1),
+    ):
+        trace.group = f"open {detail} confirmation window"
+        trace.write(group, words([grouped]))
+        trace.write(0x540, words([0x580, 0x590, 0]))
+        event(trace, address(target))
+        trace.expect(window, words([0x5C0]))
+        trace.expect(0x544, words([0x5A0]))
+        trace.expect(0x540, words([0x588, 0x590 + 6 * len(text)]))
+        trace.expect(0x580, words([buttons[0], 1, buttons[1], 1]))
+        trace.expect(0x590, words([word for (x, y), label in zip(coordinates, text) for word in (x, y, label)]))
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: altar, throne, and single and group disband confirmations matched.")
+
+
 def compare_keyboard(research, dosbox, edition):
     bios_key = "2fac:7f1a" if edition == "demo-1.02" else "39e5:2ede"
     trace = Trace()
@@ -271,6 +324,7 @@ def main():
         compare_drawing_context(args.research, args.dosbox, edition)
         compare_menu_hit_tests(args.research, args.dosbox, edition)
         compare_elapsed_pacing_clock(args.research, args.dosbox, edition)
+        compare_gameplay_dialogs(args.research, args.dosbox, edition)
         compare_keyboard(args.research, args.dosbox, edition)
         compare_stack_allocation(args.research, args.dosbox, edition)
 
