@@ -139,8 +139,9 @@ static int board_key(W1GameBoard *board, int key)
              key == 0x2e || key == 0x13 || key == 0x23 || key == 0x14) && !w1_board_prompt_active())
             return w1_board_answer(board, 0x100u + key);
         if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */
+        if (key == 67) return w1_board_answer(board, 0x143); /* F9 */
         if (w1_board_prompt_active()) return 0;
-        if (key == 67 || key == 68) w1_board_answer(board, key == 67 ? 0x143 : 0x144);
+        if (key == 68) w1_board_answer(board, 0x144);
         else if (key == 71 || key == 73 || key == 79 || key == 81)
             return w1_board_answer(board, 0x100u + key);
         else if (key == 72) w1_board_direction(board, 0);

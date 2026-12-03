@@ -1360,6 +1360,11 @@ static int hero_item_key(W1GameBoard *board, unsigned key)
     return 1;
 }
 
+static int choosing_city_on_map(void)
+{
+    return city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR;
+}
+
 static int city_key(W1GameBoard *board, unsigned key)
 {
     if (city_orders.mode == W1_CITY_UNIT_INFO) {
@@ -1369,10 +1374,16 @@ static int city_key(W1GameBoard *board, unsigned key)
     } else if (key == 'x' || key == 'X' || key == 27) {
         w1_close_city_orders(&city_orders);
         board_feedback = NULL;
-    } else if (city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR) {
+    } else if (choosing_city_on_map()) {
         if (key == '[' || key == ']') {
             next_owned_city(key == '[' ? -1 : 1);
             board_feedback = NULL;
+        } else if (key == 0x143) {
+            choose_city_at(game.view.x, game.view.y);
+        } else if (key >= '1' && key <= '9' && key != '5') {
+            static const uint8_t keypad[] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
+            w1_board_direction(board, keypad[key - '1']);
+            return 1;
         } else if (key == 13 && highlighted_city >= 0) {
             W1ProductionCity *city = &game.production.cities[highlighted_city];
             choose_city_at(city->x, city->y);
@@ -1910,7 +1921,8 @@ void w1_board_direction(W1GameBoard *board, int direction)
 {
     static const int8_t dx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
     static const int8_t dy[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
-    if (w1_board_prompt_active() || direction < 0 || direction >= 8)
+    if (direction < 0 || direction >= 8 ||
+        (w1_board_prompt_active() && !choosing_city_on_map()))
         return;
     if (orders.selection.leader) {
         w1_step_player_army(&orders, (int16_t)direction);

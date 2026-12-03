@@ -428,7 +428,7 @@ warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a	get_attack_direction_from_cursor	Ret
 warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
 warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4	get_board_notice_cursor_shape	Reads the current board cursor shape. The war notice uses this copy to save and restore the original cursor, and original replay checks its returned value in both editions.		4
 warlords1	demo-1.02	1fb6:b8e8	FUN_1fb6_b8e8			w1_order_player_pixel	345
-warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
+warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode. Original board replay opens a city with F9, moves the focus with keypad digits, chooses the vector with F9, and compares the full save with Windows and DOS.		182
 warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00			w1_move_ai_towards	1191
 warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2			w1_execute_observed_ai_order	879
 warlords1	demo-1.02	1fb6:c334	FUN_1fb6_c334			w1_approach_city_corner	61
@@ -1335,7 +1335,7 @@ warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0	get_attack_direction_from_cursor	R
 warlords1	retail-2.10	31e1:04e0	FUN_31e1_04e0	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
 warlords1	retail-2.10	31e1:051a	FUN_31e1_051a	get_board_notice_cursor_shape	Reads the current board cursor shape. The war notice uses this copy to save and restore the original cursor, and original replay checks its returned value in both editions.		4
 warlords1	retail-2.10	3232:000e	FUN_3232_000e			w1_order_player_pixel	392
-warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode.		182
+warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode. Original board replay opens a city with F9, moves the focus with keypad digits, chooses the vector with F9, and compares the full save with Windows and DOS.		182
 warlords1	retail-2.10	3257:0004	FUN_3257_0004			w1_move_ai_towards	1191
 warlords1	retail-2.10	3257:04c6	FUN_3257_04c6			w1_execute_observed_ai_order	945
 warlords1	retail-2.10	3257:087a	FUN_3257_087a			w1_approach_city_corner	61
