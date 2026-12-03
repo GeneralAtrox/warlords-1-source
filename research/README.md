@@ -80,3 +80,5 @@ The [human turn opener replay](../src/modern/warlords1/tests/compare_start_turn_
 The [original pull-down replay](../src/modern/warlords1/tests/compare_board_menu_dispatch.py) checks eleven command selections per edition through keyboard and pointer events. It covers unavailable rows, saved selection, heading changes, cancellation, panel restoration and reverse command lookup. The fixture supplies event records and records panel calls.
 
 The [original menu display replay](../src/modern/warlords1/tests/compare_board_menu_display.py) checks row layout, highlight rectangles, saved-background restoration, ASCII shortcut folding and button focus in both DOS editions. It records the original panel's drawing and picture callbacks and supplies fixed font metrics.
+
+The [original report menu replay](../src/modern/warlords1/tests/compare_original_report_menu.py) initializes the board menu through its original control-mode transition and opens Cities through Alt+R, Down and Enter. Both DOS editions return the Cities command and scale eight bar values. The replay supplies keyboard events and records menu drawing and report bar calls.

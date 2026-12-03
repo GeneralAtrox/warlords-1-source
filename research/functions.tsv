@@ -96,7 +96,7 @@ warlords1	demo-1.02	1000:469c	FUN_1000_469c				28
 warlords1	demo-1.02	1000:46b8	FUN_1000_46b8				28
 warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	demo-1.02	1000:46f0	FUN_1000_46f0				28
-warlords1	demo-1.02	1000:470c	FUN_1000_470c				77
+warlords1	demo-1.02	1000:470c	FUN_1000_470c	bind_board_menu_state	Binds the supplied board menu descriptor and lazily initializes its state block with default heading and row values. The original startup-control replay checks the descriptor, active state pointer and defaults in both editions.		77
 warlords1	demo-1.02	1000:475a	FUN_1000_475a	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
 warlords1	demo-1.02	1000:4830	FUN_1000_4830	run_board_pull_down_menu	Runs the board pull-down controller in pointer or keyboard mode. It opens the heading, waits for menu events, restores the display, then finds the command for the heading and row. Original replay verifies both input paths, cancellation, no-selection returns and reverse lookup when two rows match.		473
 warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
@@ -115,9 +115,9 @@ warlords1	demo-1.02	1000:5462	FUN_1000_5462				163
 warlords1	demo-1.02	1000:5506	FUN_1000_5506				163
 warlords1	demo-1.02	1000:55aa	FUN_1000_55aa	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.		199
 warlords1	demo-1.02	1000:5672	FUN_1000_5672				14
-warlords1	demo-1.02	1000:5724	FUN_1000_5724				169
+warlords1	demo-1.02	1000:5724	FUN_1000_5724	sync_board_menu_heading_availability	Compares each heading availability mask with its cached visual state and redraws changed headings. Original replay clears both mask words, repeats the unchanged state and restores availability through the high word alone.		169
 warlords1	demo-1.02	1000:57d0	FUN_1000_57d0				1
-warlords1	demo-1.02	1000:57d2	FUN_1000_57d2				134
+warlords1	demo-1.02	1000:57d2	FUN_1000_57d2	initialize_board_menu	Binds the board menu, prepares the ten-row saved-strip picture, resets heading highlights and synchronizes heading availability. Verified from the regular mode change using the original menu table, then the Alt+R menu route to Cities.		134
 warlords1	demo-1.02	1000:5858	FUN_1000_5858			w1_toggle_observe	35
 warlords1	demo-1.02	1000:587c	FUN_1000_587c			w1_toggle_sound	35
 warlords1	demo-1.02	1000:58a0	FUN_1000_58a0				65
@@ -785,8 +785,8 @@ warlords1	demo-1.02	2fac:7f0c	FUN_2fac_7f0c				13
 warlords1	demo-1.02	2fac:7f1a	FUN_2fac_7f1a	read_or_poll_bios_key	Invokes BIOS INT 16h with the supplied selector. Original replay checks that selector 1 peeks without consuming and returns zero on an empty queue, while selector 0 consumes the key.		20
 warlords1	demo-1.02	2fac:7f2e	FUN_2fac_7f2e	read_or_set_bios_tick_count	BIOS interrupt 1Ah wrapper. Argument zero reads the daily tick counter as low and high words and returns the midnight flag. Argument one sets the virtual BIOS counter. Other arguments return minus one without updating the output.		46
 warlords1	demo-1.02	2fac:7f5c	FUN_2fac_7f5c	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
-warlords1	demo-1.02	2fac:7f70	FUN_2fac_7f70				156
-warlords1	demo-1.02	2fac:800c	FUN_2fac_800c				52
+warlords1	demo-1.02	2fac:7f70	FUN_2fac_7f70	divide_signed_long	Compiler runtime helper divides signed 32-bit values, truncates toward zero and returns the quotient in DX:AX. Winning and Cities use it to scale their scores. Original replay checks both divisor-width paths and negative operands.		156
+warlords1	demo-1.02	2fac:800c	FUN_2fac_800c	multiply_long	Compiler runtime helper multiplies 32-bit operands and returns the low 32 bits in DX:AX. The Cities report multiplies the signed count by 500 before division. Original replay checks the report operands, cross-word products and overflow truncation.		52
 warlords1	demo-1.02	2fac:8040	FUN_2fac_8040				11
 warlords1	demo-1.02	2fac:804c	FUN_2fac_804c				33
 warlords1	demo-1.02	2fac:806e	FUN_2fac_806e				33
@@ -949,7 +949,7 @@ warlords1	retail-2.10	155c:0206	FUN_155c_0206	get_vector_review_control_table	Th
 warlords1	retail-2.10	155c:0222	FUN_155c_0222	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	retail-2.10	155c:023e	FUN_155c_023e				28
 warlords1	retail-2.10	155c:025a	FUN_155c_025a				28
-warlords1	retail-2.10	1583:0006	FUN_1583_0006				78
+warlords1	retail-2.10	1583:0006	FUN_1583_0006	bind_board_menu_state	Binds the supplied board menu descriptor and lazily initializes its state block with default heading and row values. The original startup-control replay checks the descriptor, active state pointer and defaults in both editions.		78
 warlords1	retail-2.10	1583:0054	FUN_1583_0054	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
 warlords1	retail-2.10	1583:012a	FUN_1583_012a	run_board_pull_down_menu	Runs the board pull-down controller in pointer or keyboard mode. It opens the heading, waits for menu events, restores the display, then finds the command for the heading and row. Original replay verifies both input paths, cancellation, no-selection returns and reverse lookup when two rows match.		473
 warlords1	retail-2.10	1583:0308	FUN_1583_0308	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
@@ -967,9 +967,9 @@ warlords1	retail-2.10	1583:0d5c	FUN_1583_0d5c				163
 warlords1	retail-2.10	1583:0e00	FUN_1583_0e00				163
 warlords1	retail-2.10	1583:0ea4	FUN_1583_0ea4	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.		199
 warlords1	retail-2.10	1583:0f6c	FUN_1583_0f6c				14
-warlords1	retail-2.10	1583:101e	FUN_1583_101e				169
+warlords1	retail-2.10	1583:101e	FUN_1583_101e	sync_board_menu_heading_availability	Compares each heading availability mask with its cached visual state and redraws changed headings. Original replay clears both mask words, repeats the unchanged state and restores availability through the high word alone.		169
 warlords1	retail-2.10	1583:10ca	FUN_1583_10ca				1
-warlords1	retail-2.10	1583:10cc	FUN_1583_10cc				134
+warlords1	retail-2.10	1583:10cc	FUN_1583_10cc	initialize_board_menu	Binds the board menu, prepares the ten-row saved-strip picture, resets heading highlights and synchronizes heading availability. Verified from the regular mode change using the original menu table, then the Alt+R menu route to Cities.		134
 warlords1	retail-2.10	1698:0002	FUN_1698_0002			w1_toggle_observe	35
 warlords1	retail-2.10	1698:0026	FUN_1698_0026			w1_toggle_sound	35
 warlords1	retail-2.10	169c:004c	FUN_169c_004c	draw_board_button	Draws an icon button or a measured text button. Text updates the descriptor size and keyboard pointer target before drawing the frame. Retail preserves existing dimensions that are large enough for the label.		544
@@ -1642,8 +1642,8 @@ warlords1	retail-2.10	39e5:2ede	FUN_39e5_2ede	read_or_poll_bios_key	Invokes BIOS
 warlords1	retail-2.10	39e5:2ef2	FUN_39e5_2ef2	read_or_set_bios_tick_count	BIOS interrupt 1Ah wrapper. Argument zero reads the daily tick counter as low and high words and returns the midnight flag. Argument one sets the virtual BIOS counter. Other arguments return minus one without updating the output.		46
 warlords1	retail-2.10	39e5:2f20	FUN_39e5_2f20	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	retail-2.10	39e5:2f34	FUN_39e5_2f34				25
-warlords1	retail-2.10	39e5:2f4e	FUN_39e5_2f4e				156
-warlords1	retail-2.10	39e5:2fea	FUN_39e5_2fea				52
+warlords1	retail-2.10	39e5:2f4e	FUN_39e5_2f4e	divide_signed_long	Compiler runtime helper divides signed 32-bit values, truncates toward zero and returns the quotient in DX:AX. Winning and Cities use it to scale their scores. Original replay checks both divisor-width paths and negative operands.		156
+warlords1	retail-2.10	39e5:2fea	FUN_39e5_2fea	multiply_long	Compiler runtime helper multiplies 32-bit operands and returns the low 32 bits in DX:AX. The Cities report multiplies the signed count by 500 before division. Original replay checks the report operands, cross-word products and overflow truncation.		52
 warlords1	retail-2.10	39e5:301e	FUN_39e5_301e				97
 warlords1	retail-2.10	39e5:30d7	FUN_39e5_30d7				2
 warlords1	retail-2.10	39e5:352b	FUN_39e5_352b				125
