@@ -292,12 +292,12 @@ static void draw_board_menu(W1GameBoard *board)
     for (int row = 0; row < menu->count; ++row) {
         int y = menu_row_top(row);
         const char *label = menu->rows[row].label;
-        if (menu_heading == MENU_GAME && row == 0 && march_state.observe_all) label = " Observe On ";
-        if (menu_heading == MENU_GAME && row == 1 && sound_enabled) label = " Sound On ";
+        if (menu_heading == MENU_GAME && row == 0 && !march_state.observe_all) label = " Observe On ";
+        if (menu_heading == MENU_GAME && row == 1 && !sound_enabled) label = " Sound On ";
         if (menu->rows[row].separator_before)
             w1_fill_rectangle(frame, x+1, y-3, w-2, 1, 0);
-        w1_draw_label_field(frame, &font_sheet, 0, x+3, y, label, menu->shortcut_x-3, 1);
-        w1_draw_label_field(frame, &font_sheet, 0, x+menu->shortcut_x, y, menu->rows[row].shortcut,
+        w1_draw_label_field(frame, &font_sheet, 2, x+3, y, label, menu->shortcut_x-3, 1);
+        w1_draw_label_field(frame, &font_sheet, 2, x+menu->shortcut_x, y, menu->rows[row].shortcut,
                             w-menu->shortcut_x-1, 1);
         if (row == menu_row) invert_menu_rectangle(frame, x+1, y-1, w-3, 9, 15);
     }
