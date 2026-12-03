@@ -1,4 +1,58 @@
 #include "city_orders.h"
+#include "warlords1.h"
+
+int16_t w1_find_initial_vector_dialog_city(const W1Production *world, int16_t x, int16_t y)
+{
+    int16_t nearest = -1, best_distance = 999;
+    for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
+        const W1ProductionCity *city = &world->cities[i];
+        if (city->owner != world->player) continue;
+        int16_t distance = w1_lords_distance(city->x, city->y, x, y);
+        if (!distance) return (int16_t)i;
+        if (distance < best_distance) {
+            best_distance = distance;
+            nearest = (int16_t)i;
+        }
+    }
+    return nearest;
+}
+
+void w1_collect_vector_review_routes(const W1Production *world, int16_t city, W1CityRoutes *routes)
+{
+    const W1ProductionCity *reviewed = &world->cities[city];
+    int count = 0;
+    routes->destination = -1;
+    for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
+        routes->departing_units[stage] = -1;
+    for (int row = 0; row < W1_INCOMING_ROUTES; ++row) {
+        routes->sources[row] = -1;
+        for (int stage = 0; stage < W1_TRANSIT_STAGES; ++stage)
+            routes->arriving_units[row][stage] = -1;
+    }
+    for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
+        const W1ProductionCity *other = &world->cities[i];
+        if (reviewed->remaining && reviewed->vector_enabled && routes->destination < 0 &&
+            other->x == reviewed->vector_x && other->y == reviewed->vector_y)
+            routes->destination = (int16_t)i;
+        if (count < W1_INCOMING_ROUTES && other->vector_enabled &&
+            other->vector_x == reviewed->x && other->vector_y == reviewed->y)
+            routes->sources[count++] = (int16_t)i;
+    }
+    for (int i = world->high_water - 1; i >= 0; --i) {
+        const W1Army *army = &world->armies[i];
+        if (army->owner != world->player || (army->destination_y != 100 && army->destination_y != 101))
+            continue;
+        int stage = army->destination_y - 100;
+        if (army->home_city == city && army->destination_x == routes->destination)
+            routes->departing_units[stage] = army->type;
+        else if (army->destination_x == city) {
+            for (int row = 0; row < W1_INCOMING_ROUTES; ++row)
+                if (routes->sources[row] == army->home_city)
+                    routes->arriving_units[row][stage] = army->type;
+        }
+    }
+}
+
 
 int16_t w1_owned_city_on_tile(const W1Production *world, int x, int y)
 {

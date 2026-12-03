@@ -738,6 +738,7 @@ warlords1	retail-2.10	w1_find_frontier_assault	24ef:1292	24ef:1514	w1_score_enem
 warlords1	retail-2.10	w1_find_frontier_assault	24ef:1292	24ef:155e	w1_list_city_neighbors	29b2:000c	Ghidra call site
 warlords1	retail-2.10	w1_find_frontier_assault	24ef:1292	24ef:15e2	w1_lords_distance	3257:1b8f	Ghidra call site
 warlords1	retail-2.10	w1_find_frontier_assault	24ef:1292	24ef:15f7	w1_dice	1b90:0026	Ghidra call site
+warlords1	retail-2.10	w1_find_initial_vector_dialog_city	200c:0dda	200c:0e20	w1_lords_distance	3257:1b8f	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:011f	w1_count_owned_cities	1b90:03f0	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:01ae	w1_drop_fallen_hero_items	2289:139e	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:01c6	w1_release_army_slot	2b32:0318	Ghidra call site

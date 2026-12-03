@@ -171,8 +171,9 @@ def main():
         targets = {(caller, site): target for caller, site, target, _ in calls}
         caller_labels = verify_caller_labels(
             (row for row in caller_names if row["edition"] == version), unpacked, header, index, targets)
-        if names.keys() & caller_labels.keys():
-            raise ValueError(f"Caller evidence duplicates an implemented name in {version}")
+        for address in names.keys() & caller_labels.keys():
+            if names[address] != "w1_" + caller_labels[address][0]:
+                raise ValueError(f"Caller and implementation names differ at {version} {address}")
         labels.update(caller_labels)
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))

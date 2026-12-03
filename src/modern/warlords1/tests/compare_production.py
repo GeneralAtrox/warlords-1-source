@@ -113,6 +113,55 @@ def replay(lib, edition, dosbox, research):
     trace.execute(dosbox, research, edition)
     print(f"{edition}: 80 production calls and 80 complete city-turn calls passed {len(trace.checks)} comparisons")
 
+class CityRoutes(ct.Structure):
+    _fields_ = [("destination", I), ("sources", I * 4), ("departing", I * 2), ("arriving", (I * 2) * 4)]
+
+
+def compare_review_routes(lib, dosbox, research):
+    lib.w1_find_initial_vector_dialog_city.argtypes = [ct.POINTER(Production), I, I]
+    lib.w1_find_initial_vector_dialog_city.restype = I
+    lib.w1_collect_vector_review_routes.argtypes = [ct.POINTER(Production), I, ct.POINTER(CityRoutes)]
+    lib.w1_collect_vector_review_routes.restype = None
+    trace = Trace()
+    for case in range(40):
+        world, pool, routes = Production(), (Army * 30)(), CityRoutes()
+        world.player, world.pool, world.high = 3, pool, len(pool)
+        for i, city in enumerate(world.cities):
+            city.x, city.y = i, 60
+            city.owner = 3 if i % 2 == 0 and case else 15
+        reviewed = world.cities[20]
+        reviewed.vector, reviewed.remaining = int(case % 2 == 0), case % 3
+        reviewed.vx, reviewed.vy = (200 if case % 7 == 0 else 30), 60
+        for i in range(case % 7):
+            city = world.cities[40 + i]
+            city.vector, city.vx, city.vy = 1, reviewed.x, reviewed.y
+        for i, unit in enumerate(pool):
+            unit.owner, unit.type = (3 if i % 5 else 1), i % 12
+            unit.home_city = 20 if i % 4 < 2 else 40 + i % 7
+            unit.destination_x = 30 if unit.home_city == 20 else 20
+            unit.destination_y = 99 + i % 4
+        trace.group = f"production review {case}"
+        trace.write(0x4632, bytes(world.cities))
+        trace.write(0, bytes(pool), 0x9358)
+        trace.write(0xacc8, words([world.high]))
+        trace.write(0x7ea6, words([world.player]))
+        x, y = case + 1, 60 - case % 8
+        trace.write(0xaf00, words([x]))
+        trace.write(0xaf04, words([y]))
+        nearest = lib.w1_find_initial_vector_dialog_city(ct.byref(world), x, y)
+        trace.invoke((0x100c, 0x0dda), [], int(nearest >= 0))
+        trace.expect(0xa07c, words([nearest]))
+        trace.write(0xa07c, words([20]))
+        lib.w1_collect_vector_review_routes(ct.byref(world), 20, ct.byref(routes))
+        trace.invoke((0x100c, 0x000c), [], 1)
+        trace.expect(0xa08e, words([routes.destination]))
+        trace.expect(0xa09a, bytes(routes.sources))
+        trace.expect(0xa072, bytes(routes.departing))
+        trace.expect(0xa07e, bytes(routes.arriving))
+    trace.execute(dosbox, research, "retail-2.10")
+    print(f"Retail production review: 40 nearest-city and route tables passed {len(trace.checks)} comparisons.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
@@ -125,6 +174,7 @@ def main():
     lib.w1_produce_city_unit.restype = AP
     lib.w1_advance_city_production.argtypes = [ct.POINTER(Production)]
     lib.w1_advance_city_production.restype = I
+    compare_review_routes(lib, args.dosbox.resolve(), args.research.resolve())
     for edition in LAYOUT:
         replay(lib, edition, args.dosbox.resolve(), args.research.resolve())
 

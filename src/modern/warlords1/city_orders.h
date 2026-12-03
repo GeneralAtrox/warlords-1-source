@@ -15,6 +15,16 @@ typedef struct {
     int16_t city, slot, count, types[W1_CITY_MENU_SLOTS];
 } W1CityOrders;
 
+enum { W1_INCOMING_ROUTES = 4, W1_TRANSIT_STAGES = 2 };
+
+typedef struct {
+    int16_t destination, sources[W1_INCOMING_ROUTES];
+    int16_t departing_units[W1_TRANSIT_STAGES];
+    int16_t arriving_units[W1_INCOMING_ROUTES][W1_TRANSIT_STAGES];
+} W1CityRoutes;
+
+int16_t w1_find_initial_vector_dialog_city(const W1Production *world, int16_t x, int16_t y);
+void w1_collect_vector_review_routes(const W1Production *world, int16_t city, W1CityRoutes *routes);
 int16_t w1_owned_city_on_tile(const W1Production *world, int x, int y);
 int w1_open_city_orders(W1CityOrders *orders, const W1Production *world, int16_t city);
 int w1_select_city_unit(W1CityOrders *orders, int slot);
