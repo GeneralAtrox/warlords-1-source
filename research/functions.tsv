@@ -496,12 +496,12 @@ warlords1	demo-1.02	1fb6:e790	FUN_1fb6_e790	refresh_window_input_cursor	Calls th
 warlords1	demo-1.02	1fb6:e796	FUN_1fb6_e796				52
 warlords1	demo-1.02	1fb6:e7ca	FUN_1fb6_e7ca				69
 warlords1	demo-1.02	1fb6:e8c0	FUN_1fb6_e8c0				272
-warlords1	demo-1.02	1fb6:e9d2	FUN_1fb6_e9d2				346
-warlords1	demo-1.02	1fb6:eb30	FUN_1fb6_eb30				111
-warlords1	demo-1.02	1fb6:eba0	FUN_1fb6_eba0				45
-warlords1	demo-1.02	1fb6:ebce	FUN_1fb6_ebce				4
-warlords1	demo-1.02	1fb6:ebd2	FUN_1fb6_ebd2				57
-warlords1	demo-1.02	1fb6:ec0c	FUN_1fb6_ec0c				19
+warlords1	demo-1.02	1fb6:e9d2	FUN_1fb6_e9d2	create_board_window	Creates or initializes a board window with frame and client drawing contexts, invokes style phases 0, 4, 2 and 3, and pushes it as current. Original replay checks supplied storage, callback order and the unchanged client rectangle.		346
+warlords1	demo-1.02	1fb6:eb30	FUN_1fb6_eb30	destroy_board_window	Pops the previous window, runs style phase 1 and releases both drawing contexts. Original replay checks activation and callback during nested destruction. The body also releases an owned title and window allocation.		111
+warlords1	demo-1.02	1fb6:eba0	FUN_1fb6_eba0	set_current_board_window	Returns the previous active window and selects the incoming window and its client drawing context. A null window selects the fallback context. Original replay checks both paths.		45
+warlords1	demo-1.02	1fb6:ebce	FUN_1fb6_ebce	get_current_board_window	Returns the active window word. Original replay calls the getter during nested selection and restoration.		4
+warlords1	demo-1.02	1fb6:ebd2	FUN_1fb6_ebd2	push_board_window	Saves the current window and activates the supplied window and its client context. Original replay checks nested activation.		57
+warlords1	demo-1.02	1fb6:ec0c	FUN_1fb6_ec0c	pop_board_window	Restores the saved window and its client drawing context or the fallback context. Original replay checks both restorations.		19
 warlords1	demo-1.02	1fb6:ec20	FUN_1fb6_ec20				92
 warlords1	demo-1.02	1fb6:ec7c	FUN_1fb6_ec7c				16
 warlords1	demo-1.02	1fb6:ec8c	FUN_1fb6_ec8c				22
@@ -674,7 +674,7 @@ warlords1	demo-1.02	2fac:5328	FUN_2fac_5328				45
 warlords1	demo-1.02	2fac:5355	FUN_2fac_5355				19
 warlords1	demo-1.02	2fac:5368	FUN_2fac_5368				36
 warlords1	demo-1.02	2fac:538c	FUN_2fac_538c				6
-warlords1	demo-1.02	2fac:5392	FUN_2fac_5392				36
+warlords1	demo-1.02	2fac:5392	FUN_2fac_5392	allocate_checked_stack_frame	Compiler helper preserves the far return and lowers SP by the byte count in AX after a stack limit check. Original replay measures successful requests of 0, 8, 64 and 160 bytes with the real helper.		36
 warlords1	demo-1.02	2fac:53b6	FUN_2fac_53b6				38
 warlords1	demo-1.02	2fac:53dc	FUN_2fac_53dc				401
 warlords1	demo-1.02	2fac:556e	FUN_2fac_556e				110
@@ -782,7 +782,7 @@ warlords1	demo-1.02	2fac:7d06	FUN_2fac_7d06				315
 warlords1	demo-1.02	2fac:7e42	FUN_2fac_7e42				21
 warlords1	demo-1.02	2fac:7e58	FUN_2fac_7e58				178
 warlords1	demo-1.02	2fac:7f0c	FUN_2fac_7f0c				13
-warlords1	demo-1.02	2fac:7f1a	FUN_2fac_7f1a				20
+warlords1	demo-1.02	2fac:7f1a	FUN_2fac_7f1a	read_or_poll_bios_key	Invokes BIOS INT 16h with the supplied selector. Original replay checks that selector 1 peeks without consuming and returns zero on an empty queue, while selector 0 consumes the key.		20
 warlords1	demo-1.02	2fac:7f2e	FUN_2fac_7f2e	read_or_set_bios_tick_count	BIOS interrupt 1Ah wrapper. Argument zero reads the daily tick counter as low and high words and returns the midnight flag. Argument one sets the virtual BIOS counter. Other arguments return minus one without updating the output.		46
 warlords1	demo-1.02	2fac:7f5c	FUN_2fac_7f5c	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	demo-1.02	2fac:7f70	FUN_2fac_7f70				156
@@ -1400,12 +1400,12 @@ warlords1	retail-2.10	352b:0000	FUN_352b_0000				57
 warlords1	retail-2.10	352b:003a	FUN_352b_003a	refresh_window_input_cursor	Calls the pointer-position update from the human board, menu and event wait loops.		6
 warlords1	retail-2.10	352b:0040	FUN_352b_0040				52
 warlords1	retail-2.10	3532:00fa	FUN_3532_00fa				272
-warlords1	retail-2.10	3552:000c	FUN_3552_000c				346
-warlords1	retail-2.10	3552:016a	FUN_3552_016a				111
-warlords1	retail-2.10	3552:01da	FUN_3552_01da				45
-warlords1	retail-2.10	3552:0208	FUN_3552_0208				4
-warlords1	retail-2.10	3552:020c	FUN_3552_020c				57
-warlords1	retail-2.10	3552:0246	FUN_3552_0246				19
+warlords1	retail-2.10	3552:000c	FUN_3552_000c	create_board_window	Creates or initializes a board window with frame and client drawing contexts, invokes style phases 0, 4, 2 and 3, and pushes it as current. Original replay checks supplied storage, callback order and the unchanged client rectangle.		346
+warlords1	retail-2.10	3552:016a	FUN_3552_016a	destroy_board_window	Pops the previous window, runs style phase 1 and releases both drawing contexts. Original replay checks activation and callback during nested destruction. The body also releases an owned title and window allocation.		111
+warlords1	retail-2.10	3552:01da	FUN_3552_01da	set_current_board_window	Returns the previous active window and selects the incoming window and its client drawing context. A null window selects the fallback context. Original replay checks both paths.		45
+warlords1	retail-2.10	3552:0208	FUN_3552_0208	get_current_board_window	Returns the active window word. Original replay calls the getter during nested selection and restoration.		4
+warlords1	retail-2.10	3552:020c	FUN_3552_020c	push_board_window	Saves the current window and activates the supplied window and its client context. Original replay checks nested activation.		57
+warlords1	retail-2.10	3552:0246	FUN_3552_0246	pop_board_window	Restores the saved window and its client drawing context or the fallback context. Original replay checks both restorations.		19
 warlords1	retail-2.10	3552:025a	FUN_3552_025a				92
 warlords1	retail-2.10	3552:02b6	FUN_3552_02b6				16
 warlords1	retail-2.10	3552:02c6	FUN_3552_02c6				22
@@ -1528,7 +1528,7 @@ warlords1	retail-2.10	39e5:01fa	FUN_39e5_01fa				45
 warlords1	retail-2.10	39e5:0227	FUN_39e5_0227				19
 warlords1	retail-2.10	39e5:023a	FUN_39e5_023a				36
 warlords1	retail-2.10	39e5:025e	FUN_39e5_025e				6
-warlords1	retail-2.10	39e5:0264	FUN_39e5_0264				36
+warlords1	retail-2.10	39e5:0264	FUN_39e5_0264	allocate_checked_stack_frame	Compiler helper preserves the far return and lowers SP by the byte count in AX after a stack limit check. Original replay measures successful requests of 0, 8, 64 and 160 bytes with the real helper.		36
 warlords1	retail-2.10	39e5:0288	FUN_39e5_0288				38
 warlords1	retail-2.10	39e5:02ae	FUN_39e5_02ae				401
 warlords1	retail-2.10	39e5:0440	FUN_39e5_0440				110
@@ -1638,7 +1638,7 @@ warlords1	retail-2.10	39e5:2cca	FUN_39e5_2cca				315
 warlords1	retail-2.10	39e5:2e06	FUN_39e5_2e06				21
 warlords1	retail-2.10	39e5:2e1c	FUN_39e5_2e1c				178
 warlords1	retail-2.10	39e5:2ed0	FUN_39e5_2ed0				13
-warlords1	retail-2.10	39e5:2ede	FUN_39e5_2ede				20
+warlords1	retail-2.10	39e5:2ede	FUN_39e5_2ede	read_or_poll_bios_key	Invokes BIOS INT 16h with the supplied selector. Original replay checks that selector 1 peeks without consuming and returns zero on an empty queue, while selector 0 consumes the key.		20
 warlords1	retail-2.10	39e5:2ef2	FUN_39e5_2ef2	read_or_set_bios_tick_count	BIOS interrupt 1Ah wrapper. Argument zero reads the daily tick counter as low and high words and returns the midnight flag. Argument one sets the virtual BIOS counter. Other arguments return minus one without updating the output.		46
 warlords1	retail-2.10	39e5:2f20	FUN_39e5_2f20	read_current_drive_number	Uses DOS interrupt 21h function 19h, increments the zero-based drive, stores the result as a word and returns zero. compare_saves.py observes a word of 3 on drive C, both adjacent guards and the zero return.		19
 warlords1	retail-2.10	39e5:2f34	FUN_39e5_2f34				25

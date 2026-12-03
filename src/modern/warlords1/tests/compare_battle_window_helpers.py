@@ -1,0 +1,155 @@
+"""Exercise original battle-window lifetime, the window stack and BIOS key reads."""
+
+import argparse
+from pathlib import Path
+import struct
+
+from keystone import Ks, KS_ARCH_X86, KS_MODE_16
+
+from compare_city_orders import address, event
+from compare_dos import EDITIONS
+from compare_endgame import hook
+from compare_gameplay import Trace, words
+from compare_saves import LAYOUT
+
+
+def assemble(code):
+    return bytes(Ks(KS_ARCH_X86, KS_MODE_16).asm(code)[0])
+
+
+def compare_window(research, dosbox, edition):
+    demo = edition == "demo-1.02"
+    if demo:
+        create, close, set_window, get_window, push_window, pop_window = (
+            "1fb6:e9d2", "1fb6:eb30", "1fb6:eba0", "1fb6:ebce", "1fb6:ebd2", "1fb6:ec0c")
+        build_context, select_context, dispose_context = ("1fb6:e080", "1fb6:e210", "1fb6:e1aa")
+        hide, show = "1000:7222", "1000:71e2"
+        stack, selected, fallback = 0x7B66, 0x9712, 0x9F6C
+    else:
+        create, close, set_window, get_window, push_window, pop_window = (
+            "3552:000c", "3552:016a", "3552:01da", "3552:0208", "3552:020c", "3552:0246")
+        build_context, select_context, dispose_context = ("34b7:006a", "34b7:01fa", "34b7:0194")
+        hide, show = "17f0:04c6", "17f0:0486"
+        stack, selected, fallback = 0x8698, 0xA4FC, 0xACCE
+
+    trace = Trace()
+    window, style, rectangle, callback, stack_base = 0x560, 0x600, 0x640, 0x680, 0x700
+    for target in (hide, show):
+        hook(trace, target, ".byte 0xcb")
+    hook(trace, select_context, """
+        push bp; mov bp,sp; mov ax,[bp+6]; mov [0x540],ax; pop bp; .byte 0xcb
+    """)
+    hook(trace, build_context, """
+        push bp; mov bp,sp; push bx; push si; mov bx,[0x542]; mov si,[bp+10];
+        mov ax,[bp+6]; mov [bx],ax; mov ax,[bp+12]; mov [bx+2],ax;
+        mov ax,[si]; mov [bx+4],ax; mov ax,[si+2]; mov [bx+6],ax;
+        mov ax,[si+4]; mov [bx+8],ax; mov ax,[si+6]; mov [bx+10],ax;
+        add bx,12; mov [0x542],bx;
+        mov ax,1; pop si; pop bx; pop bp; .byte 0xcb
+    """)
+    hook(trace, dispose_context, """
+        push bp; mov bp,sp; push bx; mov bx,[0x546];
+        mov ax,[bp+6]; mov [bx],ax; add bx,2; mov [0x546],bx;
+        pop bx; pop bp; .byte 0xcb
+    """)
+    # The actual style hook receives create, layout, paint, finish, and close
+    # phases. During layout it expands the locally copied outer rectangle.
+    trace.pointer(style + 2, callback)
+    trace.write(callback, assemble("""
+        push bp; mov bp,sp; push bx; mov bx,[0x544];
+        mov ax,[bp+10]; mov [bx],ax; add bx,2; mov [0x544],bx;
+        cmp ax,4; jne finished;
+        mov bx,[bp+12]; sub word ptr [bx],1; sub word ptr [bx+2],2;
+        add word ptr [bx+4],2; add word ptr [bx+6],4;
+        finished: pop bx; pop bp; .byte 0xcb
+    """))
+    trace.write(0x542, words([0x750, 0x780, 0x790]))
+    trace.write(stack, words([stack_base]))
+    trace.write(selected, bytes(2))
+    trace.write(window, b"\xa5" * 0x92)
+    trace.write(rectangle, words([100, 70, 240, 59]))
+
+    trace.group = "open frame and client, preserving the caller rectangle"
+    trace.invoke(address(create), [window, rectangle, 0, style, 1], window)
+    trace.expect(window + 0x88, words([0, style, 0, 0, 1]))
+    trace.expect(rectangle, words([100, 70, 240, 59]))
+    trace.expect(0x750, words([window + 64, 0, 99, 68, 242, 63, window, 0, 100, 70, 240, 59]))
+    trace.expect(0x780, words([0, 4, 2, 3]))
+    trace.expect(0x540, words([window]))
+    trace.expect(stack, words([stack_base + 2]))
+    trace.invoke(address(get_window), [], window)
+
+    trace.group = "nested context activation and restoration"
+    trace.invoke(address(set_window), [0x6A0], window)
+    trace.expect(0x540, words([0x6A0]))
+    event(trace, address(push_window), [0x6C0])
+    trace.expect(stack_base, words([0, 0x6A0]))
+    trace.invoke(address(get_window), [], 0x6C0)
+    event(trace, address(pop_window))
+    trace.expect(0x540, words([0x6A0]))
+    trace.invoke(address(set_window), [window], 0x6A0)
+    trace.invoke(address(get_window), [], window)
+
+    trace.group = "close restores the previous display context and releases both drawing contexts"
+    event(trace, address(close), [window])
+    trace.expect(0x780, words([0, 4, 2, 3, 1]))
+    trace.expect(0x790, words([window, window + 64]))
+    trace.expect(0x540, words([fallback]))
+    trace.expect(stack, words([stack_base]))
+    trace.invoke(address(get_window), [], 0)
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: original window construction, nested activation and release matched.")
+
+
+def compare_keyboard(research, dosbox, edition):
+    bios_key = "2fac:7f1a" if edition == "demo-1.02" else "39e5:2ede"
+    trace = Trace()
+    trace.group = "poll without consuming, then read the original BIOS key"
+    # Only the emulated BIOS keyboard queue is written.
+    trace.write(0x530, bytes.fromhex("b8 00 05 b9 61 1e cd 16 cb"))
+    event(trace, (0xFFFF, 0x530))
+    trace.invoke(address(bios_key), [1], 0x1E61)
+    trace.invoke(address(bios_key), [1], 0x1E61)
+    trace.invoke(address(bios_key), [0], 0x1E61)
+    trace.invoke(address(bios_key), [1], 0)
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: BIOS key poll, non-consuming reread, consume and empty queue matched.")
+
+
+def compare_stack_allocation(research, dosbox, edition):
+    local_frame = "2fac:5392" if edition == "demo-1.02" else "39e5:0264"
+    _, _, _, _, _, pool, _, _, ds = LAYOUT[edition]
+    image = (research / edition / EDITIONS[edition][0]).read_bytes()
+    lookup = Trace()
+    lookup.capture("pool segment", pool, 2)
+    lookup.execute(dosbox, research, edition)
+    load_segment = int.from_bytes(lookup.captures["pool segment"], "little") - struct.unpack_from("<H", image, ds + pool)[0]
+    segment, offset = address(local_frame)
+
+    trace = Trace()
+    trace.write(0x52C, words([offset, segment + load_segment]))
+    trace.write(0x550, assemble("""
+        push bp; mov bp,sp; push si; mov si,sp; mov ax,[0x530];
+        .byte 0xff,0x1e,0x2c,0x05
+        mov ax,si; sub ax,sp; lea sp,[bp-2]; pop si; pop bp; .byte 0xcb
+    """))
+    for size in (0, 8, 64, 160):
+        trace.group = f"reserve {size} bytes on the original function stack"
+        trace.write(0x530, words([size]))
+        trace.invoke((0xFFFF, 0x550), [], size)
+    trace.execute(dosbox, research, edition)
+    print(f"{edition}: original compiler stack helper allocated four frame sizes.")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--research", required=True, type=Path, help="Warlords 1 decompilation directory")
+    parser.add_argument("--dosbox", required=True, type=Path, help="background DOSBox launcher")
+    args = parser.parse_args()
+    for edition in EDITIONS:
+        compare_window(args.research, args.dosbox, edition)
+        compare_keyboard(args.research, args.dosbox, edition)
+        compare_stack_allocation(args.research, args.dosbox, edition)
+
+
+if __name__ == "__main__":
+    main()

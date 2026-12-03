@@ -12,7 +12,7 @@ Each address is a segmented Ghidra address in the corresponding edition's analys
 | [Combat caller names](combat-caller-names.tsv) | Names for the battle animation routines in both editions |
 | [Strategic caller names](strategic-caller-names.tsv) | Names for computer-turn display, production dispatch and board focus helpers |
 | [Player input caller names](player-input-caller-names.tsv) | Names for pointer and field selection, selection markers and city review dispatch |
-| [Dialog caller names](dialog-caller-names.tsv) | Names for construction confirmations, paid hero offers and shared dialog dispatch |
+| [Dialog caller names](dialog-caller-names.tsv) | Names for construction confirmations, paid hero offers, shared dialog dispatch and the original window stack |
 | [Save caller names](save-caller-names.tsv) | Names for slot scanning, the save/load dialog, save/load dispatch and removable-media prompts |
 | [Resource caller names](resource-caller-names.tsv) | Names for DOS startup, disk probes and interface and world picture loading |
 | [Setup menu names](menu-caller-names.tsv) | Names for faction control selection, drawing and menu input |
@@ -70,3 +70,5 @@ The [vector arrival controls replay](../src/modern/warlords1/tests/compare_vecto
 The [production panel helper replay](../src/modern/warlords1/tests/compare_production_panel_helpers.py) checks both editions for city control initialization, caption placement, font metrics, glyph advances, original CRT formatting, and all four EGA planes for rectangle and span drawing.
 
 The [army and combat helper replay](../src/modern/warlords1/tests/compare_army_combat_helpers.py) checks cursor actions, marker state, aligned sprites and original BIOS tick handling in both DOS editions.
+
+The [battle window helper replay](../src/modern/warlords1/tests/compare_battle_window_helpers.py) checks both DOS editions for window creation phases, nested context restoration, release, BIOS key polling and compiler stack reservation. The window fixture records calls to the drawing-context and pointer helpers.
