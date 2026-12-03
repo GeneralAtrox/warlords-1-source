@@ -373,8 +373,8 @@ static int cursor_on_tile(const W1PlayerOrders *o, int x, int y, int px, int py,
     return attack_cursor_direction(o, px, py) + 1;
 }
 
-int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
-                           int16_t *x, int16_t *y)
+static int pointer_tile(const W1PlayerOrders *o, int px, int py, int shift, int city_order,
+                        int16_t *x, int16_t *y)
 {
     const W1Viewport *view = &o->game->view;
     int column = view->left + (px - 8) / 40;
@@ -382,11 +382,28 @@ int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
     int cursor = 0;
     if (px >= 367 && px <= 404 && py >= 5 && py <= 164) cursor = 10;
     else if (px > 404 && px < 624 && py > 0 && py < 165) cursor = 9;
-    else if (px > 8 && px < 367 && py > 5 && py < 164 && valid_tile(column, row))
-        cursor = cursor_on_tile(o, column, row, px, py, shift);
+    else if (px > 8 && px < 367 && py > 5 && py < 164 && valid_tile(column, row)) {
+        if (city_order) {
+            const W1Production *world = &o->game->production;
+            uint16_t tile = world->tiles[row * W1_MAP_WIDTH + column];
+            if (o->rules->terrain[tile & 127] == 10 && ((tile >> 7) & 15) == world->player)
+                cursor = 13;
+        } else cursor = cursor_on_tile(o, column, row, px, py, shift);
+    }
     *x = (int16_t)(view->left + (px + o->rules->cursor_hotspots[cursor][0] - 8) / 40);
     *y = (int16_t)(view->top + (py + o->rules->cursor_hotspots[cursor][1] - 5) / 20);
     return cursor;
+}
+
+int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
+                           int16_t *x, int16_t *y)
+{
+    return pointer_tile(o, px, py, shift, 0, x, y);
+}
+
+void w1_city_order_pointer_tile(const W1PlayerOrders *o, int px, int py, int16_t *x, int16_t *y)
+{
+    pointer_tile(o, px, py, 0, 1, x, y);
 }
 
 static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px, int py, int group,

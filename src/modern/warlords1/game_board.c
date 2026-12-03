@@ -2188,9 +2188,10 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
                 return city_key(board, '1' + (pixel_y - 46) / 13);
             return 0;
         }
-        if (pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164)
-            choose_city_at(game.view.left + (pixel_x-8)/40, game.view.top + (pixel_y-5)/20, 1);
-        else return 0;
+        if (pixel_x < 8 || pixel_x >= 368 || pixel_y < 5 || pixel_y >= 165) return 0;
+        int16_t x, y;
+        w1_city_order_pointer_tile(&orders, pixel_x, pixel_y, &x, &y);
+        choose_city_at(x, y, 1);
         draw_board(board);
         return 1;
     }

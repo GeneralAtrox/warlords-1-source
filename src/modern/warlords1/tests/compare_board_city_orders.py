@@ -27,18 +27,27 @@ from compare_world_start import Setup, extract
 
 
 def rejected_city_click(args, folder, edition, before, trace, keyboard, button_state, active, desc,
-                        choice_mode, invalid):
+                        choice_mode, invalid, city_hotspot=False):
     from board_pick_input import dos_input
     from replay_board_saves import replay
 
     if edition == "demo-1.02":
         tactical, read_pointer = "1fb6:b8e8", "1fb6:b3ce"
+        classifier, draw_cursor = "1fb6:b40c", "1000:6fe6"
+        pointer, shape = 0x1BA2, 0x77F8
     else:
         tactical, read_pointer = "3232:000e", "31e1:0004"
+        classifier, draw_cursor = "31e1:0042", "17f0:028a"
+        pointer, shape = 0x24A8, 0x8326
     px, py, _, _ = invalid
-    # Feed the tactical handler the original cursor's adjusted pixels.
-    hook(trace, read_pointer, f"push bp; mov bp,sp; mov bx,[bp+6]; mov word ptr [bx],{px}; "
-                              f"mov bx,[bp+8]; mov word ptr [bx],{py}; pop bp; .byte 0xcb")
+    sprite, dx, dy = (13, 7, 16) if city_hotspot else (0, 0, 0)
+    trace.group = "Tactical city selection applies the active cursor hotspot"
+    hook(trace, draw_cursor, ".byte 0xcb")
+    trace.write(pointer, words([px, py]))
+    trace.invoke(address(classifier), [], 1)
+    trace.expect(shape, words([sprite]))
+    trace.invoke(address(read_pointer), [0x750, 0x752], 1)
+    trace.expect(0x750, words([px+dx, py+dy]))
     trace.group = "An invalid tactical press releases the city-pick button"
     trace.invoke(address(tactical), [1], 1)
     trace.expect(button_state, words([1]))
@@ -137,9 +146,11 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
         focus_index, pointer, window_context = 0x9E70, 0x24A8, 0xAE2E
         warp, draw_button, clear_caption = "36e6:0044", "169c:004c", "2d3c:0000"
         restore = (open_city,)
-    if index >= 3:
+    if index >= 2:
         # The keyboard fixture otherwise bypasses pointer coordinate reads and classification.
         restore += (("1fb6:b3ce", "1fb6:b40c") if demo else ("31e1:0004", "31e1:0042"))
+    if index in (2, 6):
+        restore += ("1fb6:b8aa" if demo else "31e1:04e0",)
     for entry in restore:
         seg, offset = address(entry)
         start = 16 * (struct.unpack_from("<H", executable, 8)[0] + seg) + offset
@@ -172,9 +183,9 @@ def keyboard_route(args, folder, edition, before, source, target, source_index, 
     if index == 3:
         return compare_city_overview(args, folder, edition, before, trace, 0, target,
                                      focus_x, focus_y, choice_mode, button_state, base+100*source_index)
-    if index == 2:
+    if index in (2, 6):
         return rejected_city_click(args, folder, edition, before, trace, keyboard, button_state,
-                                   active, desc, choice_mode, invalid)
+                                   active, desc, choice_mode, invalid, city_hotspot=index == 6)
     _, _, away, toward = invalid
     rejected_keys = [ord(away), confirm, ord(toward)] if index == 1 else []
     if rejected_keys:
@@ -348,6 +359,14 @@ def compare(args, edition, folder):
     assert rejected != before
     for i in (3, 4, 5):
         keyboard_route(args, folder, edition, before, city, target, src, i, invalid)
+    # The lower bank of a friendly city visibly covers this pixel. Its 16-pixel
+    # hotspot lands on the next row outside the city.
+    lower_city, below = (city.y+1)*109+city.x, (city.y+2)*109+city.x
+    assert 0x56 <= tiles[lower_city] & 127 <= 0x79
+    assert (tiles[lower_city] >> 7) & 15 == 0
+    assert not 0x56 <= tiles[below] & 127 <= 0x79
+    raw = (28+40*(city.x-game.view.left), 12+20*(city.y+1-game.view.top), "", "")
+    assert keyboard_route(args, folder, edition, before, city, target, src, 6, raw) == rejected
     for i in range(len(keyboard_expected)):
         dos_batch.extend([f"WARLORDS SCEN.DAT . START.SAV KEYDOS{i}.SAV --seed 71 <KBD{i}.BIN",
                           "if errorlevel 1 goto done"])
@@ -385,7 +404,7 @@ def compare(args, edition, folder):
     for i, save_bytes in enumerate(keyboard_expected):
         verify(folder/f"KEYDOS{i}.SAV", save_bytes)
     assert before==initial.read_bytes()
-    print(f"{edition}: all {len(sequences)+len(keyboard_expected)+4} original city-order saves matched both boards, including rejection, overview navigation, and F9 and + routes.")
+    print(f"{edition}: all {len(sequences)+len(keyboard_expected)+5} original city-order saves matched both boards, including rejection, overview navigation, and F9 and + routes.")
 
 
 if __name__=="__main__":
