@@ -57,6 +57,8 @@ static W1TurnController turns;
 static W1ProductionText production_text;
 static W1HumanProduction production_dialog;
 static W1CityOrders city_orders;
+static W1Picture city_unit_art;
+static char *city_picture_path;
 static W1ConstructionOrder construction;
 static int highlighted_city;
 static W1HeroItemMenu item_menu;
@@ -103,18 +105,25 @@ static W1Edition active_edition;
 static int allow_orders;
 static unsigned cursor_phase;
 
-static int read_sheet(W1Picture *picture, W1Edition edition, const char *folder, const char *name, int required)
+static char *sheet_path(W1Edition edition, const char *folder, const char *name)
 {
     size_t length = strlen(folder);
     char *path;
-    int loaded = 0;
     if (length > (size_t)-1 - 14)
         return 0;
     path = malloc(length + 14);
     if (!path)
         return 0;
     sprintf(path, "%s/%s.%s", folder, name, edition == W1_DEMO_102 ? "LBM" : "PCK");
-    loaded = edition == W1_DEMO_102 ? w1_load_ilbm_pixels(picture, path)
+    return path;
+}
+
+static int read_sheet(W1Picture *picture, W1Edition edition, const char *folder, const char *name, int required)
+{
+    char *path = sheet_path(edition, folder, name);
+    if (!path) return 0;
+
+    int loaded = edition == W1_DEMO_102 ? w1_load_ilbm_pixels(picture, path)
                                     : w1_load_packed_picture(picture, "", path);
     if (!loaded && required)
         fprintf(stderr, "Could not open picture %s\n", path);
@@ -144,6 +153,9 @@ static void remember_color(void *context, unsigned index, W1VgaColor color)
 
 void w1_close_board(W1GameBoard *board)
 {
+    free(city_picture_path);
+    city_picture_path = NULL;
+    w1_release_picture(&city_unit_art);
     free(report_background);
     report_background = NULL;
     w1_release_picture(&board->frame);
@@ -520,7 +532,7 @@ static void draw_turn_panel(W1GameBoard *board)
             action = "Pick up (G)";
             second = "Drop (D)";
             third = "Inventory (I)   Exit (X)";
-        } else if (city_orders.mode == W1_REVIEW_CITY) {
+        } else if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO) {
             draw_city_orders(board);
             if (!board_feedback) strcpy(message, "Choose a unit by number or click its name.");
             action = "Build (B)";
@@ -654,7 +666,7 @@ static void draw_board(W1GameBoard *board)
     w1_draw_visible_armies(&game, &sprites, orders.selection.leader, !orders.selection.group_active, -1, -1);
     draw_selection(board);
     put_picture(&minimap, &board->frame, 408, 5);
-    if (city_orders.mode == W1_REVIEW_CITY)
+    if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO)
         w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
     else if (city_orders.mode == W1_PICK_VECTOR)
         w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
@@ -662,6 +674,13 @@ static void draw_board(W1GameBoard *board)
              showing_scores != W1_FIND_HEROES && showing_scores != W1_ARMY_INFO_REPORT)
         w1_draw_strategic_cities(&game.production, &army_sheet, &board->frame, 408, 5);
     draw_turn_panel(board);
+    if (city_orders.mode == W1_CITY_UNIT_INFO) {
+        int type = city_orders.types[city_orders.slot];
+        w1_draw_city_unit_details(&board->frame, &fantasy_font, &font_sheet, &city_unit_art,
+                                   &report_text, &game.production.cities[city_orders.city],
+                                   type, production_text.units[type], 1);
+        w1_draw_board_text(&board->frame, &font_sheet, 0, 32, 113, " OK ", 4);
+    }
 }
 
 static int open_board_report(W1GameBoard *board, int report)
@@ -841,7 +860,11 @@ static int hero_item_key(W1GameBoard *board, unsigned key)
 
 static int city_key(W1GameBoard *board, unsigned key)
 {
-    if (key == 'x' || key == 'X' || key == 27) {
+    if (city_orders.mode == W1_CITY_UNIT_INFO) {
+        if (key != 13 && key != 27 && key != 'o' && key != 'O') return 0;
+        w1_release_picture(&city_unit_art);
+        city_orders.mode = W1_REVIEW_CITY;
+    } else if (key == 'x' || key == 'X' || key == 27) {
         w1_close_city_orders(&city_orders);
         board_feedback = NULL;
     } else if (city_orders.mode == W1_PICK_CITY || city_orders.mode == W1_PICK_VECTOR) {
@@ -852,8 +875,15 @@ static int city_key(W1GameBoard *board, unsigned key)
             W1ProductionCity *city = &game.production.cities[highlighted_city];
             choose_city_at(city->x, city->y);
         } else return 0;
-    } else if (key >= '1' && key <= '6') {
-        if (!w1_select_city_unit(&city_orders, (int)(key - '1'))) return 0;
+    } else if ((key >= '1' && key <= '6') || (key >= 0x13f && key <= 0x142)) {
+        int slot = (int)(key >= 0x13f ? key-0x13f : key-'1');
+        if (!w1_choose_city_unit(&city_orders, slot)) return 0;
+        if (city_orders.mode == W1_CITY_UNIT_INFO && city_picture_path) {
+            /* Other modal reports are closed. Reclaim their saved panel for the portrait. */
+            free(report_background);
+            report_background = NULL;
+            w1_load_city_unit_art(&city_unit_art, active_edition, city_picture_path, city_orders.types[slot]);
+        }
         board_feedback = NULL;
     } else if (key == 'b' || key == 'B') {
         enum W1CityOrderResult result = w1_build_selected_city_unit(&city_orders, active_edition, &game);
@@ -931,7 +961,10 @@ int w1_board_observe_turn(W1GameBoard *board)
         return 0;
     }
     if (showing_scores || turns.phase != W1_TURN_COMPUTER || !watching_computers()) return 0;
-    if (turns.ending.stop_computers && have_notice_text && report_background) copy_war_panel(board,0);
+    if (turns.ending.stop_computers && have_notice_text) {
+        if (!report_background) report_background = malloc(4*32*80);
+        if (report_background) copy_war_panel(board, 0);
+    }
     run_computer_sides(1);
     redraw_handoff(board);
     return 1;
@@ -1394,6 +1427,11 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
         return 0;
     }
     if (city_orders.mode != W1_CITY_CLOSED) {
+        if (city_orders.mode == W1_CITY_UNIT_INFO) {
+            if (pixel_x >= 256 && pixel_x < 288 && pixel_y >= 112 && pixel_y < 126)
+                return city_key(board, 13);
+            return 0;
+        }
         if (pixel_y >= 188 && pixel_y < 199) {
             int review = city_orders.mode == W1_REVIEW_CITY;
             if (pixel_x >= 8 && pixel_x < 144) return city_key(board, review ? 'b' : '[');
@@ -1617,6 +1655,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
                                 cursor_sheet.width == 240 && cursor_sheet.height == 40));
     if (loaded) {
         active_edition = edition;
+        city_picture_path = sheet_path(edition, pictures, "WLC");
         showing_search_items = 0;
         showing_scores = W1_NO_CHART;
         showing_stack = showing_heroes = 0;

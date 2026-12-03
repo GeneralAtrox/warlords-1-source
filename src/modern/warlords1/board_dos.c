@@ -115,6 +115,7 @@ static int board_key(W1GameBoard *board, int key)
     static const unsigned direction[9] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
     if (key == 0 || key == 0xe0) {
         key = getch();
+        if (key >= 0x3f && key <= 0x42) return w1_board_answer(board, 0x100u + key);
         if ((key == 0x32 || key == 0x18) && !w1_board_prompt_active())
             return w1_board_answer(board, 0x100u + key);
         if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */

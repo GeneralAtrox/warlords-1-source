@@ -746,6 +746,7 @@ warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:03d2	w1_draw_war_notice
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:03de	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_guardian_kills_hero	307e:07d6	307e:07f7	w1_build_object_list	2e03:0000	Ghidra call site
 warlords1	retail-2.10	w1_guardian_kills_hero	307e:07d6	307e:08b5	w1_dice	1b90:0026	Ghidra call site
+warlords1	retail-2.10	w1_handle_hero_input	1312:11e0	1312:1ee6	w1_choose_city_unit	2f0e:066a	Ghidra call site
 warlords1	retail-2.10	w1_hero_strength_item_bonus	23cd:0bdc	23cd:0bf7	w1_build_object_list	2e03:0000	Ghidra call site
 warlords1	retail-2.10	w1_initialize_ai_hostility	274c:0088	274c:00e2	w1_dice	1b90:0026	Ghidra call site
 warlords1	retail-2.10	w1_initialize_ai_hostility	274c:0088	274c:0107	w1_dice	1b90:0026	Ghidra call site

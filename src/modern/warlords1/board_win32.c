@@ -180,6 +180,13 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
                (key == VK_F9 || key == VK_F10))) && board) {
         sample_pick(board, alt_held || (message == WM_SYSKEYDOWN && (data & (1L << 29))));
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
+        if (key >= VK_F5 && key <= VK_F8) {
+            if (!(data & (1L << 30)) && w1_board_answer(board, 0x13f + key-VK_F5)) {
+                update_bitmap(board);
+                InvalidateRect(window, NULL, FALSE);
+            }
+            return 0;
+        }
         if ((key != VK_ESCAPE || w1_board_menu_active()) && w1_board_prompt_active())
             return 0; /* TranslateMessage delivers text and Enter through WM_CHAR. */
         if (key >= VK_NUMPAD1 && key <= VK_NUMPAD9 && key != VK_NUMPAD5)

@@ -34,6 +34,14 @@ int w1_select_city_unit(W1CityOrders *orders, int slot)
     return 1;
 }
 
+int w1_choose_city_unit(W1CityOrders *orders, int slot)
+{
+    int repeated = orders->slot == slot;
+    if (!w1_select_city_unit(orders, slot)) return 0;
+    if (repeated) orders->mode = W1_CITY_UNIT_INFO;
+    return 1;
+}
+
 int w1_choose_city_vector(W1CityOrders *orders, const W1SavedGame *game)
 {
     if (orders->mode != W1_REVIEW_CITY || orders->slot < 0 ||

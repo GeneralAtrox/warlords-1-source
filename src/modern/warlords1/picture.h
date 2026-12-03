@@ -15,6 +15,9 @@ int w1_create_picture(W1Picture *picture, uint16_t width, uint16_t height);
 void w1_release_picture(W1Picture *picture);
 int w1_decode_picture_planes(FILE *stream, W1Picture *picture);
 int w1_load_packed_picture(W1Picture *picture, const char *directory, const char *filename);
+/* Load a byte-aligned region using one temporary source plane. */
+int w1_load_packed_picture_region(W1Picture *picture, const char *filename,
+                                 uint16_t x, uint16_t y, uint16_t width, uint16_t height);
 /* Read the four plane pixels in the demo's Amiga-format scenery and sprites. */
 int w1_load_ilbm_pixels(W1Picture *picture, const char *filename);
 

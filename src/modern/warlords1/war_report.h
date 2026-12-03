@@ -41,6 +41,10 @@ int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprite
                                       const W1SavedGame *game, int side);
 void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,
                               const W1WarReportText *text, const W1SavedGame *game, int vga);
+int w1_load_city_unit_art(W1Picture *art, W1Edition edition, const char *path, unsigned unit);
+void w1_draw_city_unit_details(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
+                               const W1Picture *art, const W1WarReportText *text,
+                               const W1ProductionCity *city, unsigned unit, const char *name, int vga);
 void w1_draw_hatreds_report(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
                            const W1Picture *sprites, const W1Picture *scenery,
                            const W1WarReportText *text, const W1SavedGame *game,

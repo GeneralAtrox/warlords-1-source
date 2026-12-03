@@ -29,11 +29,11 @@ def compare(args, edition, folder):
     if demo:
         with ZipFile(references/"WARLRD.ZIP") as archive:
             map_data = archive.read("ILLURIA.MAP")
-            for asset in ("MAIN","STRAT","SCENERY","ARMIES","CURS","FONTS"):
+            for asset in ("MAIN","STRAT","SCENERY","ARMIES","CURS","FONTS","FANT"):
                 (folder/(asset+".LBM")).write_bytes(archive.read(asset+".LBM"))
     else:
         map_data = (references/"local-builds/retail-dos-2.10/ILLURIA.MAP").read_bytes()
-        for asset in ("MAIN","STRAT","SCENERY","ARMIES","CURS","FONTS"):
+        for asset in ("MAIN","STRAT","SCENERY","ARMIES","CURS","FONTS","FANT","WLC"):
             shutil.copyfile(args.pictures/(asset+".PCK"),folder/(asset+".PCK"))
     tables = folder/"SCEN.DAT"
     tables.write_bytes(extract(args.research/edition/EDITIONS[edition][0])[1])
@@ -75,7 +75,7 @@ def compare(args, edition, folder):
             keys+="u\r"
             if slots:
                 event(trace,select,[slots[0],0])
-                keys+=str(slots[0]+1)
+                keys+=str(slots[0]+1)*2+"\r"
             event(trace,events,[{"build":0x1a,"vector":0x1b,"stop":0x1c,"exit":0x1d}[action]])
             if action=="vector": event(trace,place,[target.x,target.y])
             keys+=key_steps[action]
@@ -97,6 +97,8 @@ def compare(args, edition, folder):
                 click(window,411+2*city.x,7+city.y)
                 if slots:
                     click(window,95,49+13*slots[0])
+                    click(window,95,49+13*slots[0])
+                    click(window,268,116)
                 if args.screenshots and i==0:
                     args.screenshots.mkdir(parents=True,exist_ok=True)
                     capture(window).save(args.screenshots/(edition+"-city.png"))

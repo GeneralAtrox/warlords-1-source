@@ -36,48 +36,83 @@ int w1_create_picture(W1Picture *picture, uint16_t width, uint16_t height)
     return 1;
 }
 
-int w1_decode_picture_planes(FILE *stream, W1Picture *picture)
+static int decode_picture_plane(FILE *stream, uint8_t *pixels, size_t size)
 {
-    unsigned plane;
-    /* The file reader counts unpadded bytes even when the drawing surface
-     * has an extra byte per row. WLC.PCK exercises this in retail 2.10. */
-    size_t size = (size_t)(picture->width / 8) * picture->height;
-    for (plane = 0; plane < 4; ++plane) {
-        uint8_t *pixels = picture->planes[plane];
-        size_t used = 0;
-        while (used < size) {
-            int command = fgetc(stream);
-            size_t count;
-            if (command == EOF)
+    size_t used = 0;
+    while (used < size) {
+        int command = fgetc(stream);
+        size_t count;
+        if (command == EOF)
+            return 0;
+        if (command < 128) {
+            count = (size_t)command + 1;
+            if (count > size - used || fread(pixels + used, 1, count, stream) != count)
                 return 0;
-            if (command < 128) {
-                count = (size_t)command + 1;
-                if (count > size - used || fread(pixels + used, 1, count, stream) != count)
-                    return 0;
-                used += count;
-            } else {
-                int low = fgetc(stream);
-                int length = fgetc(stream);
-                size_t distance;
-                if (low == EOF || length == EOF)
-                    return 0;
-                distance = (size_t)(65536UL - ((uint32_t)command * 256 + (unsigned)low));
-                count = (size_t)length + 1;
-                if (distance > used || count > size - used)
-                    return 0;
-                /* References may overlap. Each copied byte becomes available
-                 * to the remainder of the same run, just as with DOS MOVSB. */
-                while (count--) {
-                    pixels[used] = pixels[used - distance];
-                    ++used;
-                }
+            used += count;
+        } else {
+            int low = fgetc(stream);
+            int length = fgetc(stream);
+            size_t distance;
+            if (low == EOF || length == EOF)
+                return 0;
+            distance = (size_t)(65536UL - ((uint32_t)command * 256 + (unsigned)low));
+            count = (size_t)length + 1;
+            if (distance > used || count > size - used)
+                return 0;
+            /* References may overlap. Each copied byte becomes available
+             * to the remainder of the same run, just as with DOS MOVSB. */
+            while (count--) {
+                pixels[used] = pixels[used - distance];
+                ++used;
             }
         }
     }
     return 1;
 }
 
-int w1_load_packed_picture(W1Picture *picture, const char *directory, const char *filename)
+int w1_decode_picture_planes(FILE *stream, W1Picture *picture)
+{
+    /* The file reader counts unpadded bytes even when the drawing surface
+     * has an extra byte per row. WLC.PCK exercises this in retail 2.10. */
+    size_t size = (size_t)(picture->width / 8) * picture->height;
+    for (unsigned plane = 0; plane < 4; ++plane)
+        if (!decode_picture_plane(stream, picture->planes[plane], size))
+            return 0;
+    return 1;
+}
+
+static int decode_picture_region(FILE *stream, W1Picture *result, uint16_t width, uint16_t height,
+                                 uint16_t x, uint16_t y)
+{
+    uint32_t stride = ((uint32_t)width + 15) / 16 * 2;
+    uint32_t size = stride * height;
+    if (size > 0xffffU || (x & 7) || (uint32_t)x + result->width > width ||
+        (uint32_t)y + result->height > height)
+        return 0;
+
+    /* Preserve the original word-aligned addressing, including any rows
+     * whose final bytes fall beyond the unpadded file data. */
+    uint8_t *pixels = calloc((size_t)size, 1);
+    if (!pixels) return 0;
+    size_t used = (size_t)(width / 8) * height;
+    size_t start = (size_t)(stride * y) + x / 8;
+    size_t bytes = ((uint32_t)result->width + 7) / 8;
+    int decoded = 1;
+    for (unsigned plane = 0; plane < 4; ++plane) {
+        if (!decode_picture_plane(stream, pixels, used)) {
+            decoded = 0;
+            break;
+        }
+        for (unsigned row = 0; row < result->height; ++row)
+            memcpy(result->planes[plane] + (size_t)row * result->stride,
+                   pixels + start + (size_t)row * (size_t)stride, bytes);
+    }
+    free(pixels);
+    return decoded;
+}
+
+static int load_packed_picture(W1Picture *picture, const char *directory, const char *filename,
+                               uint16_t x, uint16_t y, uint16_t region_width, uint16_t region_height)
 {
     uint8_t header[6];
     W1Picture fresh = {0};
@@ -99,8 +134,13 @@ int w1_load_packed_picture(W1Picture *picture, const char *directory, const char
     if (fread(header, 1, sizeof(header), file) == sizeof(header)) {
         uint16_t width = (uint16_t)(header[2] | (uint16_t)header[3] << 8);
         uint16_t height = (uint16_t)(header[4] | (uint16_t)header[5] << 8);
-        if (width >= 8 && w1_create_picture(&fresh, width, height))
-            loaded = w1_decode_picture_planes(file, &fresh);
+        if (width >= 8 && w1_create_picture(&fresh, region_width ? region_width : width,
+                                             region_height ? region_height : height)) {
+            if (region_width)
+                loaded = decode_picture_region(file, &fresh, width, height, x, y);
+            else
+                loaded = w1_decode_picture_planes(file, &fresh);
+        }
     }
     fclose(file);
     if (loaded) {
@@ -110,4 +150,15 @@ int w1_load_packed_picture(W1Picture *picture, const char *directory, const char
         w1_release_picture(&fresh);
     }
     return loaded;
+}
+
+int w1_load_packed_picture(W1Picture *picture, const char *directory, const char *filename)
+{
+    return load_packed_picture(picture, directory, filename, 0, 0, 0, 0);
+}
+
+int w1_load_packed_picture_region(W1Picture *picture, const char *filename,
+                                 uint16_t x, uint16_t y, uint16_t width, uint16_t height)
+{
+    return width && height && load_packed_picture(picture, "", filename, x, y, width, height);
 }
