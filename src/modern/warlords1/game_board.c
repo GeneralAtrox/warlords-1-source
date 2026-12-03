@@ -109,6 +109,10 @@ static W1TurnController turns;
 static W1ProductionText production_text;
 static W1HumanProduction production_dialog;
 static W1CityOrders city_orders;
+enum W1CityReviewControl {
+    W1_CITY_REVIEW_BUILD, W1_CITY_REVIEW_SEND, W1_CITY_REVIEW_STOP, W1_CITY_REVIEW_EXIT
+};
+static enum W1CityReviewControl city_review_focus;
 static W1Picture city_unit_art;
 static char *city_picture_path;
 static W1ConstructionOrder construction;
@@ -413,7 +417,8 @@ int w1_board_showing_vector_arrival(void)
 int w1_board_uses_dialog_focus(void)
 {
     return showing_about || menu_background.height || w1_board_showing_vector_arrival() ||
-           vector_review.active || faction_options.active || quit_choice != W1_QUIT_CLOSED;
+           vector_review.active || city_orders.mode == W1_REVIEW_CITY ||
+           faction_options.active || quit_choice != W1_QUIT_CLOSED;
 }
 
 static W1Rectangle quit_button(enum W1QuitChoice choice)
@@ -1083,6 +1088,12 @@ static void draw_turn_panel(W1GameBoard *board)
     w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 189, action, 19);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 20, 189, second, 20);
     w1_draw_board_text(&board->frame, &font_sheet, 0, 40, 189, third, 39);
+    if (city_orders.mode == W1_REVIEW_CITY) {
+        static const uint8_t column[] = {1, 20, 40, 55};
+        static const uint8_t length[] = {9, 16, 8, 8};
+        invert_menu_rectangle(&board->frame, 8*column[city_review_focus], 188,
+                              8*length[city_review_focus], 9, 15);
+    }
 }
 
 static void focus_backing(W1Picture *frame, W1FocusMarker marker, int restore)
@@ -1281,8 +1292,10 @@ static int choose_city_at(int x, int y)
     int16_t city = w1_owned_city_on_tile(&game.production, x, y);
     if (city < 0) { board_feedback = "Choose a city owned by this side."; return 1; }
     highlighted_city = city;
-    if (city_orders.mode == W1_PICK_CITY)
+    if (city_orders.mode == W1_PICK_CITY) {
+        city_review_focus = W1_CITY_REVIEW_BUILD;
         return w1_open_city_orders(&city_orders, &game.production, city);
+    }
     int origin = city_orders.city;
     enum W1CityOrderResult result = w1_send_selected_city_unit(&city_orders, active_edition, &game, x, y);
     switch (result) {
@@ -1367,6 +1380,30 @@ static int choosing_city_on_map(void)
 
 static int city_key(W1GameBoard *board, unsigned key)
 {
+    if (city_orders.mode == W1_REVIEW_CITY) {
+        if (key == 9 || key == 0x14d || key == 0x10f || key == 0x14b ||
+            key == 0x148 || key == 0x150) {
+            if ((key == 9 || key == 0x14d) && city_review_focus < W1_CITY_REVIEW_EXIT) {
+                ++city_review_focus;
+                draw_board(board);
+            } else if ((key == 0x10f || key == 0x14b) && city_review_focus > W1_CITY_REVIEW_BUILD) {
+                --city_review_focus;
+                draw_board(board);
+            } else orders.blocked_move_alert = 1;
+            return 1;
+        }
+        if (key == 13) {
+            static const char shortcuts[] = "bvsx";
+            if ((city_review_focus <= W1_CITY_REVIEW_SEND && city_orders.slot < 0) ||
+                (city_review_focus == W1_CITY_REVIEW_SEND &&
+                 (city_orders.types[city_orders.slot] == W1_PORT_UNIT ||
+                  game.city_counts[game.production.player] == 1))) {
+                orders.blocked_move_alert = 1;
+                return 1;
+            }
+            key = shortcuts[city_review_focus];
+        }
+    }
     if (city_orders.mode == W1_CITY_UNIT_INFO) {
         if (key != 13 && key != 27 && key != 'o' && key != 'O') return 0;
         w1_release_picture(&city_unit_art);

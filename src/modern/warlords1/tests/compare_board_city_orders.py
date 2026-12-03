@@ -28,25 +28,41 @@ from compare_world_start import Setup, extract
 def keyboard_route(args, folder, edition, before, source, target, source_index):
     demo = edition == "demo-1.02"
     trace, keyboard, executable = prepare(args.research, args.dosbox, edition)
-    _, select, _ = setup(trace, edition)
+    _, select, _ = setup(trace, edition, keep_focus=True)
     load, save, filename, slot, label, *_ = SAVES[edition]
     base = PRODUCTION[edition][2]
-    events = HUMAN[edition][3]
     if demo:
         normal, open_city, has_mouse = "1000:4514", "1000:42d0", "1000:6d62"
         desc, active, buttons, choice_mode, modal, board_mode = 0x1282, 0x9330, 0xB36, 0x20C8, 0x960, 0x958
         roster_buttons, focus_x, focus_y, current_city = 0x1144, 0xA194, 0xA198, 0x67E8
+        focus_index, pointer, window_context = 0x932C, 0x1BA2, 0xA0C6
+        warp, draw_button, clear_caption = "2fac:0044", "1000:58e2", "1fb6:6b48"
+        restore = open_city, "1000:33fa", "1000:3c8e", "1fb6:d816"
     else:
-        normal, open_city, has_mouse = "155c:000e", "1312:226a", "16e8:1086"
+        normal, open_city, has_mouse = "155c:000e", "1312:226a", "17f0:0006"
         desc, active, buttons, choice_mode, modal, board_mode = 0x1A8A, 0x9E74, 0xDA4, 0x2A04, 0xB94, 0xB8C
         roster_buttons, focus_x, focus_y, current_city = 0x1886, 0xAF00, 0xAF04, 0x737E
-    seg, offset = address(open_city)
-    start = 16 * (struct.unpack_from("<H", executable, 8)[0] + seg) + offset
-    trace.command(1, seg, offset, 4, executable[start:start+4])
-    hook(trace, has_mouse, "mov ax,1; .byte 0xcb")
+        focus_index, pointer, window_context = 0x9E70, 0x24A8, 0xAE2E
+        warp, draw_button, clear_caption = "36e6:0044", "169c:004c", "2d3c:0000"
+        restore = (open_city,)
+    for entry in restore:
+        seg, offset = address(entry)
+        start = 16 * (struct.unpack_from("<H", executable, 8)[0] + seg) + offset
+        trace.command(1, seg, offset, 4, executable[start:start+4])
+    hook(trace, has_mouse, "xor ax,ax; .byte 0xcb")
+    for drawing in (draw_button, clear_caption):
+        hook(trace, drawing, "mov ax,1; .byte 0xcb")
+    # All review buttons share one row. Substitute the DOS mouse driver's X store.
+    hook(trace, warp, f"push bp; mov bp,sp; mov ax,[bp+6]; mov [{pointer}],ax; pop bp; .byte 0xcb")
     trace.write(filename, b"START.SAV\0")
     trace.invoke(load, [], 1)
     trace.invoke(address(normal), [], desc)
+    trace.write(window_context, words([0x580]))
+    trace.write(0x580, bytes(8))
+    trace.write(pointer, words([0, 174]))
+    for index, x, width in ((1, 438, 36), (2, 494, 28), (3, 542, 36), (4, 594, 36)):
+        # The original text renderer supplies these runtime button rectangles.
+        trace.write(roster_buttons + 22 * index + 8, words([x, 168, width, 12, x+(width-10)//2, 174]))
     trace.write(active, words([desc]))
     trace.write(modal, words([0]))
     trace.write(board_mode, words([1]))
@@ -60,11 +76,26 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     event(trace, keyboard, [0x143, 0])
     trace.expect(choice_mode, words([1]))
     trace.expect(current_city, words([base + 100 * source_index]))
+    trace.expect(focus_index, words([1]))
+    loc = roster_buttons + 22 * 2
+    trace.expect(loc, words([27]))
+    trace.expect(loc + 4, words([2]))
+
+    trace.group = "Tab and arrows focus disabled and enabled City Orders controls"
+    for key, index in ((0x10f, 1), (9, 2), (13, 2), (0x14d, 3), (0x150, 3),
+                       (0x14b, 2), (0x14d, 3), (0x10f, 2)):
+        event(trace, keyboard, [key, 0])
+        trace.expect(focus_index, words([index]))
+    trace.expect(loc + 4, words([2]))
+    trace.expect(choice_mode, words([1]))
+
+    trace.group = "Enter activates Loc after a unit has been selected"
     event(trace, select, [1, 0])
-    event(trace, events, [0x1B])
+    trace.expect(loc + 4, words([1]))
+    trace.expect(pointer, words([503, 174]))
+    event(trace, keyboard, [13, 0])
+    trace.expect(loc + 4, words([0]))
     trace.group = "keypad movement and a second F9 send the unit to the focused city"
-    trace.expect(roster_buttons + 22 * 2, words([27]))
-    trace.write(roster_buttons + 22 * 2 + 4, words([0]))
     dx, dy = target.x-source.x, target.y-source.y
     keys = ("6" if dx >= 0 else "4") * abs(dx) + ("2" if dy >= 0 else "8") * abs(dy)
     for key in keys:
@@ -79,12 +110,16 @@ def keyboard_route(args, folder, edition, before, source, target, source_index):
     trace.invoke(save, [], 1)
     result = trace.execute(args.dosbox, args.research, edition, files={"START.SAV": before},
                            output_files=("KEYBOARD.SAV",))["KEYBOARD.SAV"]
-    (folder / "KEYS.BIN").write_bytes(b"u\0\x43" + b"2v" + keys.encode("ascii") + b"\0\x43\x1b")
+    (folder / "KEYS.BIN").write_bytes(b"u\0\x43\0\x0f\t\r\0\x4d\0\x50\0\x4b\0\x4d\0\x0f2\r" + keys.encode("ascii") + b"\0\x43\x1b")
     output = folder / "KEYWIN.SAV"
     with game_window([args.windows, folder/"SCEN.DAT", folder, folder/"START.SAV", output, "--seed", "71"]) as (window, process):
         win32gui.SendMessage(window,win32con.WM_CHAR,ord("u"),0)
         win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_F9,0)
-        for key in "2v" + keys:
+        for key in "\t\r":
+            win32gui.SendMessage(window, win32con.WM_CHAR, ord(key), 0)
+        for key in (win32con.VK_RIGHT, win32con.VK_DOWN, win32con.VK_LEFT):
+            win32gui.SendMessage(window, win32con.WM_KEYDOWN, key, 0)
+        for key in "2\r" + keys:
             win32gui.SendMessage(window,win32con.WM_CHAR,ord(key),0)
         win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_F9,0)
         win32gui.SendMessage(window,win32con.WM_KEYDOWN,win32con.VK_ESCAPE,0)

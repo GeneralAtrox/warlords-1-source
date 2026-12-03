@@ -20,7 +20,7 @@ def address(value):
     return seg-0x1000, offset
 
 
-def setup(trace, edition):
+def setup(trace, edition, keep_focus=False):
     demo = edition == "demo-1.02"
     if demo:
         graphics = """1000:5c1c 1fb6:7f28 1000:5cb8 1fb6:99c0 1fb6:ee4e 1000:ab58
@@ -32,13 +32,17 @@ def setup(trace, edition):
             3435:0020 34ef:023a 1312:1b0e 1312:20d8 1312:2016 2d3c:00b8
             1312:22bc 34ef:0070 1224:0004"""
         addresses = "2f0e:041e 2f0e:066a 2f0e:0002"
+    button_entry = "1000:3c8e" if demo else "1312:1b0e"
+    rectangle_entry = "1fb6:d816" if demo else "3435:0020"
     for entry in graphics.split():
+        if keep_focus and entry in (button_entry, rectangle_entry):
+            continue
         trace.command(1, *address(entry), 4, b"\xb8\x01\x00\xcb")
     # Record the original selector's enable/disable request for the Send button.
     # BP+6 is the button ID and BP+8 is its state in the 16-bit far call.
     record_button = bytes.fromhex("55 89 e5 83 7e 06 1b 75 06 8b 46 08 a3 30 06 b8 01 00 5d cb")
-    button_entry = "1000:3c8e" if demo else "1312:1b0e"
-    trace.command(1, *address(button_entry), len(record_button), record_button)
+    if not keep_focus:
+        trace.command(1, *address(button_entry), len(record_button), record_button)
     return [address(entry) for entry in addresses.split()]
 
 
