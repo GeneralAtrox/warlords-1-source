@@ -309,12 +309,12 @@ warlords1	demo-1.02	1fb6:1f1c	FUN_1fb6_1f1c	show_computer_turn_banner	Selects si
 warlords1	demo-1.02	1fb6:1fa6	FUN_1fb6_1fa6			w1_rebuild_army_occupancy	163
 warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.		8
 warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052			w1_advance_city_production	620
-warlords1	demo-1.02	1fb6:22c4	FUN_1fb6_22c4				4
+warlords1	demo-1.02	1fb6:22c4	FUN_1fb6_22c4	retain_blocked_city_production	Four-byte no-op that returns one. The production caller takes this path at a hostile-occupied port or a full land city and leaves its order pending. The replay also verifies the distinct full friendly port branch clears the remaining production count.		4
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8			w1_deliver_vectored_units	734
-warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac				165
-warlords1	demo-1.02	1fb6:2652	FUN_1fb6_2652				114
-warlords1	demo-1.02	1fb6:26c6	FUN_1fb6_26c6				38
-warlords1	demo-1.02	1fb6:26ec	FUN_1fb6_26ec				92
+warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	poll_vector_arrival_notice	Consumes one original event while a vectored arrival notice is shown. It returns one to show the next arrival, zero to stop further notices, or minus one to poll again. The stop path refreshes the board command panel. Delivery continues for both answers.		165
+warlords1	demo-1.02	1fb6:2652	FUN_1fb6_2652	hit_test_vector_arrival_buttons	Checks the pointer against the Stop and Continue arrival buttons, returning zero for the right button, one for the left, and minus one outside both rectangles.		114
+warlords1	demo-1.02	1fb6:26c6	FUN_1fb6_26c6	decode_vector_arrival_key	Returns zero for Escape and lowercase e, and one for every other key. The original arrival caller uses zero to suppress further notices in this delivery pass.		38
+warlords1	demo-1.02	1fb6:26ec	FUN_1fb6_26ec	draw_vector_arrival_button	Copies the selected arrival control from the army picture to the screen at row 183, using the second 13-pixel strip when pressed. The original display callback was recorded for both controls and both states.		92
 warlords1	demo-1.02	1fb6:2748	FUN_1fb6_2748			w1_prepare_ai_strategy	1720
 warlords1	demo-1.02	1fb6:2e0a	FUN_1fb6_2e0a			w1_plan_city_expansion	1014
 warlords1	demo-1.02	1fb6:3206	FUN_1fb6_3206			w1_run_ai_marches	1157
@@ -403,7 +403,7 @@ warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a	show_production_notice_for_city	Stor
 warlords1	demo-1.02	1fb6:9784	FUN_1fb6_9784			w1_repeat_city_production	139
 warlords1	demo-1.02	1fb6:9810	FUN_1fb6_9810			w1_cancel_city_vector	42
 warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a			w1_produce_city_unit	386
-warlords1	demo-1.02	1fb6:99c0	FUN_1fb6_99c0				77
+warlords1	demo-1.02	1fb6:99c0	FUN_1fb6_99c0	draw_city_production_unit_icon	Converts a unit type and palette column to a 32 by 14 color and mask rectangle in the army atlas, then calls the masked blitter for the supplied destination. Both city roster routines call it twice. The retail near calls at 2f0e:05ec and 2f0e:065a reach this entry despite the different exported segment label.		77
 warlords1	demo-1.02	1fb6:9a0e	FUN_1fb6_9a0e			w1_draw_city_vector_targets	251
 warlords1	demo-1.02	1fb6:9b0c	FUN_1fb6_9b0c			w1_offer_razing	29
 warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a	apply_confirmed_raze	Changes tower terrain or calls the city razing routine, displays the resulting caption and refreshes the board. The demo Raze offer declines before this path. The retail counterpart is compiled-mapped as w1_raze_fortification at 3043:009a. The later handleRazeConfirmationEvent in src/modern/game/ui/world/raze_confirmation.cpp:70 dispatches confirmed city or site razing.		332
@@ -1203,12 +1203,12 @@ warlords1	retail-2.10	274c:01ea	FUN_274c_01ea	show_computer_turn_banner	Selects 
 warlords1	retail-2.10	274c:0274	FUN_274c_0274			w1_rebuild_army_occupancy	163
 warlords1	retail-2.10	274c:0318	FUN_274c_0318	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. The near call enters 274c:0320, the same bytes indexed as 277d:0010. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.		8
 warlords1	retail-2.10	277d:0010	FUN_277d_0010			w1_advance_city_production	620
-warlords1	retail-2.10	277d:0282	FUN_277d_0282				4
+warlords1	retail-2.10	277d:0282	FUN_277d_0282	retain_blocked_city_production	Four-byte no-op that returns one. The production caller takes this path at a hostile-occupied port or a full land city and leaves its order pending. The replay also verifies the distinct full friendly port branch clears the remaining production count.		4
 warlords1	retail-2.10	277d:0286	FUN_277d_0286			w1_deliver_vectored_units	734
-warlords1	retail-2.10	277d:056a	FUN_277d_056a				165
-warlords1	retail-2.10	277d:0610	FUN_277d_0610				114
-warlords1	retail-2.10	277d:0684	FUN_277d_0684				38
-warlords1	retail-2.10	277d:06aa	FUN_277d_06aa				92
+warlords1	retail-2.10	277d:056a	FUN_277d_056a	poll_vector_arrival_notice	Consumes one original event while a vectored arrival notice is shown. It returns one to show the next arrival, zero to stop further notices, or minus one to poll again. The stop path refreshes the board command panel. Delivery continues for both answers.		165
+warlords1	retail-2.10	277d:0610	FUN_277d_0610	hit_test_vector_arrival_buttons	Checks the pointer against the Stop and Continue arrival buttons, returning zero for the right button, one for the left, and minus one outside both rectangles.		114
+warlords1	retail-2.10	277d:0684	FUN_277d_0684	decode_vector_arrival_key	Returns zero for Escape and lowercase e, and one for every other key. The original arrival caller uses zero to suppress further notices in this delivery pass.		38
+warlords1	retail-2.10	277d:06aa	FUN_277d_06aa	draw_vector_arrival_button	Copies the selected arrival control from the army picture to the screen at row 183, using the second 13-pixel strip when pressed. The original display callback was recorded for both controls and both states.		92
 warlords1	retail-2.10	27ed:0006	FUN_27ed_0006			w1_prepare_ai_strategy	1467
 warlords1	retail-2.10	27ed:061e	FUN_27ed_061e			w1_plan_city_expansion	1049
 warlords1	retail-2.10	27ed:0a3e	FUN_27ed_0a3e			w1_run_ai_marches	1194
@@ -1310,7 +1310,7 @@ warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c	show_production_notice_for_city	St
 warlords1	retail-2.10	2f0e:0f26	FUN_2f0e_0f26			w1_repeat_city_production	190
 warlords1	retail-2.10	2f0e:0fe6	FUN_2f0e_0fe6			w1_cancel_city_vector	42
 warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010			w1_produce_city_unit	385
-warlords1	retail-2.10	2f0e:1196	FUN_2f0e_1196				77
+warlords1	retail-2.10	2f0e:1196	FUN_2f0e_1196	draw_city_production_unit_icon	Converts a unit type and palette column to a 32 by 14 color and mask rectangle in the army atlas, then calls the masked blitter for the supplied destination. Both city roster routines call it twice. The retail near calls at 2f0e:05ec and 2f0e:065a reach this entry despite the different exported segment label.		77
 warlords1	retail-2.10	2f0e:11e4	FUN_2f0e_11e4			w1_draw_city_vector_targets	361
 warlords1	retail-2.10	3043:0000	FUN_3043_0000			w1_offer_razing	152
 warlords1	retail-2.10	3043:009a	FUN_3043_009a			w1_raze_fortification	315

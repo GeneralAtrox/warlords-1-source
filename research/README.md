@@ -64,3 +64,5 @@ The [original board file shortcuts](board-file-shortcuts.md) record the retail A
 The [original board quit confirmation](board-quit.md) records Ctrl+Q routing, keyboard focus, and the Exit and Cancel paths in both DOS editions.
 
 The [retail Production review](retail-vector-review.md) records the plain L shortcut, city and route controls, treasury changes and order persistence.
+
+The [vector arrival controls replay](../src/modern/warlords1/tests/compare_vector_arrival_controls.py) checks 42 original cases per edition, including notice dismissal while units continue arriving, blocked production and the city roster icon draw calls.
