@@ -286,6 +286,40 @@ def march_to_cities(lib,turns,context,rules,player,tables):
                                       ct.byref(player),ct.byref(state),guards,None)
     assert phase==9, f"march paused at phase {phase}"
 
+def retail_item_orders(lib, research, dosbox):
+    ed = "retail-2.10"
+    image = (research / ed / EDITIONS[ed][0]).read_bytes()
+    game, context, trace = SavedGame(), Context(), Trace()
+    units, tiles = (Army * 2000)(), (ct.c_uint16 * (109 * 156))()
+    game.prod.pool, game.prod.tiles, game.prod.high = units, tiles, 1
+    memory = OrderMemory(army_capacity=len(units))
+    ds = 0x47c00
+    map_ptr, army_ptr = VERSIONS[ed][4:6]
+    map_seg, army_seg = struct.unpack_from("<HH", image, ds + map_ptr)
+    army_start = 16 * (army_seg - map_seg)
+    for item in range(14):
+        order = 200 + item
+        game.inv.items[item].location = 1
+        trace.write(0x217e, bytes(game.inv.items))
+        x, y = struct.unpack_from("<HH", image, ds + 0x7ec6 + 28*(order-100))
+        offset = (0x42 + 2*x + 218*y) & 65535
+        for explored in (1, 0):
+            value = explored << 15
+            if 0x42 <= offset < 0x42 + ct.sizeof(tiles):
+                tiles[(offset-0x42)//2] = value
+                trace.write(offset, words([value]), map_ptr)
+            else:
+                byte = offset - army_start
+                assert 0 <= byte <= ct.sizeof(units)-2
+                ct.c_uint16.from_buffer(units, byte).value = value
+                trace.write(byte, words([value]), army_ptr)
+            result = lib.w1_retail_march_order_expired(ct.byref(game),ct.byref(context.ai),order,ct.byref(memory))
+            assert result == explored, (item, offset, explored, result)
+            trace.invoke((0xd88,0x1751), [order], result)
+    trace.execute(dosbox, research, ed)
+    print("All fourteen retail item orders matched both bit states in live map tiles and army records.")
+
+
 def retail_reassignments(lib,research,dosbox):
     ed="retail-2.10"
     image=research/ed/EDITIONS[ed][0]
@@ -385,7 +419,9 @@ if __name__=="__main__":
     for ed in ([args.edition] if args.edition else EDITIONS):
         compare_scans(lib,ed,args.research.resolve(),args.dosbox.resolve())
         sweeps(lib,ed,args.research.resolve(),args.dosbox.resolve())
-        if ed=="retail-2.10": retail_reassignments(lib,args.research.resolve(),args.dosbox.resolve())
+        if ed=="retail-2.10":
+            retail_reassignments(lib,args.research.resolve(),args.dosbox.resolve())
+            retail_item_orders(lib,args.research.resolve(),args.dosbox.resolve())
         if args.w1new:
             with tempfile.TemporaryDirectory() as directory:
                 compare_computer_handoff(lib,ed,args.research.resolve(),args.dosbox.resolve(),

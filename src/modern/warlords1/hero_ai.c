@@ -186,15 +186,43 @@ static uint16_t segment_word(const uint8_t *segment, uint16_t offset)
     return (uint16_t)(segment[offset] | (uint16_t)segment[(uint16_t)(offset + 1u)] << 8);
 }
 
-/* Word indices relative to the first tile in the DOS demo. Item 2 reads
- * the relocated pointer 214e:4c6c in the reference DOSBox launch.
- * A supplied data segment takes precedence for other DOS load layouts. */
-static int16_t demo_item_order_index(int16_t order)
+/* In both DOS editions the item-order index extends past the site table.
+ * These are the resulting word indices relative to the first map tile.
+ * Demo item 2 reads the relocated pointer 214e:4c6c in the reference
+ * DOSBox launch. Supplied coordinates preserve other DOS load layouts. */
+int16_t w1_order_alias_explored(W1Edition edition, int16_t order, const W1DemoOrderMemory *memory,
+                                const uint16_t *tiles, const W1Army *armies, int16_t army_count)
 {
-    static const int16_t indices[W1_MAGIC_ITEMS] = {
+    static const int16_t demo_indices[W1_MAGIC_ITEMS] = {
         8144, 3522, 31394, 23568, 31916, 6684, 27230, 19996, 6684, 23676, 16998, 6104, 5670, 32244
     };
-    return order >= 200 && order < 200 + W1_MAGIC_ITEMS ? indices[order - 200] : -1;
+    static const int16_t retail_indices[W1_MAGIC_ITEMS] = {
+        7264, 3082, 111, 6684, 23676, 16998, 6104, 5670, 6684, 5646, 1516, 26564, 23794, 26866
+    };
+    uint16_t offset;
+    if (memory && memory->data_segment) {
+        uint16_t sites_base = edition == W1_DEMO_102 ? 0x7398u : 0x7ec6u;
+        uint16_t pos = (uint16_t)(sites_base + 28u * (uint16_t)(order - 100));
+        uint16_t x = segment_word(memory->data_segment, pos);
+        uint16_t y = segment_word(memory->data_segment, (uint16_t)(pos + 2u));
+        offset = (uint16_t)(0x42u + 2u * x + 218u * y);
+    } else {
+        if (order < 200 || order >= 200 + W1_MAGIC_ITEMS) return -1;
+        int16_t index = edition == W1_DEMO_102 ? demo_indices[order-200] : retail_indices[order-200];
+        offset = (uint16_t)(0x42u + 2u * (uint16_t)index);
+    }
+    if (edition == W1_DEMO_102 && memory && memory->map_segment) return (segment_word(memory->map_segment, offset) & 0x8000u) != 0;
+    if (offset >= 0x42u && (offset-0x42u)/2u < W1_MAP_WIDTH * W1_MAP_HEIGHT)
+        return (tiles[(offset-0x42u)/2u] & 0x8000u) != 0;
+    if (memory && memory->map_segment) return (segment_word(memory->map_segment, offset) & 0x8000u) != 0;
+    /* Both DOS executables link their army pool at map-segment offset 0x8570. */
+    if (offset >= 0x8570u) {
+        unsigned byte = offset - 0x8570u;
+        unsigned capacity = memory && memory->army_capacity ? memory->army_capacity : army_count;
+        if (byte / sizeof(W1Army) < capacity)
+            return (((const uint8_t *)armies)[byte+1] & 0x80u) != 0;
+    }
+    return -1;
 }
 
 int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *memory, int16_t order)
@@ -211,28 +239,7 @@ int16_t w1_demo_order_expired(const W1DemoHeroAI *ai, const W1DemoOrderMemory *m
     if (site >= 0 && site < W1_RUIN_COUNT)
         return ai->exploration->ruins[site].explored ||
             (site == 1 && ai->exploration->seer_used) || (site == 7 && ai->exploration->oracle_used);
-    uint16_t offset;
-    if (memory && memory->data_segment) {
-        uint16_t pos = (uint16_t)(0x7398u + 28u * (uint16_t)site);
-        uint16_t x = segment_word(memory->data_segment, pos);
-        uint16_t y = segment_word(memory->data_segment, (uint16_t)(pos + 2u));
-        offset = (uint16_t)(0x42u + 2u * x + 218u * y);
-    } else {
-        int16_t index = demo_item_order_index(order);
-        if (index < 0) return -1;
-        offset = (uint16_t)(0x42u + 2u * (uint16_t)index);
-    }
-    if (memory && memory->map_segment) return (segment_word(memory->map_segment, offset) & 0x8000u) != 0;
-    if (offset >= 0x42u && (offset-0x42u)/2u < W1_MAP_WIDTH * W1_MAP_HEIGHT)
-        return (ai->tiles[(offset-0x42u)/2u] & 0x8000u) != 0;
-    /* The demo links the army pool at 33c3:0000, or map segment 2b6c:8570. */
-    if (offset >= 0x8570u) {
-        unsigned byte = offset - 0x8570u;
-        unsigned capacity = memory && memory->army_capacity ? memory->army_capacity : ai->map->army_count;
-        if (byte / sizeof(W1Army) < capacity)
-            return (((const uint8_t *)ai->map->armies)[byte+1] & 0x80u) != 0;
-    }
-    return -1;
+    return w1_order_alias_explored(W1_DEMO_102, order, memory, ai->tiles, ai->map->armies, ai->map->army_count);
 }
 
 int16_t w1_demo_plan_special_army(const W1DemoHeroAI *ai, const int16_t city_unit_types[W1_CITY_COUNT],

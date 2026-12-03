@@ -165,14 +165,8 @@ int w1_retail_march_order_expired(const W1SavedGame *g, const W1DemoHeroAI *ai, 
     int id = order-100;
     if ((unsigned)id < W1_RUIN_COUNT) return ai->exploration->ruins[id].explored ||
         (id == 1 && g->seer_used) || (id == 7 && g->oracle_used);
-    if (!data) return -1;
-    uint16_t pos = (uint16_t)(0x7ec6u + (uint16_t)id * 28u);
-    uint16_t tile = (uint16_t)(0x42u + 2u * (uint16_t)read_word(data,pos) +
-                               218u * (uint16_t)read_word(data,(uint16_t)(pos+2u)));
-    if (tile >= 0x42u && (tile-0x42u)/2u < W1_MAP_WIDTH*W1_MAP_HEIGHT)
-        return (g->production.tiles[(tile-0x42u)/2u] & 0x8000u) != 0;
-    if (!memory->map_segment) return -1;
-    return (read_word(memory->map_segment,tile) & 0x8000u) != 0;
+    return w1_order_alias_explored(W1_RETAIL_210, order, memory, g->production.tiles,
+                                   g->production.armies, g->production.high_water);
 }
 
 const char *w1_toggle_observe(int16_t *enabled)

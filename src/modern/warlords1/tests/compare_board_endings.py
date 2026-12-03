@@ -43,9 +43,10 @@ class OriginalTurn:
         self.seg,self.main,self.start,self.signal,self.reports,self.key=setup_trace(
             self.trace,self.ed,self.base,self.image,production_choices=True)
         self.trace.command(1,*address("1000:d19c" if self.demo else "12ab:0048"),4,bytes.fromhex("b8 01 00 cb"))
-        if self.demo:
-            # Combat's ten-tick animation delay polls and consumes pending keyboard bytes.
-            self.trace.command(1,0,0xacf0,4,bytes.fromhex("b8 01 00 cb"))
+        # The battle animation polls the keyboard in both editions. Let the
+        # timer expire immediately so it cannot consume the probe's next command.
+        wait = (0, 0xacf0) if self.demo else (0xc65, 0x1bf)
+        self.trace.command(1,*wait,4,bytes.fromhex("b8 01 00 cb"))
         self.trace.command(1,*address("1fb6:51de" if self.demo else "29b2:0a6a"),4,bytes.fromhex("b8 01 00 cb"))
 
     def init(self, single_human=False):
@@ -263,6 +264,19 @@ def retail_observer(args,work):
         g=game.read(checkpoint)
         assert g.war_over and not g.alive[0] and g.prod.player==1 and list(g.dip.human)==[1]*8
     print("Four retail spectator replays accepted or declined interruptions after different computer turns.")
+    for turn in range(1, 24):
+        previous = "MIXED.SAV" if turn == 1 else f"R{turn:02}.SAV"
+        game.resume(previous, 138 + turn)
+        # Send the decline button to the original paid-hire event handler.
+        decline = bytes.fromhex("b8 36 00 50 9a") + words([0x11e0, game.base+0x312]) + bytes.fromhex("83 c4 02 cb")
+        game.trace.command(1, 0x312, 0x236e, len(decline), decline)
+        game.finish_turn()
+        enter(game.trace, game.seg, game.main, game.start, game.reports)
+        checkpoint = f"R{turn+1:02}.SAV"
+        game.checkpoint(checkpoint)
+        game.collect()
+        after = game.read(checkpoint)
+        assert after.turn == turn+1 and after.prod.player == 0 and not after.war_over
 
 
 def replay_orders(args):
@@ -281,8 +295,12 @@ def replay_orders(args):
         for end in ("WATCH.SAV","WATCH3.SAV","WATCHC.SAV","WATCH7.SAV"):
             orders.append(("MIXED.SAV",end,139,None,"retail observer"))
         orders.append(("C6.SAV",None,146,None,"no survivors"))
+        for turn in range(1, 24):
+            before = "MIXED.SAV" if turn == 1 else f"R{turn:02}.SAV"
+            outcome = "decline paid hero" if turn in (14, 19) else "next retail turn"
+            orders.append((before, f"R{turn+1:02}.SAV", 138+turn, None, outcome))
     spectator_steps={"WATCH.SAV":(0,False),"WATCH3.SAV":(2,False),"WATCHC.SAV":(1,True),"WATCH7.SAV":(6,False)}
-    page_counts={"decline paid hero":0,"next demo turn":0,"next human":0,"last living human wins":10,"last human defeated":4,
+    page_counts={"next retail turn":0,"decline paid hero":0,"next demo turn":0,"next human":0,"last living human wins":10,"last human defeated":4,
                  "retail observer":6,"demo turn limit":2,"no survivors":11}
     with (args.output/"orders.tsv").open("w",newline="") as f:
         out=csv.writer(f,delimiter="\t")
