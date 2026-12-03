@@ -5,6 +5,7 @@ from pathlib import Path
 import random
 import struct
 import tempfile
+from keystone import Ks, KS_ARCH_X86, KS_MODE_16
 
 from compare_armies import AP, Army, I, Selection, VERSIONS
 from compare_battlefield import Field
@@ -12,7 +13,7 @@ from compare_computer_strategy import Context, Rules as ComputerRules, compare_c
 from compare_demo_hero import OrderMemory
 from compare_dos import EDITIONS
 from compare_gameplay import Trace, words
-from compare_player_orders import Rules
+from compare_player_orders import Rules, hardware
 from compare_recruitment import Rules as HeroRules
 from compare_saves import SavedGame, mirror
 from compare_turns import branch
@@ -25,7 +26,7 @@ class March(ct.Structure):
 
 class MarchState(ct.Structure):
     _fields_=[("battle",Field),("march",March),("ally",I),("follow",I),("priorities",I*80),("observe",I),
-              ("retail_heroes",I*5)]
+              ("retail_heroes",I*5),("present_move",ct.c_void_p),("display",ct.c_void_p)]
 
 
 def compare_scans(lib,version,research,dosbox):
@@ -111,14 +112,45 @@ def sweeps(lib,ed,research,dosbox):
     heroes=HeroRules.from_buffer_copy(tables[tables.index(b"W1HERO1\0")+8:])
     guards=(I*12).from_buffer_copy(exe.read_bytes(),0x410f0+0x1b3e if demo else 0x47c00+0x2442)
     trace=Trace()
-    # The animated minimap redraw after a city capture is presentation only.
-    trace.command(1,*((0,0x8f24) if demo else (0xa12,0x214)),4,b"\xb8\x01\0\xcb")
-    trace.write(0x17a6 if demo else 0xd1c2,words([0]))
+    # Keep the original camera calculation when called from the selected-army
+    # follower. Record its position before returning in place of pixel output.
+    draw_seg, draw_ip = (0,0x8f24) if demo else (0xa12,0x214)
+    follower_return = 0x98cb if demo else 0xbbb
+    # Skip the minimap blits while retaining the original viewport bounds writes.
+    hardware(trace,demo)
+    # Headless battles still resolve and apply their results. Return from the
+    # timed wait, battle message and minimap paint without waiting for input.
+    presentation = [(0,0xacf0),(0xfb6,0x51de),(0,0x5c1c)] if demo else [
+        (0xc65,0x1bf),(0x19b2,0xa6a),(0x6c7,0x150)]
+    for segment, entry in presentation:
+        trace.command(1,segment,entry,4,b"\xb8\x01\x00\xcb")
+    end_draw = draw_ip + 0x16
+    count_offset, digest_offset = draw_ip+0x96, draw_ip+0x98
+    x,y = (0xa194,0xa198) if demo else (0xaf00,0xaf04)
+    asm = Ks(KS_ARCH_X86,KS_MODE_16)
+    code = bytes(asm.asm(f"""
+        cmp word ptr [bp+2], {follower_return}
+        jne done
+        inc word ptr cs:[{count_offset}]
+        mov ax,cs:[{digest_offset}]
+        rol ax,5
+        xor ax,[{x}]
+        rol ax,5
+        xor ax,[{y}]
+        mov cs:[{digest_offset}],ax
+        done: mov ax,1
+        mov sp,bp
+        pop bp
+        .byte 0xcb
+    """)[0])
+    trace.command(1,draw_seg,end_draw,len(code),code)
     data=(ct.c_uint8*65536)()
     map_segment=(ct.c_uint8*65536)()
     memory=OrderMemory(data,map_segment)
     modes=set()
-    for k in range(32):
+    followed=set()
+    cases = [*range(32),32,40,48]
+    for k in cases:
         mode=k%8
         side=1+k%6
         g=SavedGame()
@@ -139,6 +171,10 @@ def sweeps(lib,ed,research,dosbox):
         origin,target=g.prod.cities[56],g.prod.cities[57]
         origin.x,origin.y,origin.owner=40,64,side
         target.x,target.y,target.owner=47,64,(side+1)%8
+        if k in (32,40):
+            target.owner, target.defense = 15,9
+        elif k == 48:
+            g.dip.human[target.owner] = 1
         city_terrain=next(i for i,val in enumerate(player.terrain) if val==10)
         for c in (origin,target):
             for dx,dy in zip(g.prod.tx,g.prod.ty): tiles[(c.y+dy)*109+c.x+dx]=city_terrain | (c.owner<<7)
@@ -167,10 +203,17 @@ def sweeps(lib,ed,research,dosbox):
         ai=Context()
         lib.w1_open_computer_context(ct.byref(ai),ct.byref(rules),ct.byref(player))
         trace.group=f"{ed} army phase {k}, order case {mode}"
+        if not demo: g.observe[side] = int(16 <= k < 24)
         mirror(trace.write,g,pool,tiles,ed)
         trace.write(EDITIONS[ed][-1],bytes(seed))
         trace.write(0x3822 if demo else 0x4356,bytes(g.prod.tx)+bytes(g.prod.ty))
-        trace.write(0x17a6 if demo else 0xd1c2,words([0]))
+        m.observe = int(8 <= k < 16 or 24 <= k < 48)
+        visible = bool(m.observe or (not demo and g.observe[side]))
+        trace.write(0x17a6 if demo else 0xd1c2,words([int(visible)]))
+        trace.command(1,draw_seg,count_offset,4,bytes(4))
+        positions = []
+        observer = ct.CFUNCTYPE(None,ct.c_void_p)(lambda _: positions.append((g.view.x,g.view.y)))
+        m.present_move = ct.cast(observer,ct.c_void_p).value
         if not demo:
             trace.pointer(0xb2da,0x1420)
             trace.write(0x1432,bytes([0]))
@@ -182,12 +225,24 @@ def sweeps(lib,ed,research,dosbox):
         assert lib.w1_run_ai_marches(demo,ct.byref(g),ct.byref(heroes),guards,ct.byref(ai),
                                     ct.byref(rules),ct.byref(player),ct.byref(m),ct.byref(memory),ct.byref(seed))==1
         trace.invoke((0xfb6,0x3206) if demo else (0x17ed,0xa3e),[],1)
+        digest = 0
+        for xy in positions:
+            for value in xy:
+                digest = (((digest << 5) | (digest >> 11)) ^ value) & 65535
+        trace.command(2,draw_seg,count_offset,4)
+        trace.checks.append((f"{trace.group} observed camera trace",struct.pack("<2H",len(positions),digest)))
+        if k == 32: assert pool[0].owner == -1 and target.owner == 15
+        if k == 40: assert pool[0].owner == side and target.owner == side
+        if k == 48: assert not positions and (g.view.x,g.view.y) == (target.x,target.y)
+        assert visible or not positions
+        if positions: followed.add(bool(m.observe))
         trace.expect(EDITIONS[ed][-1],bytes(seed))
         mirror(trace.expect,g,pool,tiles,ed)
         modes.add((g.prod.cities[57].owner==side,bool(pool[0].flags&0x40),pool[0].x!=40))
     trace.execute(dosbox,research,ed)
+    assert followed == ({True} if demo else {True,False})
     assert len(modes)>=3
-    print(f"{ed}: 32 full army sweeps with routes, assaults, heroes and naval groups, {len(trace.checks)} state checks")
+    print(f"{ed}: {len(cases)} full army sweeps with routes, assaults, heroes and naval groups, {len(trace.checks)} state checks")
 
 def march_to_cities(lib,turns,context,rules,player,tables):
     state=MarchState()

@@ -164,7 +164,7 @@ int16_t w1_execute_observed_ai_order(const W1BattleState *war, W1AIMovement *mov
     }
     if (status == W1_MOVE_ENEMY_ARMY) {
         if (show) show(view);
-        w1_attack_ai_target(war, battle, rng, move->next_x, move->next_y);
+        w1_attack_observed_ai_target(war, battle, rng, move->next_x, move->next_y, show != NULL);
         return 1;
     }
     if (status == W1_MOVE_AT_TARGET && kind == CITY && city->owner != move->player) status = W1_MOVE_ADJACENT;
@@ -180,7 +180,7 @@ int16_t w1_execute_observed_ai_order(const W1BattleState *war, W1AIMovement *mov
         } else if (city->owner != move->player) {
             if (show) show(view);
             if (war->edition == W1_RETAIL_210 && !w1_reconsider_city_assault(war, strategy)) return 1;
-            w1_attack_ai_target(war, battle, rng, move->next_x, move->next_y);
+            w1_attack_observed_ai_target(war, battle, rng, move->next_x, move->next_y, show != NULL);
         }
         clear = 1;
     }

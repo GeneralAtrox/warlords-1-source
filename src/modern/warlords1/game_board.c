@@ -630,6 +630,15 @@ static void draw_board(W1GameBoard *board)
     draw_turn_panel(board);
 }
 
+static void present_observed_move(void *context)
+{
+    W1GameBoard *board = context;
+    if (board->present) {
+        draw_board(board);
+        board->present(board, board->display);
+    }
+}
+
 void w1_center_board(W1GameBoard *board, int x, int y)
 {
     W1Viewport *view = &game.view;
@@ -806,6 +815,7 @@ static void run_computer_sides(int watching)
 {
     while (turns.phase == W1_TURN_COMPUTER) {
         int previous_side = game.production.player;
+        if (turns.ending.observe_computers) march_state.observe_all = 1;
         if (have_computer_rules && have_march_rules)
             w1_march_computer_armies(&turns, &computer_context, &computer_rules, &player_rules,
                                      &march_state, &march_rules, NULL);
@@ -1052,6 +1062,12 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         return 1;
     }
     if (allow_orders && turns.phase == W1_TURN_HUMAN) {
+        if (key == 0x118) {
+            w1_toggle_observe(&march_state.observe_all);
+            board_feedback = march_state.observe_all ? "Observe on." : "Observe off.";
+            draw_board(board);
+            return 1;
+        }
         if (key == 0x132) {
             w1_toggle_sound(&sound_enabled);
             board_feedback = sound_enabled ? "Sound on." : "Sound off.";
@@ -1443,6 +1459,8 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     game.production.armies = armies;
     board->finished = 0;
     sound_enabled = 1;
+    board->present = NULL;
+    board->display = NULL;
     war_notices.index = war_notices.count = 0;
     have_notice_text = 0;
     game.production.tiles = tiles;
@@ -1532,6 +1550,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         if (have_computer_rules) w1_open_computer_context(&computer_context, &computer_rules, &player_rules);
         memset(&city_supply, 0, sizeof city_supply);
         memset(&march_state, 0, sizeof march_state);
+        march_state.observe_all = 1;
+        march_state.present_move = present_observed_move;
+        march_state.display = board;
         march_state.initial_ally_city = march_state.last_followup_city = march_state.march.last_city = -1;
         if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
                              font_sheet.width != 256 || font_sheet.height != 120)) {

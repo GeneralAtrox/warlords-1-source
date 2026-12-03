@@ -715,6 +715,7 @@ warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:0340	w1_draw_war_notice
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:034c	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:0358	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:0364	w1_draw_war_notice	1312:2016	Ghidra call site
+warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:0377	w1_toggle_observe	1698:0002	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:03c6	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:03d2	w1_draw_war_notice	1312:2016	Ghidra call site
 warlords1	retail-2.10	w1_finish_war_round	1b90:0116	1b90:03de	w1_draw_war_notice	1312:2016	Ghidra call site

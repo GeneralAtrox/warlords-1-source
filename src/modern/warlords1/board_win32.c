@@ -32,6 +32,14 @@ static void update_bitmap(const W1GameBoard *board)
     }
 }
 
+static void present_observed_frame(const W1GameBoard *board, void *context)
+{
+    HWND window = (HWND)context;
+    update_bitmap(board);
+    InvalidateRect(window, NULL, FALSE);
+    UpdateWindow(window);
+}
+
 /* The DOS display's 640 by 200 pixels fill a 4:3 monitor. Keep that aspect
  * ratio when the window is resized and when converting mouse coordinates. */
 static RECT board_area(HWND window)
@@ -82,6 +90,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     if (message == WM_NCCREATE) {
         board = (W1GameBoard *)((CREATESTRUCT *)data)->lpCreateParams;
         SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)board);
+        board->present = present_observed_frame;
+        board->display = window;
     } else if (message == WM_PAINT) {
         PAINTSTRUCT paint;
         HDC dc = BeginPaint(window, &paint);
@@ -107,8 +117,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             board->mouse_present = x >= area.left && x < area.right && y >= area.top && y < area.bottom;
         }
         return 0;
-    } else if (message == WM_SYSKEYDOWN && key == 'M' && (data & (1L << 29)) && board) {
-        if (!(data & (1L << 30)) && !w1_board_prompt_active() && w1_board_answer(board, 0x132)) {
+    } else if (message == WM_SYSKEYDOWN && (key == 'M' || key == 'O') && (data & (1L << 29)) && board) {
+        if (!(data & (1L << 30)) && !w1_board_prompt_active() && w1_board_answer(board, key == 'M' ? 0x132 : 0x118)) {
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
         }
@@ -119,7 +129,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
-    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E' || key == 'm' || key == 'M')) {
+    } else if (message == WM_SYSCHAR && (key == 'e' || key == 'E' || key == 'm' || key == 'M' || key == 'o' || key == 'O')) {
         return 0;
     } else if ((message == WM_CHAR || (message == WM_SYSCHAR &&
                (key == '+' || key == '=' || key == '*'))) && board) {

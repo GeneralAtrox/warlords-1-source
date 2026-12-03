@@ -47,7 +47,7 @@ static void video_mode(unsigned char mode)
     int86(0x10, &regs, &regs);
 }
 
-static void display_frame(W1GameBoard *board)
+static void display_frame(const W1GameBoard *board)
 {
     int plane;
     for (plane = 0; plane < 4; ++plane) {
@@ -75,12 +75,22 @@ static unsigned shift_keys(void)
     return regs.h.al;
 }
 
+static void present_observed_frame(const W1GameBoard *board, void *unused)
+{
+    union REGS regs;
+    (void)unused;
+    if (board->mouse_present) mouse_call(2, 0, 0, &regs);
+    display_frame(board);
+    if (board->mouse_present) mouse_call(1, 0, 0, &regs);
+}
+
 static int board_key(W1GameBoard *board, int key)
 {
     static const unsigned direction[9] = {5, 4, 3, 6, 8, 2, 7, 0, 1};
     if (key == 0 || key == 0xe0) {
         key = getch();
-        if (key == 0x32 && !w1_board_prompt_active()) return w1_board_answer(board, 0x132);
+        if ((key == 0x32 || key == 0x18) && !w1_board_prompt_active())
+            return w1_board_answer(board, 0x100u + key);
         if (key == 0x12) return w1_board_end_turn(board); /* Alt+E */
         if (w1_board_prompt_active()) return 0;
         if (key == 67 || key == 68) w1_board_answer(board, key == 67 ? 0x143 : 0x144);
@@ -134,6 +144,7 @@ int w1_run_board_window(W1GameBoard *board)
     }
     previous_timer = _dos_getvect(0x1c);
     _dos_setvect(0x1c, tick_alert);
+    board->present = present_observed_frame;
     last_tick = *ticks;
     for (;;) {
         changed = 0;

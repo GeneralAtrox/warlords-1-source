@@ -5,12 +5,14 @@
 #include "army_pick.h"
 #include "picture.h"
 
-typedef struct {
+typedef struct W1GameBoard {
     W1Picture frame;
     W1VgaColor palette[24];
     int focus_x, focus_y, finished;
     int pointer_x, pointer_y, mouse_present, shift_down;
     W1PickTiming pick;
+    void (*present)(const struct W1GameBoard *, void *);
+    void *display;
 } W1GameBoard;
 
 /* Load local assets and a save. The desktop and DOS frontends share the

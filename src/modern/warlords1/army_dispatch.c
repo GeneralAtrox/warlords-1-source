@@ -175,10 +175,23 @@ int w1_retail_march_order_expired(const W1SavedGame *g, const W1DemoHeroAI *ai, 
     return (read_word(memory->map_segment,tile) & 0x8000u) != 0;
 }
 
+const char *w1_toggle_observe(int16_t *enabled)
+{
+    *enabled = !*enabled;
+    return *enabled ? " Observe Off" : " Observe On ";
+}
+
+typedef struct {
+    W1BattleState *war;
+    W1MarchState *state;
+} W1MarchDisplay;
+
 static void show_marching_stack(void *context)
 {
-    W1BattleState *war = context;
-    w1_center_selected_army(&war->game->view, war->selection->leader);
+    W1MarchDisplay *display = context;
+    W1BattleState *war = display->war;
+    if (w1_center_selected_army(&war->game->view, war->selection->leader) && display->state->present_move)
+        display->state->present_move(display->state->display);
 }
 
 int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *heroes, const int16_t *guardian_strength,
@@ -216,6 +229,9 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
     path.rng = rng;
     path.player = g->production.player;
     path.allow_water_destination = 0;
+    W1MarchDisplay display;
+    display.war = &war;
+    display.state = state;
     W1ShowMove show = state->observe_all || (edition == W1_RETAIL_210 && g->observe[path.player]) ?
         show_marching_stack : NULL;
     m->second_pass = 0;
@@ -254,7 +270,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
             reconsider = 1;
         } else
             reconsider = w1_execute_observed_ai_order(&war, &move, &path, &context->map,
-                                                      &state->battlefield, &search, rng, show, &war);
+                                                      &state->battlefield, &search, rng, show, &display);
         if (!s->group_active && s->leader && (s->leader->flags & 0x80u) && s->leader->destination_x == -1) {
             do {
                 W1Army *a = s->leader;
@@ -265,7 +281,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
                 else {
                     a->destination_x = state->last_followup_city;
                     w1_execute_observed_ai_order(&war, &move, &path, &context->map,
-                                                 &state->battlefield, &search, rng, show, &war);
+                                                 &state->battlefield, &search, rng, show, &display);
                 }
                 if (!s->leader || !s->leader->moves || s->leader->moves == previous_moves) break;
             } while (1);

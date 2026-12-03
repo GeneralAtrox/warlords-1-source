@@ -1,4 +1,5 @@
 #include "site_orders.h"
+#include "player_orders.h"
 #include "warlords1.h"
 #include <string.h>
 
@@ -228,17 +229,27 @@ int w1_fight_prepared_battle(const W1BattleState *war, W1Battlefield *b, uint32_
     return won;
 }
 
-int16_t w1_attack_ai_target(const W1BattleState *war, W1Battlefield *b, uint32_t *rng, int16_t x, int16_t y)
+int16_t w1_attack_observed_ai_target(const W1BattleState *war, W1Battlefield *b, uint32_t *rng, int16_t x, int16_t y, int observe)
 {
     W1SavedGame *game = war->game;
     if (!w1_prepare_battle(war, x, y, b)) return 0;
     w1_move_attacking_stack(war->selection, &game->view, x, y, -1, -1);
     game->group_moves = war->selection->group_moves;
+    if (observe || (b->defending_side < 8 && game->diplomacy.human[b->defending_side] == 1)) {
+        game->view.x = x;
+        game->view.y = y;
+        w1_center_viewport(&game->view);
+    }
     int won = w1_fight_prepared_battle(war, b, rng);
     w1_apply_battle_result(war, b, won, x, y);
     if (won) game->production.tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
     w1_rebuild_army_occupancy(game->production.tiles, game->production.armies, game->production.high_water);
     return 1;
+}
+
+int16_t w1_attack_ai_target(const W1BattleState *war, W1Battlefield *b, uint32_t *rng, int16_t x, int16_t y)
+{
+    return w1_attack_observed_ai_target(war,b,rng,x,y,0);
 }
 
 int w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,

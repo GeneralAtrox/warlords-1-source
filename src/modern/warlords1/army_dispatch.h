@@ -31,6 +31,8 @@ typedef struct {
     int16_t retail_city_priorities[W1_CITY_COUNT];
     int16_t observe_all;
     W1RetailHeroPhase retail_heroes;
+    void (*present_move)(void *);
+    void *display;
 } W1MarchState;
 
 typedef struct {
@@ -38,6 +40,7 @@ typedef struct {
     W1FirstTurnOrders opening;
     int16_t have_opening;
 } W1MarchRules;
+const char *w1_toggle_observe(int16_t *enabled);
 int w1_read_march_rules(FILE *file, W1MarchRules *rules);
 
 /* Runs the entire sweep of armies with standing orders. Returns -1 if an

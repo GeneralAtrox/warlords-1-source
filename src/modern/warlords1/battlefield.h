@@ -32,6 +32,7 @@ int16_t w1_prepare_battle(const W1BattleState *war, int16_t x, int16_t y, W1Batt
 int16_t w1_relocate_captured_capital(W1SavedGame *game, int16_t side);
 void w1_update_conquest_priorities(const W1BattleState *war, int16_t city);
 int16_t w1_apply_battle_result(const W1BattleState *war, W1Battlefield *battle, int won, int16_t x, int16_t y);
+int16_t w1_attack_observed_ai_target(const W1BattleState *war, W1Battlefield *b, uint32_t *rng, int16_t x, int16_t y, int observe);
 int16_t w1_attack_ai_target(const W1BattleState *war, W1Battlefield *battle, uint32_t *rng, int16_t x, int16_t y);
 int w1_fight_prepared_battle(const W1BattleState *war, W1Battlefield *battle, uint32_t *rng);
 /* After the attacking armies enter a neutral city, return 1 for capture, 0 for defeat,

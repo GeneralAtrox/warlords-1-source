@@ -300,6 +300,8 @@ Press **S** during a human turn or click **Cities** to see each faction's share 
 
 **Alt+M** toggles sound during a human turn. Both original editions start with sound enabled. Muting suppresses new blocked-movement alerts, and the setting carries over to the next turn. [Original keyboard comparison](tests/compare_sound_toggle.py)
 
+**Alt+O** toggles whether the camera follows computer armies. Both editions start with Observe enabled. Retail can also enable observation for an individual side. During a visible assault the camera centers on the battle tile. [Keyboard and save comparisons](tests/compare_sound_toggle.py) | [Army movement comparisons](tests/compare_marches.py)
+
 ### Armies report
 
 Press **A** during a human turn or click **Armies** to compare the eight factions' army counts and see their positions on the strategic map. Each bar shows one pixel per army up to 500. Any key or click returns to the normal board. The original keyboard dispatch, army counts and all four pixel planes matched in both editions, including overlapping markers, map edges and both palettes. [DOS comparisons](tests/compare_war_report.py) | [Routine and caller evidence](name-map.tsv)
