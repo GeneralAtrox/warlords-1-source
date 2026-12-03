@@ -215,6 +215,11 @@ def extract(source, deark=None):
             inspection.extend(padded_string(ptr, 16))
         inspection.extend(padded_string(0x5fdd if edition else 0x6b73, 16))
         append_extension(result, b"W1TILTXT", inspection)
+        # Near string operands from the eleven original About drawing calls.
+        about = ((0x2423, 0x243d, 0x245c, 0x246d, 0x2481, 0x249d, 0x24ba, 0x24d5, 0x24f3, 0x2514, 0x2532)
+                 if edition else
+                 (0x2d75, 0x2d8f, 0x2dae, 0x2dbf, 0x2dd3, 0x2def, 0x2e0c, 0x2e27, 0x2e45, 0x2e66, 0x2e84))
+        append_extension(result, b"W1ABOUT1", b"".join(padded_string(ptr, 48) for ptr in about))
         return name, result
     raise ValueError("Unrecognized executable. The supported releases are retail 2.10 and demo 1.02.")
 

@@ -66,7 +66,7 @@ def compare(research, dosbox, edition):
     positions = ((28, 2), (8, 16), (64, 27), (8, 40), (8, 52), (8, 64), (8, 76),
                  (8, 90), (8, 102), (8, 114), (8, 126))
     trace.write(font_slot, words([0x700]))
-    for key, source in ((ord("?"), 0), (0x11E, 1)):
+    for key, source in ((ord("?"), 0), (ord("/"), 0), (0x11E, 1)):
         trace.group = f"{edition} About through {'menu' if source else 'shortcut'}"
         trace.write(0x710, words([0x730, 0xFFFF]))
         trace.write(0x730, words([13]))

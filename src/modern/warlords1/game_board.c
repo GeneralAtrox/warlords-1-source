@@ -89,7 +89,9 @@ static int menu_heading, menu_row, last_menu_heading, last_menu_row;
 enum W1QuitChoice { W1_QUIT_CLOSED, W1_QUIT_EXIT, W1_QUIT_CANCEL };
 static enum W1QuitChoice quit_choice;
 static int showing_about;
-static const W1Rectangle about_cancel = {273, 140, 64, 13};
+static int have_about_text;
+static char about_lines[11][48];
+static W1Rectangle about_cancel = {273, 140, 64, 13};
 static const char *const quit_labels[] = {"", " Exit ", "Cancel"};
 static W1HeroReport hero_report;
 static W1Picture minimap;
@@ -372,6 +374,20 @@ static void draw_about_dialog(W1GameBoard *board)
 
     w1_draw_dialog_border(frame, &panel, 1);
     w1_fill_rectangle(frame, panel.x, panel.y, panel.width, panel.height, 3);
+    if (have_about_text && fantasy_font.height) {
+        static const uint8_t y[] = {2, 16, 27, 40, 52, 64, 76, 90, 102, 114, 126};
+        const char *label = " Cancel ";
+        for (unsigned i = 0; i < sizeof y; ++i) {
+            int x = i == 0 ? 28 : i == 2 ? 64 : 8;
+            w1_draw_fantasy_text(frame, &fantasy_font, report_text.glyph_width,
+                                 panel.x + x, panel.y + y[i], about_lines[i]);
+        }
+        about_cancel.width = 4;
+        for (const char *c = label; *c; ++c) about_cancel.width += report_text.glyph_width[*c - 32];
+        w1_draw_text_button(frame, &fantasy_font, report_text.glyph_width, &about_cancel, label, 1, 1);
+        return;
+    }
+    about_cancel.width = 64;
     w1_fill_rectangle(frame, panel.x + 8, panel.y + 29, panel.width - 16, 1, 11);
     w1_draw_board_text(frame, &font_sheet, 0, 5, 22, "About this Warlords build", 25);
     w1_draw_board_text(frame, &font_sheet, 0, 5, 34, edition, 11);
@@ -1397,7 +1413,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         }
         return 1;
     }
-    if (key == '?' && font_sheet.height && turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()) {
+    if ((key == '?' || key == '/') && font_sheet.height && turns.phase == W1_TURN_HUMAN && !w1_board_menu_active()) {
         showing_about = 1;
         draw_board(board);
         return 1;
@@ -2394,6 +2410,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     FILE *file = fopen(tables, "rb");
     int loaded;
     int have_reports = 0;
+    have_about_text = 0;
     have_computer_rules = 0;
     have_march_rules = 0;
     have_city_rules = 0;
@@ -2433,6 +2450,9 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         memset(&advice_names, 0, sizeof advice_names);
         have_report_text = w1_read_scenario_extension(file,"W1WINREP",&report_text,sizeof report_text);
         if (have_report_text > 0 && !memchr(report_text.title,0,sizeof report_text.title)) have_report_text = -1;
+        have_about_text = w1_read_scenario_extension(file, "W1ABOUT1", about_lines, sizeof about_lines);
+        for (int i = 0; i < 11 && have_about_text > 0; ++i)
+            if (!memchr(about_lines[i], 0, sizeof about_lines[i])) have_about_text = -1;
         have_battle_text = w1_read_scenario_extension(file,"W1BATTXT",battle_suffixes,sizeof battle_suffixes);
         for (int i=0;i<4 && have_battle_text>0;++i)
             if (!memchr(battle_suffixes[i],0,sizeof battle_suffixes[i])) have_battle_text=-1;
@@ -2454,7 +2474,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         have_library_text = w1_read_library_text(file, &library_text);
         have_tile_labels = w1_read_tile_labels(file, &tile_labels);
         if (have_tile_labels == 1 && (!have_library_text || !have_advice_names)) have_tile_labels = 0;
-        loaded = have_battle_text >= 0 && have_tile_labels >= 0 && have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
+        loaded = have_about_text >= 0 && have_battle_text >= 0 && have_tile_labels >= 0 && have_notice_text >= 0 && have_report_text >= 0 && have_advice_names >= 0 && have_library_text >= 0 && have_city_text >= 0 && have_reports >= 0 && have_city_rules >= 0 && have_offensive_rules >= 0 &&
                  have_computer_rules >= 0 && have_march_rules >= 0 &&
                  (!have_reports || w1_open_production_dialog(&production_dialog, &production_text));
     }

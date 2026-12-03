@@ -26,7 +26,11 @@ def compare(windows, dos, tables, pictures, save, dosbox):
                 win32gui.SendMessage(window, win32con.WM_CHAR, value, 0)
 
             board = capture(window).tobytes()
-            key(ord("?"))
+            if case == 1:
+                win32gui.SendMessage(window, win32con.WM_SYSKEYDOWN, ord("A"), 1 << 29)
+                key(13)
+            else:
+                key(ord("/" if case == 2 else "?"))
             about = capture(window).tobytes()
             assert about != board
             for ignored in (27, ord("c"), ord("b")):
@@ -43,7 +47,7 @@ def compare(windows, dos, tables, pictures, save, dosbox):
 
         # The saved page change occurs after the modal. Exiting early when the
         # first Escape arrives, or staying modal after Enter, loses that change.
-        cases = [(save, expected, 71, b"?\x1b\r\0\x51")] * 2
+        cases = [(save, expected, 71, entry + b"\x1b\r\0\x51") for entry in (b"?", b"\0\x1e\r", b"/")]
         replay(windows, dos, tables, pictures, dosbox, cases, windows_input)
     print("About displayed and dismissed in Windows and DOS, followed by matching board navigation saves.")
 
