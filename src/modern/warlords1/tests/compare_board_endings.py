@@ -270,6 +270,8 @@ def replay_orders(args):
     if demo:
         orders=[("T28.SAV","T29.SAV",98,None,"last human defeated"),
                 ("L39.SAV","T40.SAV",110,None,"demo turn limit")]
+        for turn in (2, 4, 7, 8):
+            orders.append((f"T{turn:02}.SAV", f"T{turn+1:02}.SAV", 70+turn, None, "computer army follow-up"))
     else:
         orders=[("OPEN.SAV" if side==0 else f"C{side-1}.SAV",f"C{side}.SAV",139+side,
                  f"Player{side+2}" if side<7 else None,
@@ -278,7 +280,7 @@ def replay_orders(args):
             orders.append(("MIXED.SAV",end,139,None,"retail observer"))
         orders.append(("C6.SAV",None,146,None,"no survivors"))
     spectator_steps={"WATCH.SAV":(0,False),"WATCH3.SAV":(2,False),"WATCHC.SAV":(1,True),"WATCH7.SAV":(6,False)}
-    page_counts={"next human":0,"last living human wins":10,"last human defeated":4,
+    page_counts={"computer army follow-up":0,"next human":0,"last living human wins":10,"last human defeated":4,
                  "retail observer":6,"demo turn limit":2,"no survivors":11}
     with (args.output/"orders.tsv").open("w",newline="") as f:
         out=csv.writer(f,delimiter="\t")

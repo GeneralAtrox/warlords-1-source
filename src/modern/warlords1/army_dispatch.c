@@ -201,6 +201,9 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
 {
     if (!w1_city_ai_indices_valid(edition,g)) return -1;
     W1ArmyMarch *m = &state->march;
+    /* Demo 1fb6:35c7 passes a word local to this sweep back into the city selector. */
+    int16_t demo_followup_city = state->last_followup_city;
+    int16_t *followup_city = edition == W1_DEMO_102 ? &demo_followup_city : &state->last_followup_city;
     W1Selection *s = &m->selected;
     W1BattleRules combat;
     combat.terrain_classes = p->terrain;
@@ -281,10 +284,10 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
                 /* A captured city now belongs to this side when the next order is chosen. */
                 w1_refresh_computer_context(context, rules, p, g);
                 if (a->destination_x == -1 && !w1_select_ai_city(edition, &context->ai, g->production.player, 2,
-                    context->movement[a->type] == 5, a->x, a->y, &state->last_followup_city))
+                    context->movement[a->type] == 5, a->x, a->y, followup_city))
                     a->flags &= (uint8_t)~0x80u;
                 else {
-                    a->destination_x = state->last_followup_city;
+                    a->destination_x = *followup_city;
                     w1_execute_observed_ai_order(&war, &move, &path, &context->map,
                                                  &state->battlefield, &search, rng, show, &display);
                 }
