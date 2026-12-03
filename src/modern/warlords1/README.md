@@ -343,3 +343,5 @@ When reviewing a city's production, the strategic map marks the city and its des
 Run `warlords SCENARIO.DAT PICTURE_DIRECTORY` from the directory containing your saves. Choose a numbered entry to load it, or press Enter to cancel. The text selector lists the eight original filenames from `war1.sav` to `war8.sav`. You can still pass a save path directly. Retail checks the version word after the 16-byte label. The demo reads the label alone.
 
 To select a slot and save your progress to a new file on exit, run `warlords SCENARIO.DAT PICTURE_DIRECTORY --select-slot NEW.SAV`. Windows and 16-bit DOS both preserve the original slot file. [Playable slot comparison](tests/compare_board_slots.py)
+
+The graphical row renderer matches the eight original save labels and their frames in both palette modes, including highlighted and unselected slots. The current startup picker uses text input. [Original pixel comparisons](tests/compare_board_text.py)

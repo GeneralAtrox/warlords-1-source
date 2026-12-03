@@ -1,5 +1,6 @@
 family	edition	unported_entry	listing_label	site	callee_entry	compiled_callee	evidence
 warlords1	demo-1.02	1000:0000	FUN_1000_0000	1000:0084	1000:008e	w1_scan_saved_game_slots	Ghidra call site
+warlords1	demo-1.02	1000:0454	FUN_1000_0454	1000:04ea	1fb6:ef24	w1_draw_label_field	Ghidra call site
 warlords1	demo-1.02	1000:0558	FUN_1000_0558	1000:05a2	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	1000:0a01	1000:0ae6	w1_read_saved_game	Ghidra call site
 warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	1000:0a37	1000:4086	w1_draw_war_notice	Ghidra call site
@@ -26,6 +27,7 @@ warlords1	demo-1.02	1000:413e	FUN_1000_413e	1000:41e2	1000:8146	w1_draw_hatreds_
 warlords1	demo-1.02	1000:413e	FUN_1000_413e	1000:41f4	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:58e2	FUN_1000_58e2	1000:5a08	1fb6:e5d0	w1_draw_beveled_frame	Ghidra call site
 warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c	1000:5c72	1fb6:7e92	w1_draw_strategic_cities	Ghidra call site
+warlords1	demo-1.02	1000:61e0	FUN_1000_61e0	1000:64f3	1fb6:ef24	w1_draw_label_field	Ghidra call site
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:665f	2fac:7cbc	w1_ms_srand	Ghidra call site
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6667	2fac:7cce	w1_ms_rand	Ghidra call site
 warlords1	demo-1.02	1000:6642	FUN_1000_6642	1000:6670	2fac:7cce	w1_ms_rand	Ghidra call site
@@ -67,10 +69,13 @@ warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	1000:a5a9	1000:23e4	w1_apply_game_pa
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	1000:a629	1000:4086	w1_draw_war_notice	Ghidra call site
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	1000:a687	1000:9f58	w1_dice	Ghidra call site
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	1000:a72d	1000:23e4	w1_apply_game_palette	Ghidra call site
+warlords1	demo-1.02	1000:abc0	FUN_1000_abc0	1000:ac07	1fb6:ef24	w1_draw_label_field	Ghidra call site
 warlords1	demo-1.02	1000:bba6	FUN_1000_bba6	1000:bcd6	1000:d6b0	w1_attack_player_tile	Ghidra call site
 warlords1	demo-1.02	1000:bba6	FUN_1000_bba6	1000:bd12	1000:b2d0	w1_move_player_to	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	FUN_1fb6_160e	1fb6:16bc	1000:23e4	w1_apply_game_palette	Ghidra call site
 warlords1	demo-1.02	1fb6:160e	FUN_1fb6_160e	1fb6:1862	1000:5858	w1_toggle_observe	Ghidra call site
+warlords1	demo-1.02	1fb6:18c4	FUN_1fb6_18c4	1fb6:197a	1fb6:ef24	w1_draw_label_field	Ghidra call site
+warlords1	demo-1.02	1fb6:1a0e	FUN_1fb6_1a0e	1fb6:1a18	1fb6:ef24	w1_draw_label_field	Ghidra call site
 warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	1fb6:204b	1fb6:2052	w1_advance_city_production	Ghidra call site
 warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0	1fb6:6f84	1fb6:57e4	w1_format_army_name	Ghidra call site
 warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	1fb6:7bcf	1fb6:ae62	w1_locate_magic_item	Ghidra call site
@@ -87,6 +92,7 @@ warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:ba70	1fb6:88ce	w1_send_selected
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:bae0	1fb6:559a	w1_pick_player_army	Ghidra call site
 warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	1fb6:baf5	1fb6:7420	w1_inspect_tile	Ghidra call site
 warlords1	retail-2.10	1000:0000	caseD_37	1000:0084	1000:008e	w1_scan_saved_game_slots	Ghidra call site
+warlords1	retail-2.10	1000:048e	FUN_1000_048e	1000:052e	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	1000:059c	FUN_1000_059c	1000:05ea	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	109f:004a	FUN_109f_004a	109f:007f	109f:01a5	w1_read_saved_game	Ghidra call site
 warlords1	retail-2.10	109f:004a	FUN_109f_004a	109f:00b7	1312:2016	w1_draw_war_notice	Ghidra call site
@@ -122,6 +128,7 @@ warlords1	retail-2.10	1312:0f36	FUN_1312_0f36	1312:0fb4	1312:11e0	w1_handle_hero
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84	1312:1f9d	3232:000e	w1_order_player_pixel	Ghidra call site
 warlords1	retail-2.10	169c:004c	FUN_169c_004c	169c:0194	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	16c7:0150	FUN_16c7_0150	16c7:01a6	2e41:0296	w1_draw_strategic_cities	Ghidra call site
+warlords1	retail-2.10	16e8:0504	FUN_16e8_0504	16e8:0817	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	16e8:0966	FUN_16e8_0966	16e8:0983	39e5:2c80	w1_ms_srand	Ghidra call site
 warlords1	retail-2.10	16e8:0966	FUN_16e8_0966	16e8:098b	39e5:2c92	w1_ms_rand	Ghidra call site
 warlords1	retail-2.10	16e8:0966	FUN_16e8_0966	16e8:0994	39e5:2c92	w1_ms_rand	Ghidra call site
@@ -160,13 +167,22 @@ warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	1b90:07c1	1260:03d0	w1_apply_game_
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	1b90:0841	1312:2016	w1_draw_war_notice	Ghidra call site
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	1b90:08a1	1b90:0026	w1_dice	Ghidra call site
 warlords1	retail-2.10	1b90:0730	FUN_1b90_0730	1b90:0945	1260:03d0	w1_apply_game_palette	Ghidra call site
+warlords1	retail-2.10	1c65:008f	FUN_1c65_008f	1c65:00d6	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	200c:02e9	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	200c:0314	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	200c:033f	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	200c:036a	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	200c:0395	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:0292	FUN_200c_0292	200c:03bd	34ef:023a	w1_draw_beveled_frame	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:054a	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0575	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:075e	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:083b	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:086d	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0a0b	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0a8a	2e41:032c	w1_draw_strategic_marker	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0aa2	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	200c:0b1e	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	200c:0be4	FUN_200c_0be4	200c:0cb8	2e41:032c	w1_draw_strategic_marker	Ghidra call site
 warlords1	retail-2.10	200c:0dda	FUN_200c_0dda	200c:0e20	3257:1b8f	w1_lords_distance	Ghidra call site
 warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	200c:0f1a	3257:1b8f	w1_lords_distance	Ghidra call site
@@ -174,6 +190,7 @@ warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	200c:1022	200c:13f4	w1_set_product
 warlords1	retail-2.10	200c:1072	FUN_200c_1072	200c:1120	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:1072	FUN_200c_1072	200c:1165	34ef:023a	w1_draw_beveled_frame	Ghidra call site
 warlords1	retail-2.10	200c:1280	FUN_200c_1280	200c:12d4	2f0e:11e4	w1_draw_city_vector_targets	Ghidra call site
+warlords1	retail-2.10	200c:1280	FUN_200c_1280	200c:12ff	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	200c:1335	200c:13f4	w1_set_production_order	Ghidra call site
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	200c:1368	2f0e:11e4	w1_draw_city_vector_targets	Ghidra call site
 warlords1	retail-2.10	200c:1662	FUN_200c_1662	200c:16c0	34ef:023a	w1_draw_beveled_frame	Ghidra call site
@@ -190,6 +207,8 @@ warlords1	retail-2.10	200c:22b6	FUN_200c_22b6	200c:23f0	1312:2016	w1_draw_war_no
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:0086	12ea:000a	w1_load_packed_picture	Ghidra call site
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:0100	1260:03d0	w1_apply_game_palette	Ghidra call site
 warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	26d5:027e	1698:0002	w1_toggle_observe	Ghidra call site
+warlords1	retail-2.10	26d5:030c	FUN_26d5_030c	26d5:03c0	3587:020e	w1_draw_label_field	Ghidra call site
+warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4	26d5:045e	3587:020e	w1_draw_label_field	Ghidra call site
 warlords1	retail-2.10	274c:0318	FUN_274c_0318	274c:0319	277d:0010	w1_advance_city_production	Ghidra call site
 warlords1	retail-2.10	2b32:1082	FUN_2b32_1082	2b32:10eb	31e1:0042	attack_cursor_direction	Ghidra call site
 warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348	2d3c:0432	2b32:0632	w1_format_army_name	Ghidra call site

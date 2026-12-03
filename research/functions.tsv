@@ -512,7 +512,7 @@ warlords1	demo-1.02	1fb6:edb8	FUN_1fb6_edb8				150
 warlords1	demo-1.02	1fb6:ee4e	FUN_1fb6_ee4e				48
 warlords1	demo-1.02	1fb6:ee80	FUN_1fb6_ee80				57
 warlords1	demo-1.02	1fb6:eeba	FUN_1fb6_eeba				104
-warlords1	demo-1.02	1fb6:ef24	FUN_1fb6_ef24				112
+warlords1	demo-1.02	1fb6:ef24	FUN_1fb6_ef24			w1_draw_label_field	112
 warlords1	demo-1.02	1fb6:ef96	FUN_1fb6_ef96				33
 warlords1	demo-1.02	1fb6:efb8	FUN_1fb6_efb8				13
 warlords1	demo-1.02	1fb6:efc6	FUN_1fb6_efc6				46
@@ -1416,7 +1416,7 @@ warlords1	retail-2.10	3587:00a2	FUN_3587_00a2				150
 warlords1	retail-2.10	3587:0138	FUN_3587_0138				48
 warlords1	retail-2.10	3587:016a	FUN_3587_016a				57
 warlords1	retail-2.10	3587:01a4	FUN_3587_01a4				104
-warlords1	retail-2.10	3587:020e	FUN_3587_020e				112
+warlords1	retail-2.10	3587:020e	FUN_3587_020e			w1_draw_label_field	112
 warlords1	retail-2.10	3587:0280	FUN_3587_0280				33
 warlords1	retail-2.10	3587:02a2	FUN_3587_02a2				13
 warlords1	retail-2.10	3587:02b0	FUN_3587_02b0				46
