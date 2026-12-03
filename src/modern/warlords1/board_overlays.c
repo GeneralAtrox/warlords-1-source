@@ -31,10 +31,11 @@ static void draw_masked_sprite(const W1BoardSprites *sprites, W1Picture *destina
                 if (column >= destination->width / 8) continue;
                 offset = (size_t)row * destination->stride + column;
             }
-            for (plane = 0; plane < 4; ++plane) {
+            for (plane = 0; plane < 4 && keep; ++plane) {
                 uint8_t bits = sheet->planes[plane][from + byte];
                 keep &= (sprites->transparent_color & (1 << plane)) ? bits : (uint8_t)~bits;
             }
+            if (keep == 0xff) continue;
             for (plane = 0; plane < 4; ++plane) {
                 uint8_t *pixel = destination->planes[plane] + offset;
                 *pixel = (uint8_t)((*pixel & keep) | (sheet->planes[plane][from + byte] & ~keep));
