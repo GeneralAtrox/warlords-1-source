@@ -45,7 +45,7 @@ warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
 warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0				37
 warlords1	demo-1.02	1000:2de6	FUN_1000_2de6				31
-warlords1	demo-1.02	1000:2e06	FUN_1000_2e06				1147
+warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1147
 warlords1	demo-1.02	1000:3286	FUN_1000_3286	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		91
 warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	demo-1.02	1000:336c	FUN_1000_336c				76
@@ -251,7 +251,7 @@ warlords1	demo-1.02	1000:b2d0	FUN_1000_b2d0			w1_move_player_to	689
 warlords1	demo-1.02	1000:b582	FUN_1000_b582			w1_step_player_army	995
 warlords1	demo-1.02	1000:b96c	FUN_1000_b96c			w1_claim_nearby_towers	238
 warlords1	demo-1.02	1000:ba5c	FUN_1000_ba5c			w1_calculate_group_travel	326
-warlords1	demo-1.02	1000:bba6	FUN_1000_bba6				354
+warlords1	demo-1.02	1000:bba6	FUN_1000_bba6	dispatch_keypad_army_order	Maps eight keypad digits to neighboring coordinates and an attack facing, then dispatches movement or assault using the city footprint and occupant owner. Retail instructions at 1cdf:0a0e, 1cdf:0a50 and 1cdf:0a8e call 1b90:00b6, 2289:0004 and 1cdf:0000 respectively after the exported 36-byte entry block. Retail also checks for intact city terrain before ordering a city assault.		354
 warlords1	demo-1.02	1000:bd20	FUN_1000_bd20			w1_demo_plan_special_and_hero_orders	630
 warlords1	demo-1.02	1000:bf96	FUN_1000_bf96			w1_demo_plan_hero_turn	674
 warlords1	demo-1.02	1000:c238	FUN_1000_c238			w1_demo_plan_special_army	369
@@ -406,7 +406,7 @@ warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a			w1_produce_city_unit	386
 warlords1	demo-1.02	1fb6:99c0	FUN_1fb6_99c0				77
 warlords1	demo-1.02	1fb6:9a0e	FUN_1fb6_9a0e			w1_draw_city_vector_targets	251
 warlords1	demo-1.02	1fb6:9b0c	FUN_1fb6_9b0c			w1_offer_razing	29
-warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a				332
+warlords1	demo-1.02	1fb6:9b2a	FUN_1fb6_9b2a	apply_confirmed_raze	Changes tower terrain or calls the city razing routine, displays the resulting caption and refreshes the board. The demo Raze offer declines before this path. The retail counterpart is compiled-mapped as w1_raze_fortification at 3043:009a. The later handleRazeConfirmationEvent in src/modern/game/ui/world/raze_confirmation.cpp:70 dispatches confirmed city or site razing.		332
 warlords1	demo-1.02	1fb6:9c7a	FUN_1fb6_9c7a			w1_raze_city	324
 warlords1	demo-1.02	1fb6:9dc0	FUN_1fb6_9dc0			w1_search_selected_tile	892
 warlords1	demo-1.02	1fb6:a13f	FUN_1fb6_a13f			w1_enter_hero_ruin	1088
@@ -894,7 +894,7 @@ warlords1	retail-2.10	1312:000e	FUN_1312_000e			w1_end_human_turn	1324
 warlords1	retail-2.10	1312:0540	FUN_1312_0540	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries. In normal play Alt+O and Alt+M toggle Observe and sound. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		1110
 warlords1	retail-2.10	1312:09f6	FUN_1312_09f6				64
 warlords1	retail-2.10	1312:0a36	FUN_1312_0a36				31
-warlords1	retail-2.10	1312:0a56	FUN_1312_0a56				1149
+warlords1	retail-2.10	1312:0a56	FUN_1312_0a56	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. Other key paths change control focus or dispatch the selected control.		1149
 warlords1	retail-2.10	1312:0ed8	FUN_1312_0ed8	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		93
 warlords1	retail-2.10	1312:0f36	FUN_1312_0f36	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
 warlords1	retail-2.10	1312:0fc0	FUN_1312_0fc0				76
@@ -1107,7 +1107,7 @@ warlords1	retail-2.10	1cdf:0000	FUN_1cdf_0000			w1_move_player_to	719
 warlords1	retail-2.10	1cdf:02d2	FUN_1cdf_02d2			w1_step_player_army	1001
 warlords1	retail-2.10	1cdf:06c2	FUN_1cdf_06c2			w1_claim_nearby_towers	238
 warlords1	retail-2.10	1cdf:07b2	FUN_1cdf_07b2			w1_calculate_group_travel	326
-warlords1	retail-2.10	1cdf:08fc	FUN_1cdf_08fc				36
+warlords1	retail-2.10	1cdf:08fc	FUN_1cdf_08fc	dispatch_keypad_army_order	Maps eight keypad digits to neighboring coordinates and an attack facing, then dispatches movement or assault using the city footprint and occupant owner. Retail instructions at 1cdf:0a0e, 1cdf:0a50 and 1cdf:0a8e call 1b90:00b6, 2289:0004 and 1cdf:0000 respectively after the exported 36-byte entry block. Retail also checks for intact city terrain before ordering a city assault.		36
 warlords1	retail-2.10	1d88:000c	FUN_1d88_000c			w1_plan_retail_special_orders	925
 warlords1	retail-2.10	1d88:03a9	FUN_1d88_03a9			w1_plan_retail_hero_order	1215
 warlords1	retail-2.10	1d88:0868	FUN_1d88_0868			w1_support_city_assault	478
@@ -1141,16 +1141,16 @@ warlords1	retail-2.10	1fe3:0296	FUN_1fe3_0296				6
 warlords1	retail-2.10	200c:000c	switchdataD_2000:00cc				35
 warlords1	retail-2.10	200c:0030	FUN_200c_0030				387
 warlords1	retail-2.10	200c:01b6	FUN_200c_01b6				219
-warlords1	retail-2.10	200c:0292	FUN_200c_0292				644
-warlords1	retail-2.10	200c:0516	FUN_200c_0516				1737
-warlords1	retail-2.10	200c:0be4	FUN_200c_0be4				407
+warlords1	retail-2.10	200c:0292	FUN_200c_0292	draw_vector_review_window	Draws the vector review window frame and six name fields, activates its controls, gathers the current city route data and draws the initial review. The later vector dialog opens and draws the vector view in src/modern/game/ui/world/vector_dialog.cpp:62.		644
+warlords1	retail-2.10	200c:0516	FUN_200c_0516	draw_vector_review_details	Draws the current city and destination names, up to four incoming route rows, army icons and the city production choices. It refreshes the overview and resets the production selection. The later draw_vector in src/modern/game/ui/world/vector_dialog.cpp:403 refreshes the vector window.		1737
+warlords1	retail-2.10	200c:0be4	FUN_200c_0be4	draw_vector_review_map	Copies the overview background and walks the owned cities in descending order. It indicates cities receiving production, highlights cities sending to the reviewed city, and picks a strategic marker for the reviewed city or each other city by production activity. The later cStratDisplay::drawVectorTo in src/modern/game/ui/strategic_display.cpp:1005 draws city markers for vector destination selection.		407
 warlords1	retail-2.10	200c:0d7c	FUN_200c_0d7c	draw_report_army_icon	Calculates the 32 by 14 source rectangle from unit type and faction and draws the masked sprite at the requested report coordinates. The retail production and Heroes panels share it.		93
 warlords1	retail-2.10	200c:0dda	FUN_200c_0dda	find_initial_vector_dialog_city	Scans the current side cities backwards and uses tile_distance to choose the one nearest the board focus. Equal distances keep the first city found in the reverse scan. This is part of the retail vector dialog.		126
-warlords1	retail-2.10	200c:0e5a	FUN_200c_0e5a				36
-warlords1	retail-2.10	200c:0e7e	FUN_200c_0e7e				90
+warlords1	retail-2.10	200c:0e5a	FUN_200c_0e5a	review_vector_linked_city	Switches the review to the outgoing destination for row zero or to the incoming source for the selected row, then gathers the linked city data and redraws.		36
+warlords1	retail-2.10	200c:0e7e	FUN_200c_0e7e	cycle_vector_review_city	Steps forwards or backwards through the 80 city records, wraps at the ends, and refreshes the city details when it finds another city owned by the active side.		90
 warlords1	retail-2.10	200c:0ed8	FUN_200c_0ed8	pick_vector_dialog_city	Finds the closest owned city to the selected map coordinate and ignores distances above six. Review mode changes the current city. Destination mode rejects the source and targets already receiving four routes before applying the order. The later vectorEvent in src/modern/game/ui/world/vector_dialog.cpp:81 handles selection and route commands with different limits.		407
-warlords1	retail-2.10	200c:1072	FUN_200c_1072				424
-warlords1	retail-2.10	200c:121c	FUN_200c_121c				97
+warlords1	retail-2.10	200c:1072	FUN_200c_1072	select_vector_production_slot	Updates the highlighted production choice, clears the previous selection frames and enables production controls according to available gold and the unit type.		424
+warlords1	retail-2.10	200c:121c	FUN_200c_121c	dispatch_vector_destination_button	Dispatches buttons 95 and 96 to cycle potential destinations and button 97 to choose the currently displayed city.		97
 warlords1	retail-2.10	200c:1280	FUN_200c_1280	cycle_vector_dialog_city	Steps through the owned cities in either direction, wraps at the ends of the city table, and redraws the vector destination map and city name upon a change.		141
 warlords1	retail-2.10	200c:130e	FUN_200c_130e	dispatch_vector_dialog_order	Dispatches the retail vector dialog control action. It can clear the selected city route, enter destination selection with its button set, or reset the stored production and vector fields before refreshing the review.		227
 warlords1	retail-2.10	200c:13f4	FUN_200c_13f4			w1_set_production_order	158
