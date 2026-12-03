@@ -52,11 +52,22 @@ def compare(lib,version,research,dosbox):
     affected=0
     demo_segment=(B*65536)()
     cases = 224 if demo else 160
-    for case in range(cases):
+    # Exercise item orders in the untouched DOS error table before the later
+    # synthetic data-segment cases overwrite one of those addresses.
+    first_case = -16 if demo else 0
+    for case in range(first_case, cases):
         side=case%8
-        text_case = demo and case >= 190
-        if text_case:
+        text_case = demo and (case < 0 or case >= 190)
+        if case < 0:
+            side = 1 if case % 8 < 4 else 6
+            text_order = 200 + case % 4
+            text_owner = 1 if text_order == 201 else None
+        elif text_case:
             side = 0 if case < 207 else 5
+            text_order = 123 + (case - 190) % 17
+            text_owner = 0 if text_order == 129 else None
+        if case == 0:
+            rng.seed(9301)
         rival=(side+3)%8
         third=(side+4)%8
         g=SavedGame()
@@ -108,7 +119,9 @@ def compare(lib,version,research,dosbox):
             u.destination_y=5+i
             if i in (3,4) and mode!=10:
                 if text_case:
-                    u.destination_x = 123 + (case-190)%17
+                    u.destination_x = text_order
+                    if case < -8:
+                        u.type = 15
                     continue
                 if serial_case:
                     u.destination_x = 100 + (case-160)%15
@@ -155,16 +168,20 @@ def compare(lib,version,research,dosbox):
             assert traded and (units[3].owner == -1) == (case < 175)
         if text_case:
             assert traded
-            terminator = (case - 190) % 17 == 6
             for slot, opponent in ((3, rival), (4, side)):
-                assert (units[slot].owner == -1) == (terminator and opponent == 0)
+                cancelled = opponent == text_owner
+                if case < -8:
+                    assert units[slot].owner == (side if slot == 3 else rival)
+                    assert units[slot].destination_x == (-1 if cancelled else text_order)
+                else:
+                    assert (units[slot].owner == -1) == cancelled
         truces.add(traded)
         if traded: affected+=1
         trace.invoke(entry,[],1)
         board(trace.expect)
     trace.execute(dosbox,research,version)
     assert truces=={False,True}
-    print(f"{version}: {cases} original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
+    print(f"{version}: {cases-first_case} original strategy openings, {affected} signed truces, {len(trace.checks)} state checks")
 
 
 def compare_computer_handoff(lib, version, research, dosbox, new_game, folder, march=None, city_pass=False,

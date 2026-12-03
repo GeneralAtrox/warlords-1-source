@@ -127,6 +127,10 @@ static int demo_truce_order_owner(const W1Production *world, int16_t order, cons
      * and therefore cannot designate either participant in the truce. */
     if (order >= 123 && order <= 139)
         return order == 129 ? 0 : 15;
+    /* The first four item orders reach the DOS runtime's error messages
+     * and their identifiers. Only the identifier at DS:892d is a side. */
+    if (order >= 200 && order <= 203)
+        return order == 201 ? 1 : 15;
     return -1;
 }
 
