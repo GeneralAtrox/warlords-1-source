@@ -2,6 +2,12 @@
 #define WARLORDS1_ARMY_COMMANDS_H
 #include "player_orders.h"
 
+typedef enum {
+    W1_NO_COMMAND_BUTTON, W1_DESELECT_BUTTON, W1_CITY_PRODUCTION_BUTTON, W1_ARMY_INFO_BUTTON,
+    W1_CENTER_BUTTON, W1_NEXT_BUTTON, W1_QUIT_BUTTON, W1_DEFEND_BUTTON
+} W1CommandButton;
+W1CommandButton w1_command_bar_button(int x, int y);
+
 typedef enum { W1_DISBAND_IDLE, W1_DISBAND_CONFIRM, W1_DISBAND_HERO_ONLY } W1Disband;
 
 W1Disband w1_request_disband(const W1PlayerOrders *orders);

@@ -1,5 +1,15 @@
 #include "army_commands.h"
 
+W1CommandButton w1_command_bar_button(int x, int y)
+{
+    static const uint8_t top[] = {5, 44, 84, 102, 118, 134, 150};
+    static const uint8_t height[] = {38, 39, 17, 15, 15, 15, 15};
+    if (x < 370 || x >= 406) return W1_NO_COMMAND_BUTTON;
+    for (int i = 0; i < 7; ++i)
+        if (y >= top[i] && y < top[i] + height[i]) return (W1CommandButton)(i+1);
+    return W1_NO_COMMAND_BUTTON;
+}
+
 W1Disband w1_request_disband(const W1PlayerOrders *orders)
 {
     const W1Selection *s = &orders->selection;

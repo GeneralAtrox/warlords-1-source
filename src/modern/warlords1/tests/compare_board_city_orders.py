@@ -93,7 +93,7 @@ def compare(args, edition, folder):
         output=folder/f"W{i}.SAV"
         with game_window([args.windows,tables,folder,initial,output,"--seed","71"]) as (window,process):
             for action,*slots in sequence:
-                click(window,205,193)
+                click(window,388,65)
                 click(window,411+2*city.x,7+city.y)
                 if slots:
                     click(window,95,49+13*slots[0])

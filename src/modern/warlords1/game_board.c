@@ -1206,6 +1206,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         (key == 'b' || key == 'B' || key == 'r' || key == 'R'))
         return construction_key(board, key);
     if (turns.phase == W1_TURN_HUMAN && turns.production && font_sheet.height && (key == 'u' || key == 'U')) {
+        w1_deselect_player_army(&orders);
         city_orders.mode = W1_PICK_CITY;
         highlighted_city = w1_owned_city_on_tile(&game.production, board->focus_x, board->focus_y);
         if (highlighted_city < 0) next_owned_city(1);
@@ -1444,15 +1445,27 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y, int alt_down, i
     }
     if (active_edition == W1_RETAIL_210 && pixel_x >= 288 && pixel_x < 368 && pixel_y >= 168 && pixel_y < 178)
         return w1_board_answer(board,'m');
-    if (allow_orders && turns.phase == W1_TURN_HUMAN && can_show_scores() &&
-        pixel_x >= 370 && pixel_x < 406 && pixel_y >= 84 && pixel_y < 101)
-        return open_board_report(board, W1_ARMY_INFO_REPORT);
-    if (allow_orders && pixel_x >= 370 && pixel_x < 406 && pixel_y >= 102 && pixel_y < 117)
-        return w1_board_answer(board,' ');
-    if (allow_orders && pixel_x >= 370 && pixel_x < 406 && pixel_y >= 118 && pixel_y < 165) {
-        unsigned row = (unsigned)(pixel_y - 118);
-        if (row % 16 == 15) return 0;
-        return w1_board_answer(board, "n\n\v"[row / 16]);
+    if (allow_orders) {
+        switch (w1_command_bar_button(pixel_x, pixel_y)) {
+        case W1_DESELECT_BUTTON:
+            if (orders.selection.leader) w1_board_deselect(board);
+            return 1;
+        case W1_CITY_PRODUCTION_BUTTON:
+            return w1_board_answer(board, 'u');
+        case W1_ARMY_INFO_BUTTON:
+            return turns.phase == W1_TURN_HUMAN && can_show_scores()
+                && open_board_report(board, W1_ARMY_INFO_REPORT);
+        case W1_CENTER_BUTTON:
+            return w1_board_answer(board, ' ');
+        case W1_NEXT_BUTTON:
+            return w1_board_answer(board, 'n');
+        case W1_QUIT_BUTTON:
+            return w1_board_answer(board, 10);
+        case W1_DEFEND_BUTTON:
+            return w1_board_answer(board, 11);
+        default:
+            break;
+        }
     }
     if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163) {
         w1_center_board(board, (pixel_x - 411) / 2, pixel_y - 7);
