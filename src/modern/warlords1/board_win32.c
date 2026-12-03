@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <mmsystem.h>
+#include <string.h>
 #include "alert_sound.h"
 #include "game_board.h"
 #include "war_report.h"
@@ -32,23 +33,42 @@ static BoardBitmap bitmap;
 static uint8_t pixels[640 * 200];
 static int alt_held;
 
+/* A plane nibble describes four consecutive pixels, most significant bit first.
+ * Windows stores the first of four packed palette indices in the low byte. */
+static const uint32_t expanded_nibble[16] = {
+    0x00000000, 0x01000000, 0x00010000, 0x01010000,
+    0x00000100, 0x01000100, 0x00010100, 0x01010100,
+    0x00000001, 0x01000001, 0x00010001, 0x01010001,
+    0x00000101, 0x01000101, 0x00010101, 0x01010101
+};
+
+static void convert_board_frame(const W1Picture *frame, uint8_t *output)
+{
+    for (unsigned y = 0; y < 200; ++y) {
+        size_t row = (size_t)y * frame->stride;
+        for (unsigned column = 0; column < 80; ++column) {
+            size_t index = row + column;
+            uint8_t a = frame->planes[0][index], b = frame->planes[1][index];
+            uint8_t c = frame->planes[2][index], d = frame->planes[3][index];
+            uint32_t first = expanded_nibble[a >> 4] | (expanded_nibble[b >> 4] << 1) |
+                             (expanded_nibble[c >> 4] << 2) | (expanded_nibble[d >> 4] << 3);
+            uint32_t last = expanded_nibble[a & 15] | (expanded_nibble[b & 15] << 1) |
+                            (expanded_nibble[c & 15] << 2) | (expanded_nibble[d & 15] << 3);
+            memcpy(output, &first, sizeof(first));
+            memcpy(output + 4, &last, sizeof(last));
+            output += 8;
+        }
+    }
+}
+
 static void update_bitmap(const W1GameBoard *board)
 {
-    unsigned x, y, plane;
     if (w1_take_board_alert()) {
         static unsigned char wave[W1_ALERT_WAVE_BYTES];
         if (!wave[0]) w1_render_alert_wave(wave);
         PlaySoundA((const char *)wave, NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
     }
-    for (y = 0; y < 200; ++y) {
-        for (x = 0; x < 640; ++x) {
-            unsigned color = 0, mask = 0x80U >> (x % 8);
-            for (plane = 0; plane < 4; ++plane)
-                if (board->frame.planes[plane][y * board->frame.stride + x / 8] & mask)
-                    color |= 1U << plane;
-            pixels[y * 640 + x] = (uint8_t)color;
-        }
-    }
+    convert_board_frame(&board->frame, pixels);
 }
 
 static void present_observed_frame(const W1GameBoard *board, void *context)
