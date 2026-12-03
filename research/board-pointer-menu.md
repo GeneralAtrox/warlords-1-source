@@ -16,6 +16,8 @@ At y=1–4, the strategic cursor has shape 9 across x=405–623. Within x=405–
 
 The strategic dispatch tests the raw pointer position, reads the active cursor hotspot offset, then calls the focus routine with `(pointer_x + hotspot_x - 411) / 2` and `pointer_y + hotspot_y - 7`. This uses signed division with truncation toward zero. Shape 9 adds `(13,7)` in both editions, so a normal press at `(405,1)` centers on map coordinates `(3,1)`, and the last strategic pixel at `(622,156)` centers on `(112,156)`. The focus routine clamps the tactical viewport's top-left tile after subtracting four from each coordinate.
 
+The original tactical redraw recenters from the same saved focus. Both editions write the six viewport words in order `top, left, bottom, right, x, y`. The replay verified complete saves after `(405,1)`, which writes `0, 0, 7, 8, 3, 1`, and `(622,156)`, which writes `148, 100, 155, 108, 112, 156`. The latter preserves the out-of-map focus while the tactical bounds remain within the map. Primary and secondary presses yield identical saves.
+
 ## Heading and row geometry
 
 The menu resolves headings back to front using y=0–8, so the next heading's x origin wins wherever two heading rectangles overlap. An initial press at x=0–7 reaches the menu controller and finds no heading. After activation, the moving pointer can reach the last heading beyond the activation area's right edge because heading lookup uses its own rectangles.

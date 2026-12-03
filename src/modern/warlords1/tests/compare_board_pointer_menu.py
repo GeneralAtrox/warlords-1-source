@@ -2,11 +2,14 @@
 
 import argparse
 from pathlib import Path
+from zipfile import ZipFile
 
 from compare_city_orders import address, event
 from compare_dos import EDITIONS
 from compare_endgame import hook
 from compare_gameplay import Trace, words
+from compare_saves import LAYOUT as SAVES
+from compare_world_start import STARTS
 
 
 def compare(research, dosbox, edition):
@@ -194,6 +197,98 @@ def compare(research, dosbox, edition):
     print(f"{edition}: normal-board pointer regions, button transitions and menu drag matched.")
 
 
+def original_strategic_click_save(research, dosbox, edition, source, x, y, button=1):
+    """Load, dispatch a strategic mouse press and save with the original DOS routines."""
+    demo = edition == "demo-1.02"
+    read, write, filename, slot, label, *_ = SAVES[edition]
+    if demo:
+        dispatch, controls, enable, button_art, active, context = (
+            "1000:3f44", "1000:4514", "1000:34fe", "1000:3c8e", 0x9330, 0xA0C6)
+        desc, busy, mouse, pointer, copy = 0x1282, 0x962, 0x1BAE, 0x1BA2, 0x99C0
+        update, cursor_art, driver = ("1fb6:b40c", "1000:6fe6", "2fac:0014")
+        graphics = (
+            "1000:7222", "1000:71e2", "1fb6:e442", "1fb6:f7dc",
+            "1000:96b4", "1000:95ea", "1000:9246", "1fb6:e406",
+            "1000:8fe0", "1000:a786", "1000:a7c4",
+        )
+    else:
+        dispatch, controls, enable, button_art, active, context = (
+            "1312:1dca", "155c:000e", "1312:1154", "1312:1b0e", 0x9E74, 0xAE2E)
+        desc, busy, mouse, pointer, copy = 0x1A8A, 0xB96, 0x24B4, 0x24A8, 0xA6B0
+        update, cursor_art, driver = ("31e1:0042", "17f0:028a", "36e6:0014")
+        graphics = (
+            "17f0:04c6", "17f0:0486", "34ef:00ac", "366c:0006",
+            "1a12:09a4", "1a12:08da", "1a12:0536", "34ef:0070",
+            "1a12:02d0", "1b90:09a0", "1b90:09de",
+        )
+    if not (405 <= x < 623 and 1 <= y < 157 and button in (1, 2)):
+        raise ValueError("Expected a primary or secondary press inside the strategic pointer rectangle")
+
+    trace = Trace()
+    trace.group = f"original strategic click at {x},{y}, button {button}"
+    trace.write(filename, b"INPUT.SAV\0")
+    trace.invoke(read, [], 1)
+    for helper in (button_art, cursor_art, *graphics):
+        hook(trace, helper, ".byte 0xcb")
+    hook(trace, driver, f"mov ax,{button}; .byte 0xcb")
+    trace.pointer(copy, 0x570)
+    trace.write(0x570, b"\xcb")
+    trace.invoke(address(controls), [], desc)
+    trace.write(active, words([desc]))
+    trace.write(context, words([0x580]))
+    trace.write(0x580, bytes(8))
+    trace.write(busy, words([0]))
+    trace.write(mouse, words([1]))
+    event(trace, address(enable), [])
+    trace.write(pointer, words([x, y]))
+    event(trace, address(update), [])
+    trace.invoke(address(dispatch), [0], 0)
+    trace.write(filename, b"OUTPUT.SAV\0")
+    trace.write(slot, words([0]))
+    trace.write(label, source[:16])
+    trace.invoke(write, [], 1)
+    result = trace.execute(dosbox, research, edition, files={"INPUT.SAV": source}, output_files=("OUTPUT.SAV",))
+    return result["OUTPUT.SAV"]
+
+
+def compare_saved_strategic_focus(research, dosbox, edition):
+    references = research.parent / "references"
+    if edition == "demo-1.02":
+        with ZipFile(references / "WARLRD.ZIP") as archive:
+            map_data = archive.read("ILLURIA.MAP")
+        load_map, _, _, start, _, initial_memory, *_ = STARTS[edition]
+        _, save, filename, slot, label, *_ = SAVES[edition]
+        trace = Trace()
+        trace.group = "initialize and save a demo campaign"
+        trace.invoke(load_map, [], 1)
+        trace.write(0x7358, words([1] + [0] * 7))
+        trace.write(0x7368, words([1] * 8))
+        trace.write(EDITIONS[edition][-1], bytes(4))
+        trace.write(initial_memory, bytes([0x99]) * 4992)
+        trace.command(10, *start, 0)
+        trace.write(filename, b"BASE.SAV\0")
+        trace.write(slot, words([0]))
+        trace.write(label, b"Illuria".ljust(16, b"\0"))
+        trace.invoke(save, [], 1)
+        source = trace.execute(dosbox, research, edition, files={"ILLURIA.MAP": map_data},
+                               output_files=("BASE.SAV",))["BASE.SAV"]
+        viewport_from_end = 200
+    else:
+        source = (references / "fixtures/retail-2.10-turn-1/WAR1.SAV").read_bytes()
+        viewport_from_end = 336
+
+    viewport = len(source) - viewport_from_end
+    for x, y, button, fields in (
+        (405, 1, 1, (0, 0, 7, 8, 3, 1)),
+        (622, 156, 1, (148, 100, 155, 108, 112, 156)),
+        (622, 156, 2, (148, 100, 155, 108, 112, 156)),
+    ):
+        actual = original_strategic_click_save(research, dosbox, edition, source, x, y, button)
+        expected = source[:viewport] + words(fields) + source[viewport + 12:]
+        assert actual == expected, f"{edition}: saved viewport for click {(x, y, button)}"
+    print(f"{edition}: complete original saves matched after primary and secondary strategic presses.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--research", required=True, type=Path, help="Warlords 1 decompilation directory")
@@ -201,6 +296,7 @@ def main():
     args = parser.parse_args()
     for edition in EDITIONS:
         compare(args.research, args.dosbox, edition)
+        compare_saved_strategic_focus(args.research, args.dosbox, edition)
 
 
 if __name__ == "__main__":
