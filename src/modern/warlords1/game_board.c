@@ -1,6 +1,7 @@
 #include "game_board.h"
 #include "text_editor.h"
 #include "faction_options.h"
+#include "front_end.h"
 #include "alert_sound.h"
 #include "army_dispatch.h"
 #include "army_cycle.h"
@@ -42,6 +43,7 @@ static int16_t sound_enabled;
 static int menu_alert;
 
 static W1VectorReview vector_review;
+static W1FrontEnd front_end;
 
 int w1_take_board_alert(void)
 {
@@ -161,7 +163,7 @@ static int editing_hero;
 
 int w1_board_naming_hero(void)
 {
-    return turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_NAME;
+    return !front_end.stage && turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_NAME;
 }
 
 static uint32_t random_state;
@@ -220,6 +222,7 @@ static int campaign_picker_open(const W1GameBoard *board);
 
 void w1_close_board(W1GameBoard *board)
 {
+    w1_front_end_close(&front_end);
     if (campaign_picker_open(board)) close_save_picker(board);
     w1_release_picture(&menu_bar_background);
     dragging_menu = 0;
@@ -376,6 +379,7 @@ static int pointer_menu_heading(int x, int y)
 
 int w1_board_menu_pointer(W1GameBoard *board, int x, int y, enum W1MenuPointerEvent event)
 {
+    if (front_end.stage) return 0;
     if (event == W1_MENU_CANCEL)
         return dragging_menu ? close_board_menu(board, 0, 0) : 0;
     if (!dragging_menu && event != W1_MENU_PRESS) return 0;
@@ -1343,6 +1347,7 @@ static void after_order(W1GameBoard *board)
 
 int w1_board_prompt_active(void)
 {
+    if (front_end.stage) return 1;
     return font_sheet.height && (turns.phase != W1_TURN_HUMAN || w1_board_menu_active());
 }
 
@@ -1614,8 +1619,12 @@ static void redraw_handoff(W1GameBoard *board)
     draw_board(board);
 }
 
+static int front_end_action(W1GameBoard *board, enum W1FrontEndAction action);
+
 int w1_board_observe_turn(W1GameBoard *board)
 {
+    if (front_end.stage)
+        return front_end_action(board, w1_front_end_tick(&front_end, &board->frame, &font_sheet));
     if (war_notices.index<war_notices.count) {
         if (war_notices.timed_pages & (1u<<war_notices.index)) {
             /* The two frontends call this once per four BIOS clock ticks. */
@@ -1636,6 +1645,7 @@ int w1_board_observe_turn(W1GameBoard *board)
 
 int w1_board_end_turn(W1GameBoard *board)
 {
+    if (front_end.stage) return 0;
     if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
     board_feedback = NULL;
     editing_hero = 0;
@@ -1708,6 +1718,9 @@ static int open_campaign_picker(W1GameBoard *board, int saving, int original_sho
 
 int w1_board_answer(W1GameBoard *board, unsigned key)
 {
+    if (front_end.stage)
+        return front_end_action(board, w1_front_end_key(&front_end, &board->frame, &font_sheet, key));
+    if (key >= 0x13b && key <= 0x13e) return 0; /* F1-F4 belong to the setup screen. */
     if (showing_about) {
         if (key == 13) {
             showing_about = 0;
@@ -2058,6 +2071,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
 
 void w1_board_direction(W1GameBoard *board, int direction)
 {
+    if (front_end.stage) return;
     static const int8_t dx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
     static const int8_t dy[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
     if (direction < 0 || direction >= 8 ||
@@ -2109,6 +2123,9 @@ int w1_board_click_strategic_map(W1GameBoard *board, int pixel_x, int pixel_y)
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
                    unsigned buttons, int alt_down, int inspect)
 {
+    if (front_end.stage)
+        return front_end_action(board, w1_front_end_click(&front_end, &board->frame, &font_sheet,
+                                                          pixel_x, pixel_y));
     if (showing_about) {
         if (pixel_x >= about_cancel.x && pixel_x < about_cancel.x + about_cancel.width &&
             pixel_y >= about_cancel.y && pixel_y < about_cancel.y + about_cancel.height)
@@ -2367,6 +2384,7 @@ void w1_board_deselect(W1GameBoard *board)
 
 int w1_board_animate_selection(W1GameBoard *board)
 {
+    if (front_end.stage) return 0;
     if (!orders.selection.leader || w1_board_menu_active())
         return 0;
     cursor_phase = (cursor_phase + 1) & 3;
@@ -2483,7 +2501,9 @@ int w1_picker_is_saving(const W1GameBoard *board)
 
 static int open_campaign_picker(W1GameBoard *board, int saving, int original_shortcut)
 {
-    if (!font_sheet.height || turns.phase != W1_TURN_HUMAN || w1_board_menu_active()) return 0;
+    /* A negative shortcut is Load from the setup screen, before the first turn opens. */
+    if (!font_sheet.height || (original_shortcut >= 0 &&
+        (turns.phase != W1_TURN_HUMAN || w1_board_menu_active()))) return 0;
     W1SlotPicker *picker = calloc(1, sizeof *picker);
     if (!picker) return 0;
     w1_position_dialog(&picker->client, 640, 200, 402, 100, 0);
@@ -2567,7 +2587,7 @@ void w1_picker_key(W1GameBoard *board, unsigned key)
         paint_picker(board);
         return;
     }
-    if (picker->original_shortcut && key == 27) return;
+    if (picker->original_shortcut > 0 && key == 27) return;
     if (picker->campaign && (key == 27 || key == 'c' || key == 'C')) {
         close_save_picker(board);
         return;
@@ -2704,13 +2724,18 @@ static const char *choose_saved_game(W1Edition edition)
     return NULL;
 }
 
+static W1HeroRules hero_rules;
+static W1PaletteTables palettes;
+static int finish_opening(W1GameBoard *board, W1Edition edition, const char *pictures,
+                          int have_reports, uint16_t session_seed, int reseed);
+static int open_front_end(W1GameBoard *board, W1Edition edition, const char *pictures,
+                          W1ScenarioSetup *setup, int have_reports, uint16_t seed);
+
 int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, const char *save,
                   uint16_t session_seed)
 {
     W1Edition edition;
     W1ScenarioSetup *setup = malloc(sizeof *setup);
-    static W1HeroRules hero_rules;
-    W1PaletteTables palettes;
     FILE *file = fopen(tables, "rb");
     int loaded;
     int have_reports = 0;
@@ -2737,7 +2762,6 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     game.production.tiles = tiles;
     loaded = setup && w1_read_scenario_tables(file, &edition, &game, setup) &&
              w1_read_hero_rules(file, &hero_rules) && w1_read_palette_tables(file, &palettes);
-    free(setup);
     allow_orders = 0;
     if (loaded) {
         int next = fgetc(file);
@@ -2785,11 +2809,14 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     if (file)
         fclose(file);
     if (!loaded) {
+        free(setup);
         fprintf(stderr, "Could not read world, hero and color tables from %s. Regenerate them with prepare_scenario.py.\n", tables);
         return 0;
     }
-    if (!save || strcmp(save, "--select-slot") == 0) {
-        save = save ? choose_saved_game(edition) : open_slot_picker(board, edition, pictures, &palettes);
+    if (!save) return open_front_end(board, edition, pictures, setup, have_reports, session_seed);
+    free(setup);
+    if (strcmp(save, "--select-slot") == 0 || strcmp(save, "--load-menu") == 0) {
+        save = save[2] == 's' ? choose_saved_game(edition) : open_slot_picker(board, edition, pictures, &palettes);
         if (!save) return 0;
     }
     int16_t save_result = w1_load_saved_game(save, edition, &game);
@@ -2801,7 +2828,13 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         fprintf(stderr, "Could not load %s for this game edition.\n", save);
         return 0;
     }
-    loaded = load_sheet(&board->frame, edition, pictures, "MAIN") &&
+    return finish_opening(board, edition, pictures, have_reports, session_seed, 1);
+}
+
+static int finish_opening(W1GameBoard *board, W1Edition edition, const char *pictures,
+                          int have_reports, uint16_t session_seed, int reseed)
+{
+    int loaded = load_sheet(&board->frame, edition, pictures, "MAIN") &&
              board->frame.width == 640 && board->frame.height == 200 &&
              load_sheet(&minimap, edition, pictures, "STRAT") && minimap.width == 224 && minimap.height == 160 &&
              load_sheet(&scenery, edition, pictures, "SCENERY") && scenery.width == 640 && scenery.height == 200 &&
@@ -2830,7 +2863,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         w1_close_city_orders(&city_orders);
         board_feedback = NULL;
         cursor_phase = 0;
-        w1_ms_srand(&random_state, session_seed);
+        if (reseed) w1_ms_srand(&random_state, session_seed);
         reset_campaign_turn(board, &hero_rules, have_reports ? &production_dialog : NULL);
         if (allow_orders && (!load_sheet(&font_sheet, edition, pictures, "FONTS") ||
                              font_sheet.width != 256 || font_sheet.height != 120)) {
@@ -2849,4 +2882,128 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
         w1_close_board(board);
     }
     return loaded;
+}
+
+/* The world waits behind the title and setup screens until Start or Load. */
+static struct {
+    W1Edition edition;
+    W1ScenarioSetup *setup;
+    char *pictures;
+    int have_reports;
+    uint16_t seed;
+} pending;
+
+static FILE *open_map(const char *pictures)
+{
+    static const char *const places[] = {"%s/../ILLURIA.MAP", "%s/ILLURIA.MAP"};
+    char path[600];
+    for (unsigned i = 0; i < 2; ++i) {
+        if (snprintf(path, sizeof path, places[i], pictures) >= (int)sizeof path) return NULL;
+        FILE *file = fopen(path, "rb");
+        if (file) return file;
+    }
+    return fopen("ILLURIA.MAP", "rb");
+}
+
+static int open_front_end(W1GameBoard *board, W1Edition edition, const char *pictures,
+                          W1ScenarioSetup *setup, int have_reports, uint16_t seed)
+{
+    W1SaveSlot slots[W1_SAVE_SLOT_COUNT] = {0};
+    FILE *map = open_map(pictures);
+    int have_map = map && w1_load_illuria_map(map, tiles);
+    char *setup_path = edition == W1_RETAIL_210 ? sheet_path(edition, pictures, "SETUP") : NULL;
+    int have_saves = 0;
+    if (map) fclose(map);
+    if (edition == W1_RETAIL_210) {
+        w1_scan_saved_game_slots(edition, slots);
+        for (unsigned i = 0; i < W1_SAVE_SLOT_COUNT; ++i) have_saves |= slots[i].occupied;
+    }
+    int opened = have_map && load_sheet(&board->frame, edition, pictures, "MAIN") &&
+                 board->frame.width == 640 && board->frame.height == 200 &&
+                 load_sheet(&font_sheet, edition, pictures, "FONTS") && font_sheet.width == 256 &&
+                 (edition != W1_RETAIL_210 || setup_path) &&
+                 w1_front_end_open(&front_end, setup_path, have_saves);
+    free(setup_path);
+    if (opened && have_report_text && read_sheet(&fantasy_font, edition, pictures, "FANT", 0)) {
+        if (fantasy_font.width == 256 && fantasy_font.height == 54) {
+            front_end.fant = &fantasy_font;
+            front_end.widths = report_text.glyph_width;
+        } else {
+            w1_release_picture(&fantasy_font);
+        }
+    }
+    if (!opened) {
+        if (!have_map) fprintf(stderr, "Could not find ILLURIA.MAP beside the %s folder.\n", pictures);
+        free(setup);
+        w1_close_board(board);
+        return 0;
+    }
+    pending.edition = edition;
+    pending.setup = setup;
+    pending.pictures = malloc(strlen(pictures) + 1);
+    if (pending.pictures) strcpy(pending.pictures, pictures);
+    pending.have_reports = have_reports;
+    pending.seed = seed;
+    active_edition = edition;
+    w1_apply_game_palette(&palettes, 3, 1, remember_color, board);
+    return pending.pictures != NULL;
+}
+
+/* 1312:000E after setup: w1_start_new_game with the generator seeded before the
+ * title, then the first round. The save stream round trip gives the board the
+ * same state that loading a w1new save gives it. */
+static int start_campaign(W1GameBoard *board, enum W1FrontEndAction action)
+{
+    uint32_t rng;
+    FILE *stream = tmpfile();
+    for (int i = 0; i < 8; ++i) {
+        game.diplomacy.human[i] = front_end.human[i];
+        game.difficulty[i] = front_end.level[i];
+    }
+    if (pending.edition == W1_DEMO_102) {
+        for (int i = 0; i < 8; ++i) {
+            game.diplomacy.human[i] = i == 4;
+            game.difficulty[i] = 3;
+        }
+        game.difficulty[0] = game.difficulty[3] = 1;
+        game.difficulty[1] = 0;
+    }
+    w1_ms_srand(&rng, pending.seed);
+    w1_start_new_game(pending.edition, &game, pending.setup, &rng);
+    memcpy(game.name, "Illuria", 7);
+    int ready = stream && w1_write_saved_game(stream, pending.edition, &game) == W1_SAVE_OK &&
+                fseek(stream, 0L, SEEK_SET) == 0 &&
+                w1_read_saved_game(stream, pending.edition, &game) == W1_SAVE_OK;
+    if (stream) fclose(stream);
+    free(pending.setup);
+    pending.setup = NULL;
+    w1_front_end_close(&front_end);
+    w1_release_picture(&font_sheet);
+    random_state = rng;
+    ready = ready && finish_opening(board, pending.edition, pending.pictures, pending.have_reports,
+                                    pending.seed, 0);
+    free(pending.pictures);
+    pending.pictures = NULL;
+    if (!ready) {
+        fprintf(stderr, "Could not start a new game.\n");
+        board->finished = 1;
+        return 1;
+    }
+    if (action == W1_FRONT_END_LOAD) open_campaign_picker(board, 0, -1);
+    return 1;
+}
+
+static int front_end_action(W1GameBoard *board, enum W1FrontEndAction action)
+{
+    if (action == W1_FRONT_END_SHOW_SETUP) {
+        w1_apply_game_palette(&palettes, 0, 1, remember_color, board);
+        return 1;
+    }
+    if (action != W1_FRONT_END_START && action != W1_FRONT_END_LOAD) return action != W1_FRONT_END_NONE;
+    w1_front_end_draw_leaving(&front_end, &board->frame, &font_sheet, action);
+    if (board->present) board->present(board, board->display);
+    /* The drumroll plays while the original loads the board pictures and the map. */
+    if (action == W1_FRONT_END_START && board->wait_message && front_end.setup.height)
+        board->wait_message(board, 36);
+    return start_campaign(board, action);
 }

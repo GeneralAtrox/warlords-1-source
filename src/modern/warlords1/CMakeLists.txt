@@ -17,11 +17,18 @@ target_sources(warlords1_core PRIVATE turns.c endgame.c war_report.c faction_opt
 add_executable(w1new new_game.c)
 target_link_libraries(w1new PRIVATE warlords1_core)
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "DOS")
-    add_executable(warlords play.c game_board.c seer_board.c)
+    add_executable(warlords play.c game_board.c front_end.c seer_board.c)
     target_link_libraries(warlords PRIVATE warlords1_core)
     if(WIN32)
-        target_sources(warlords PRIVATE board_win32.c)
-        target_link_libraries(warlords PRIVATE user32 gdi32 winmm)
+        target_sources(warlords PRIVATE board_win32.c launch_win32.c sha256.c exe_unpack.c scenario_buf.c
+                                        scenario_extract.c scenario_text.c scenario_import.c)
+        target_link_libraries(warlords PRIVATE user32 gdi32 winmm shell32 ole32)
+        # A windowed program: no console appears when the player double-clicks it.
+        # Not warlords.exe: copied into the game folder, that name would replace the original.
+        set_target_properties(warlords PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME play-warlords)
+        if(MSVC)
+            target_link_options(warlords PRIVATE /ENTRY:mainCRTStartup)
+        endif()
     else()
         target_sources(warlords PRIVATE board_dos.c)
         # The debug executable shares conventional memory with four-plane board artwork.

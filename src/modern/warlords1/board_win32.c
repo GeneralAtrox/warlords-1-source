@@ -68,6 +68,12 @@ static void update_bitmap(const W1GameBoard *board)
         if (!wave[0]) w1_render_alert_wave(wave);
         PlaySoundA((const char *)wave, NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
     }
+    for (int i = 0; i < 16; ++i) {
+        W1VgaColor color = board->palette[i < 8 ? i : i + 8];
+        bitmap.colors[i].rgbRed = (BYTE)((color.red << 2) | (color.red >> 4));
+        bitmap.colors[i].rgbGreen = (BYTE)((color.green << 2) | (color.green >> 4));
+        bitmap.colors[i].rgbBlue = (BYTE)((color.blue << 2) | (color.blue >> 4));
+    }
     convert_board_frame(&board->frame, pixels);
 }
 
@@ -295,8 +301,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             return 0;
         }
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
-        if (key >= VK_F5 && key <= VK_F8) {
-            if (!(data & (1L << 30)) && w1_board_answer(board, 0x13f + key-VK_F5)) {
+        if (key >= VK_F1 && key <= VK_F8) {
+            if (!(data & (1L << 30)) && w1_board_answer(board, 0x13b + key-VK_F1)) {
                 update_bitmap(board);
                 InvalidateRect(window, NULL, FALSE);
             }
@@ -355,7 +361,7 @@ int w1_run_board_window(W1GameBoard *board)
     DWORD style = WS_OVERLAPPEDWINDOW;
     MSG message;
     HWND window;
-    int i, received;
+    int received;
     w1_calibrate_board_pick(board, bios_ticks);
     wc.lpfnWndProc = board_proc;
     wc.style = CS_DBLCLKS;
@@ -371,12 +377,6 @@ int w1_run_board_window(W1GameBoard *board)
     bitmap.header.biBitCount = 8;
     bitmap.header.biCompression = BI_RGB;
     bitmap.header.biClrUsed = 16;
-    for (i = 0; i < 16; ++i) {
-        W1VgaColor color = board->palette[i < 8 ? i : i + 8];
-        bitmap.colors[i].rgbRed = (BYTE)((color.red << 2) | (color.red >> 4));
-        bitmap.colors[i].rgbGreen = (BYTE)((color.green << 2) | (color.green >> 4));
-        bitmap.colors[i].rgbBlue = (BYTE)((color.blue << 2) | (color.blue >> 4));
-    }
     update_bitmap(board);
     AdjustWindowRect(&size, style, FALSE);
     window = CreateWindowA(wc.lpszClassName, board->picker ? "Warlords - Load Game" : "Warlords - Illuria", style, CW_USEDEFAULT, CW_USEDEFAULT,

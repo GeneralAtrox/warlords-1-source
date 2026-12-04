@@ -4,10 +4,39 @@
 #include <string.h>
 #include <time.h>
 
+#ifdef _WIN32
+#include "launch_win32.h"
+
+/* A double-click finds the game, then opens the title as the original does. */
+static int launch_without_arguments(void)
+{
+    static W1GameBoard board;
+    static char tables[520], pictures[520];
+    int result;
+    w1_open_launch_log();
+    if (!w1_prepare_launch(tables, pictures, sizeof tables)) {
+        w1_report_launch_failure("Warlords could not find or read your copy of the game.");
+        return 1;
+    }
+    if (!w1_open_board(&board, tables, pictures, NULL, (uint16_t)time(NULL))) {
+        if (board.finished) return 0;
+        w1_report_launch_failure("Warlords could not start.");
+        return 1;
+    }
+    result = w1_run_board_window(&board);
+    w1_close_board(&board);
+    return result ? 0 : 1;
+}
+#endif
+
 int main(int argc, char **argv)
 {
     static W1GameBoard board;
     int result;
+#ifdef _WIN32
+    if (argc == 1) return launch_without_arguments();
+    w1_attach_parent_console();
+#endif
     uint16_t seed = (uint16_t)time(NULL);
     if (argc >= 5 && strcmp(argv[argc - 2], "--seed") == 0) {
         char *end;
@@ -26,7 +55,12 @@ int main(int argc, char **argv)
         fprintf(stderr, "Usage: warlords SCENARIO.DAT PICTURE_DIRECTORY [GAME.SAV|--load-menu|--select-slot [NEW.SAV]] [--seed N]\n");
         return 1;
     }
-    const char *save = argc >= 4 && strcmp(argv[3], "--load-menu") != 0 ? argv[3] : NULL;
+    /* Without a save, Windows opens the original title and setup screens.
+     * DOS keeps the slot picker until its display can change palettes. */
+    const char *save = argc >= 4 ? argv[3] : NULL;
+#ifdef __DOS__
+    if (!save) save = "--load-menu";
+#endif
     if (argc == 3 && w1_slot_input_redirected()) save = "--select-slot";
     if (!w1_open_board(&board, argv[1], argv[2], save, seed))
         return board.finished ? 0 : 1;

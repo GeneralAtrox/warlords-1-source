@@ -8,6 +8,10 @@ cmake --build build/native --config Release
 ctest --test-dir build/native -C Release --output-on-failure
 ```
 
+## Play
+
+Double-click `build/native/src/modern/warlords1/Release/play-warlords.exe`, or copy it into your Warlords folder first (it is deliberately not called `warlords.exe`, so it cannot replace the original). With no arguments it looks for `WARLORDS.EXE` or `WARDEMO.EXE` beside itself, then in the folder remembered in `warlords.ini`, then in the usual GOG folders, and otherwise asks you to choose the folder. It writes `SCENARIO.DAT`, `warlords.ini`, `warlords.log` and the saved games (`war1.sav`…`war8.sav`) beside itself. The retail edition opens on the original title and setup screens; the demo goes from its title straight into its fixed sides, as the original does.
+
 ## Generate an Illuria save
 
 Use your own DOS retail 2.10 installation or unpacked 1.02 demo distribution. The original executable contains the starting cities, production rules, ruins and items. The map is a separate file. Python 3 and Deark extract the tables from the packed executable. [Deark](https://entropymine.com/deark/)
@@ -42,7 +46,7 @@ The first-turn option opens the chosen side's hero offer. Side numbers run from 
 ```powershell
 $bin = 'build/native/src/modern/warlords1/Release'
 & "$bin/w1new.exe" build/SCENARIO.DAT "$game/ILLURIA.MAP" 42 build/HERO.SAV --first-turn 0 human Rolf
-& "$bin/warlords.exe" build/SCENARIO.DAT "$game/PICTS" build/HERO.SAV build/MOVED.SAV
+& "$bin/play-warlords.exe" build/SCENARIO.DAT "$game/PICTS" build/HERO.SAV build/MOVED.SAV
 ```
 
 For the demo, pass the directory containing `MAIN.LBM`, `STRAT.LBM`, `SCENERY.LBM`, `ARMIES.LBM`, `CURS.LBM` `FONTS.LBM` and `FANT.LBM`. The retail edition uses the corresponding PCK files. Both programs use the same edition's scenario tables. Regenerate the tables with `prepare_scenario.py` to include the army movement costs and cursor data.
