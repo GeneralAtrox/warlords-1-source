@@ -63,6 +63,8 @@ int open_front_end(W1GameBoard *board, W1Edition edition, const char *pictures,
     pending.seed = seed;
     active_edition = edition;
     w1_apply_game_palette(&palettes, 3, 1, remember_color, board);
+    set_board_sound_folder(pictures);
+    board_play_sound(W1_SOUND_HORN); /* 1260:02CE */
     return pending.pictures != NULL;
 }
 
@@ -118,9 +120,10 @@ int front_end_action(W1GameBoard *board, enum W1FrontEndAction action)
     }
     if (action != W1_FRONT_END_START && action != W1_FRONT_END_LOAD) return action != W1_FRONT_END_NONE;
     w1_front_end_draw_leaving(&front_end, &board->frame, &font_sheet, action);
+    if (action == W1_FRONT_END_START && front_end.setup.height) board_play_sound(W1_SOUND_DRUMROLL);
     if (board->present) board->present(board, board->display);
-    /* The drumroll plays while the original loads the board pictures and the map. */
+    /* 26d5:02CD: the original holds this panel for the 3.8-second drumroll. */
     if (action == W1_FRONT_END_START && board->wait_message && front_end.setup.height)
-        board->wait_message(board, 36);
+        board->wait_message(board, 69);
     return start_campaign(board, action);
 }

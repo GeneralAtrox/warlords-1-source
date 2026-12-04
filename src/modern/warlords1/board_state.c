@@ -233,3 +233,30 @@ int w1_board_menu_active(void)
 }
 
 W1PaletteTables palettes;
+
+/* The original plays its samples from the game folder, one above PICTS. */
+static int pending_sound = -1;
+static char sound_folder[600];
+
+void board_play_sound(W1Sound sound)
+{
+    if (sound_enabled) pending_sound = (int)sound;
+}
+
+int w1_take_board_sound(void)
+{
+    int sound = pending_sound;
+    pending_sound = -1;
+    return sound;
+}
+
+void set_board_sound_folder(const char *pictures)
+{
+    if (snprintf(sound_folder, sizeof sound_folder, "%s/..", pictures) >= (int)sizeof sound_folder)
+        sound_folder[0] = 0;
+}
+
+const char *w1_board_sound_folder(void)
+{
+    return sound_folder;
+}

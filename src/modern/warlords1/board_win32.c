@@ -1,8 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <mmsystem.h>
 #include <string.h>
-#include "alert_sound.h"
+#include "sound_win32.h"
 #include "game_board.h"
 #include "war_report.h"
 
@@ -63,11 +62,7 @@ static void convert_board_frame(const W1Picture *frame, uint8_t *output)
 
 static void update_bitmap(const W1GameBoard *board)
 {
-    if (w1_take_board_alert()) {
-        static unsigned char wave[W1_ALERT_WAVE_BYTES];
-        if (!wave[0]) w1_render_alert_wave(wave);
-        PlaySoundA((const char *)wave, NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
-    }
+    w1_play_board_sounds();
     for (int i = 0; i < 16; ++i) {
         W1VgaColor color = board->palette[i < 8 ? i : i + 8];
         bitmap.colors[i].rgbRed = (BYTE)((color.red << 2) | (color.red >> 4));

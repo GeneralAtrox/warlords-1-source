@@ -57,8 +57,10 @@ int construction_key(W1GameBoard *board, unsigned key)
     if (key >= 'A' && key <= 'Z') key += 'a' - 'A';
     if (construction.action != W1_NO_CONSTRUCTION) {
         if (key == 'y') {
-            if (construction.action == W1_RAZE_CITY || construction.action == W1_RAZE_TOWER)
+            if (construction.action == W1_RAZE_CITY || construction.action == W1_RAZE_TOWER) {
                 w1_raze_fortification(&construction, active_edition, &game);
+                board_play_sound(W1_SOUND_WAR); /* 3043:0181 */
+            }
             else w1_build_fortification(&construction, &game);
         } else if (key == 'n' || key == 27) construction.action = W1_NO_CONSTRUCTION;
         else return 0;

@@ -239,4 +239,7 @@ int open_front_end(W1GameBoard *board, W1Edition edition, const char *pictures,
                    W1ScenarioSetup *setup, int have_reports, uint16_t seed);
 int front_end_action(W1GameBoard *board, enum W1FrontEndAction action);
 
+#include "sampled_sound.h"
+void board_play_sound(W1Sound sound);
+void set_board_sound_folder(const char *pictures);
 #endif

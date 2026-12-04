@@ -195,6 +195,7 @@ void present_combat(void *context, const W1Battlefield *battle, int won)
 {
     W1GameBoard *board = context;
     if (!board->present || !board->wait_message || !font_sheet.height) return;
+    board_play_sound(W1_SOUND_WAR); /* 1a12:0C4C */
     const W1BattleAnimation animation = {battle_sound, battle_wait, w1_flash_battle_casualty};
     int neutral = battle->defending_side == 15;
     int defenders = neutral ? game.production.cities[battle->city].defense : battle->defend_count;

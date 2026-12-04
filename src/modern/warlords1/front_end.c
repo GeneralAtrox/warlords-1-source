@@ -157,7 +157,8 @@ enum W1FrontEndAction w1_front_end_click(W1FrontEnd *front, W1Picture *frame, co
     if (inside(&start_button, x, y)) return W1_FRONT_END_START;
     if (front->have_saves && inside(&load_button, x, y)) return W1_FRONT_END_LOAD;
     for (int i = 0; i < 8; ++i) {
-        W1Rectangle row = {30, (int16_t)(13 + 15 * i), 314, 15};
+        W1Rectangle row = {30, 0, 314, 15};
+        row.y = (int16_t)(13 + 15 * i);
         if (inside(&row, x, y)) return cycle_row(front, frame, font, i);
     }
     return W1_FRONT_END_NONE;

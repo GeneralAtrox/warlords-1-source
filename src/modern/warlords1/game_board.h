@@ -39,6 +39,9 @@ int w1_board_animate_selection(W1GameBoard *board);
 int w1_board_observe_turn(W1GameBoard *board);
 int w1_board_end_turn(W1GameBoard *board);
 int w1_take_board_alert(void);
+/* A sampled effect waiting to play (W1Sound), or -1; and the folder of its file. */
+int w1_take_board_sound(void);
+const char *w1_board_sound_folder(void);
 int w1_board_naming_hero(void);
 int w1_board_showing_vector_arrival(void);
 int w1_board_uses_dialog_focus(void);

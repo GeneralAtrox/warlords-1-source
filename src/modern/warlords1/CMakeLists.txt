@@ -22,7 +22,7 @@ if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "DOS")
                               front_end.c seer_board.c)
     target_link_libraries(warlords PRIVATE warlords1_core)
     if(WIN32)
-        target_sources(warlords PRIVATE board_win32.c launch_win32.c sha256.c exe_unpack.c scenario_buf.c
+        target_sources(warlords PRIVATE board_win32.c launch_win32.c sampled_sound.c sound_win32.c sha256.c exe_unpack.c scenario_buf.c
                                         scenario_extract.c scenario_text.c scenario_import.c)
         target_link_libraries(warlords PRIVATE user32 gdi32 winmm shell32 ole32)
         # A windowed program: no console appears when the player double-clicks it.

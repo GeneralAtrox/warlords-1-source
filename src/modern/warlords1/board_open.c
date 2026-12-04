@@ -106,6 +106,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
 int finish_opening(W1GameBoard *board, W1Edition edition, const char *pictures,
                    int have_reports, uint16_t session_seed, int reseed)
 {
+    set_board_sound_folder(pictures);
     int loaded = load_sheet(&board->frame, edition, pictures, "MAIN") &&
              board->frame.width == 640 && board->frame.height == 200 &&
              load_sheet(&minimap, edition, pictures, "STRAT") && minimap.width == 224 && minimap.height == 160 &&
