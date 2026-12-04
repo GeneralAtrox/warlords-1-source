@@ -34,7 +34,7 @@ Decisions:
 - **Original game files are never committed.** The game needs the owner's own `WARLORDS.EXE` or
   `WARDEMO.EXE`, `ILLURIA.MAP`, fonts and pictures.
 
-Open questions for the owner:
+Answers from the owner, 2026-12-04:
 
-- Should the repository stay public, and under which licence?
-- May the finished worktrees in `C:\Projects\warlords-1-*` be removed? (Listed in `LOCATIONS.md`.)
+- The repository stays public. No licence was named, so none is added.
+- The eleven finished `C:\Projects\warlords-1-*` worktrees were removed. Their branches remain.
