@@ -1,0 +1,84 @@
+# Gap list: from today's build to a game a person can finish
+
+Written 2026-12-04 against `main` at 7c4c64b. The finish line is in [USER_FEEDBACK.md](USER_FEEDBACK.md):
+launch the Windows program, see the original opening and title, choose players on the game's own
+setup screen, play a whole Illuria match against computer opponents to victory or defeat with the
+original sound and music, saving and loading on the way, without a crash.
+
+Work goes in this order. Nothing in a later group starts until the group before it passes, except
+splitting an oversized file that the current work touches.
+
+## What a person can do today
+
+- Run `warlords.exe` from a command line with a prepared `SCENARIO.DAT`, a picture folder and a save
+  made by the separate `w1new` tool. With no save it opens the eight-slot Load Game picker.
+- Play the Illuria board in a resizable window: move, fight, search, recruit heroes, manage items and
+  city production, read the reports, save and load to slots (retail Alt+S / Alt+L), end the turn.
+- All-human games run round after round. A computer side can take its turn only where the tables it
+  needs are present; otherwise the board says "This computer turn is still under reconstruction."
+- The only sound is the blocked-move beep.
+
+## 1. Boot
+
+| Gap | State |
+| --- | --- |
+| Start by double-click, with no arguments | Missing. `play.c` needs `SCENARIO.DAT PICTURE_DIR [save]`. |
+| Find the owner's game folder and read the tables straight from `WARLORDS.EXE` | Missing. Today a Python script plus Deark must be run by hand to make `SCENARIO.DAT`. |
+| Plain message when the game files are not found | Missing. |
+| One window that hosts screens before the board | Missing. The window loop in `board_win32.c` is wired to the board only. |
+
+## 2. Opening and title
+
+| Gap | State |
+| --- | --- |
+| The original start-up sequence (`launch_dos_game`, retail 1260:0004, demo 1000:20c6) | Named only, not rebuilt. The research does not yet say which picture is the title or what plays. |
+| Title picture, any opening tune, the wait for a key or click | Missing. |
+
+## 3. Setup and menus
+
+| Gap | State |
+| --- | --- |
+| The eight-side setup screen (`open_faction_setup_menu` and five helpers, retail 26d5:0008..05e2) | Named only. Human, four computer levels or off per side; F1-F8, S to start, L to continue; mouse hit-testing. Uses `SETUP.PCK`. |
+| Starting a new game from that screen | Missing in the window. The world generator exists (`new_game.c`) but only as the `w1new` command-line tool. |
+| Continue (load) from that screen | The slot picker exists and works; it needs to be reached from the setup screen. |
+| Quit back to setup or to Windows | Quit confirmation exists (Ctrl+Q). Return-to-setup needs checking against the original. |
+
+## 4. A whole turn loop with computer players
+
+| Gap | State |
+| --- | --- |
+| Computer turns that never stall | Computer strategy, city orders, reinforcements, offensives and hero orders are rebuilt and matched in chosen Illuria positions. Outside them a side can stop in the city or city-orders stage. No list of the unrebuilt branches exists yet: it has to be found by playing whole matches against the original. |
+| A match played to the end | Victory, defeat and surrender screens exist. No whole match has been played through. |
+| Retail pictures in dialogs (`COMBAT1/2`, `RAZE`, `BEG`, `HEAD`) | Loaders named only. `WLC` is in. |
+
+## 5. Sound and music
+
+| Gap | State |
+| --- | --- |
+| Sampled effects (`DRAMATIC`, `DRUMROLL`, `HORN`, `RING`, `WAR` `.SJH`, and `FX.RJK`) | Missing. The original player (`play_sampled_effect`, `dispatch_retail_sound_effect`) is named only. |
+| Speaker tunes (`queueSoundSequence`, `tickSoundChannels`, four channels) | Missing. |
+| Windows output | Only a one-shot beep through `PlaySound`. Needs a mixer that can play a tune and an effect together. |
+| Alt+M sound switch | In. |
+
+## 6. Save and load from the game's own screens
+
+| Gap | State |
+| --- | --- |
+| Slot picker, slot names, retail Alt+S / Alt+L, demo "unavailable" notice | In. |
+| Load from the setup screen; saves kept in a sensible folder beside the game | To do with group 3. |
+| A saved match with computer sides resumes and plays on the same way | To prove once group 4 passes. |
+
+## Housekeeping that rides along
+
+- `game_board.c` is 2,852 lines; `war_report.c` 496; `player_orders.c` 464. The limit is 400. They
+  are split when touched, behaviour unchanged. `game_board.c` needs its hundred or so file-level
+  variables moved into one shared internal header first; the save picker (about 315 lines) and the
+  board opener are the first pieces out because the front end needs them.
+- `tests/` holds 36 C and 115 Python checking programs. They stay as they are and do not grow.
+- The 16-bit DOS build keeps compiling but is not the target; the Windows program is.
+
+## How each playable change is proven
+
+One side-by-side comparison with the original DOS program for the thing changed (a screen capture
+or a save compared after the same inputs), then a short checklist for the owner to try by playing.
+No new per-function test programs or tracing scripts are added to the repository.
