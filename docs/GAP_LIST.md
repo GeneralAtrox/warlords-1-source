@@ -18,6 +18,17 @@ splitting an oversized file that the current work touches.
   needs are present; otherwise the board says "This computer turn is still under reconstruction."
 - The only sound is the blocked-move beep.
 
+## Progress
+
+- 2026-12-04: boot, title and setup done for retail on Windows. `play-warlords.exe` starts by
+  double-click, finds the game, builds its tables from `WARLORDS.EXE` in C, shows the title with the
+  horn and the setup screen (pixel-identical to the original under DOSBox), and Start plays the
+  drumroll and opens turn one. Battle and razing play the war sample. `game_board.c` is split into
+  files under 400 lines. Still open in groups 1-3: the original command-line switches; the title on
+  16-bit DOS (it keeps the slot picker); "%s: Click when ready!" at each human turn and the capital's
+  production dialog opening by itself on turn one; the dramatic sample at ruins and the horn at
+  victory.
+
 ## 1. Boot
 
 | Gap | State |
