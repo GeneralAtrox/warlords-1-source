@@ -31,17 +31,18 @@ splitting an oversized file that the current work touches.
 
 | Gap | State |
 | --- | --- |
-| The original start-up sequence (`launch_dos_game`, retail 1260:0004, demo 1000:20c6) | Named only, not rebuilt. The research does not yet say which picture is the title or what plays. |
-| Title picture, any opening tune, the wait for a key or click | Missing. |
+| The original start-up sequence (`launch_dos_game`, retail 1260:0004, demo 1000:20c6) | Traced in [startup-sequence.md](../research/startup-sequence.md), not rebuilt. Switches e, x, s, l, w, t. |
+| Title: `MAIN.PCK` full screen with the title palette while `HORN.SJH` plays; the setup screen paints over it once loading ends | Missing. Needs SJH sample playback. |
 
 ## 3. Setup and menus
 
 | Gap | State |
 | --- | --- |
-| The eight-side setup screen (`open_faction_setup_menu` and five helpers, retail 26d5:0008..05e2) | Named only. Human, four computer levels or off per side; F1-F8, S to start, L to continue; mouse hit-testing. Uses `SETUP.PCK`. |
+| The eight-side setup screen (`open_faction_setup_menu` and five helpers, retail 26d5:0008..05e2) | Named only. Traced: `SETUP.PCK`, rows Human, Knight, Baron, Lord, Warlord (no Off), all Human by default, F1-F8, S starts ("Let the War Begin...", `DRUMROLL.SJH`), L loads when a save exists, difficulty rating. Not rebuilt. |
 | Starting a new game from that screen | Missing in the window. The world generator exists (`new_game.c`) but only as the `w1new` command-line tool. |
 | Continue (load) from that screen | The slot picker exists and works; it needs to be reached from the setup screen. |
-| Quit back to setup or to Windows | Quit confirmation exists (Ctrl+Q). Return-to-setup needs checking against the original. |
+| Quit | The original never returns to setup: quitting or the end of the war exits to DOS. Quit confirmation exists (Ctrl+Q). |
+| Demo | Has no setup screen; sides are fixed. Retail is the target for the front end. |
 
 ## 4. A whole turn loop with computer players
 
