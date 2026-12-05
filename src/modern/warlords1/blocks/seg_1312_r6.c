@@ -1,6 +1,7 @@
 #include <stdint.h>
 
 #include "block_words.h"
+#include "hooks_r5g1.h"
 #include "hooks_r6g1.h"
 
 /* Board control tables (segment 1312), continued: the ones that repaint a button. The layout is that of
@@ -147,4 +148,25 @@ uint16_t w1_filter_modal_board_key(int16_t key, const uint8_t *modal)
     }
     W1C_CALL(w1c_play_feedback_tone_g1)();
     return 1;
+}
+
+/* 1312:100e. Switch the board's control mode (the words at ds:0b8c, the mode in force, and ds:0b8a). When it
+   changes: hide the pointer (17f0:04c6, original); coming from mode 0 the pull-down menu is set up (1583:10cc on
+   the descriptor at 1f50h, original); going to mode 1 the tactical controls are reset (1312:1154); both words
+   take the new mode and the pointer is restored (17f0:0486, original). `modes` starts at 0b8a (0b8a, 0b8c). */
+void w1_switch_board_control_mode(int16_t mode, uint8_t *board, uint8_t *modes)
+{
+    if (mode == (int16_t)w1b_word(modes, 0x0b8au, 0x0b8cu)) {
+        return;
+    }
+    W1C_CALL(w1c_hide_pointer_g1)();
+    if (w1b_word(modes, 0x0b8au, 0x0b8cu) == 0) {
+        W1C_CALL(w1c_initialize_board_menu_g1)(0x1f50);
+    }
+    if (mode == 1) {
+        w1_reset_tactical_board_controls(board);
+    }
+    w1b_put(modes, 0x0b8au, 0x0b8cu, (uint16_t)mode);
+    w1b_put(modes, 0x0b8au, 0x0b8au, (uint16_t)mode);
+    W1C_CALL(w1c_restore_pointer_g1)();
 }

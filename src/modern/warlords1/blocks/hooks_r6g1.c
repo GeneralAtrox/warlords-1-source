@@ -12,3 +12,4 @@ W1C_CALLEE_HOOK(uint16_t, w1c_allocate_planar_picture_g1, (uint8_t *picture, int
 W1C_CALLEE_HOOK(void, w1c_print_error_g1, (uint16_t message))
 W1C_CALLEE_HOOK(void, w1c_wait_for_resource_disk_g1, (int16_t disk))
 W1C_CALLEE_HOOK(uint16_t, w1c_load_packed_picture_g1, (uint8_t *picture, const uint8_t *directory, const uint8_t *name))
+W1C_CALLEE_HOOK(void, w1c_initialize_board_menu_g1, (uint16_t descriptor))
