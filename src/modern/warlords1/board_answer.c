@@ -116,7 +116,10 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
             }
             if (!watching_computers()) run_computer_sides(0);
             redraw_handoff(board);
-        } else draw_board(board);
+        } else {
+            play_notice_page_sound();
+            draw_board(board);
+        }
         return 1;
     }
     if (disband != W1_DISBAND_IDLE) {

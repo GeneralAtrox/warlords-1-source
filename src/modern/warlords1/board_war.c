@@ -27,15 +27,77 @@ void copy_war_panel(W1GameBoard *board, int restore)
     }
 }
 
+/* 1b90:039C plays the horn just before the won-the-war pages, after any eliminations. */
+static int horn_page = -1;
+
+void play_notice_page_sound(void)
+{
+    if (horn_page == war_notices.index) {
+        horn_page = -1;
+        board_play_sound(W1_SOUND_HORN);
+    }
+}
+
 void collect_war_notices(W1GameBoard *board)
 {
     if (!have_notice_text || war_notices.index<war_notices.count ||
         (!turns.ending.eliminated && !turns.ending.show_demo_limit && !turns.ending.round_notice)) return;
     if (!report_background) report_background=malloc(4*32*80);
     if (!report_background) return;
+    int won = turns.ending.round_notice == W1_WAR_WON;
     w1_collect_war_notices(&war_notices,&turns.ending,&notice_text,advice_names.factions);
     notice_ticks=0;
+    horn_page = won && war_notices.count >= 3 ? war_notices.count-3 : -1;
     if (war_notices.count) copy_war_panel(board,0);
+    play_notice_page_sound();
+}
+
+/* 1a12:007E: each human side's turn opens with "%s: Click when ready!" (DS:0x32FA, kept in
+ * W1ENDTXT line 13, which retail leaves unused), then the hero offer. On turn one 1312:226A
+ * opens the capital's production review by itself once that is done. */
+static int capital_review_pending;
+
+void begin_human_side_notice(W1GameBoard *board, int side)
+{
+    static const char fallback[] = "%s: Click when ready!";
+    if ((unsigned)side >= 8 || !have_notice_text || war_notices.count >= 15) return;
+    if (!report_background) report_background=malloc(4*32*80);
+    if (!report_background) return;
+    if (war_notices.index>=war_notices.count) {
+        memset(&war_notices,0,sizeof war_notices);
+        copy_war_panel(board,0);
+    }
+    const char *format = notice_text.line[13][0] ? notice_text.line[13] : fallback;
+    char *dest = war_notices.messages[war_notices.count++];
+    size_t used = 0;
+    for (; *format && used < 99; ++format) {
+        if (format[0]=='%' && format[1]=='s') {
+            for (const char *name=advice_names.factions[side]; *name && used<99 && name<advice_names.factions[side]+20; ++name)
+                dest[used++]=*name;
+            ++format;
+        } else dest[used++]=*format;
+    }
+    dest[used]='\0';
+    notice_ticks=0;
+    capital_review_pending = game.turn == 1;
+}
+
+/* 1312:226A, in the input loop after the notice and the hero offer. */
+void open_capital_review(void)
+{
+    if (!capital_review_pending || turns.phase != W1_TURN_HUMAN || war_notices.index<war_notices.count ||
+        city_orders.mode != W1_CITY_CLOSED) return;
+    capital_review_pending = 0;
+    const W1SavedPlayer *record = &game.player_records[game.production.player];
+    for (int i = 0; i < W1_CITY_COUNT; ++i) {
+        const W1ProductionCity *city = &game.production.cities[i];
+        if (city->x == record->capital_x && city->y == record->capital_y) {
+            highlighted_city = i;
+            city_review_focus = W1_CITY_REVIEW_BUILD;
+            w1_open_city_orders(&city_orders, &game.production, (int16_t)i);
+            return;
+        }
+    }
 }
 
 void draw_report_chart(W1GameBoard *board)

@@ -40,11 +40,13 @@ void redraw_handoff(W1GameBoard *board)
         w1_set_cycle_origin(&cycle, (int16_t)side);
         cycle_side = side;
         cycle_turn = game.turn;
+        begin_human_side_notice(board, side);
     }
     if (turns.phase != W1_TURN_SURRENDER) {
         open_board_orders(board);
         cursor_phase = 0;
     }
+    open_capital_review();
     sync_keyboard_focus(board);
     draw_board(board);
 }
@@ -114,6 +116,7 @@ int w1_search_selected_tile(void)
         } else if (!have_march_rules || !turns.heroes) {
             board_feedback = "Import the original scenario tables to search this site.";
         } else {
+            board_play_sound(W1_SOUND_DRAMATIC); /* 307e:03D1, before the messages */
             w1_enter_hero_ruin(&orders,search.site,march_rules.guardian_strength,turns.heroes->templates,&ruin);
             describe_ruin();
         }
