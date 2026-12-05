@@ -83,10 +83,11 @@ uint16_t w1_replicate_color_in_packed_word(uint16_t color, const uint8_t *repeat
     return pattern;
 }
 
-/* 3845:035e. Hands the color to 3845:0370; both span routines enter here. */
+/* 3845:035e. Hands the color to 3845:0370; both span routines enter here. The original returns the pattern's low
+   byte (AH cleared). */
 uint16_t w1_pack_span_color(uint16_t color, const uint8_t *repeat, const uint8_t *shift, const uint8_t *mask)
 {
-    return w1_replicate_color_in_packed_word(color, repeat, shift, mask);
+    return (uint16_t)(w1_replicate_color_in_packed_word(color, repeat, shift, mask) & 0xffu);
 }
 
 /* 3845:03bc. Marks a picture as split and links its lower section's descriptor. */

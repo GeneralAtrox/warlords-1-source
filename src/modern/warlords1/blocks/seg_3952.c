@@ -1,6 +1,5 @@
 #include <stdint.h>
 
-#include "block_hooks.h"
 #include "block_words.h"
 
 /* 3952:0582. Loads the current note of a sound sequence channel. `sequence` is the DGROUP block from 0x6000
@@ -9,8 +8,9 @@
    saved priority. A note word's bits 1..4 pick the pitch table entry, bits 5..7 the shift, bits 8..15 the
    duration; no pitch bits means a rest. `speaker_mode` is DGROUP 0x870a, `active_channel` 0x893e, `priority`
    0x8940, `pitch_table` 0x8946 and `dividend` the long at 0xa6b4 (playback mode 0's numerator). The tone is
-   the original's long divide (39e5:301e). */
-W1C_CALLEE_HOOK(uint16_t, w1c_divide_tone, (uint16_t low, uint16_t high, uint16_t divisor_low, uint16_t divisor_high))
+   the low word of the 32-bit quotient the runtime's long divide (39e5:301e) returns for a 16-bit divisor. That
+   routine is stdcall (it pops its own arguments), which the checker's callee hooks cannot run, so its quotient
+   is computed here; a zero divisor, which would fault in the original, gives 0. */
 
 #define SEQ 0x6000u
 
@@ -54,8 +54,8 @@ void w1_load_sound_sequence_note(uint16_t channel, uint8_t *sequence, const uint
     }
     encoded = word(note);
     const uint16_t divisor = (uint16_t)((uint32_t)pitch_table[(encoded >> 1) & 0x0fu] << ((encoded >> 5) & 7u));
-    uint16_t tone = mode == 0 ? W1C_CALL(w1c_divide_tone)(word(dividend), word(dividend + 2), divisor, 0)
-                              : W1C_CALL(w1c_divide_tone)(0xb4e3u, 1u, divisor, 0);
+    const uint32_t numerator = mode == 0 ? ((uint32_t)word(dividend + 2) << 16) | word(dividend) : 0x1b4e3u;
+    uint16_t tone = divisor == 0 ? 0 : (uint16_t)(numerator / divisor);
 
     if (mode == 2 && tone > 0x3ffu) {
         tone = 0x3ffu;

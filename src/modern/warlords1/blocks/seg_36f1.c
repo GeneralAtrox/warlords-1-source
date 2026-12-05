@@ -70,7 +70,7 @@ void w1_update_two_bit_mismatch_mask(uint16_t target, uint8_t *mask)
 
 /* 36f1:0064. Writes the low two bits of `color` into the pixel's two-bit field. `index_mask` is DGROUP 0xae22,
    `shifts` the word table at 0x878a (low bytes used) and `masks` the byte table at 0x8930. */
-void w1_write_packed_two_bit_pixel(uint16_t unused_word, uint16_t selector, uint16_t x, int16_t y, uint8_t color,
+void w1_write_packed_two_bit_pixel(uint16_t selector, uint16_t x, int16_t y, uint8_t color,
                                    const uint8_t *geometry, const uint8_t *flags, uint8_t *primary,
                                    const uint8_t *second_stride, uint8_t *secondary, const uint8_t *display_base,
                                    uint8_t *display_pixels, const uint8_t *scanlines, const uint8_t *byte_shift,
@@ -82,7 +82,6 @@ void w1_write_packed_two_bit_pixel(uint16_t unused_word, uint16_t selector, uint
     const uint16_t index = (uint16_t)(x & word(index_mask));
     const uint16_t field = (uint16_t)((uint16_t)(color & 3u) << (shifts[(uint16_t)(index * 2u)] & 31u));
 
-    (void)unused_word;
     pixel[0] = (uint8_t)(field | ((uint8_t)~masks[index] & pixel[0]));
 }
 
