@@ -76,7 +76,9 @@ the services the cases reach.
 - Exit to DOS: `int:21.4c=exit` ends a side's run at INT 21h 4Ch (logged with AL), as if it returned, also from
   inside an original callee such as the run-time's exit() 39e5:019c; the original's result is then not compared
   and the C returns right after. Example: `w1_exit_game_to_dos` in `blocks/hard_checked.c`.
-- Stack frames that grow below the stack area (deep original callees) are scratch on both sides.
+- Stack frames that grow below the stack area (deep original callees) are scratch on both sides. The rebuilt side
+  makes each callee call at the SP the original had for the call at the same log position, so stack addresses a
+  callee keeps or passes on (a stream buffer, a pointer to its local) match.
 - INT logs: `log=` takes ax bx cx dx si di ds es, 8-bit halves, cf, zf, name, data (a typo is a spec error);
   `log=reads` compares only what the service reads (INT 33h: AX and the registers of mouse function AX), so C
   need not fake registers the original leaves undefined.
@@ -98,6 +100,23 @@ ES; the arena's bytes are a block, compared like a global.
   no room. A near pointer it returns is `w1_near_pointer(offset)` in C; near buffers then end at F000h.
 - Examples: `blocks/mem_checked.c` and its six spec rows (`w1_allocate_list_tail` runs malloc and the original
   remove_list_node).
+
+## Ready environments and DOS files (`tools/check_env.py`, `tools/check_files.py`)
+A function that draws in a window, opens a dialog or loads a picture needs the state start-up leaves. Name an
+environment in `setup`: `env=interface`. Its row in `research/check-envs.tsv` lists ORIGINAL steps run once in the
+emulator, in order, before the cases; memory, the DOS arena and the open files are then kept and every case of
+both sides starts from them. Steps: `369d:0085(1)` (far call with word arguments), `ds:0x9e67=01` (bytes),
+`ds:0xae1e=code(105f:02ea)` (far code pointer), `env:screen` (another environment first). Its setup tokens (int:,
+port:, dosmem, files) join the spec's, which win per key. Reuse a row; add steps only in the order the game runs them.
+- Globals the C reads but the spec does not vary: `keep(N)`, the N bytes there before the case (the environment's,
+  else the load image's), with overlays as usual: `ctx@ds:0xae2e=keep(0x4a) +0x3a:words(1,0..15)`.
+- `files` models INT 21h 0Eh 19h 3Bh-44h 47h 57h on the real game folder (`--install`, default `.worketail`, else the
+  GOG folder; read-only, writes stay in memory) plus seeded files `file:SAVE1.SAV=bytes(2048)` (drawn per case).
+  Handles start at 5; 47h reports `\WARLORDS` (`files=DIR` changes it). Every call is logged with its inputs, and
+  the files each side wrote are compared at the end. The C side calls `w1_interrupt(0x21, &regs)` with `regs.data`
+  for the name or buffer (DS:SI for 47h), or calls the run-time's fopen/fread as `originals`.
+- Nothing the steps do is compared. A step that needs an undeclared interrupt or port, or does not return, makes
+  the row uncheckable and names the step. Examples: `blocks/env_checked.c` and its rows.
 
 ## Run it (laptop2)
 ```

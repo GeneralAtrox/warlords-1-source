@@ -38,14 +38,15 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              port:0xPORT=.. and int:NN.AH=.. declare port reads and interrupt services (tools/check_io.py);
              dosmem[=PARAS] and dosblocks=A+B.. model DOS memory and the run-time heap (tools/check_memory.py);
              reg:R=EXPR, ret=R and frame=NAME seed entry registers, read the result from a register or flag, and
-             give a fragment its caller's frame (tools/check_calls.py)
+             give a fragment its caller's frame (tools/check_calls.py); env=NAME starts every case from an
+             environment of original initialisation (tools/check_env.py; globals then take keep(N)); files
+             and file:NAME=GEN model DOS files (tools/check_files.py)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
   notes      free text
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
              or SSSS:OOOO, or *g for the far pointer global g), then options: stdcall, pascal, regs=R+R.., ret=R,
-             log (tools/check_hooks.py). The C calls them with W1C_CALL (src/modern/warlords1/blocks/block_hooks.h).
-             Every call to one, on either side, is logged with all its arguments and compared in order
-             (tools/check_calls.py). Port I/O and interrupts: blocks/block_io.h.
+             log (tools/check_hooks.py). The C calls them with W1C_CALL (blocks/block_hooks.h); every call is
+             logged with its arguments and compared in order (tools/check_calls.py). I/O: blocks/block_io.h.
 
 Each buffer and global is compared byte for byte after the call (buffers with guard bytes on both sides), and
 so is the return value (AL, AX or DX:AX by the C return type). Stack frames that grow below the stack area
@@ -61,43 +62,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_calls as calls  # noqa: E402
+import check_env  # noqa: E402
+import check_files  # noqa: E402
 import check_hooks as hooks  # noqa: E402
 import check_memory  # noqa: E402
 from check_io import IoModel, Side  # noqa: E402
 
 from check_dos import DS, FAR, NEAR_END, STACK_LO, Original
-from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, norm,
-                          parse_prototype, split)
+from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, ghidra,
+                          norm, parse_prototype, retail_names, split)
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
 
-SPECS, FUNCTIONS = ROOT / "research/check-specs.tsv", ROOT / "research/functions.tsv"
-NAME_MAP = ROOT / "src/modern/warlords1/name-map.tsv"
+SPECS = ROOT / "research/check-specs.tsv"
 RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
-EDITION = "retail-2.10"
+INSTALLS = (ROOT / ".work/retail", Path(r"C:\Games\GOG Galaxy\Games\Warlords"))  # The game folder: files, file()
 # Run-time library scratch the original may write and C never has: the x87 square root's flag byte and its
 # double temporary (39e5:3e65..3e92). Never compared, never a stray write.
 RUNTIME_SCRATCH = [(0x924C, 1), (0x8C3F, 8)]
-
-
-def ghidra(text):
-    seg, off = (int(v, 16) for v in text.split(":"))
-    return seg - 0x1000, off
-
-
-def retail_names():
-    """name -> [entries] from functions.tsv labels and compiled names, and name-map.tsv."""
-    names = {}
-    with FUNCTIONS.open(encoding="utf-8") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            if row["edition"] == EDITION:
-                for label in {row["listing_label"], row["evidence_label"], row["compiled_name"]} - {""}:
-                    names.setdefault(label, set()).add(row["entry"])
-    with NAME_MAP.open(encoding="utf-8") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            if row["edition"] == EDITION:
-                names.setdefault(row["name"], set()).add(row["address"])
-    return names
 
 
 class Checker:
@@ -105,7 +87,8 @@ class Checker:
         self.spec, self.install = spec, install
         self.symbol, self.result, self.params = parse_prototype(spec["prototype"])
         self.symbol = c_symbol or self.symbol
-        self.setup = dict((s.split("=", 1) + [""])[:2] for s in split(spec.get("setup"), " "))
+        tokens, env, steps = check_env.merge(split(spec.get("setup"), " "))
+        self.setup, self.base = dict((s.split("=", 1) + [""])[:2] for s in tokens), None
         self.limit = int(self.setup.get("limit", 2000000))
         self.dos = Original(research / "WARLORDS.mz.exe")
         self.dos.other_interrupt = self.interrupt
@@ -124,15 +107,17 @@ class Checker:
         self.function.argtypes, self.function.restype = self.params, self.result[0]
         self.foreign_int, self.globals, self.stray, self.blocks, self.far = None, [], [], [], []
         self.bridging, self.callee_sp, self.bridge_problem, self.clock = False, None, None, 0
-        self.entered_hooks, self.foreign_ah = [], 0
-        self.io = IoModel(self, [t for t in split(spec.get("setup"), " ") if t.startswith(("port:", "int:"))],
-                          check_memory.parse(self.setup))
+        self.entered_hooks, self.foreign_ah, self.call_sps = [], 0, {}
+        self.io = IoModel(self, [t for t in tokens if t.startswith(("port:", "int:"))],
+                          check_memory.parse(self.setup), check_files.parse(self.setup, tokens, install))
         self.callees = [hooks.Callee(self, text) for text in split(spec.get("originals"), ";")]
         for callee in self.callees:
             linear = 16 * callee.entry[0] + callee.entry[1]
             self.dos.cpu.hook_add(UC_HOOK_CODE, lambda cpu, *_, c=callee: c.entered(cpu), begin=linear, end=linear)
         self.calls = calls.CallLog(self)
         self.dos.cpu.hook_add(UC_HOOK_MEM_WRITE, self.memory_write)
+        if env:
+            check_env.build(self, env, steps)
 
     def entry_of(self, text):
         if ":" in text:
@@ -211,6 +196,8 @@ class Checker:
         video = any(item.partition("@")[2].strip().startswith("video:")
                     for item in split(self.spec.get("globals"), ";"))
         memory = self.io.memory
+        if self.base is not None:
+            self.dos.cpu.mem_write(0, self.base)
         arena = Arena(FAR + 0x10000 if video else FAR, check_memory.HEAP_LO if memory else NEAR_END)
         for item in split(self.spec.get("inputs"), ";"):
             name, _, gen = item.partition("=")
@@ -222,7 +209,7 @@ class Checker:
         for item in split(self.spec.get("globals"), ";"):
             head, _, gen = item.partition("=")
             name, _, place = head.partition("@")
-            name, gen = name.strip(), gen.strip()
+            name, gen = name.strip(), check_env.keep_bytes(self, gen.strip(), place)
             self.global_names.add(name)
             if gen.startswith(("farptr(", "segptr(")) and gen.endswith(")"):
                 kind = FarPointer if gen[0] == "f" else SegPointer
@@ -283,6 +270,7 @@ class Checker:
             block.write(cpu)
         before = hooks.snapshot(cpu) if self.callees else None
         self.foreign_int = self.callee_sp = self.bridge_problem = None
+        self.call_sps = {}
         self.stack_low = 16 * DS + STACK_LO
         self.clock = 0
         self.io.reset()
@@ -294,7 +282,8 @@ class Checker:
                 else "original did not return (instruction limit or stack)")
         if self.io.problem:
             return shown, self.io.problem
-        original_io, exited = self.io.log, self.io.exited
+        original_io, exited, files = self.io.log, self.io.exited, self.io.files
+        original_files = files.written_files() if files else None
         ax, dx = (cpu.reg_read(r) for r in (UC_X86_REG_AX, UC_X86_REG_DX))
         returned = Side(cpu=cpu).get(self.setup["ret"]) if self.setup.get("ret") else ax | dx << 16
         if self.stray:
@@ -310,7 +299,8 @@ class Checker:
             result = self.function(*c_args)
         except OSError as error:
             return shown, f"rebuilt C crashed: {error}"
-        problem = self.bridge_problem or self.io.problem or self.io.difference(original_io)
+        problem = self.bridge_problem or self.io.problem or self.io.difference(original_io) or (
+            files and check_files.file_difference(original_files, files.written_files()))
         rebuilt = hooks.snapshot(cpu) if before else None
         if before:
             cpu.mem_write(0, after)
@@ -361,7 +351,7 @@ def main():
     local = ROOT / ".work/checker/research"
     parser.add_argument("--research", type=Path, default=local if local.exists() else RESEARCH)
     parser.add_argument("--library", type=Path, default=ROOT / ".work/checker/dll/warlords1_compare.dll")
-    parser.add_argument("--install", type=Path)
+    parser.add_argument("--install", type=Path, default=next(filter(Path.exists, INSTALLS), None))
     args = parser.parse_args()
     status, matched = 0, 0
     if args.all:

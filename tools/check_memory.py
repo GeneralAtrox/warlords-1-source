@@ -35,10 +35,17 @@ class DosMemory:
         self.end = ARENA + paras
         if not 0 < paras <= ARENA_END - ARENA:
             raise SpecError(f"dosmem={paras:#x}: at most {ARENA_END - ARENA:#x} paragraphs")
-        self.preallocated = preallocated
+        self.preallocated, self.start, self.base = preallocated, None, None
         self.reset()
 
+    def keep(self, base):
+        """After an environment ran (check_env.py): its arena and memory are every case's start."""
+        self.start, self.base = (dict(self.blocks), self.program), base
+
     def reset(self):
+        if self.start:
+            self.blocks, self.program = dict(self.start[0]), self.start[1]
+            return
         self.blocks, self.program = {}, (DS + HEAP_LO // 16 - PSP) & 0xFFFF
         for size in self.preallocated:
             if not self.allocate(size)[0]:
@@ -102,12 +109,19 @@ class DosMemory:
         side.set("cf", int(bool(error)))
 
     def new_blocks(self, image):
-        """This case's blocks: the arena, the near heap and the run-time's start-up heap globals."""
-        blocks = [Block("dos memory", ARENA, 0, bytes(16 * (self.end - ARENA)), False),
-                  Block("near heap", DS, HEAP_LO, bytes(HEAP_HI - HEAP_LO), False)]
+        """This case's blocks: the arena, the near heap and the run-time's start-up heap globals (as the
+        environment left them when there is one)."""
+        def kept(start, n, default):
+            return self.base[start:start + n] if self.base else default
+        blocks = [Block("dos memory", ARENA, 0, kept(16 * ARENA, 16 * (self.end - ARENA),
+                                                     bytes(16 * (self.end - ARENA))), False),
+                  Block("near heap", DS, HEAP_LO, kept(16 * DS + HEAP_LO, HEAP_HI - HEAP_LO,
+                                                       bytes(HEAP_HI - HEAP_LO)), False)]
         for off, size in STARTUP:
             data = bytearray(image[16 * DS + off:16 * DS + off + size])
-            if off == 0x8BD6:
+            if self.base:
+                data = self.base[16 * DS + off:16 * DS + off + size]
+            elif off == 0x8BD6:
                 data[0:2] = struct.pack("<H", HEAP_LO)
             elif off == 0x8BDC:
                 data[0:4] = struct.pack("<HH", HEAP_LO, DS)

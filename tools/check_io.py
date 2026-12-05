@@ -8,6 +8,7 @@ Declared in the spec's setup column (space-separated tokens):
                                           the flags cf and zf (0 or 1)
                        read(GEN)          DOS read (21h 3Fh): GEN's bytes, at most CX of them, go to DS:DX; AX = count
                        write              DOS write (21h 40h): AX = CX
+                       files              DOS files (check_files.py; set by the setup token files for its services)
                        exit               the program ends (21h 4Ch, AL the code): the side's run stops there, as if
                                           it returned; an original callee such as the run-time's exit() may get there.
                                           The original's result is then not compared; the C returns after its exit.
@@ -24,6 +25,7 @@ import ctypes as ct
 import random
 import re
 
+import check_files
 import check_hooks as hooks
 from check_dos import DS
 
@@ -41,7 +43,7 @@ INPUTS = {(0x21, 0x0B): "", (0x21, 0x19): "", (0x21, 0x2A): "", (0x21, 0x2C): ""
           (0x21, 0x35): "al", (0x21, 0x3C): "cx name", (0x21, 0x3D): "al name", (0x21, 0x3E): "bx",
           (0x21, 0x3F): "bx cx", (0x21, 0x40): "bx cx data", (0x21, 0x41): "name", (0x21, 0x42): "al bx cx dx",
           (0x21, 0x43): "al cx name", (0x21, 0x44): "al bx", (0x21, 0x48): "bx", (0x21, 0x49): "es",
-          (0x21, 0x4A): "bx es", (0x21, 0x4C): "al", (0x16, None): "ah", (0x1A, None): "ah"}
+          (0x21, 0x4A): "bx es", (0x21, 0x4C): "al", (0x21, 0x0E): "dl", (0x21, 0x3B): "name", (0x21, 0x47): "dl", (0x21, 0x57): "al bx", (0x16, None): "ah", (0x1A, None): "ah"}
 # INT 33h: the registers each mouse driver function reads besides AX (functions not listed read only AX).
 READS_33 = {4: "cx dx", 5: "bx", 6: "bx", 7: "cx dx", 8: "cx dx", 9: "bx cx dx es", 0xA: "bx cx dx",
             0xC: "cx dx es", 0xF: "cx dx", 0x10: "cx dx si di", 0x13: "dx", 0x14: "cx dx es", 0x16: "bx dx es",
@@ -89,7 +91,7 @@ class Values:
 class Service:
     def __init__(self, key, text):
         m = re.fullmatch(r"(\w+)(?:\((.*)\))?", text.strip())
-        if not m or m.group(1) not in ("regs", "read", "write", "dosmem", "exit"):
+        if not m or m.group(1) not in ("regs", "read", "write", "dosmem", "exit", "files"):
             raise SpecError(f"unknown interrupt service '{text}' (regs(..), read(..) or write)")
         self.kind, self.outputs, self.data = m.group(1), {}, None
         number, ah = key
@@ -143,9 +145,10 @@ class Side:
             raise SpecError("the C side passed no data pointer")
         return ct.string_at(self.regs.data, n)
 
-    def write(self, data):
+    def write(self, data, at="dx"):
+        """data to DS:DX (or DS:SI with at="si"); the C side's regs.data stands for either."""
         if self.cpu:
-            self.cpu.mem_write(16 * self.get("ds") + self.get("dx"), data)
+            self.cpu.mem_write(16 * self.get("ds") + self.get(at), data)
         elif not self.regs.data:
             raise SpecError("the C side passed no data pointer")
         else:
@@ -162,10 +165,13 @@ class Side:
 class IoModel:
     """The ports and services one spec declares, the log of the side running now, and the first problem."""
 
-    def __init__(self, checker, setup_tokens, memory=None):
+    def __init__(self, checker, setup_tokens, memory=None, files=None):
         self.checker, self.ports, self.services, self.seed, self.memory = checker, {}, {}, 0, memory
+        self.files = files
         for ah in (0x48, 0x49, 0x4A) if memory else ():  # DOS memory: check_memory.py.
             self.services[(0x21, ah)] = Service((0x21, ah), "dosmem")
+        for ah in check_files.SERVICES if files else ():  # DOS files: check_files.py.
+            self.services[(0x21, ah)] = Service((0x21, ah), "files")
         for token in setup_tokens:
             head, _, value = token.partition("=")
             kind, _, what = head.partition(":")
@@ -209,12 +215,16 @@ class IoModel:
     def new_case(self, rng):
         if self.declared:
             self.seed = rng.randrange(1 << 32)
+        if self.files:
+            self.files.new_case(rng, self.checker.install)
 
     def reset(self):
         """Before each side runs: an empty log and the case's streams from their start."""
         self.log, self.problem, self.streams, self.exited = [], None, {}, False
         if self.memory:
             self.memory.reset()
+        if self.files:
+            self.files.reset()
 
     def stream(self, key):
         if key not in self.streams:
@@ -275,6 +285,8 @@ class IoModel:
                 self.exited = True
             elif service.kind == "dosmem":
                 self.memory.service(side, ah)
+            elif service.kind == "files":
+                self.files.service(side, ah)
             for name, values in service.outputs.items():
                 side.set(name, values.next(self.stream(("int", number, ah, name))))
         except SpecError as error:

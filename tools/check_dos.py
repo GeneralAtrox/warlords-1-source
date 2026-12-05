@@ -86,16 +86,17 @@ class Original:
             memory[at:at + len(code)] = code
         return bytes(memory)
 
-    def run(self, entry, *words, instruction_limit=2000000, prepare=None, pops=False, frame=b""):
+    def run(self, entry, *words, instruction_limit=2000000, prepare=None, pops=False, frame=b"", sp=None):
         """Far-call entry (load seg, off) with the stack words (first word lowest); True when it returned to STOP
         with the stack balanced. prepare(cpu) sets entry registers after the standard ones (DS = ES = SS =
         DGROUP); pops: the callee removes its own words (stdcall, pascal); frame: a caller's frame below the
         return address (its locals, lowest first) with BP pointing just above it at a saved BP of 0, for a code
-        fragment that ends with the caller's `mov sp,bp; pop bp; retf`."""
+        fragment that ends with the caller's `mov sp,bp; pop bp; retf`; sp: the entry SP (at the far return address)
+        instead of just below STACK_TOP."""
         cpu, (cs, ip) = self.cpu, entry
         stack = bytes(frame) + struct.pack("<H", 0) * bool(frame) + struct.pack(
             f"<{2 + len(words)}H", 0, STOP, *(w & 0xFFFF for w in words))
-        sp = STACK_TOP - len(stack)
+        sp = STACK_TOP - len(stack) if sp is None or sp + len(stack) > STACK_TOP else sp
         ret_at = sp + len(frame) + 2 * bool(frame)
         cpu.mem_write(16 * DS + sp, stack)
         for reg, value in ((UC_X86_REG_CS, cs), (UC_X86_REG_IP, ip), (UC_X86_REG_DS, DS), (UC_X86_REG_ES, DS),

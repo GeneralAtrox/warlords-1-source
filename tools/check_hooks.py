@@ -19,7 +19,9 @@ Options after PLACE, space-separated: `stdcall` (the callee pops its words, retf
   `log` (only log its calls: the C never calls it, so it needs no W1C_CALLEE_HOOK), `words=N` (a variadic
   callee, prototype ending `, ...` like a printf-style formatter: the C's extra arguments go on as N words, default
   8; the ones past what the C passed are junk the callee does not read; only the fixed parameters are logged).
-Every call to a callee, by either side and at any depth, is logged with all its arguments (check_calls.py).
+Every call to a callee, by either side and at any depth, is logged with all its arguments (check_calls.py). The rebuilt
+  side runs a call at the SP the original's call at the same log position had, so stack addresses a callee keeps
+  (a stream's temporary buffer) or passes on (a pointer to its own local) are equal on both sides.
 """
 import ctypes as ct
 import re
@@ -186,7 +188,8 @@ class Callee:
                 return self.fail(f"{self.symbol}: the rebuilt side called through a null {self.pointer}")
         ck.bridging, ck.foreign_int = True, None
         try:
-            if not ck.dos.run(entry, *words, instruction_limit=ck.limit, prepare=prepare, pops=self.pops) \
+            sp = ck.call_sps.get(len(ck.io.log))
+            if not ck.dos.run(entry, *words, instruction_limit=ck.limit, prepare=prepare, pops=self.pops, sp=sp) \
                     and not ck.io.exited:
                 problem = problem or (f"original {self.symbol} used INT {ck.foreign_int:02x}h" if ck.foreign_int
                                       is not None else f"original {self.symbol} did not return (limit or stack)")

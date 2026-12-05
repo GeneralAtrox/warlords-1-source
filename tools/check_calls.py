@@ -81,6 +81,8 @@ class CallLog:
                 linear = 16 * (words[1] if far else cpu.reg_read(UC_X86_REG_DS)) + words[0]
                 inside = any(b.start <= linear < b.start + len(b.c) for b in self.checker.blocks)
                 values.append(bytes(cpu.mem_read(linear, size)).hex() if const or inside else None)
+        if not self.checker.bridging:  # The original's call: the rebuilt side makes it at the same SP.
+            self.checker.call_sps[len(self.checker.io.log)] = cpu.reg_read(UC_X86_REG_SP)
         self.checker.io.log.append(("call", callee.symbol, tuple(values)))
 
     def far_code(self, name, at, place):

@@ -14,7 +14,8 @@ ready    yes when tools/check_function.py can run it: everything in the original
          the run-time except through a far pointer global. blocked_by names what stops it.
 models   what the spec must declare (tools/check_io.py): port I/O (`ports`), interrupt services (INT 21h.19;
          AH read from the MOV AH/AX before the INT; `INT 21h.?` when the AH is chosen at run time: declare the
-         ones the cases reach), DOS memory (`dosmem`: INT 21h 48h-4Ah, tools/check_memory.py), far pointer
+         ones the cases reach), DOS memory (`dosmem`: INT 21h 48h-4Ah, tools/check_memory.py), DOS files (`files`: INT 21h
+         0Eh 19h 3Bh-44h 47h 57h, tools/check_files.py; a write to the screen is 40h too), far pointer
          globals to pin (`pin ds:0xb2de`, code()) and far calls through a pointer register (`pin [bx+0x2]`: seed
          the table or struct it reads with code() overlays). Modelled: every port; INT 10h, 16h, 1Ah and 33h
          (register services); INT 21h AH in DOS_SERVICES or not constant. Not: other interrupts, near calls
@@ -40,9 +41,10 @@ RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\W
 EDITION, RUNTIME_SEG = "retail-2.10", "39e5"
 RUNNABLE = {"39e5:0264": "stack check: INT 21h only on overflow"}
 STOP = {"w1", "the", "of", "to", "a", "an", "and", "or", "for", "in", "on", "fun"}
-DOS_SERVICES = {0x0B, 0x19, 0x25, 0x2A, 0x2C, 0x35, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x48,
-                0x49, 0x4A}
+DOS_SERVICES = {0x0B, 0x0E, 0x19, 0x25, 0x2A, 0x2C, 0x35, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43,
+                0x44, 0x47, 0x48, 0x49, 0x4A, 0x57}
 DOS_MEMORY = {0x48, 0x49, 0x4A}
+DOS_FILES = {0x0E, 0x19, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x47, 0x57}  # check_files.py
 RM = ["bx+si", "bx+di", "bp+si", "bp+di", "si", "di", "bp", "bx"]
 BIOS = {0x10, 0x16, 0x1A, 0x33}
 COLUMNS = ["rank", "entry", "label", "proposed_name", "bytes", "status", "ready", "leaf", "unbuilt_callees",
@@ -100,6 +102,8 @@ def modelled(number, ah):
 def service_text(number, ah):
     if number == 0x21 and ah in DOS_MEMORY:
         return "dosmem"
+    if number == 0x21 and ah in DOS_FILES:
+        return "files"
     return f"INT {number:02x}h" + (f".{ah:02x}" if ah is not None else ".?")
 
 

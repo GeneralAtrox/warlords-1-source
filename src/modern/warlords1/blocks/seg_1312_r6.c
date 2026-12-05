@@ -108,9 +108,10 @@ void w1_activate_board_button(uint8_t *board, const uint8_t *current, uint8_t *h
 {
     uint16_t record = (uint16_t)(w1b_word(current, 0x9e70u, 0x9e70u) * 0x16u + BOARD(DESCRIPTOR));
     int16_t id = (int16_t)BOARD(record);
-    int16_t state = W1C_CALL(w1c_get_board_button_state_g1)(id);
 
-    if (state != 2 && state != 0) {
+    /* Each ask for the state is a call of its own (2, then zero twice), as the original makes them. */
+    if (W1C_CALL(w1c_get_board_button_state_g1)(id) != 2 && W1C_CALL(w1c_get_board_button_state_g1)(id) != 0
+        && W1C_CALL(w1c_get_board_button_state_g1)(id) != 0) {
         w1_set_board_button_state(board, (int16_t)BOARD(record), 0);
         if (hold != 0) {
             w1b_put(held_flag, 0x0b96u, 0x0b96u, 1);

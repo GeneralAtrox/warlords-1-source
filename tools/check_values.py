@@ -5,6 +5,7 @@ out places for buffers: the near arena inside DGROUP first (a near pointer must 
 buffer does not fit. A FarPointer is a global that holds a far pointer (offset word, then segment word) to a
 buffer the checker allocates; the syntax and the C convention are in the check_function.py docstring.
 """
+import csv
 import ctypes as ct
 import re
 import struct
@@ -13,6 +14,8 @@ from pathlib import Path
 from check_dos import DS, FAR, FAR_END, NEAR, NEAR_END
 
 ROOT = Path(__file__).resolve().parents[1]
+FUNCTIONS, NAME_MAP = ROOT / "research/functions.tsv", ROOT / "src/modern/warlords1/name-map.tsv"
+EDITION = "retail-2.10"
 GUARD = 16
 FILL = bytes([0xA7]) * GUARD
 # C type -> (ctypes type, width of the original's result: AL, AX or DX:AX). DOS int is 16 bits.
@@ -210,3 +213,23 @@ def generate_one(text, rng, edge, install):
     if kind == "words":
         return b"".join(struct.pack("<H", v & 0xFFFF) for v in values)
     raise SpecError(f"unknown generator '{kind}'")
+
+
+def ghidra(text):
+    seg, off = (int(v, 16) for v in text.split(":"))
+    return seg - 0x1000, off
+
+
+def retail_names():
+    """name -> [entries] from functions.tsv labels and compiled names, and name-map.tsv."""
+    names = {}
+    with FUNCTIONS.open(encoding="utf-8") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["edition"] == EDITION:
+                for label in {row["listing_label"], row["evidence_label"], row["compiled_name"]} - {""}:
+                    names.setdefault(label, set()).add(row["entry"])
+    with NAME_MAP.open(encoding="utf-8") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["edition"] == EDITION:
+                names.setdefault(row["name"], set()).add(row["address"])
+    return names
