@@ -868,7 +868,7 @@ warlords1	retail-2.10	1224:0246	FUN_1224_0246			w1_get_speaker_timing_scale_slow
 warlords1	retail-2.10	1224:02eb	FUN_1224_02eb			w1_measure_cpu_speed	217
 warlords1	retail-2.10	1260:0004	FUN_1260_0004	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		692
 warlords1	retail-2.10	1260:0332	FUN_1260_0332	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
-warlords1	retail-2.10	1260:033c	FUN_1260_033c	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.		100
+warlords1	retail-2.10	1260:033c	FUN_1260_033c	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.	w1_exit_game_to_dos	100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
 warlords1	retail-2.10	1260:0442	FUN_1260_0442			w1_set_vga_dac_color	56
 warlords1	retail-2.10	1260:047a	FUN_1260_047a			w1_read_bios_dac_palette_entry	64
@@ -1431,7 +1431,7 @@ warlords1	retail-2.10	366c:0043	FUN_366c_0043			w1_set_ega_graphics_mode_registe
 warlords1	retail-2.10	366c:0055	FUN_366c_0055	draw_masked_words_to_screen_plane	The screen branch of draw_masked_picture_planes calls this routine at 37bd:07ee after selecting a plane. It looks up the destination offset for each scanline and combines destination bits under the mask with source bits under its complement. The replay compare_masked_picture.py reads back all four EGA planes, including inactive planes and pixels outside the rectangle.	w1_draw_masked_words_to_screen_plane	149
 warlords1	retail-2.10	366c:00ea	FUN_366c_00ea	masked_copy_words_separate_segments	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Takes three independent segment words. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.	w1_masked_copy_words_separate_segments	129
 warlords1	retail-2.10	366c:016b	FUN_366c_016b	masked_copy_words_single_segment	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Uses one segment for all three buffers. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.	w1_masked_copy_words_single_segment	116
-warlords1	retail-2.10	368a:0010	FUN_368a_0010	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
+warlords1	retail-2.10	368a:0010	FUN_368a_0010	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_setIntr	16
 warlords1	retail-2.10	368a:0043	FUN_368a_0043	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_initKybdInt	37
 warlords1	retail-2.10	368a:0068	FUN_368a_0068	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_rmKybdInt	34
 warlords1	retail-2.10	368a:008b	FUN_368a_008b	_initBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_initBrkInt	51
@@ -1439,8 +1439,8 @@ warlords1	retail-2.10	368a:00be	FUN_368a_00be	_rmBrkInt	Shared library symbol fr
 warlords1	retail-2.10	368a:00f0	FUN_368a_00f0	_initErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_initErrInt	38
 warlords1	retail-2.10	368a:0116	FUN_368a_0116	_rmErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_rmErrInt	34
 warlords1	retail-2.10	369d:0008	FUN_369d_0008				83
-warlords1	retail-2.10	369d:0085	FUN_369d_0085				330
-warlords1	retail-2.10	369d:01ab	FUN_369d_01ab				26
+warlords1	retail-2.10	369d:0085	FUN_369d_0085			w1_configure_startup_video_adapter	330
+warlords1	retail-2.10	369d:01ab	FUN_369d_01ab			w1_probe_video_controller_register	26
 warlords1	retail-2.10	36b9:001f	FUN_36b9_001f			w1_read_bios_tick_count	29
 warlords1	retail-2.10	36b9:003c	FUN_36b9_003c			w1_set_video_palette_colour	18
 warlords1	retail-2.10	36b9:004e	FUN_36b9_004e			w1_set_video_overscan_colour	18
@@ -1475,7 +1475,7 @@ warlords1	retail-2.10	3845:0064	FUN_3845_0064	initialize_campaign_display	Select
 warlords1	retail-2.10	3845:0222	FUN_3845_0222	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.	w1_initialize_display_pixel_packing	124
 warlords1	retail-2.10	3845:029e	FUN_3845_029e	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
 warlords1	retail-2.10	3845:02ce	FUN_3845_02ce	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.		43
-warlords1	retail-2.10	3845:02fa	FUN_3845_02fa	copy_all_picture_pixels	Reads and writes every pixel in a rectangle, including source color zero, using the active pixel callbacks. Verified with compare_pixel_callbacks.py in both original games.		99
+warlords1	retail-2.10	3845:02fa	FUN_3845_02fa	copy_all_picture_pixels	Reads and writes every pixel in a rectangle, including source color zero, using the active pixel callbacks. Verified with compare_pixel_callbacks.py in both original games.	w1_copy_all_picture_pixels	99
 warlords1	retail-2.10	3845:035e	FUN_3845_035e			w1_pack_span_color	17
 warlords1	retail-2.10	3845:0370	FUN_3845_0370			w1_replicate_color_in_packed_word	76
 warlords1	retail-2.10	3845:03bc	FUN_3845_03bc			w1_link_lower_picture_section	18
@@ -1516,8 +1516,8 @@ warlords1	retail-2.10	3952:0778	FUN_3952_0778			w1_start_sound_channel_tone	89
 warlords1	retail-2.10	3952:07d2	FUN_3952_07d2			w1_silence_sound_channel_output	59
 warlords1	retail-2.10	3952:080e	FUN_3952_080e			w1_set_pc_speaker_enabled	36
 warlords1	retail-2.10	3952:0832	FUN_3952_0832			w1_program_pc_speaker_pit_divisor	34
-warlords1	retail-2.10	39d7:0030	FUN_39d7_0030				39
-warlords1	retail-2.10	39d7:0057	FUN_39d7_0057				33
+warlords1	retail-2.10	39d7:0030	FUN_39d7_0030			w1_install_interrupt_handler_once	39
+warlords1	retail-2.10	39d7:0057	FUN_39d7_0057			w1_clear_interrupt_install_flag_and_call_dos	33
 warlords1	retail-2.10	39d7:0078	FUN_39d7_0078			w1_read_interrupt_module_byte	6
 warlords1	retail-2.10	39df:000a	FUN_39df_000a			w1_initialize_programmable_sound_generator	27
 warlords1	retail-2.10	39df:002f	FUN_39df_002f			w1_set_psg_tone_period	33
