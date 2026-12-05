@@ -24,7 +24,7 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_CS, UC_X
 
 IMAGE_SHA256 = "be22a497d0aa87cfa158b6e08bf298967d398db2655f3bf7efead03021cfdc82"
 DS = 0x44C0
-HLT_RESUMES = 1 << 17  # An HLT ends emu_start; the run resumes after it at most this often.
+HLT_RESUMES = 1 << 10  # An HLT ends emu_start once per site (it is then patched to a NOP); at most this many sites.
 STACK_LO, STACK_TOP, NEAR, NEAR_END, NEAR_SCRATCH = 0xD1D0, 0xDFF0, 0xE000, 0xFC00, 0xFC00
 STOP, FAR, FAR_END = 0x9000, 0xA0000, 0xF0000
 MEMORY = 1 << 20
@@ -115,8 +115,13 @@ class Original:
             cpu.emu_start(start, until, timeout=int(timeout * 1e6), count=instruction_limit)
             start = 16 * cpu.reg_read(UC_X86_REG_CS) + cpu.reg_read(UC_X86_REG_IP)
             # HLT waits for the next timer tick; no timer runs here, so the tick comes at once: resume after it.
-            if start == until or cpu.mem_read(start - 1, 1)[0] != 0xF4:
+            # The HLT becomes a NOP (a code patch, never a write), so a sample loop runs in one emu_start instead
+            # of restarting the emulator once per tick.
+            if start == until or start - 1 == 16 * STOP or cpu.mem_read(start - 1, 1)[0] != 0xF4:
                 break
+            cpu.mem_write(start - 1, b"\x90")
+            self.patches[start - 1] = b"\x90"
+            cpu.ctl_remove_cache(start - 1, start)
         if near is not None:
             return (cpu.reg_read(UC_X86_REG_CS), cpu.reg_read(UC_X86_REG_IP), cpu.reg_read(UC_X86_REG_SP)) == (
                 cs, near, sp + 2)
