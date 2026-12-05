@@ -224,6 +224,10 @@ enum W1TurnPhase w1_answer_surrender(W1TurnController *t, int accept)
         t->ending.winner = t->game->production.player;
         t->game->war_over = 1;
         for (int i = 0; i < 8; ++i) t->game->diplomacy.human[i] = 1;
+    } else if (t->edition == W1_RETAIL_210) {
+        /* 1312:1864 calls 1b90:0730 when the scroll is refused. */
+        w1_start_no_quarter_war(t->game, t->rng);
+        t->ending.no_quarter = 1;
     }
     return t->phase = W1_TURN_HUMAN;
 }

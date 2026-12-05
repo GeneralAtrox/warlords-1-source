@@ -79,6 +79,13 @@ static int start_campaign(W1GameBoard *board, enum W1FrontEndAction action)
         game.diplomacy.human[i] = front_end.human[i];
         game.difficulty[i] = front_end.level[i];
     }
+    /* The setup screen has no Observe, Enhance or Intense Combat controls. The
+     * original starts every game with DS:208E, 209E and 2088 as the image holds
+     * them (all 0; only the undocumented switch t sets 209E for computer sides).
+     * Only the in-game options panel (200C:2414) changes them. */
+    memset(game.observe, 0, sizeof game.observe);
+    memset(game.enhance, 0, sizeof game.enhance);
+    game.intense_combat = 0;
     if (pending.edition == W1_DEMO_102) {
         for (int i = 0; i < 8; ++i) {
             game.diplomacy.human[i] = i == 4;

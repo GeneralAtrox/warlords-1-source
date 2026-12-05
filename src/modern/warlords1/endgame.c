@@ -35,6 +35,22 @@ void w1_count_owned_cities(W1SavedGame *g)
     }
 }
 
+void w1_start_no_quarter_war(W1SavedGame *g, uint32_t *rng)
+{
+    for (int side = 0; side < 8; ++side) {
+        if (!g->alive[side]) continue;
+        for (int rival = 0; rival < 8; ++rival) {
+            if (!g->alive[rival]) continue;
+            if (g->diplomacy.human[rival] == 1) {
+                g->diplomacy.hostility[side][rival] = w1_dice(rng, 1, 1000, 100);
+                g->diplomacy.war_target[side] = g->production.player;
+            } else {
+                g->diplomacy.hostility[side][rival] = 0;
+            }
+        }
+    }
+}
+
 int w1_finish_war_round(W1Edition edition, W1SavedGame *g, W1WarEnding *end)
 {
     W1Production *w = &g->production;
