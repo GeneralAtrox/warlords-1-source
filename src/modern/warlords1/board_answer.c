@@ -6,6 +6,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
     if (front_end.stage)
         return front_end_action(board, w1_front_end_key(&front_end, &board->frame, &font_sheet, key));
     if (key >= 0x13b && key <= 0x13e) return 0; /* F1-F4 belong to the setup screen. */
+    if (poll_computer_turn_keys(key) >= 0) return 0;
     if (showing_about) {
         if (key == 13) {
             showing_about = 0;
@@ -114,7 +115,6 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
                 board->finished=1;
                 return 1;
             }
-            if (!watching_computers()) run_computer_sides(0);
             redraw_handoff(board);
         } else {
             play_notice_page_sound();
@@ -178,16 +178,8 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         if (gold_requested) return open_board_report(board, W1_GOLD_CHART);
         return open_board_report(board, W1_WINNING_CHART);
     }
-    if (watching_computers()) {
-        if (turns.phase == W1_TURN_OBSERVER_CONFIRM) {
-            if (have_notice_text && report_background) copy_war_panel(board,1);
-            w1_answer_observer(&turns,key==27);
-            redraw_handoff(board);
-        } else {
-            if (key != 13 && key != 27) return 0;
-            turns.ending.stop_computers = key == 27;
-            w1_board_observe_turn(board);
-        }
+    if (turns.phase == W1_TURN_OBSERVER_CONFIRM) {
+        answer_computer_stop(board, key == 27);
         return 1;
     }
     if (advice.mode != W1_ADVICE_CLOSED) {

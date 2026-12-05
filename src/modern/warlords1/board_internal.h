@@ -223,6 +223,9 @@ int page_tactical_view(W1GameBoard *board, unsigned key);
 int city_key(W1GameBoard *board, unsigned key);
 /* board_computer.c */
 void run_computer_sides(int watching);
+int poll_computer_turn_keys(unsigned key);
+int show_computer_turn_banner(W1GameBoard *board);
+void answer_computer_stop(W1GameBoard *board, int stop);
 void redraw_handoff(W1GameBoard *board);
 int w1_search_selected_tile(void);
 void show_tile_info(W1GameBoard *board, int x, int y);

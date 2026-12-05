@@ -169,7 +169,7 @@ int w1_slot_input_redirected(void)
 
 int w1_run_board_window(W1GameBoard *board)
 {
-    int i, key, changed, interactive = isatty(0), mouse = 0;
+    int i, key, changed, interactive = isatty(0), mouse = 0, pointer_hidden = 0;
     unsigned buttons = 0;
     const volatile unsigned long __far *ticks = MK_FP(0x40, 0x6c);
     unsigned long last_tick;
@@ -242,8 +242,15 @@ int w1_run_board_window(W1GameBoard *board)
         if (board->finished) break;
         if (changed) last_tick = *ticks;
         if (!board->picker && *ticks - last_tick >= 4) {
-            last_tick = *ticks;
             changed |= w1_board_observe_turn(board) || w1_board_animate_selection(board);
+            last_tick = *ticks; /* A full tick before the next computer side. */
+        }
+        /* Scripted input: computer sides move before the next key is read. */
+        while (!interactive && !board->picker && w1_board_computer_turn_active() && w1_board_observe_turn(board))
+            changed = 1;
+        if (mouse && pointer_hidden != w1_board_computer_turn_active()) {
+            pointer_hidden ^= 1; /* 17F0:04C6 hides the pointer while the computer sides move. */
+            mouse_call(pointer_hidden ? 2 : 1, 0, 0, &regs);
         }
         if (changed) {
             if (mouse) mouse_call(2, 0, 0, &regs);

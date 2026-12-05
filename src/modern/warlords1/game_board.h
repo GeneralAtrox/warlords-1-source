@@ -38,6 +38,8 @@ void w1_board_deselect(W1GameBoard *board);
 int w1_board_animate_selection(W1GameBoard *board);
 int w1_board_observe_turn(W1GameBoard *board);
 int w1_board_end_turn(W1GameBoard *board);
+/* Computer sides are moving: the pointer is hidden and only Esc and Ctrl+F are read. */
+int w1_board_computer_turn_active(void);
 int w1_take_board_alert(void);
 /* A sampled effect waiting to play (W1Sound), or -1; and the folder of its file. */
 int w1_take_board_sound(void);

@@ -12,20 +12,10 @@ typedef struct {
 
 static unsigned board_alt_shortcut(WPARAM key)
 {
-    switch (key) {
-    case 'A': return 0x11e;
-    case 'G': return 0x122;
-    case 'C': return 0x12e;
-    case 'R': return 0x113;
-    case 'H': return 0x123;
-    case 'V': return 0x12f;
-    case 'T': return 0x114;
-    case 'M': return 0x132;
-    case 'O': return 0x118;
-    case 'L': return 0x126;
-    case 'S': return 0x11f;
-    default: return 0;
-    }
+    static const char letters[] = "AGCRHVTMOLS";
+    static const unsigned codes[] = {0x11e, 0x122, 0x12e, 0x113, 0x123, 0x12f, 0x114, 0x132, 0x118, 0x126, 0x11f};
+    const char *at = key && key < 128 ? strchr(letters, (int)key) : NULL;
+    return at ? codes[at - letters] : 0;
 }
 
 static BoardBitmap bitmap;
@@ -107,9 +97,21 @@ static RECT board_area(HWND window)
     return area;
 }
 
+/* While the computer sides move the pointer is hidden, as 17F0:04C6 hides the original's. */
+static void sync_pointer(HWND window)
+{
+    static int hidden;
+    POINT at;
+    if (hidden == w1_board_computer_turn_active() || !GetCursorPos(&at)) return;
+    hidden ^= 1;
+    if (WindowFromPoint(at) == window)
+        SendMessage(window, WM_SETCURSOR, (WPARAM)window, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+}
+
 static void paint_board(HWND window, HDC dc)
 {
     RECT client, area = board_area(window);
+    sync_pointer(window);
     GetClientRect(window, &client);
     FillRect(dc, &client, (HBRUSH)GetStockObject(BLACK_BRUSH));
     StretchDIBits(dc, area.left, area.top, area.right - area.left, area.bottom - area.top,
@@ -213,6 +215,9 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
     } else if (board && board->picker && (message == WM_CHAR || message == WM_TIMER ||
                message == WM_SYSCHAR || message == WM_RBUTTONDOWN || message == WM_SYSKEYDOWN)) {
         return 0;
+    } else if (message == WM_SETCURSOR && LOWORD(data) == HTCLIENT && w1_board_computer_turn_active()) {
+        SetCursor(NULL);
+        return TRUE;
     } else if (message == WM_KILLFOCUS) {
         alt_held = 0;
         if (board) board->mouse_present = 0;
@@ -332,6 +337,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         return 0;
     } else if (message == WM_TIMER && key == 1 && board) {
         if (w1_board_observe_turn(board) || w1_board_animate_selection(board)) {
+            SetTimer(window, 1, 220, NULL); /* A full tick before the next computer side. */
             update_bitmap(board);
             InvalidateRect(window, NULL, FALSE);
         }

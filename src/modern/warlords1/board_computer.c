@@ -2,13 +2,88 @@
 #include "board_internal.h"
 
 static W1CityPlanning city_plan;
+static int escape_pressed;  /* 0x08C6 */
+static int ctrl_f_flag;     /* 0x08C8: Ctrl+F flips it; nothing in the retail code reads it */
+static int board_set_observer;
+
+static int pacing_computers(void)
+{
+    return !front_end.stage && turns.phase == W1_TURN_COMPUTER && war_notices.index >= war_notices.count;
+}
+
+/* 1312:000E hides the pointer (17F0:04C6 hide_board_pointer_for_redraw) before the computer sides
+ * move and shows it (17F0:0486) after the last one; the frontends hide theirs while this holds.
+ * Keys then go to poll_computer_turn_keys, or to the "Hit ESC" confirmation. */
+int w1_board_computer_turn_active(void)
+{
+    return pacing_computers() || (!front_end.stage && turns.phase == W1_TURN_OBSERVER_CONFIRM);
+}
+
+/* 16E8:0858 poll_computer_turn_keys: between computer sides every waiting key is read. Esc sets
+ * 0x08C6, Ctrl+F flips 0x08C8 and sounds the feedback tone (1224:0004); other keys are dropped. */
+int poll_computer_turn_keys(unsigned key)
+{
+    if (!pacing_computers()) return -1;
+    if (key == 27) escape_pressed = 1;
+    else if (key == 6) {
+        ctrl_f_flag ^= 1;
+        menu_alert = 1;
+    }
+    return 0;
+}
+
+/* 2D3C:083A draw_board_status_line: clear the command panel and centre the line at y 178. */
+static void draw_board_status_line(W1GameBoard *board, const char *line)
+{
+    if (!line) return;
+    w1_draw_war_notice(&board->frame, &fantasy_font, &report_text, line, 1);
+    if (!fantasy_font.height) w1_draw_board_text(&board->frame, &font_sheet, 0, 1, 178, line, 78);
+}
+
+/* 274C:01EA show_computer_turn_banner, the first call of 274C:0000: "Sirians are moving!".
+ * Sides 4 (Elvallie) and 7 (Lord Bane) take "is". Supervisor mode (0x2080, set by a hero
+ * name in 2CAD:0438) appends the turn as " (%d)"; that mode is not rebuilt. */
+int show_computer_turn_banner(W1GameBoard *board)
+{
+    char line[80];
+    int side = game.production.player;
+    switch (turns.phase) {
+    case W1_TURN_COMPUTER: case W1_TURN_COMPUTER_STRATEGY: case W1_TURN_COMPUTER_HERO_ORDERS:
+    case W1_TURN_COMPUTER_ARMIES: case W1_TURN_COMPUTER_CITIES: case W1_TURN_COMPUTER_CITY_ORDERS:
+    case W1_TURN_COMPUTER_OFFENSIVES: case W1_TURN_COMPUTER_SPECIAL_ORDERS: case W1_TURN_COMPUTER_SECOND_MARCH:
+        break;
+    default:
+        return 0;
+    }
+    if ((unsigned)side >= 8 || !font_sheet.height) return 0;
+    snprintf(line, sizeof line, "%.20s %s moving!", advice_names.factions[side],
+             side == 4 || side == 7 ? "is" : "are");
+    draw_board_status_line(board, line);
+    return 1;
+}
+
+/* The answer to 1312:2016's "Hit ESC to stop computer play": Esc makes every side human. */
+void answer_computer_stop(W1GameBoard *board, int stop)
+{
+    if (have_notice_text && report_background) copy_war_panel(board, 1);
+    w1_answer_observer(&turns, stop);
+    if (board_set_observer) board_set_observer = turns.ending.observe_computers = 0;
+    redraw_handoff(board);
+}
+
+static int human_side_alive(void)
+{
+    for (int side = 0; side < 8; ++side)
+        if (game.alive[side] && game.diplomacy.human[side] == 1) return 1;
+    return 0;
+}
 
 void run_computer_sides(int watching)
 {
     const W1DemoOrderMemory board_memory = {NULL, NULL, W1_ARMY_SLOTS};
     while (turns.phase == W1_TURN_COMPUTER) {
         int previous_side = game.production.player;
-        if (turns.ending.observe_computers) march_state.observe_all = 1;
+        if (turns.ending.observe_computers && !board_set_observer) march_state.observe_all = 1;
         if (have_computer_rules && have_march_rules)
             w1_march_computer_armies(&turns, &computer_context, &computer_rules, &player_rules,
                                      &march_state, &march_rules, &board_memory);
@@ -63,12 +138,19 @@ int w1_board_observe_turn(W1GameBoard *board)
         }
         return 0;
     }
-    if (showing_scores || turns.phase != W1_TURN_COMPUTER || !watching_computers()) return 0;
-    if (turns.ending.stop_computers && have_notice_text) {
-        if (!report_background) report_background = malloc(4*32*80);
-        if (report_background) copy_war_panel(board, 0);
+    /* 1312:000E's computer loop, one side per tick: the banner of the side to move is already on
+     * the panel. After the side, the original redraws the strategic map (16C7:0150) and polls keys;
+     * an Esc with no human side alive asks "Hit ESC to stop computer play" (1312:2016). */
+    if (showing_scores || !pacing_computers()) return 0;
+    if (escape_pressed && !human_side_alive()) {
+        escape_pressed = 0;
+        if (!turns.ending.observe_computers) board_set_observer = turns.ending.observe_computers = 1;
+        turns.ending.stop_computers = 1;
+        if (have_notice_text && !report_background) report_background = malloc(4*32*80);
+        if (have_notice_text && report_background) copy_war_panel(board, 0);
     }
     run_computer_sides(1);
+    if (turns.phase != W1_TURN_COMPUTER && turns.phase != W1_TURN_OBSERVER_CONFIRM) escape_pressed = 0;
     redraw_handoff(board);
     return 1;
 }
@@ -81,8 +163,7 @@ int w1_board_end_turn(W1GameBoard *board)
     editing_hero = 0;
     w1_end_human_turn(&turns);
     collect_war_notices(board);
-    if (!watching_computers() && war_notices.index>=war_notices.count) run_computer_sides(0);
-    redraw_handoff(board);
+    redraw_handoff(board); /* The board's tick moves the computer sides that follow. */
     return 1;
 }
 

@@ -22,6 +22,7 @@ void draw_turn_panel(W1GameBoard *board)
             w1_draw_board_text(&board->frame,&font_sheet,0,1,178,notice,78);
         return;
     }
+    if (show_computer_turn_banner(board)) return;
     if (turns.phase == W1_TURN_VECTOR_ARRIVAL) {
         const W1Army *unit = &armies[turns.deliveries.pending_army];
         const W1ProductionCity *cities = game.production.cities;

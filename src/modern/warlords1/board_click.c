@@ -58,6 +58,8 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
     if (front_end.stage)
         return front_end_action(board, w1_front_end_click(&front_end, &board->frame, &font_sheet,
                                                           pixel_x, pixel_y));
+    if (w1_board_computer_turn_active() && turns.phase == W1_TURN_COMPUTER)
+        return 0; /* 16E8:0858 reads only the keyboard. */
     if (showing_about) {
         if (pixel_x >= about_cancel.x && pixel_x < about_cancel.x + about_cancel.width &&
             pixel_y >= about_cancel.y && pixel_y < about_cancel.y + about_cancel.height)
@@ -165,12 +167,11 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
     }
     if (pixel_y >= 168 && pixel_y < 178 && pixel_x >= 408 && pixel_x < 520 && can_show_scores())
         return w1_board_answer(board, 'w');
-    if (watching_computers()) {
-        if (turns.phase==W1_TURN_OBSERVER_CONFIRM && have_notice_text) return w1_board_answer(board,13);
+    if (turns.phase == W1_TURN_OBSERVER_CONFIRM) {
+        if (have_notice_text) return w1_board_answer(board,13);
         if (pixel_y >= 188 && pixel_y < 199) {
-            int confirming = turns.phase == W1_TURN_OBSERVER_CONFIRM;
-            if (pixel_x >= 8 && pixel_x < 152) return w1_board_answer(board, confirming ? 27 : 13);
-            if (pixel_x >= 160 && pixel_x < 312) return w1_board_answer(board, confirming ? 13 : 27);
+            if (pixel_x >= 8 && pixel_x < 152) return w1_board_answer(board, 27);
+            if (pixel_x >= 160 && pixel_x < 312) return w1_board_answer(board, 13);
         }
         return 0;
     }

@@ -227,7 +227,7 @@ int w1_board_prompt_active(void)
 
 int w1_board_menu_active(void)
 {
-    return w1_board_uses_dialog_focus() || disband != W1_DISBAND_IDLE || showing_heroes || showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
+    return w1_board_uses_dialog_focus() || disband != W1_DISBAND_IDLE || showing_heroes || showing_stack || showing_scores || war_notices.index<war_notices.count || watching_computers() || w1_board_computer_turn_active() || city_orders.mode != W1_CITY_CLOSED || item_menu != W1_ITEMS_CLOSED ||
            construction.action != W1_NO_CONSTRUCTION || showing_search_items || showing_library || ruin_choice_active() ||
            advice.mode != W1_ADVICE_CLOSED;
 }

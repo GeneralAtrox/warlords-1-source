@@ -119,7 +119,6 @@ static int start_campaign(W1GameBoard *board, enum W1FrontEndAction action)
         /* Round one: the computer sides move first, then each human side gets
          * 1a12:007E's notice, its hero offer and, on turn one, 1312:226A. */
         w1_start_first_round(&turns);
-        if (turns.phase == W1_TURN_COMPUTER && !watching_computers()) run_computer_sides(0);
         cycle_side = -1;
         redraw_handoff(board);
     }

@@ -68,7 +68,7 @@ splitting an oversized file that the current work touches.
 | --- | --- |
 | Computer turns that never stall | Proven headless 2026-12-05: about 300,000 computer side-turns, no stall, crash or loop. |
 | A match played to the end | Headless all-computer wars end with a winner (levels 1-3); a passive human loses at turns 29-90. Not yet played through the window. |
-| Computer turns shown and paced like the original | Missing: the computers run inside the human's End Turn with no drawing and no Esc. Not rebuilt: 17F0:04C6 hide pointer, 2D3C:083A status line, 274C:01EA computer turn banner, 16E8:0858 key poll during computer turns. |
+| Computer turns shown and paced like the original | Rebuilt 2026-12-05 (17F0:04C6, 2D3C:083A, 274C:01EA, 16E8:0858): one computer side per board tick, "Sirians are moving!" banner pixel-identical to the original under DOSBox, pointer hidden, Esc with no human alive asks "Hit ESC to stop computer play", Ctrl+F tone. Differs: a fixed 220 ms per side (the original takes as long as the side's moves); supervisor mode's " (turn)" suffix not rebuilt. |
 | Observe and Enhance options from the start | Only the in-game options set them; check the original's defaults at a new game (200C:271C, 200C:25AC, 200C:2414). |
 | No-quarter war (1B90:0730) | Not rebuilt; human games only. |
 | Level-0 wars last 2,700-5,100 turns | All code involved is rebuilt; unproven against the original. Needs a seeded whole-match comparison with the original, not cheap today. |
