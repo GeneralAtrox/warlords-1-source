@@ -5,13 +5,10 @@
 #include "block_io.h"
 #include "graphics/palette.h"
 #include "graphics/picture.h"
-#include "inventory.h"
 
-/* Block-form wrappers (see legacy_g1_state.c) for the modern picture, palette and item-list functions. */
+/* Block-form wrappers (see legacy_g1_state.c) for the modern picture and palette functions. */
 
 W1C_CALLEE_HOOK(void, w1c_set_dac_l1, (uint16_t index, uint8_t red, uint8_t green, uint8_t blue))
-W1C_CALLEE_HOOK(uint16_t, w1c_redraw_tile_l1, (int16_t x, int16_t y))
-W1C_CALLEE_HOOK(uint16_t, w1c_refresh_panel_l1, (void))
 
 static uint16_t word_of(const uint8_t *p)
 {
@@ -70,16 +67,4 @@ void w1b_apply_game_palette(uint16_t palette, const uint8_t *enabled, const uint
         }
     }
     w1_apply_game_palette(&colors, palette, word_of(enabled) != 0, set_dac_color, NULL);
-}
-
-/* 2cad:0832. The listed row's item id is in the word list at ds:a97a; the item lies where the selected hero
-   (the record the far pointer at ds:b2b6 points to) stands. The original then redraws that tile and the
-   command panel (1a12:0412, 2d3c:00b8). */
-void w1b_drop_listed_item(int16_t row, uint8_t *items, const uint8_t *ids, const uint8_t *hero_record)
-{
-    W1ItemRecord *item = (W1ItemRecord *)(items + sizeof(W1ItemRecord) * word_of(ids + 2 * (unsigned)row));
-
-    w1_drop_listed_item(item, (const W1Army *)hero_record);
-    W1C_CALL(w1c_redraw_tile_l1)(item->x, item->y);
-    W1C_CALL(w1c_refresh_panel_l1)();
 }
