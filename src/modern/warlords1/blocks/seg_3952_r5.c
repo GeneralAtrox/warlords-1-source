@@ -21,6 +21,8 @@ W1C_CALLEE_HOOK(void, w1c_seq_stop_g3, (uint16_t slot))
 W1C_CALLEE_HOOK(void, w1c_seq_switch_g3, (uint16_t outgoing, uint16_t incoming))
 W1C_CALLEE_HOOK(uint8_t, w1c_seq_command_g3, (uint16_t slot, uint16_t command))
 W1C_CALLEE_HOOK(void, w1c_seq_load_note_g3, (uint16_t slot))
+W1C_CALLEE_HOOK(int16_t, w1c_seq_next_note_g3, (uint16_t slot))
+W1C_CALLEE_HOOK(void, w1c_tone_output_g3, (int16_t channel, uint16_t tone))
 W1C_CALLEE_HOOK(int16_t, w1c_module_byte_g3, (void))
 
 /* 3952:080e: PC speaker enable (port 61h bits 0 and 1), returns the byte written. */

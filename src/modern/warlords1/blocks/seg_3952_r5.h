@@ -20,6 +20,8 @@ W1C_CALLEE(void, w1c_seq_stop_g3, (uint16_t slot));
 W1C_CALLEE(void, w1c_seq_switch_g3, (uint16_t outgoing, uint16_t incoming));
 W1C_CALLEE(uint8_t, w1c_seq_command_g3, (uint16_t slot, uint16_t command));
 W1C_CALLEE(void, w1c_seq_load_note_g3, (uint16_t slot));
+W1C_CALLEE(int16_t, w1c_seq_next_note_g3, (uint16_t slot));
+W1C_CALLEE(void, w1c_tone_output_g3, (int16_t channel, uint16_t tone));
 W1C_CALLEE(int16_t, w1c_module_byte_g3, (void));
 
 #define W1_SLOTS 0xa5d0u
