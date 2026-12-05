@@ -1,6 +1,7 @@
 #include <stdint.h>
 
 #include "block_words.h"
+#include "hooks_group2.h"
 #include "hooks_r5_g2.h"
 #include "hooks_r6_g2.h"
 
