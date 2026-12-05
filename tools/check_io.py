@@ -19,6 +19,9 @@ import ctypes as ct
 import random
 import re
 
+import check_hooks as hooks
+from check_dos import DS
+
 from unicorn import UC_HOOK_INSN
 from unicorn.x86_const import (UC_X86_INS_IN, UC_X86_INS_OUT, UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX,
                                UC_X86_REG_DI, UC_X86_REG_DS, UC_X86_REG_DX, UC_X86_REG_EFLAGS, UC_X86_REG_ES,
@@ -32,7 +35,8 @@ FLAGS = {"cf": 0x0001, "zf": 0x0040}
 INPUTS = {(0x21, 0x0B): "", (0x21, 0x19): "", (0x21, 0x2A): "", (0x21, 0x2C): "", (0x21, 0x25): "al ds dx",
           (0x21, 0x35): "al", (0x21, 0x3C): "cx name", (0x21, 0x3D): "al name", (0x21, 0x3E): "bx",
           (0x21, 0x3F): "bx cx", (0x21, 0x40): "bx cx data", (0x21, 0x41): "name", (0x21, 0x42): "al bx cx dx",
-          (0x21, 0x43): "al cx name", (0x21, 0x44): "al bx", (0x16, None): "ah", (0x1A, None): "ah"}
+          (0x21, 0x43): "al cx name", (0x21, 0x44): "al bx", (0x21, 0x48): "bx", (0x21, 0x49): "es",
+          (0x21, 0x4A): "bx es", (0x16, None): "ah", (0x1A, None): "ah"}
 
 
 class DosRegs(ct.Structure):
@@ -75,7 +79,7 @@ class Values:
 class Service:
     def __init__(self, key, text):
         m = re.fullmatch(r"(\w+)(?:\((.*)\))?", text.strip())
-        if not m or m.group(1) not in ("regs", "read", "write"):
+        if not m or m.group(1) not in ("regs", "read", "write", "dosmem"):
             raise SpecError(f"unknown interrupt service '{text}' (regs(..), read(..) or write)")
         self.kind, self.outputs, self.data = m.group(1), {}, None
         number, ah = key
@@ -102,10 +106,10 @@ class Side:
         if name in FLAGS:
             flags = self.cpu.reg_read(UC_X86_REG_EFLAGS) if self.cpu else self.regs.flags
             return int(bool(flags & FLAGS[name]))
+        if name in REGS:
+            return self.cpu.reg_read(REGS[name]) if self.cpu else getattr(self.regs, name)
         word = self.cpu.reg_read(REGS[name[0] + "x"]) if self.cpu else getattr(self.regs, name[0] + "x")
-        if name not in REGS:
-            return (word >> 8) & 0xFF if name[1] == "h" else word & 0xFF
-        return self.cpu.reg_read(REGS[name]) if self.cpu else getattr(self.regs, name)
+        return (word >> 8) & 0xFF if name[1] == "h" else word & 0xFF
 
     def set(self, name, value):
         if name in FLAGS:
@@ -145,8 +149,10 @@ class Side:
 class IoModel:
     """The ports and services one spec declares, the log of the side running now, and the first problem."""
 
-    def __init__(self, checker, setup_tokens):
-        self.checker, self.ports, self.services, self.seed = checker, {}, {}, 0
+    def __init__(self, checker, setup_tokens, memory=None):
+        self.checker, self.ports, self.services, self.seed, self.memory = checker, {}, {}, 0, memory
+        for ah in (0x48, 0x49, 0x4A) if memory else ():  # DOS memory: check_memory.py.
+            self.services[(0x21, ah)] = Service((0x21, ah), "dosmem")
         for token in setup_tokens:
             head, _, value = token.partition("=")
             kind, _, what = head.partition(":")
@@ -172,6 +178,20 @@ class IoModel:
         self.c_hooks = (out_t(self.c_out), in_t(self.c_in), int_t(self.c_interrupt))
         setter.argtypes, setter.restype = [out_t, in_t, int_t], None
         setter(*self.c_hooks)
+        pointer_t = ct.CFUNCTYPE(ct.c_size_t, ct.c_uint16, ct.c_uint16)
+        self.c_pointer = pointer_t(self.c_dos_pointer)
+        if hasattr(checker.lib, "w1c_pointer_hook"):
+            checker.lib.w1c_pointer_hook.argtypes, checker.lib.w1c_pointer_hook.restype = [pointer_t], None
+            checker.lib.w1c_pointer_hook(self.c_pointer)
+
+    def c_dos_pointer(self, seg, off):
+        """w1_dos_pointer: the C address of seg:off (segment 0 is DGROUP) inside a block, else a problem."""
+        address = hooks.lookup(self.checker.blocks, seg or DS, off)
+        if address is None:  # Point the C at a spare page so the problem is reported, not a crash.
+            self.fail(f"rebuilt side asked for {seg or DS:04x}:{off:04x}, outside every block")
+            self.spare = getattr(self, "spare", None) or (ct.c_uint8 * 0x10000)()
+            return ct.addressof(self.spare)
+        return address
 
     def new_case(self, rng):
         if self.declared:
@@ -180,6 +200,8 @@ class IoModel:
     def reset(self):
         """Before each side runs: an empty log and the case's streams from their start."""
         self.log, self.problem, self.streams = [], None, {}
+        if self.memory:
+            self.memory.reset()
 
     def stream(self, key):
         if key not in self.streams:
@@ -232,6 +254,8 @@ class IoModel:
                 side.set("ax", len(data))
             elif service.kind == "write":
                 side.set("ax", side.get("cx"))
+            elif service.kind == "dosmem":
+                self.memory.service(side, ah)
             for name, values in service.outputs.items():
                 side.set(name, values.next(self.stream(("int", number, ah, name))))
         except SpecError as error:

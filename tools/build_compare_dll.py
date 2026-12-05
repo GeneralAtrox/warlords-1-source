@@ -51,8 +51,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     files = " ".join(f'"{s}"' for s in sources() + [e.resolve() for e in args.extra])
     includes = " ".join(f'/I"{SOURCE / d}"' for d in ("", "graphics", "computer", "blocks"))
-    msvc(f"cl /nologo /c /O2 /MD /W3 /std:c11 /D_CRT_SECURE_NO_WARNINGS /DW1C_COMPARE {includes} {files}",
-         out, vcvars)
+    # A response file: the source list outgrows cmd's 8191-character line in a deep clone.
+    (out / "sources.rsp").write_text(f"{includes} {files}\n", encoding="utf-8")
+    msvc("cl /nologo /c /O2 /MD /W3 /std:c11 /D_CRT_SECURE_NO_WARNINGS /DW1C_COMPARE @sources.rsp", out, vcvars)
     objects = sorted(out.glob("*.obj"))
     listing = msvc("dumpbin /nologo /symbols " + " ".join(f'"{o.name}"' for o in objects), out, vcvars)
     exports = sorted({m.group(1) for m in re.finditer(r"SECT\w+\s+notype \(\)\s+External\s+\|\s+([A-Za-z]\w*)",

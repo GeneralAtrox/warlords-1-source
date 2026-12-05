@@ -26,4 +26,11 @@
 #define W1C_CALL(name) name
 #endif
 
+/* The Microsoft C run-time's near heap, run as original code against the spec's `dosmem` model
+   (tools/check_memory.py): malloc (39e5:1d1c) returns a near offset, 0 when the heap cannot grow; reach its
+   bytes with w1_near_pointer (block_io.h). blocks/mem_checked.c defines the hook; free (39e5:1d0a) is
+   w1c_free_near_heap_block (city_lists.c). */
+W1C_CALLEE(uint16_t, w1c_ms_nmalloc, (uint16_t size));
+W1C_CALLEE(void, w1c_free_near_heap_block, (uint16_t block));
+
 #endif

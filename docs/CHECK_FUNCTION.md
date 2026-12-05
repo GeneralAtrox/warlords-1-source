@@ -34,7 +34,8 @@ Seed ranges that reach every branch (edges come from `int(LO..HI)` ends and the 
 
 ## Port I/O, interrupts and indirect calls
 The queue's `models` column says what a row's call tree needs declared; `blocked_by` is what is still not
-modelled (DOS memory INT 21h 48h-4Ah, an INT 21h whose AH is not a constant, calls through a table).
+modelled (other interrupts, calls through a register). `INT 21h.?` is an AH chosen at run time: declare
+the services the cases reach.
 - Port I/O: where the original runs IN or OUT, the C calls `w1_port_in(port, width)` / `w1_port_out(port,
   value, width)` (`blocks/block_io.h`, width 1 or 2). Every OUT and IN, and every interrupt, goes in order into
   one log per side; the two logs must be equal. What an IN reads comes from `setup`: `port:0x3da=int(0..255)`
@@ -51,7 +52,27 @@ modelled (DOS memory INT 21h 48h-4Ah, an INT 21h whose AH is not a constant, cal
 - Indirect calls: seed the far pointer global with `code(PLACE)`, e.g. `probe@ds:0xb2de=code(ms_c_abs)`, and
   list the callee as `int16_t w1c_probe(int16_t line) @ *probe` in `originals`; the C calls
   `W1C_CALL(w1c_probe)` and the checker runs whatever original the C copy of `probe` holds at that moment.
+  A far call through a table or struct (`pin [bx+0x2]` in `models`): seed the table with a code() overlay,
+  `style@ds:0x9a00=bytes(8) +0x2:code(draw_frame)`, and name the callee `@ *style+2`.
 - Examples: `blocks/io_checked.c` and its four spec rows.
+
+## DOS memory and the run-time heap (`dosmem` in `models`)
+`setup` `dosmem` models INT 21h 48h (allocate), 49h (free) and 4Ah (resize) on an arena of free paragraphs
+above DGROUP (54C0h-9000h; `dosmem=0x400` makes it smaller), first fit with an MCB before each block, as DOS
+does: refusals set CF, AX = 8 or 9 and BX = the largest free block. `dosblocks=0x100+0x40` allocates blocks
+before the call; the first is at segment 54C1h, the next at 54C1h + 100h + 1 = 55C2h, so globals can be seeded
+with live segments. Both sides start each case from the same arena and the log compares every call's BX and
+ES; the arena's bytes are a block, compared like a global.
+- The C calls `w1_interrupt(0x21, &regs)` with AH 48h/49h/4Ah (and `regs.es`), or the rebuilt wrappers
+  `w1_dos_allocate_memory_segment` / `w1_dos_free_memory_segment` (`blocks/mem_checked.c`). The bytes of a
+  segment are `w1_dos_pointer(segment, offset)` (`blocks/block_io.h`).
+- The run-time's malloc runs as original code: list `uint16_t w1c_ms_nmalloc(uint16_t size) @ 39e5:1d1c` (free:
+  `w1c_free_near_heap_block @ 39e5:1d0a`; both declared in `block_hooks.h`) and call `W1C_CALL(w1c_ms_nmalloc)`.
+  `dosmem` also seeds the run-time's heap globals as its start-up leaves them, with the near heap at DGROUP
+  F000h; it grows by 4Ah on the program block up to FC00h, so large requests fail as they would when DOS has
+  no room. A near pointer it returns is `w1_near_pointer(offset)` in C; near buffers then end at F000h.
+- Examples: `blocks/mem_checked.c` and its six spec rows (`w1_allocate_list_tail` runs malloc and the original
+  remove_list_node).
 
 ## Run it (laptop2)
 ```

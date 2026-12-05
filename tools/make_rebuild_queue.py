@@ -13,10 +13,13 @@ ready    yes when tools/check_function.py can run it: everything in the original
          code) is modelled: no interrupt but the x87's and the modelled services, and no indirect call outside
          the run-time except through a far pointer global. blocked_by names what stops it.
 models   what the spec must declare (tools/check_io.py): port I/O (`ports`), interrupt services (INT 21h.19;
-         AH read from the MOV AH/AX before the INT), and far pointer globals to pin (`pin ds:0xb2de`, code()).
-         Modelled: every port; INT 10h, 16h, 1Ah and 33h (register services); INT 21h AH in DOS_SERVICES. Not:
-         INT 21h AH 48h-4Ah (DOS memory: the checker has no DOS arena), an INT 21h whose AH is not a constant,
-         other interrupts, and calls through a register or a table (call far [bx+N]).
+         AH read from the MOV AH/AX before the INT; `INT 21h.?` when the AH is chosen at run time: declare the
+         ones the cases reach), DOS memory (`dosmem`: INT 21h 48h-4Ah, tools/check_memory.py), far pointer
+         globals to pin (`pin ds:0xb2de`, code()) and far calls through a pointer register (`pin [bx+0x2]`: seed
+         the table or struct it reads with code() overlays). Modelled: every port; INT 10h, 16h, 1Ah and 33h
+         (register services); INT 21h AH in DOS_SERVICES or not constant. Not: other interrupts, near calls
+         through memory and calls through a register. A Ghidra swi() whose INT is not in the function's bytes
+         (a jump table decoded past the body) is ignored.
          RUNNABLE lists callees whose interrupt sits on a branch the checker never takes.
 leaf     yes when ready and every callee already has C (compiled_name) or is run-time: no W1C_CALL needed.
 unbuilt_callees  callees without C; the rebuilt C reaches them with W1C_CALL (blocks/block_hooks.h).
@@ -37,7 +40,10 @@ RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\W
 EDITION, RUNTIME_SEG = "retail-2.10", "39e5"
 RUNNABLE = {"39e5:0264": "stack check: INT 21h only on overflow"}
 STOP = {"w1", "the", "of", "to", "a", "an", "and", "or", "for", "in", "on", "fun"}
-DOS_SERVICES = {0x0B, 0x19, 0x25, 0x2A, 0x2C, 0x35, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44}
+DOS_SERVICES = {0x0B, 0x19, 0x25, 0x2A, 0x2C, 0x35, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x48,
+                0x49, 0x4A}
+DOS_MEMORY = {0x48, 0x49, 0x4A}
+RM = ["bx+si", "bx+di", "bp+si", "bp+di", "si", "di", "bp", "bx"]
 BIOS = {0x10, 0x16, 0x1A, 0x33}
 COLUMNS = ["rank", "entry", "label", "proposed_name", "bytes", "status", "ready", "leaf", "unbuilt_callees",
            "blocked_by", "models", "callers", "category", "plan", "notes_leaf", "globals", "possibly_in_c", "purpose"]
@@ -59,14 +65,15 @@ def linear(entry):
 
 
 def services(code, number):
-    """AH before each INT number in a function's bytes (None when no MOV AH/AX constant precedes it)."""
+    """AH before each INT number in a function's bytes (None when no MOV AH/AX constant precedes it, or MOV DH
+    then XCHG DX,AX); an empty set when the bytes hold no such INT."""
     found = set()
     for at in (m.start() for m in re.finditer(re.escape(bytes((0xCD, number))), code)):
-        back = code[max(0, at - 10):at]
+        back = code[max(0, at - 16):at]
         ah = None
         for i in range(len(back) - 2, -1, -1):
-            if back[i] == 0xB4 or (back[i] == 0xB8 and i + 3 <= len(back)):
-                ah = back[i + 1] if back[i] == 0xB4 else back[i + 2]
+            if back[i] == 0xB4 or (back[i] == 0xB8 and i + 3 <= len(back)) or (back[i] == 0xB6 and back[-1] == 0x92):
+                ah = back[i + 2] if back[i] == 0xB8 else back[i + 1]
                 break
         found.add(ah)
     return found
@@ -80,17 +87,31 @@ def body_facts(folder, entries, image):
         swi = {int(n, 16) for n in re.findall(r"swi\(0x([0-9a-f]+)\)", text)}
         size = int((entries.get(entry) or {}).get("indexed_bytes") or 0)
         code = image[linear(entry):linear(entry) + size]
-        facts[entry] = (sorted({(n, ah) for n in swi if not 0x34 <= n <= 0x3D for ah in services(code, n) or {None}},
-                               key=str), bool(re.search(r"\b(?:in|out)\(", text)))
+        facts[entry] = (sorted({(n, ah) for n in swi if not 0x34 <= n <= 0x3D
+                                for ah in services(code, n) or ({None} if not size else set())}, key=str),
+                        bool(re.search(r"\b(?:in|out)\(", text)))
     return facts
 
 
 def modelled(number, ah):
-    return number in BIOS or (number == 0x21 and ah in DOS_SERVICES)
+    return number in BIOS or (number == 0x21 and (ah in DOS_SERVICES or ah is None))
 
 
 def service_text(number, ah):
+    if number == 0x21 and ah in DOS_MEMORY:
+        return "dosmem"
     return f"INT {number:02x}h" + (f".{ah:02x}" if ah is not None else ".?")
+
+
+def table_call(site):
+    """`[bx+0x2]` for a far call through memory addressed by registers (FF /3), else None."""
+    if len(site) < 4 or site[0] != 0xFF or (site[1] >> 3) & 7 != 3 or site[1] >> 6 == 3:
+        return None
+    mod, rm = site[1] >> 6, site[1] & 7
+    if mod == 0 and rm == 6:
+        return None
+    disp = 0 if mod == 0 else struct.unpack_from("<b" if mod == 1 else "<h", site, 2)[0]
+    return f"[{RM[rm]}{disp:+#x}]" if disp else f"[{RM[rm]}]"
 
 
 def call_graph(folder, entries, image):
@@ -106,6 +127,8 @@ def call_graph(folder, entries, image):
             continue  # Ghidra lists each INT as an unresolved call; body_facts has the interrupt itself.
         if not target and site[:2] == b"\xff\x1e":
             target = f"ds:0x{struct.unpack_from('<H', site, 2)[0]:04x}"
+        elif not target:
+            target = table_call(site) or ""
         callees[row["caller"]].append(target)
         if target:
             callers[target].add(row["caller"])
@@ -159,11 +182,11 @@ def blockers(entry, callees, facts, entries):
         if what:
             out.add(f"{entries[e]['label']}@{e} ({what})" if e != entry else f"self ({what})")
         for c in callees.get(e, []):
-            if c.startswith("ds:") and not e.startswith(RUNTIME_SEG):
-                models.add(f"pin {c}")
+            if c.startswith(("ds:", "[")) and not e.startswith(RUNTIME_SEG):
+                models.add(f"pin {c}" + (f" in {entries[e]['label']}" if c[0] == "[" and e != entry else ""))
             elif not c and not e.startswith(RUNTIME_SEG):  # Run-time indirect calls stay in the run-time.
                 out.add(f"unresolved call in {entries[e]['label'] if e != entry else 'self'}")
-            elif c and not c.startswith("ds:"):
+            elif c and not c.startswith(("ds:", "[")):
                 todo.append(c)
     return sorted(out), sorted(models)
 

@@ -24,6 +24,8 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              g@LOCATION=segptr(GENERATOR): the global is a segment word; the buffer starts at offset 0 of it.
              g@LOCATION=code(PLACE): a far code pointer (offset, segment) to an original function, for an
              indirect call; an `originals` callee `PROTO @ *g` runs whatever g holds when the C calls it.
+             code(PLACE) is also an overlay in any buffer or global (`bytes(8) +0x2:code(P)`), for a far call
+             through a table or struct (call far [bx+2]); the callee then says `@ *g+2`.
              LOCATION video:0xOFF is video memory at A000:OFF (the far arena then starts at B000:0).
   dos_args   comma-separated words pushed for the original (cdecl, first argument lowest). The game is
              medium model: a data pointer is near, one word. near(b+N) pushes the offset, far(b+N) offset then
@@ -32,7 +34,8 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              (buffers as pointers). Globals reach C only through ptr(g).
   setup      optional, space-separated: limit=N (instructions per call), ignore=ds:0xOFF+N[,..] (bytes the
              original writes that are run-time scratch, not compared; RUNTIME_SCRATCH below is always ignored);
-             port:0xPORT=.. and int:NN.AH=.. declare port reads and interrupt services (tools/check_io.py)
+             port:0xPORT=.. and int:NN.AH=.. declare port reads and interrupt services (tools/check_io.py);
+             dosmem[=PARAS] and dosblocks=A+B.. model DOS memory and the run-time heap (tools/check_memory.py)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
   notes      free text
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
@@ -52,10 +55,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_hooks as hooks  # noqa: E402
+import check_memory  # noqa: E402
 from check_io import IoModel  # noqa: E402
+import re
 import struct
 
-from check_dos import DS, FAR, Original
+from check_dos import DS, FAR, NEAR_END, Original
 from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, norm,
                           parse_prototype, split)
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
@@ -115,7 +120,8 @@ class Checker:
         self.foreign_int, self.globals, self.stray, self.blocks, self.far = None, [], [], [], []
         self.bridging, self.callee_sp, self.bridge_problem, self.clock = False, None, None, 0
         self.entered_hooks, self.foreign_ah = [], 0
-        self.io = IoModel(self, [t for t in split(spec.get("setup"), " ") if t.startswith(("port:", "int:"))])
+        self.io = IoModel(self, [t for t in split(spec.get("setup"), " ") if t.startswith(("port:", "int:"))],
+                          check_memory.parse(self.setup))
         self.callees = [hooks.Callee(self, text) for text in split(spec.get("originals"), ";")]
         for callee in self.callees:
             linear = 16 * callee.entry[0] + callee.entry[1]
@@ -170,13 +176,23 @@ class Checker:
             return self.dos.word(code(expr)), int(off, 0)
         raise SpecError(f"unknown location '{text}'")
 
-    def pinned(self, name):
-        """The PLACE of the code(PLACE) generator of global `name`, for an `originals` callee `@ *name`."""
-        for item in split(self.spec.get("globals"), ";"):
+    def pinned(self, pointer):
+        """The PLACE of code(PLACE) at byte N of global or input `name`, for an `originals` callee `@ *name+N`."""
+        name, _, n = pointer.partition("+")
+        for item in split(self.spec.get("globals"), ";") + split(self.spec.get("inputs"), ";"):
             head, _, gen = item.partition("=")
-            if head.partition("@")[0].strip() == name and gen.strip().startswith("code("):
-                return gen.strip()[5:-1].strip()
-        raise SpecError(f"'*{name}': no global {name}@..=code(PLACE) in globals")
+            if head.partition("@")[0].strip() == name.strip():
+                for at, place in re.findall(r"(?:^|\+((?:0x)?[0-9a-fA-F]+):)code\(([^)]*)\)", gen.strip()):
+                    if int(at or "0", 0) == int(n or "0", 0):
+                        return place.strip()
+        raise SpecError(f"'*{pointer}': no code(PLACE) at that byte of a global or input {name}")
+
+    def codes(self, gen):
+        """code(PLACE), alone or as an overlay, becomes the far code pointer's 4 bytes."""
+        def far(m):
+            seg, off = self.entry_of(m.group(1).strip())
+            return f"fixed({struct.pack('<HH', off, seg).hex()})"
+        return re.sub(r"code\(([^)]*)\)", far, gen)
 
     def interrupt(self, cpu, number):
         if self.io.original_interrupt(cpu, number):
@@ -200,10 +216,11 @@ class Checker:
         values, blocks, self.globals, self.stray, self.far, self.global_names = {}, [], [], [], [], set()
         video = any(item.partition("@")[2].strip().startswith("video:")
                     for item in split(self.spec.get("globals"), ";"))
-        arena = Arena(FAR + 0x10000 if video else FAR)
+        memory = self.io.memory
+        arena = Arena(FAR + 0x10000 if video else FAR, check_memory.HEAP_LO if memory else NEAR_END)
         for item in split(self.spec.get("inputs"), ";"):
             name, _, gen = item.partition("=")
-            value = generate(gen, rng, edge, self.install)
+            value = generate(self.codes(gen), rng, edge, self.install)
             if isinstance(value, bytes):
                 value = arena.buffer(name.strip(), value)
                 blocks.append(value)
@@ -221,14 +238,11 @@ class Checker:
                 blocks.append(far.target)
                 values[name] = far.target
                 continue
-            if gen.startswith("code(") and gen.endswith(")"):
-                seg, off = self.entry_of(gen[5:-1].strip())
-                data = struct.pack("<HH", off, seg)
-            else:
-                data = generate(gen, rng, None, self.install)
+            data = generate(self.codes(gen), rng, None, self.install)
             block = Block(name, *self.location(place), data, False)
             self.globals.append(block)
             values[name] = block
+        self.globals += memory.new_blocks(self.dos.image) if memory else []
         self.io.new_case(rng)
         return values, blocks + self.globals
 

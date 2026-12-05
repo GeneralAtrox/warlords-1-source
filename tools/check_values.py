@@ -97,12 +97,12 @@ class Block(Ref):
 class Arena:
     """Places for guarded buffers: (seg, off) of the first data byte."""
 
-    def __init__(self, far=FAR):
-        self.near, self.far = NEAR, far
+    def __init__(self, far=FAR, near_end=NEAR_END):
+        self.near, self.far, self.near_end = NEAR, far, near_end
 
     def place(self, size, near=True):
         need = (size + 2 * GUARD + 15) & ~15
-        if near and self.near + need <= NEAR_END:
+        if near and self.near + need <= self.near_end:
             self.near += need
             return DS, self.near - need + GUARD
         if self.far + need > FAR_END:

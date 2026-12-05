@@ -19,7 +19,15 @@ typedef struct W1DosRegs {
 #define W1_FLAG_CARRY 0x0001u
 #define W1_FLAG_ZERO 0x0040u
 
+/* DOS memory. w1_dos_pointer(segment, offset) is the C address of the original's segment:offset when it lies in
+   one of the checker's blocks (a segment from INT 21h AH=48h, the near heap, a declared global); segment 0
+   stands for DGROUP, so w1_near_pointer follows a near pointer such as one the run-time's malloc returns.
+   Game builds have no DOS memory: NULL. */
+#define w1_near_pointer(offset) w1_dos_pointer(0u, (offset))
+
 #ifdef W1C_COMPARE
+extern void *(*w1c_pointer_fn)(uint16_t segment, uint16_t offset);
+#define w1_dos_pointer(segment, offset) (*w1c_pointer_fn)((segment), (offset))
 extern void (*w1c_port_out_fn)(uint16_t port, uint16_t value, int16_t width);
 extern uint16_t (*w1c_port_in_fn)(uint16_t port, int16_t width);
 extern void (*w1c_interrupt_fn)(uint8_t number, W1DosRegs *regs);
@@ -27,6 +35,13 @@ extern void (*w1c_interrupt_fn)(uint8_t number, W1DosRegs *regs);
 #define w1_port_in(port, width) (*w1c_port_in_fn)((port), (width))
 #define w1_interrupt(number, regs) (*w1c_interrupt_fn)((number), (regs))
 #else
+static inline void *w1_dos_pointer(uint16_t segment, uint16_t offset)
+{
+    (void)segment;
+    (void)offset;
+    return 0;
+}
+
 static inline void w1_port_out(uint16_t port, uint16_t value, int16_t width)
 {
     (void)port;

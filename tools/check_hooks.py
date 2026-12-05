@@ -11,7 +11,8 @@ Callee runs one original function for the rebuilt C through the hook W1C_CALLEE_
   sides. Inside an original callee (on either side) the BIOS clock read (INT 1Ah, AH=0) answers 0, 1, 2, ...
   ticks, counted from the start of each side's run; other interrupts need a declared service (check_io.py).
 Callee `PROTOTYPE @ *g` is an indirect call through the far code pointer global g (seeded code(PLACE)): each call
-  runs the original function at the address g's rebuilt copy holds at that moment.
+  runs the original function at the address g's rebuilt copy holds at that moment. `@ *g+N` reads the far pointer
+  at byte N of global or input g (a table or struct seeded with a code(PLACE) overlay there).
 """
 import ctypes as ct
 import re
@@ -131,8 +132,10 @@ class Callee:
             words += [place[1] & 0xFFFF, place[0]] if far else [place[1] & 0xFFFF]
         problem, entry = ck.sync_to_dos(), self.entry
         if self.pointer:
-            slot = next((b for b in ck.globals if b.name == self.pointer), None)
-            off, seg = struct.unpack("<HH", bytes(slot.c)[:4])
+            name, _, n = self.pointer.partition("+")
+            slot = next(b for b in ck.blocks if b.name == name.strip())
+            at = (GUARD if slot.guard else 0) + int(n or "0", 0)
+            off, seg = struct.unpack("<HH", bytes(slot.c)[at:at + 4])
             entry = (seg, off)
             if entry == (0, 0):
                 ck.bridge_problem = f"{self.symbol}: the rebuilt side called through a null {self.pointer}"
