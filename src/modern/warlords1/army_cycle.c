@@ -23,7 +23,7 @@ void w1_begin_group_cycle(W1Production *world)
     }
 }
 
-static W1Army *find_next_group(W1Production *world, W1ArmyCycle *cycle)
+W1Army *find_next_group(W1Production *world, W1ArmyCycle *cycle)
 {
     W1Army *best[2] = {NULL, NULL};
     int nearest[2] = {10000,10000};
