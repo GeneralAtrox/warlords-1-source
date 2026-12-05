@@ -1134,7 +1134,7 @@ warlords1	retail-2.10	1fe3:0008	FUN_1fe3_0008	set_effect_timer_divisor	Writes co
 warlords1	retail-2.10	1fe3:002e	FUN_1fe3_002e	install_effect_timer_handler	Uses the original _setIntr library function to save and replace DOS interrupt vector 08h. A flag prevents repeated installation.	w1_install_effect_timer_handler	38
 warlords1	retail-2.10	1fe3:0054	FUN_1fe3_0054	restore_effect_timer_handler	Clears the installed flag and calls DOS service 2508h with the original timer vector. Repeated restoration calls leave the vector alone.	w1_restore_effect_timer_handler	34
 warlords1	retail-2.10	1fe3:00f0	FUN_1fe3_00f0				47
-warlords1	retail-2.10	1fe3:0139	FUN_1fe3_0139				48
+warlords1	retail-2.10	1fe3:0139	FUN_1fe3_0139			w1_play_effect_samples_slow_r8c	48
 warlords1	retail-2.10	1fe3:0186	FUN_1fe3_0186				1
 warlords1	retail-2.10	1fe3:01fd	FUN_1fe3_01fd				16
 warlords1	retail-2.10	1fe3:0296	FUN_1fe3_0296				6
