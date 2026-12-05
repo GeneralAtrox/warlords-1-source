@@ -16,4 +16,12 @@ W1C_CALLEE(uint16_t, w1c_allocate_planar_picture_with_plane_count_g2,
 W1C_CALLEE(void, w1c_setup_message_g2, (uint16_t x, uint16_t y, uint16_t text, uint16_t colour, uint16_t flags));
 W1C_CALLEE(void, w1c_wait_for_setup_key_g2, (void));
 W1C_CALLEE(void, w1c_exit_game_to_dos_g2, (void));
+/* 34ef:00ac: draw a picture rectangle (picture, 8-byte rectangle, x, y) through a mask picture and the mask's
+   source position onto the active drawing context, aligned to 16 pixels. */
+W1C_CALLEE(void, w1c_draw_masked_sprite_g2, (uint16_t picture, uint64_t *rectangle, int16_t x, int16_t y,
+                                             uint16_t mask, uint16_t mask_x, uint16_t mask_y));
+/* 3845:029e: (re)allocate a picture's planes for width in pixels and height at the display page's plane count;
+   1 or 0. 39e5:09fa: the run-time's fatal error exit (message address). */
+W1C_CALLEE(uint16_t, w1c_allocate_planar_picture_g2, (uint8_t *picture, uint16_t width, uint16_t height));
+W1C_CALLEE(void, w1c_fatal_error_g2, (uint16_t message));
 #endif
