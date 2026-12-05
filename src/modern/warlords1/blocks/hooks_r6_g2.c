@@ -16,3 +16,5 @@ W1C_CALLEE_HOOK(void, w1c_fatal_error_g2, (uint16_t message))
 W1C_CALLEE_HOOK(uint16_t, w1c_draw_strategic_cities_g2, (void))
 W1C_CALLEE_HOOK(void, w1c_button_variant_g2, (int16_t id, int16_t variant))
 W1C_CALLEE_HOOK(void, w1c_button_state_g2, (int16_t id, int16_t state))
+W1C_CALLEE_HOOK(uint16_t, w1c_create_board_window_g2,
+                (uint16_t window, uint8_t *rectangle, uint16_t title, uint16_t style, uint16_t flags))

@@ -29,4 +29,8 @@ W1C_CALLEE(uint16_t, w1c_draw_strategic_cities_g2, (void));
 /* 1312:19aa and 1312:1b0e: set a board button's variant, and its state (drawing it when that changes). */
 W1C_CALLEE(void, w1c_button_variant_g2, (int16_t id, int16_t variant));
 W1C_CALLEE(void, w1c_button_state_g2, (int16_t id, int16_t state));
+/* 3552:000c: create a board window (0 allocates it) at a rectangle with a title string address and a style
+   address; returns the window's near address (0 on failure). */
+W1C_CALLEE(uint16_t, w1c_create_board_window_g2,
+           (uint16_t window, uint8_t *rectangle, uint16_t title, uint16_t style, uint16_t flags));
 #endif
