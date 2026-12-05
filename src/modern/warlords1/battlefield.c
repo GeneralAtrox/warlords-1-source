@@ -243,6 +243,7 @@ int16_t w1_attack_observed_ai_target(const W1BattleState *war, W1Battlefield *b,
         if (war->present_message) war->present_message(war->display,W1_DEFENDER_ATTACKED,b->defending_side);
     }
     int won = w1_fight_prepared_battle(war, b, rng);
+    if (visible && war->present_ai_combat) war->present_ai_combat(war->display, b, won);
     w1_apply_battle_result(war, b, won, x, y);
     if (won) game->production.tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
     if (visible && war->present_message) {

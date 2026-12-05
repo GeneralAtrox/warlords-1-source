@@ -148,6 +148,7 @@ void reset_campaign_turn(W1GameBoard *board, const W1HeroRules *heroes, W1HumanP
     march_state.present_move = present_observed_move;
     march_state.display = board;
     march_state.present_message = present_battle_message;
+    march_state.present_combat = present_computer_combat;
     march_state.initial_ally_city = march_state.last_followup_city = march_state.march.last_city = -1;
 }
 

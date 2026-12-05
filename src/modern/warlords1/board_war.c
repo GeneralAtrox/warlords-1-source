@@ -45,6 +45,9 @@ void collect_war_notices(W1GameBoard *board)
     if (!report_background) report_background=malloc(4*32*80);
     if (!report_background) return;
     int won = turns.ending.round_notice == W1_WAR_WON;
+    /* 1B90:0116 times a computer side's elimination line (29B2:0A6A, 100 ticks) when the show
+     * flag left by the last side is set: observe-all (0x2086, the Observe option) or side 7's. */
+    if (active_edition == W1_RETAIL_210 && march_state.observe_all) turns.ending.timed_eliminations = 1;
     w1_collect_war_notices(&war_notices,&turns.ending,&notice_text,advice_names.factions);
     notice_ticks=0;
     horn_page = won && war_notices.count >= 3 ? war_notices.count-3 : -1;
@@ -265,4 +268,22 @@ void present_combat(void *context, const W1Battlefield *battle, int won)
     board->present(board, board->display);
     w1_animate_battle_casualties(&battle->casualties, battle->attack_count, defenders,
                                 neutral ? won : -1, sound_enabled, &animation, board);
+}
+
+/* 2289:119E, a computer side's battle while the show flag is set or the defender is human: after
+ * the "attacked" line, 1AE7:021C(0) opens the window with both stacks, 1C65:01BF waits 10 ticks,
+ * 1AE7:0084(0) flashes the casualties with a tone each and 1888:0FCA closes it. Unlike the human
+ * attack (2289:0004) there is no explosion or WAR sample (2289:0653) and no battle scene. */
+void present_computer_combat(void *context, const W1Battlefield *battle, int won)
+{
+    W1GameBoard *board = context;
+    (void)won;
+    if (!board->present || !board->wait_message || !font_sheet.height) return;
+    const W1BattleAnimation animation = {battle_sound, battle_wait, w1_flash_battle_casualty};
+    w1_draw_battle_formations(board, battle, battle->defend_count, 0);
+    board->present(board, board->display);
+    battle_wait(board, 10);
+    w1_animate_battle_casualties(&battle->casualties, battle->attack_count, battle->defend_count,
+                                -1, sound_enabled, &animation, board);
+    draw_board(board);
 }

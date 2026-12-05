@@ -34,6 +34,7 @@ typedef struct {
     void (*present_move)(void *);
     void *display;
     W1PresentBattleMessage present_message;
+    W1PresentCombat present_combat;
 } W1MarchState;
 
 typedef struct {

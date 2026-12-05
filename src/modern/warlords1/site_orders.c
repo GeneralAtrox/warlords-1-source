@@ -169,8 +169,11 @@ int16_t w1_execute_observed_ai_order(const W1BattleState *war, W1AIMovement *mov
     }
     if (status == W1_MOVE_AT_TARGET && kind == CITY && city->owner != move->player) status = W1_MOVE_ADJACENT;
     int clear = status == W1_MOVE_AT_TARGET;
-    if (kind == SITE && (status == W1_MOVE_AT_TARGET || status == W1_MOVE_ADJACENT))
+    if (kind == SITE && (status == W1_MOVE_AT_TARGET || status == W1_MOVE_ADJACENT)) {
         w1_search_ai_site(war, search, rng);
+        /* 1D88:1803 shows no message; a hero lost to the guardian only redraws the map. */
+        if (show && search->hero && search->hero->owner == -1) show(view);
+    }
     else if (status == W1_MOVE_ADJACENT && stack->group_moves > 1 &&
         move->terrain_classes[move->tiles[move->next_y * W1_MAP_WIDTH + move->next_x] & 127u] == 10) {
         if (city->owner == 15) {

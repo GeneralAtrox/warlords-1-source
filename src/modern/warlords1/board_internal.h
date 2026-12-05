@@ -202,6 +202,7 @@ int open_board_report(W1GameBoard *board, int report);
 void present_observed_move(void *context);
 void present_battle_message(void *context, enum W1BattleMessage kind, int name_index);
 void present_combat(void *context, const W1Battlefield *battle, int won);
+void present_computer_combat(void *context, const W1Battlefield *battle, int won);
 /* board_no_quarter.c */
 void show_no_quarter(W1GameBoard *board);
 /* board_panel.c */

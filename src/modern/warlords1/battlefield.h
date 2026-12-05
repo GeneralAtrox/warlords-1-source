@@ -34,6 +34,7 @@ typedef struct {
     void *display;
     const W1Army *attacking_hero;
     W1PresentCombat present_combat;
+    W1PresentCombat present_ai_combat; /* 2289:119E's window when the battle is shown */
 } W1BattleState;
 
 int16_t w1_prepare_battle(const W1BattleState *war, int16_t x, int16_t y, W1Battlefield *battle);

@@ -191,8 +191,11 @@ static void show_marching_stack(void *context)
 {
     W1MarchDisplay *display = context;
     W1BattleState *war = display->war;
-    if (w1_center_selected_army(&war->game->view, war->selection->leader) && display->state->present_move)
-        display->state->present_move(display->state->display);
+    const W1Army *leader = war->selection->leader;
+    /* 1A12:0B9A centres on the stack and redraws; with the stack gone (a lost neutral assault,
+     * a hero killed at a ruin) 3257:04C6 and 1D88:1803 redraw at the current view (1A12:0214). */
+    if (leader && leader->owner != -1) w1_center_selected_army(&war->game->view, leader);
+    if (display->state->present_move) display->state->present_move(display->state->display);
 }
 
 int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *heroes, const int16_t *guardian_strength,
@@ -220,6 +223,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
     war.selection = s;
     war.rules = &combat;
     war.present_message = state->present_message;
+    war.present_ai_combat = state->present_combat;
     war.display = state->display;
     war.retail_city_priorities = state->retail_city_priorities;
     W1SiteSearch search;
