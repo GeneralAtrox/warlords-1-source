@@ -1372,7 +1372,7 @@ warlords1	retail-2.10	3486:0108	FUN_3486_0108	draw_context_horizontal_span	Adds 
 warlords1	retail-2.10	3486:013a	FUN_3486_013a	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
 warlords1	retail-2.10	3486:016c	FUN_3486_016c	swap_words	Exchanges the two referenced 16-bit values, including aliased references. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_swap_words	34
 warlords1	retail-2.10	349e:000e	FUN_349e_000e	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
-warlords1	retail-2.10	349e:004c	FUN_349e_004c	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
+warlords1	retail-2.10	349e:004c	FUN_349e_004c	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.	w1_allocate_list_tail	170
 warlords1	retail-2.10	349e:00f8	FUN_349e_00f8	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.	w1_remove_list_node	89
 warlords1	retail-2.10	349e:0152	FUN_349e_0152			w1_clear_list	74
 warlords1	retail-2.10	34b7:000e	FUN_34b7_000e			w1_initialize_default_drawing_context	92
@@ -1483,18 +1483,18 @@ warlords1	retail-2.10	3845:03ce	FUN_3845_03ce				142
 warlords1	retail-2.10	3845:045e	FUN_3845_045e				139
 warlords1	retail-2.10	3845:04ea	FUN_3845_04ea				840
 warlords1	retail-2.10	3845:0838	FUN_3845_0838	fill_planar_picture	Fills each plane with zero or all ones according to its bit in the chosen color. The alternate graphics path writes the combined color word to one packed buffer.		250
-warlords1	retail-2.10	3845:0934	FUN_3845_0934	allocate_picture_plane_words	Converts a word count to DOS paragraphs by doubling it and rounding up to 16 bytes, then returns the allocated segment.		26
+warlords1	retail-2.10	3845:0934	FUN_3845_0934	allocate_picture_plane_words	Converts a word count to DOS paragraphs by doubling it and rounding up to 16 bytes, then returns the allocated segment.	w1_allocate_picture_plane_words	26
 warlords1	retail-2.10	3845:094e	FUN_3845_094e	release_picture_planes	Releases a shared video-memory block or frees each separately allocated DOS segment. Clears the stored plane count after successful release.		113
-warlords1	retail-2.10	3845:09c0	FUN_3845_09c0				19
-warlords1	retail-2.10	3845:09d4	FUN_3845_09d4				29
+warlords1	retail-2.10	3845:09c0	FUN_3845_09c0			w1_allocate_picture_plane_from_dimensions	19
+warlords1	retail-2.10	3845:09d4	FUN_3845_09d4			w1_free_dos_segment_if_nonzero	29
 warlords1	retail-2.10	3845:09f2	FUN_3845_09f2	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.	w1_allow_picture_video_memory	19
 warlords1	retail-2.10	3845:0a06	FUN_3845_0a06	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.		335
 warlords1	retail-2.10	3845:0b56	FUN_3845_0b56	draw_picture_horizontal_span	Writes a horizontal span in the supplied picture. The planar path masks partial first and last bytes per plane, fills the intervening bytes and preserves the remaining pixels. The replay checks all four EGA planes.		681
 warlords1	retail-2.10	3845:0e04	FUN_3845_0e04	draw_picture_vertical_span	Writes a vertical span by applying one horizontal bit mask at the picture row stride. The replay compares all four planar color planes and the neighboring pixels.		542
 warlords1	retail-2.10	3947:0008	FUN_3947_0008				12
 warlords1	retail-2.10	3947:0014	FUN_3947_0014	select_ega_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Leaves graphics read map register 4 intact. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.	w1_select_ega_write_plane	22
-warlords1	retail-2.10	3947:0036	FUN_3947_0036				18
-warlords1	retail-2.10	3947:0048	FUN_3947_0048				23
+warlords1	retail-2.10	3947:0036	FUN_3947_0036			w1_dos_allocate_memory_segment	18
+warlords1	retail-2.10	3947:0048	FUN_3947_0048			w1_dos_free_memory_segment	23
 warlords1	retail-2.10	3947:005f	FUN_3947_005f			w1_copy_words_to_display_scanlines	66
 warlords1	retail-2.10	3952:0000	FUN_3952_0000				62
 warlords1	retail-2.10	3952:0040	FUN_3952_0040	queueSoundSequence	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2. Verified by replay_move_alert.py.		59
