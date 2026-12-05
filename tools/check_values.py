@@ -21,7 +21,7 @@ TYPES = {"void": (None, 0), "char": (ct.c_int8, 8), "signed char": (ct.c_int8, 8
          "int16_t": (ct.c_int16, 16), "unsigned short": (ct.c_uint16, 16), "uint16_t": (ct.c_uint16, 16),
          "int": (ct.c_int, 16), "unsigned": (ct.c_uint, 16), "unsigned int": (ct.c_uint, 16),
          "long": (ct.c_long, 32), "int32_t": (ct.c_int32, 32), "unsigned long": (ct.c_ulong, 32),
-         "uint32_t": (ct.c_uint32, 32)}
+         "uint32_t": (ct.c_uint32, 32), "uint64_t": (ct.c_uint64, 64)}
 
 
 class SpecError(Exception):
