@@ -24,6 +24,7 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_CS, UC_X
 
 IMAGE_SHA256 = "be22a497d0aa87cfa158b6e08bf298967d398db2655f3bf7efead03021cfdc82"
 DS = 0x44C0
+HLT_RESUMES = 1 << 17  # An HLT ends emu_start; the run resumes after it at most this often.
 STACK_LO, STACK_TOP, NEAR, NEAR_END, NEAR_SCRATCH = 0xD1D0, 0xDFF0, 0xE000, 0xFC00, 0xFC00
 STOP, FAR, FAR_END = 0x9000, 0xA0000, 0xF0000
 MEMORY = 1 << 20
@@ -109,7 +110,13 @@ class Original:
         if prepare:
             prepare(cpu)
         until = 16 * STOP if near is None else 16 * cs + near
-        cpu.emu_start(16 * cs + ip, until, timeout=int(timeout * 1e6), count=instruction_limit)
+        start = 16 * cs + ip
+        for _ in range(HLT_RESUMES):
+            cpu.emu_start(start, until, timeout=int(timeout * 1e6), count=instruction_limit)
+            start = 16 * cpu.reg_read(UC_X86_REG_CS) + cpu.reg_read(UC_X86_REG_IP)
+            # HLT waits for the next timer tick; no timer runs here, so the tick comes at once: resume after it.
+            if start == until or cpu.mem_read(start - 1, 1)[0] != 0xF4:
+                break
         if near is not None:
             return (cpu.reg_read(UC_X86_REG_CS), cpu.reg_read(UC_X86_REG_IP), cpu.reg_read(UC_X86_REG_SP)) == (
                 cs, near, sp + 2)
