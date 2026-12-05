@@ -8,10 +8,15 @@ Declared in the spec's setup column (space-separated tokens):
                                           the flags cf and zf (0 or 1)
                        read(GEN)          DOS read (21h 3Fh): GEN's bytes, at most CX of them, go to DS:DX; AX = count
                        write              DOS write (21h 40h): AX = CX
+                       exit               the program ends (21h 4Ch, AL the code): the side's run stops there, as if
+                                          it returned; an original callee such as the run-time's exit() may get there.
+                                          The original's result is then not compared; the C returns after its exit.
                        each may add log=R+R..: the input registers the two sides must agree on (default: by service
-                       in INPUTS, else ax bx cx dx; `name` is the ASCIIZ string and `data` the CX bytes at DS:DX)
-Every OUT (port, value, width), IN (port, width) and interrupt (number, AH, logged inputs) goes in order into one
-log per side: the original's (its own code and its original callees) and the rebuilt side's (the C hooks and the
+                       in INPUTS, else ax bx cx dx; `name` is the ASCIIZ string and `data` the CX bytes at DS:DX).
+                       R is ax bx cx dx si di ds es, an 8-bit half, cf or zf. log=reads logs only what the service
+                       reads: for INT 33h AX and the registers of mouse function AX (READS_33), else as the default
+Every OUT (port, value, width), IN (port, width), interrupt (number, AH, logged inputs) and call to an `originals`
+callee (check_calls.py) goes in order into one log per side: the original's (its own code and its original callees) and the rebuilt side's (the C hooks and the
 original callees it calls). The logs must be equal. Both sides read the same values: each port and service has its
 own random stream, seeded once per case. An IN from an undeclared port or an undeclared service is not checkable.
 """
@@ -36,7 +41,12 @@ INPUTS = {(0x21, 0x0B): "", (0x21, 0x19): "", (0x21, 0x2A): "", (0x21, 0x2C): ""
           (0x21, 0x35): "al", (0x21, 0x3C): "cx name", (0x21, 0x3D): "al name", (0x21, 0x3E): "bx",
           (0x21, 0x3F): "bx cx", (0x21, 0x40): "bx cx data", (0x21, 0x41): "name", (0x21, 0x42): "al bx cx dx",
           (0x21, 0x43): "al cx name", (0x21, 0x44): "al bx", (0x21, 0x48): "bx", (0x21, 0x49): "es",
-          (0x21, 0x4A): "bx es", (0x16, None): "ah", (0x1A, None): "ah"}
+          (0x21, 0x4A): "bx es", (0x21, 0x4C): "al", (0x16, None): "ah", (0x1A, None): "ah"}
+# INT 33h: the registers each mouse driver function reads besides AX (functions not listed read only AX).
+READS_33 = {4: "cx dx", 5: "bx", 6: "bx", 7: "cx dx", 8: "cx dx", 9: "bx cx dx es", 0xA: "bx cx dx",
+            0xC: "cx dx es", 0xF: "cx dx", 0x10: "cx dx si di", 0x13: "dx", 0x14: "cx dx es", 0x16: "bx dx es",
+            0x17: "bx dx es", 0x1A: "bx cx dx", 0x1C: "bx", 0x1D: "bx"}
+LOGGABLE = set(REGS) | set(FLAGS) | {a + b for a in "abcd" for b in "lh"} | {"name", "data", "reads"}
 
 
 class DosRegs(ct.Structure):
@@ -79,7 +89,7 @@ class Values:
 class Service:
     def __init__(self, key, text):
         m = re.fullmatch(r"(\w+)(?:\((.*)\))?", text.strip())
-        if not m or m.group(1) not in ("regs", "read", "write", "dosmem"):
+        if not m or m.group(1) not in ("regs", "read", "write", "dosmem", "exit"):
             raise SpecError(f"unknown interrupt service '{text}' (regs(..), read(..) or write)")
         self.kind, self.outputs, self.data = m.group(1), {}, None
         number, ah = key
@@ -87,7 +97,10 @@ class Service:
         for item in args(m.group(2) or ""):
             name, _, value = item.partition("=")
             if name == "log":
-                self.log = [r for r in value.split("+") if r]
+                self.log = [r.strip().lower() for r in value.split("+") if r.strip()]
+                unknown = [r for r in self.log if r not in LOGGABLE]
+                if unknown:
+                    raise SpecError(f"cannot log '{unknown[0]}' in '{text}' (registers: {' '.join(sorted(LOGGABLE))})")
             elif self.kind == "read" and not value:
                 self.data = name
             elif name in REGS or name in FLAGS or re.fullmatch(r"[abcd][lh]", name):
@@ -199,7 +212,7 @@ class IoModel:
 
     def reset(self):
         """Before each side runs: an empty log and the case's streams from their start."""
-        self.log, self.problem, self.streams = [], None, {}
+        self.log, self.problem, self.streams, self.exited = [], None, {}, False
         if self.memory:
             self.memory.reset()
 
@@ -243,8 +256,12 @@ class IoModel:
         if service is None:
             return False
         try:
+            names = service.log
+            if names == ["reads"]:
+                names = (["ax"] + READS_33.get(side.get("ax"), "").split() if number == 0x33 else
+                         INPUTS.get((number, ah), INPUTS.get((number, None), "ax bx cx dx")).split())
             logged = tuple((r, side.string() if r == "name" else side.read(side.get("cx")).hex() if r == "data"
-                            else side.get(r)) for r in service.log)
+                            else side.get(r)) for r in names)
             self.log.append(("int", number, ah, logged))
             if service.kind == "read":
                 data = service.data and generate(service.data, self.stream(("data", number, ah)), None,
@@ -254,6 +271,8 @@ class IoModel:
                 side.set("ax", len(data))
             elif service.kind == "write":
                 side.set("ax", side.get("cx"))
+            elif service.kind == "exit":
+                self.exited = True
             elif service.kind == "dosmem":
                 self.memory.service(side, ah)
             for name, values in service.outputs.items():
@@ -283,6 +302,9 @@ class IoModel:
 
 
 def show(event):
+    if event[0] == "call":
+        shown = ", ".join("?" if v is None else f"{v:#x}" if isinstance(v, int) else f"[{v}]" for v in event[2])
+        return f"call {event[1]}({shown})"
     if event[0] == "out":
         return f"OUT 0x{event[1]:x} <- 0x{event[2]:x} ({event[3]} bytes)"
     if event[0] == "in":

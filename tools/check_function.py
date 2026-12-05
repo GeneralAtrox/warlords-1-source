@@ -1,10 +1,11 @@
 """Run one original retail 2.10 function and its rebuilt C function on the same generated inputs.
 
 Usage:
-  .work/checker/venv/Scripts/python -I tools/check_function.py NAME [--cases N] [--seed S] [--c-symbol SYMBOL]
+  .work/checker/venv/Scripts/python -I tools/check_function.py NAME.. | --all [--cases N] [--seed S] [--c-symbol S]
       [--research DIR] [--library DLL] [--install DIR]
 
-Prints `NAME matches (N cases)`, `NAME differs: case K ...` or `NAME cannot be checked: why`.
+Prints `NAME matches (N cases)`, `NAME differs: case K ...` or `NAME cannot be checked: why`; --all checks every
+row and prints only the rows that do not match, then `M/N rows match`.
 Exit code 0 matches, 1 differs, 2 cannot be checked. --research is the folder with WARLORDS.mz.exe and calls.tsv
 (default .work/checker/research, else the research root's decompilation/retail-2.10); --library the compare DLL
 tools/build_compare_dll.py makes (default .work/checker/dll/warlords1_compare.dll).
@@ -35,15 +36,20 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
   setup      optional, space-separated: limit=N (instructions per call), ignore=ds:0xOFF+N[,..] (bytes the
              original writes that are run-time scratch, not compared; RUNTIME_SCRATCH below is always ignored);
              port:0xPORT=.. and int:NN.AH=.. declare port reads and interrupt services (tools/check_io.py);
-             dosmem[=PARAS] and dosblocks=A+B.. model DOS memory and the run-time heap (tools/check_memory.py)
+             dosmem[=PARAS] and dosblocks=A+B.. model DOS memory and the run-time heap (tools/check_memory.py);
+             reg:R=EXPR, ret=R and frame=NAME seed entry registers, read the result from a register or flag, and
+             give a fragment its caller's frame (tools/check_calls.py)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
   notes      free text
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
-             or SSSS:OOOO, or *g for the far pointer global g). The C calls them with W1C_CALL
-             (src/modern/warlords1/blocks/block_hooks.h). Port I/O and interrupts: blocks/block_io.h.
+             or SSSS:OOOO, or *g for the far pointer global g), then options: stdcall, pascal, regs=R+R.., ret=R,
+             log (tools/check_hooks.py). The C calls them with W1C_CALL (src/modern/warlords1/blocks/block_hooks.h).
+             Every call to one, on either side, is logged with all its arguments and compared in order
+             (tools/check_calls.py). Port I/O and interrupts: blocks/block_io.h.
 
 Each buffer and global is compared byte for byte after the call (buffers with guard bytes on both sides), and
-so is the return value (AL, AX or DX:AX by the C return type). A write by the original outside the stack, the
+so is the return value (AL, AX or DX:AX by the C return type). Stack frames that grow below the stack area
+(DS:d1d0, deep original callees) are scratch on both sides. A write by the original outside the stack, the
 arenas and the declared blocks is a difference: the spec must list that global. x87 code runs (check_dos.py).
 """
 import argparse
@@ -54,13 +60,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_calls as calls  # noqa: E402
 import check_hooks as hooks  # noqa: E402
 import check_memory  # noqa: E402
-from check_io import IoModel  # noqa: E402
-import re
-import struct
+from check_io import IoModel, Side  # noqa: E402
 
-from check_dos import DS, FAR, NEAR_END, Original
+from check_dos import DS, FAR, NEAR_END, STACK_LO, Original
 from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, norm,
                           parse_prototype, split)
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
@@ -126,6 +131,7 @@ class Checker:
         for callee in self.callees:
             linear = 16 * callee.entry[0] + callee.entry[1]
             self.dos.cpu.hook_add(UC_HOOK_CODE, lambda cpu, *_, c=callee: c.entered(cpu), begin=linear, end=linear)
+        self.calls = calls.CallLog(self)
         self.dos.cpu.hook_add(UC_HOOK_MEM_WRITE, self.memory_write)
 
     def entry_of(self, text):
@@ -177,32 +183,20 @@ class Checker:
         raise SpecError(f"unknown location '{text}'")
 
     def pinned(self, pointer):
-        """The PLACE of code(PLACE) at byte N of global or input `name`, for an `originals` callee `@ *name+N`."""
-        name, _, n = pointer.partition("+")
-        for item in split(self.spec.get("globals"), ";") + split(self.spec.get("inputs"), ";"):
-            head, _, gen = item.partition("=")
-            if head.partition("@")[0].strip() == name.strip():
-                for at, place in re.findall(r"(?:^|\+((?:0x)?[0-9a-fA-F]+):)code\(([^)]*)\)", gen.strip()):
-                    if int(at or "0", 0) == int(n or "0", 0):
-                        return place.strip()
-        raise SpecError(f"'*{pointer}': no code(PLACE) at that byte of a global or input {name}")
-
-    def codes(self, gen):
-        """code(PLACE), alone or as an overlay, becomes the far code pointer's 4 bytes."""
-        def far(m):
-            seg, off = self.entry_of(m.group(1).strip())
-            return f"fixed({struct.pack('<HH', off, seg).hex()})"
-        return re.sub(r"code\(([^)]*)\)", far, gen)
+        return calls.pinned(self, pointer)
 
     def interrupt(self, cpu, number):
         if self.io.original_interrupt(cpu, number):
-            if self.io.problem:
+            if self.io.problem or self.io.exited:
                 cpu.emu_stop()
         elif not hooks.clock_read(self, cpu, number):
             self.foreign_int, self.foreign_ah = number, cpu.reg_read(UC_X86_REG_AH)
             cpu.emu_stop()
 
     def memory_write(self, cpu, access, address, size, value, data):
+        if 16 * DS + cpu.reg_read(UC_X86_REG_SP) - 64 <= address < 16 * DS + STACK_LO:  # A deep stack frame:
+            self.stack_low = min(self.stack_low, address)  # scratch on both sides, never compared.
+            return
         if self.bridging or any(lo <= address < hi for lo, hi in hooks.SKIP + self.ignored):
             return
         if self.callee_sp is not None:  # An original callee's writes are compared with the rebuilt side's.
@@ -220,7 +214,7 @@ class Checker:
         arena = Arena(FAR + 0x10000 if video else FAR, check_memory.HEAP_LO if memory else NEAR_END)
         for item in split(self.spec.get("inputs"), ";"):
             name, _, gen = item.partition("=")
-            value = generate(self.codes(gen), rng, edge, self.install)
+            value = generate(calls.codes(self, gen, name.strip()), rng, edge, self.install)
             if isinstance(value, bytes):
                 value = arena.buffer(name.strip(), value)
                 blocks.append(value)
@@ -238,7 +232,7 @@ class Checker:
                 blocks.append(far.target)
                 values[name] = far.target
                 continue
-            data = generate(self.codes(gen), rng, None, self.install)
+            data = generate(calls.codes(self, gen, name), rng, None, self.install)
             block = Block(name, *self.location(place), data, False)
             self.globals.append(block)
             values[name] = block
@@ -277,11 +271,11 @@ class Checker:
             c_args = [ptr(v) if isinstance(v, Ref) else v for v in inputs]
         if len(c_args) != len(self.params):
             raise SpecError(f"{len(c_args)} C arguments for {len(self.params)} parameters")
-        return words, c_args
+        return words, c_args, calls.entry_registers(self, env)
 
     def run_case(self, rng, edge):
         values, blocks = self.make_case(rng, edge)
-        words, c_args = self.arguments(values)
+        words, c_args, (prepare, frame) = self.arguments(values)
         shown = " ".join(f"{k}={v}" if not isinstance(v, Block) else f"{k}={bytes(v.c)[GUARD:GUARD + 12].hex()}"
                          for k, v in values.items() if k not in self.global_names)
         cpu, self.blocks = self.dos.cpu, blocks
@@ -289,17 +283,20 @@ class Checker:
             block.write(cpu)
         before = hooks.snapshot(cpu) if self.callees else None
         self.foreign_int = self.callee_sp = self.bridge_problem = None
+        self.stack_low = 16 * DS + STACK_LO
         self.clock = 0
         self.io.reset()
-        if not self.dos.run(self.entry, *words, instruction_limit=self.limit):
+        if not self.dos.run(self.entry, *words, instruction_limit=self.limit, prepare=prepare, frame=frame) \
+                and not self.io.exited:
             return shown, self.io.problem or (
                 f"original used INT {self.foreign_int:02x}h AH={self.foreign_ah:02x}h, not declared (setup "
                 f"int:{self.foreign_int:02x}.{self.foreign_ah:02x}=..)" if self.foreign_int is not None
                 else "original did not return (instruction limit or stack)")
         if self.io.problem:
             return shown, self.io.problem
-        original_io = self.io.log
+        original_io, exited = self.io.log, self.io.exited
         ax, dx = (cpu.reg_read(r) for r in (UC_X86_REG_AX, UC_X86_REG_DX))
+        returned = Side(cpu=cpu).get(self.setup["ret"]) if self.setup.get("ret") else ax | dx << 16
         if self.stray:
             at = self.stray[0] - 16 * DS
             where = f"ds:0x{at:04x}" if 0 <= at < 0x10000 else f"linear 0x{self.stray[0]:05x}"
@@ -321,8 +318,8 @@ class Checker:
             problem = problem or far.sync(self.resolve)
         if problem:
             return shown, problem
-        if self.result[0] is not None:
-            original = norm(ax | (dx << 16), self.result)
+        if self.result[0] is not None and not exited:  # A program that exits has no result.
+            original = norm(returned, self.result)
             rebuilt_result = norm(int(getattr(result, "value", result)), self.result)
             if original != rebuilt_result:
                 return shown, f"original returns {original} rebuilt returns {rebuilt_result}"
@@ -333,7 +330,8 @@ class Checker:
         if not before:
             return shown, None
         after, rebuilt = self.dos.patched(after), self.dos.patched(rebuilt)
-        return shown, hooks.memory_difference(after, rebuilt, self.blocks, self.ignored)
+        stack = [(self.stack_low, 16 * DS + STACK_LO)]
+        return shown, hooks.memory_difference(after, rebuilt, self.blocks, self.ignored + stack)
 
     def check(self, cases, seed):
         rng = random.Random(seed)
@@ -355,7 +353,8 @@ def load_spec(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("names", nargs="+")
+    parser.add_argument("names", nargs="*")
+    parser.add_argument("--all", action="store_true", help="every row of the spec table")
     parser.add_argument("--cases", type=int, default=200)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--c-symbol", help="call this C function instead of the spec's (for a negative check)")
@@ -364,17 +363,28 @@ def main():
     parser.add_argument("--library", type=Path, default=ROOT / ".work/checker/dll/warlords1_compare.dll")
     parser.add_argument("--install", type=Path)
     args = parser.parse_args()
-    status = 0
+    status, matched = 0, 0
+    if args.all:
+        with SPECS.open(encoding="utf-8") as stream:
+            args.names = [r["name"] for r in csv.DictReader(stream, delimiter="\t") if not r["name"].startswith("#")]
     for name in args.names:
         try:
             checker = Checker(load_spec(name), args.research, args.library, args.install, args.c_symbol)
             verdict = checker.check(args.cases, args.seed)
         except SpecError as error:
-            print(f"{name} cannot be checked: {error}")
+            print(f"{name} cannot be checked: {error}", flush=True)
             status = max(status, 2)
             continue
-        print(f"{name} {verdict}")
+        except Exception as error:  # A checker fault on one row must not stop --all.
+            print(f"{name} cannot be checked: checker error {type(error).__name__}: {error}", flush=True)
+            status = max(status, 2)
+            continue
+        matched += verdict.startswith("matches")
+        if not (args.all and verdict.startswith("matches")):
+            print(f"{name} {verdict}", flush=True)
         status = max(status, int(verdict.startswith("differs")))
+    if args.all:
+        print(f"{matched}/{len(args.names)} rows match")
     return status
 
 

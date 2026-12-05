@@ -55,12 +55,13 @@ def main():
     (out / "sources.rsp").write_text(f"{includes} {files}\n", encoding="utf-8")
     msvc("cl /nologo /c /O2 /MD /W3 /std:c11 /D_CRT_SECURE_NO_WARNINGS /DW1C_COMPARE @sources.rsp", out, vcvars)
     objects = sorted(out.glob("*.obj"))
-    listing = msvc("dumpbin /nologo /symbols " + " ".join(f'"{o.name}"' for o in objects), out, vcvars)
+    # Response files for every tool: the object list too outgrows the command line as blocks/ grows.
+    (out / "objects.rsp").write_text(" ".join(f'"{o.name}"' for o in objects) + "\n", encoding="utf-8")
+    listing = msvc("dumpbin /nologo /symbols @objects.rsp", out, vcvars)
     exports = sorted({m.group(1) for m in re.finditer(r"SECT\w+\s+notype \(\)\s+External\s+\|\s+([A-Za-z]\w*)",
                                                       listing)} - {"main"})
     (out / "warlords1_compare.def").write_text("EXPORTS\n" + "".join(f"    {e}\n" for e in exports))
-    msvc("link /nologo /DLL /DEF:warlords1_compare.def /OUT:warlords1_compare.dll "
-         + " ".join(f'"{o.name}"' for o in objects), out, vcvars)
+    msvc("link /nologo /DLL /DEF:warlords1_compare.def /OUT:warlords1_compare.dll @objects.rsp", out, vcvars)
     for o in objects:
         o.unlink()
     print(f"{out / 'warlords1_compare.dll'}: {len(exports)} functions exported")

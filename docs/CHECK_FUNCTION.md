@@ -56,6 +56,31 @@ the services the cases reach.
   `style@ds:0x9a00=bytes(8) +0x2:code(draw_frame)`, and name the callee `@ *style+2`.
 - Examples: `blocks/io_checked.c` and its four spec rows.
 
+## Call logs, register conventions and fragments (`tools/check_calls.py`)
+- Every call to an `originals` callee, on either side and at any depth, goes into the I/O log in order with all
+  its arguments by the callee's prototype (pointers as their pointee bytes at call time; a parameter named
+  `unused*` is not compared). A callee called several times is compared call by call; a callback pinned with
+  `code(PLACE)` and named `@ *g` gets its own trampoline, so two pointers pinned to one original keep their own
+  prototypes (an 11-argument masked blit pinned to the 8-argument pixel copy logs all 11). To compare a callback
+  the C never calls itself, list it with the option `log` (no hook needed).
+- Callee options after PLACE: `stdcall` / `pascal` (the callee pops its words, e.g. the run-time long divide
+  `39e5:301e stdcall`), `regs=ax+ds+dx+di` (register convention: the C parameters in order go in those
+  registers), `ret=cf` (result from a register or flag).
+- A function that takes inputs in registers: setup `reg:dx=port` (any input, number or `near(b)[0]`, `b.seg`;
+  registers ax..di, ds, es, bp, 8-bit halves, cf, zf) with the same values as explicit C arguments in `c_args`;
+  `ret=cf` compares the C return value with CF (or any register). `frame=NAME` runs a code fragment in a
+  caller frame made of input buffer NAME (its locals below BP). Examples: `blocks/hard_checked.c`.
+- Variadic callees (printf-style): end the prototype with `, ...` and give `words=N` (default 8); the C's extra
+  arguments go on as N words, only the fixed parameters are logged; the formatted bytes are compared as memory.
+  Several fixed-arity aliases at one place log the parameters of the one with fewest.
+- Exit to DOS: `int:21.4c=exit` ends a side's run at INT 21h 4Ch (logged with AL), as if it returned, also from
+  inside an original callee such as the run-time's exit() 39e5:019c; the original's result is then not compared
+  and the C returns right after. Example: `w1_exit_game_to_dos` in `blocks/hard_checked.c`.
+- Stack frames that grow below the stack area (deep original callees) are scratch on both sides.
+- INT logs: `log=` takes ax bx cx dx si di ds es, 8-bit halves, cf, zf, name, data (a typo is a spec error);
+  `log=reads` compares only what the service reads (INT 33h: AX and the registers of mouse function AX), so C
+  need not fake registers the original leaves undefined.
+
 ## DOS memory and the run-time heap (`dosmem` in `models`)
 `setup` `dosmem` models INT 21h 48h (allocate), 49h (free) and 4Ah (resize) on an arena of free paragraphs
 above DGROUP (54C0h-9000h; `dosmem=0x400` makes it smaller), first fit with an MCB before each block, as DOS
@@ -80,6 +105,7 @@ cd /d D:\Projects\warlords-1-source
 .work\checker\venv\Scripts\python -I tools\build_compare_dll.py
 .work\checker\venv\Scripts\python -I tools\check_function.py w1_your_function [--cases 500]
 ```
+`--all` instead of names checks every row and prints only those that do not match, then `M/N rows match`.
 `matches (N cases)` passes. `differs: case K input ...: what` is a real difference (or a spec seeding a global
 the function never reads the same way); fix the C, never the comparison. `original wrote undeclared memory at
 ds:0xNNNN` means add that global to `globals` and to your C. `cannot be checked` means the spec or the

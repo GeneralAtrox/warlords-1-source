@@ -19,7 +19,7 @@ import hashlib
 import struct
 
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
-from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_FPCW,
+from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_FPCW,
                                UC_X86_REG_FPTAG, UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS)
 
 IMAGE_SHA256 = "be22a497d0aa87cfa158b6e08bf298967d398db2655f3bf7efead03021cfdc82"
@@ -86,18 +86,26 @@ class Original:
             memory[at:at + len(code)] = code
         return bytes(memory)
 
-    def run(self, entry, *words, instruction_limit=2000000):
-        """Far-call entry (load seg, off) with cdecl words; True when it returned to STOP with the stack balanced."""
+    def run(self, entry, *words, instruction_limit=2000000, prepare=None, pops=False, frame=b""):
+        """Far-call entry (load seg, off) with the stack words (first word lowest); True when it returned to STOP
+        with the stack balanced. prepare(cpu) sets entry registers after the standard ones (DS = ES = SS =
+        DGROUP); pops: the callee removes its own words (stdcall, pascal); frame: a caller's frame below the
+        return address (its locals, lowest first) with BP pointing just above it at a saved BP of 0, for a code
+        fragment that ends with the caller's `mov sp,bp; pop bp; retf`."""
         cpu, (cs, ip) = self.cpu, entry
-        frame = [0, STOP] + [w & 0xFFFF for w in words]
-        sp = STACK_TOP - 2 * len(frame)
-        cpu.mem_write(16 * DS + sp, struct.pack(f"<{len(frame)}H", *frame))
+        stack = bytes(frame) + struct.pack("<H", 0) * bool(frame) + struct.pack(
+            f"<{2 + len(words)}H", 0, STOP, *(w & 0xFFFF for w in words))
+        sp = STACK_TOP - len(stack)
+        ret_at = sp + len(frame) + 2 * bool(frame)
+        cpu.mem_write(16 * DS + sp, stack)
         for reg, value in ((UC_X86_REG_CS, cs), (UC_X86_REG_IP, ip), (UC_X86_REG_DS, DS), (UC_X86_REG_ES, DS),
-                           (UC_X86_REG_SS, DS), (UC_X86_REG_SP, sp)):
+                           (UC_X86_REG_SS, DS), (UC_X86_REG_SP, sp), (UC_X86_REG_BP, ret_at - 2 * bool(frame))):
             cpu.reg_write(reg, value)
+        if prepare:
+            prepare(cpu)
         cpu.emu_start(16 * cs + ip, 16 * STOP, count=instruction_limit)
         return ((cpu.reg_read(UC_X86_REG_CS), cpu.reg_read(UC_X86_REG_IP)) == (STOP, 0)
-                and cpu.reg_read(UC_X86_REG_SP) == sp + 4)
+                and cpu.reg_read(UC_X86_REG_SP) == ret_at + 4 + (2 * len(words) if pops else 0))
 
     def word(self, linear):
         return struct.unpack("<H", self.cpu.mem_read(linear, 2))[0]

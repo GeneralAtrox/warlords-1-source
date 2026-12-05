@@ -13,6 +13,13 @@ Callee runs one original function for the rebuilt C through the hook W1C_CALLEE_
 Callee `PROTOTYPE @ *g` is an indirect call through the far code pointer global g (seeded code(PLACE)): each call
   runs the original function at the address g's rebuilt copy holds at that moment. `@ *g+N` reads the far pointer
   at byte N of global or input g (a table or struct seeded with a code(PLACE) overlay there).
+Options after PLACE, space-separated: `stdcall` (the callee pops its words, retf N), `pascal` (first argument
+  pushed first, callee pops), `regs=ax+ds+dx+di` (register convention: the parameters in order go in those
+  registers, nothing is pushed), `ret=R` (the result is register or flag R, e.g. cf, instead of AX or DX:AX) and
+  `log` (only log its calls: the C never calls it, so it needs no W1C_CALLEE_HOOK), `words=N` (a variadic
+  callee, prototype ending `, ...` like a printf-style formatter: the C's extra arguments go on as N words, default
+  8; the ones past what the C passed are junk the callee does not read; only the fixed parameters are logged).
+Every call to a callee, by either side and at any depth, is logged with all its arguments (check_calls.py).
 """
 import ctypes as ct
 import re
@@ -27,19 +34,23 @@ SKIP = [(16 * DS + STACK_LO, 16 * DS + 0x10000), (FAR, FAR_END)]  # Stack, near 
 
 
 def resolve(blocks, address):
-    """The original's (seg, off) for a C address inside a block, or None."""
-    for b in blocks:
-        base, lead = ct.addressof(b.c), GUARD if b.guard else 0
-        if base <= address <= base + len(b.c):
-            return b.seg, b.off + address - base - lead
+    """The original's (seg, off) for a C address inside a block, or None. A block that contains the address wins
+    over one the address is just past the end of (C blocks may sit back to back in the C heap)."""
+    for end in (False, True):
+        for b in blocks:
+            base, lead = ct.addressof(b.c), GUARD if b.guard else 0
+            if base <= address < base + len(b.c) or (end and address == base + len(b.c)):
+                return b.seg, b.off + address - base - lead
     return None
 
 
 def lookup(blocks, seg, off):
+    """The C address of seg:off inside a block (containment first, then one past a block's end), or None."""
     linear = 16 * seg + off
-    for b in blocks:
-        if b.start <= linear <= b.start + len(b.c):
-            return ct.addressof(b.c) + linear - b.start
+    for end in (False, True):
+        for b in blocks:
+            if b.start <= linear < b.start + len(b.c) or (end and linear == b.start + len(b.c)):
+                return ct.addressof(b.c) + linear - b.start
     return None
 
 
@@ -73,11 +84,12 @@ def clock_read(checker, cpu, number):
 
 
 class Callee:
-    """One original callee the rebuilt C reaches through W1C_CALL: `PROTOTYPE @ PLACE` in the originals column."""
+    """One original callee the rebuilt C reaches through W1C_CALL: `PROTOTYPE @ PLACE [OPTIONS]` in originals."""
 
     def __init__(self, checker, text):
         proto, _, place = text.partition("@")
-        self.checker = checker
+        self.checker, self.variadic = checker, bool(re.search(r",\s*\.\.\.\s*\)", proto))
+        proto = re.sub(r",\s*\.\.\.\s*\)", ")", proto)
         self.symbol, self.result, params = parse_prototype(proto)
         decls = [p.strip() for p in re.search(r"\((.*)\)", proto).group(1).split(",") if p.strip() not in ("", "void")]
         self.far = [bool(re.search(r"\bfar\b", d)) for d in decls]
@@ -87,17 +99,43 @@ class Callee:
                       TYPES.get(re.sub(r"\b(const|far)\b|\*|\b\w+$", "", d).strip(), (0, 8))[1] // 8
                       for d, n in zip(decls, counts)]
         self.wide = [size is None and c_type(d.rsplit(None, 1)[0])[1] == 32 for d, size in zip(decls, self.sizes)]
-        place = place.strip()
+        self.unused = [bool(re.search(r"\bunused\w*$", d)) for d in decls]
+        self.const = [bool(re.search(r"\bconst\b", d)) for d in decls]
+        place, *options = place.split()
+        opts = dict((o.split("=", 1) + [""])[:2] for o in options)
+        unknown = set(opts) - {"stdcall", "pascal", "regs", "ret", "log", "words"}
+        if unknown:
+            raise SpecError(f"{self.symbol}: unknown callee option '{unknown.pop()}'")
+        self.pascal, self.pops = "pascal" in opts, "pascal" in opts or "stdcall" in opts
+        self.regs = [r for r in opts.get("regs", "").split("+") if r]
+        self.ret = opts.get("ret") or None
+        if self.regs and (len(self.regs) != len(decls) or any(self.sizes) or any(self.wide)):
+            raise SpecError(f"{self.symbol}: regs= needs one 16-bit parameter per register")
+        self.extra = int(opts.get("words") or 8) if self.variadic else 0
+        if self.extra and (self.pops or self.regs):
+            raise SpecError(f"{self.symbol}: a variadic callee is cdecl")
+        params = list(params) + [ct.c_uint64] * self.extra  # Win64 passes each variadic int in its own slot.
         self.pointer = place[1:].strip() if place.startswith("*") else None
         self.entry = checker.entry_of(checker.pinned(self.pointer) if self.pointer else place)
         self.function = ct.CFUNCTYPE(self.result[0], *params)(self.call)
         try:
             setter = getattr(checker.lib, self.symbol + "_hook")
         except AttributeError:
-            raise SpecError(f"{self.symbol}_hook is not in the library (declare it with W1C_CALLEE_HOOK)")
-        setter.argtypes, setter.restype = [type(self.function)], None
-        setter(self.function)
+            if "log" not in opts:
+                raise SpecError(f"{self.symbol}_hook is not in the library (declare it with W1C_CALLEE_HOOK)")
+            setter = None
+        if setter is not None:
+            setter.argtypes, setter.restype = [type(self.function)], None
+            setter(self.function)
         checker.entered_hooks.append(self)
+
+    def widths(self):
+        """Words per parameter on the stack: a far pointer or a 32-bit value takes two."""
+        return [2 if wide or (size is not None and far) else 1 for size, wide, far in zip(self.sizes, self.wide, self.far)]
+
+    def stack_words(self, per_param):
+        """The pushed words, lowest address first, from each parameter's words."""
+        return [w for words in (per_param[::-1] if self.pascal else per_param) for w in words]
 
     def entered(self, cpu):
         """The original function reached this callee: its writes are compared after both runs."""
@@ -106,30 +144,37 @@ class Callee:
             sp = cpu.reg_read(UC_X86_REG_SP)
             ck.callee_sp = sp if ck.callee_sp is None else max(ck.callee_sp, sp)
 
+    def fail(self, text):
+        self.checker.bridge_problem = text
+        return None if self.result[0] is None else 0
+
     def call(self, *args):
+        from check_io import Side
         ck, cpu = self.checker, self.checker.dos.cpu
         if ck.bridge_problem:
             return None if self.result[0] is None else 0
-        words, scratch, at = [], [], NEAR_SCRATCH
+        per_param, scratch, at = [], [], NEAR_SCRATCH
         for value, size, wide, far in zip(args, self.sizes, self.wide, self.far):
             if size is None:
-                words += [value & 0xFFFF, (value >> 16) & 0xFFFF] if wide else [value & 0xFFFF]
+                per_param.append([value & 0xFFFF, (value >> 16) & 0xFFFF] if wide else [value & 0xFFFF])
                 continue
             place = resolve(ck.all_blocks(), value) if value else (0, 0)
             if place is None:
                 if not size:
-                    ck.bridge_problem = f"{self.symbol}: a pointer outside the blocks needs a sized pointee type"
-                    return None if self.result[0] is None else 0
+                    return self.fail(f"{self.symbol}: a pointer outside the blocks needs a sized pointee type")
                 if at + size > 0xFFF0:  # The near scratch ends below the top of DGROUP.
-                    ck.bridge_problem = f"{self.symbol}: pointer arguments outside the blocks exceed the near scratch"
-                    return None if self.result[0] is None else 0
+                    return self.fail(f"{self.symbol}: pointer arguments outside the blocks exceed the near scratch")
                 cpu.mem_write(16 * DS + at, ct.string_at(value, size))
                 scratch.append((value, at, size))
                 place, at = (DS, at), at + max(16, (size + 15) & ~15)
             if not far and place[0] not in (DS, 0):
-                ck.bridge_problem = f"{self.symbol}: a near pointer into {place[0]:04x}:, outside DGROUP (say far)"
-                return None if self.result[0] is None else 0
-            words += [place[1] & 0xFFFF, place[0]] if far else [place[1] & 0xFFFF]
+                return self.fail(f"{self.symbol}: a near pointer into {place[0]:04x}:, outside DGROUP (say far)")
+            per_param.append([place[1] & 0xFFFF, place[0]] if far else [place[1] & 0xFFFF])
+        per_param += [[value & 0xFFFF] for value in args[len(self.sizes):]]
+        words = [] if self.regs else self.stack_words(per_param)
+        def prepare(cpu):
+            for reg, value in zip(self.regs, per_param):
+                Side(cpu=cpu).set(reg, value[0])
         problem, entry = ck.sync_to_dos(), self.entry
         if self.pointer:
             name, _, n = self.pointer.partition("+")
@@ -138,18 +183,19 @@ class Callee:
             off, seg = struct.unpack("<HH", bytes(slot.c)[at:at + 4])
             entry = (seg, off)
             if entry == (0, 0):
-                ck.bridge_problem = f"{self.symbol}: the rebuilt side called through a null {self.pointer}"
-                return None if self.result[0] is None else 0
+                return self.fail(f"{self.symbol}: the rebuilt side called through a null {self.pointer}")
         ck.bridging, ck.foreign_int = True, None
         try:
-            if not ck.dos.run(entry, *words, instruction_limit=ck.limit):
+            if not ck.dos.run(entry, *words, instruction_limit=ck.limit, prepare=prepare, pops=self.pops) \
+                    and not ck.io.exited:
                 problem = problem or (f"original {self.symbol} used INT {ck.foreign_int:02x}h" if ck.foreign_int
                                       is not None else f"original {self.symbol} did not return (limit or stack)")
         finally:
             ck.bridging = False
         ax, dx = (cpu.reg_read(r) for r in (UC_X86_REG_AX, UC_X86_REG_DX))
+        result = Side(cpu=cpu).get(self.ret) if self.ret else ax | dx << 16
         problem = problem or ck.sync_from_dos()
         for value, at, size in scratch:
             ct.memmove(value, bytes(cpu.mem_read(16 * DS + at, size)), size)
         ck.bridge_problem = problem
-        return None if self.result[0] is None else norm(ax | dx << 16, self.result)
+        return None if self.result[0] is None else norm(result, self.result)
