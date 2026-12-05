@@ -38,4 +38,25 @@ W1C_CALLEE(void, w1c_focus_pointer_on_board_button_g5, (uint8_t *button));
    that matches (selector, filter) into a 16-byte record; the record and tick bytes are results, never inputs. */
 W1C_CALLEE(uint16_t, w1c_bios_ticks_g5, (uint16_t mode, uint8_t *unused_ticks));
 W1C_CALLEE(void, w1c_dequeue_window_event_g5, (uint16_t selector, uint16_t filter, uint8_t *unused_event));
+/* Board pull-down menu (segment 1583), original callees by address: 0c32 the heading under the pointer (or the
+   stored one in mode 2), 0ad0 the row of a heading under the pointer, 0b40 and 0ea4 move the row and heading
+   highlights, 0526 switch to another heading, 0a54 put the covered background back (heading, restore strip),
+   057c lay out and draw a heading's pull-down, 0902 save the background and draw its frame (1 or 0), 0cb2 and 0d04
+   the first available row and the keyboard row of a heading, 0308 the keys of the open menu (key, menu bar), 012a
+   run the pull-down (menu bar, mode), 0f6c the unused key hook. */
+W1C_CALLEE(uint16_t, w1c_find_menu_heading_g5, (void));
+W1C_CALLEE(uint16_t, w1c_find_menu_row_g5, (uint16_t heading));
+W1C_CALLEE(void, w1c_update_menu_row_highlight_g5, (uint16_t heading, uint16_t row));
+W1C_CALLEE(void, w1c_update_menu_heading_highlight_g5, (uint16_t bar, uint16_t heading));
+W1C_CALLEE(void, w1c_switch_menu_heading_g5, (uint16_t heading));
+W1C_CALLEE(void, w1c_restore_pull_down_background_g5, (uint16_t heading, uint16_t restore_strip));
+W1C_CALLEE(void, w1c_draw_pull_down_g5, (uint16_t heading));
+W1C_CALLEE(uint16_t, w1c_save_pull_down_background_g5, (uint16_t heading));
+W1C_CALLEE(uint16_t, w1c_first_available_menu_row_g5, (uint16_t heading));
+W1C_CALLEE(uint16_t, w1c_keyboard_menu_row_g5, (uint16_t heading));
+W1C_CALLEE(void, w1c_open_menu_key_g5, (uint16_t key, uint16_t bar));
+W1C_CALLEE(uint16_t, w1c_run_pull_down_g5, (uint16_t bar, uint16_t mode));
+W1C_CALLEE(void, w1c_unused_menu_key_hook_g5, (uint16_t key));
+/* 1583:04e2: follow the pointer in the open menu. */
+W1C_CALLEE(void, w1c_find_menu_pointer_selection_g5, (void));
 #endif
