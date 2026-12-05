@@ -325,6 +325,7 @@ int w1_board_answer(W1GameBoard *board, unsigned key)
         w1_turn_production_input(&turns, choice);
     } else if (turns.phase == W1_TURN_SURRENDER && (yes || no)) {
         w1_answer_surrender(&turns, yes);
+        show_no_quarter(board);
     } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_HIRE && (yes || no)) {
         w1_turn_hero_input(&turns, yes ? W1_ACCEPT_HIRE : W1_DECLINE_HIRE, NULL);
     } else if (turns.phase == W1_TURN_HERO && turns.offer.decision == W1_HERO_NAME) {

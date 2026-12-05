@@ -17,7 +17,7 @@ target_sources(warlords1_core PRIVATE turns.c endgame.c war_report.c faction_opt
 add_executable(w1new new_game.c)
 target_link_libraries(w1new PRIVATE warlords1_core)
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "DOS")
-    add_executable(warlords play.c board_state.c board_menu.c board_dialogs.c board_war.c board_panel.c board_draw.c board_keys.c
+    add_executable(warlords play.c board_state.c board_menu.c board_dialogs.c board_war.c board_no_quarter.c board_panel.c board_draw.c board_keys.c
                               board_computer.c board_answer.c board_click.c save_picker.c board_open.c board_front_end.c
                               front_end.c seer_board.c)
     target_link_libraries(warlords PRIVATE warlords1_core)
