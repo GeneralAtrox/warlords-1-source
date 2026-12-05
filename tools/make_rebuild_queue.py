@@ -8,10 +8,15 @@ with id (SSSS:OOOO), proposed_name, category, plan, leaf, globals, purpose (the 
 .work/sweep/notes/notes.jsonl when present). Without notes those columns stay blank.
 
 status   open: rebuild it. skip runtime: Microsoft C run-time (segment 39e5), replaced natively.
-         skip driver: its own body uses a DOS/BIOS interrupt (not the x87 emulator's 34h-3Dh) or port I/O.
-ready    yes when tools/check_function.py can run it: the original's whole call tree (as original code) has no
-         interrupt but the x87's, no port I/O and no unresolved (indirect) call outside the run-time.
-         blocked_by names what stops it.
+         skip driver: its own body uses an interrupt the checker does not model (see models).
+ready    yes when tools/check_function.py can run it: everything in the original's whole call tree (as original
+         code) is modelled: no interrupt but the x87's and the modelled services, and no indirect call outside
+         the run-time except through a far pointer global. blocked_by names what stops it.
+models   what the spec must declare (tools/check_io.py): port I/O (`ports`), interrupt services (INT 21h.19;
+         AH read from the MOV AH/AX before the INT), and far pointer globals to pin (`pin ds:0xb2de`, code()).
+         Modelled: every port; INT 10h, 16h, 1Ah and 33h (register services); INT 21h AH in DOS_SERVICES. Not:
+         INT 21h AH 48h-4Ah (DOS memory: the checker has no DOS arena), an INT 21h whose AH is not a constant,
+         other interrupts, and calls through a register or a table (call far [bx+N]).
          RUNNABLE lists callees whose interrupt sits on a branch the checker never takes.
 leaf     yes when ready and every callee already has C (compiled_name) or is run-time: no W1C_CALL needed.
 unbuilt_callees  callees without C; the rebuilt C reaches them with W1C_CALL (blocks/block_hooks.h).
@@ -23,6 +28,7 @@ import argparse
 import csv
 import json
 import re
+import struct
 from collections import defaultdict
 from pathlib import Path
 
@@ -31,8 +37,10 @@ RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\W
 EDITION, RUNTIME_SEG = "retail-2.10", "39e5"
 RUNNABLE = {"39e5:0264": "stack check: INT 21h only on overflow"}
 STOP = {"w1", "the", "of", "to", "a", "an", "and", "or", "for", "in", "on", "fun"}
+DOS_SERVICES = {0x0B, 0x19, 0x25, 0x2A, 0x2C, 0x35, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44}
+BIOS = {0x10, 0x16, 0x1A, 0x33}
 COLUMNS = ["rank", "entry", "label", "proposed_name", "bytes", "status", "ready", "leaf", "unbuilt_callees",
-           "blocked_by", "callers", "category", "plan", "notes_leaf", "globals", "possibly_in_c", "purpose"]
+           "blocked_by", "models", "callers", "category", "plan", "notes_leaf", "globals", "possibly_in_c", "purpose"]
 
 
 def read_tsv(path):
@@ -40,24 +48,64 @@ def read_tsv(path):
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
-def body_facts(folder):
-    """entry -> (interrupt numbers outside 34h-3Dh, port I/O) from the Ghidra C."""
+def load_image(folder):
+    raw = (folder / "WARLORDS.mz.exe").read_bytes()
+    return raw[struct.unpack_from("<H", raw, 8)[0] * 16:]
+
+
+def linear(entry):
+    seg, off = (int(v, 16) for v in entry.split(":"))
+    return 16 * (seg - 0x1000) + off
+
+
+def services(code, number):
+    """AH before each INT number in a function's bytes (None when no MOV AH/AX constant precedes it)."""
+    found = set()
+    for at in (m.start() for m in re.finditer(re.escape(bytes((0xCD, number))), code)):
+        back = code[max(0, at - 10):at]
+        ah = None
+        for i in range(len(back) - 2, -1, -1):
+            if back[i] == 0xB4 or (back[i] == 0xB8 and i + 3 <= len(back)):
+                ah = back[i + 1] if back[i] == 0xB4 else back[i + 2]
+                break
+        found.add(ah)
+    return found
+
+
+def body_facts(folder, entries, image):
+    """entry -> (interrupt services [(number, AH or None)] outside 34h-3Dh, port I/O) from the Ghidra C and bytes."""
     facts = {}
     for path in (folder / "functions").glob("*.c"):
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text, entry = path.read_text(encoding="utf-8", errors="replace"), path.stem.replace("_", ":")
         swi = {int(n, 16) for n in re.findall(r"swi\(0x([0-9a-f]+)\)", text)}
-        facts[path.stem.replace("_", ":")] = (sorted(n for n in swi if not 0x34 <= n <= 0x3D),
-                                              bool(re.search(r"\b(?:in|out)\(", text)))
+        size = int((entries.get(entry) or {}).get("indexed_bytes") or 0)
+        code = image[linear(entry):linear(entry) + size]
+        facts[entry] = (sorted({(n, ah) for n in swi if not 0x34 <= n <= 0x3D for ah in services(code, n) or {None}},
+                               key=str), bool(re.search(r"\b(?:in|out)\(", text)))
     return facts
 
 
-def call_graph(folder, entries):
+def modelled(number, ah):
+    return number in BIOS or (number == 0x21 and ah in DOS_SERVICES)
+
+
+def service_text(number, ah):
+    return f"INT {number:02x}h" + (f".{ah:02x}" if ah is not None else ".?")
+
+
+def call_graph(folder, entries, image):
+    """callees[e]: targets, or "" for an indirect call; a call far [disp16] (FF 1E) is "ds:0xDISP" instead."""
     callees, callers = defaultdict(list), defaultdict(set)
     for row in read_tsv(folder / "calls.tsv"):
         target = row["target"]
         if not target and row["target_function"].startswith("FUN_"):
             target = row["target_function"][4:].replace("_", ":")
         target = target if target in entries else ""
+        site = image[linear(row["callsite"]):linear(row["callsite"]) + 4]
+        if not target and site[:1] == b"\xcd":
+            continue  # Ghidra lists each INT as an unresolved call; body_facts has the interrupt itself.
+        if not target and site[:2] == b"\xff\x1e":
+            target = f"ds:0x{struct.unpack_from('<H', site, 2)[0]:04x}"
         callees[row["caller"]].append(target)
         if target:
             callers[target].add(row["caller"])
@@ -96,27 +144,28 @@ def likely_c(names, modern):
 
 
 def blockers(entry, callees, facts, entries):
-    """What in entry's original call tree keeps the checker from running it (sorted labels)."""
-    out, seen, todo = set(), set(), [entry]
+    """What in entry's original call tree keeps the checker from running it, and what the spec must model."""
+    out, models, seen, todo = set(), set(), set(), [entry]
     while todo:
         e = todo.pop()
         if e in seen:
             continue
         seen.add(e)
         swi, ports = facts.get(e, ([], False))
-        if e not in RUNNABLE and (swi or ports):
-            what = ", ".join([f"INT {n:02x}h" for n in swi] + (["ports"] if ports else []))
-            out.add(f"{entries[e]['label']}@{e} ({what})" if e != entry else f"self ({what})")
         if e in RUNNABLE:
             continue
+        models.update(["ports"] * ports + [service_text(*s) for s in swi if modelled(*s)])
+        what = ", ".join(service_text(*s) for s in swi if not modelled(*s))
+        if what:
+            out.add(f"{entries[e]['label']}@{e} ({what})" if e != entry else f"self ({what})")
         for c in callees.get(e, []):
-            if not c and not e.startswith(RUNTIME_SEG):  # Run-time indirect calls stay in the run-time.
+            if c.startswith("ds:") and not e.startswith(RUNTIME_SEG):
+                models.add(f"pin {c}")
+            elif not c and not e.startswith(RUNTIME_SEG):  # Run-time indirect calls stay in the run-time.
                 out.add(f"unresolved call in {entries[e]['label'] if e != entry else 'self'}")
-            elif not c:
-                continue
-            else:
+            elif c and not c.startswith("ds:"):
                 todo.append(c)
-    return sorted(out)
+    return sorted(out), sorted(models)
 
 
 def main():
@@ -138,8 +187,9 @@ def main():
             if line.strip():
                 note = json.loads(line)
                 notes[note["id"]] = note
-    facts = body_facts(args.research)
-    callees, callers = call_graph(args.research, entries)
+    image = load_image(args.research)
+    facts = body_facts(args.research, entries, image)
+    callees, callers = call_graph(args.research, entries, image)
     modern = modern_names()
     rows = []
     for entry, row in entries.items():
@@ -147,16 +197,17 @@ def main():
             continue
         note = notes.get(entry, {})
         swi, ports = facts.get(entry, ([], False))
-        status = ("skip runtime" if entry.startswith(RUNTIME_SEG) else "skip driver" if swi or ports else "open")
-        blocked = blockers(entry, callees, facts, entries)
-        unbuilt = sorted({c for c in callees.get(entry, []) if c and not entries[c]["compiled_name"]
+        status = ("skip runtime" if entry.startswith(RUNTIME_SEG) else
+                  "skip driver" if any(not modelled(*s) for s in swi) else "open")
+        blocked, models = blockers(entry, callees, facts, entries)
+        unbuilt = sorted({c for c in callees.get(entry, []) if c in entries and not entries[c]["compiled_name"]
                           and not c.startswith(RUNTIME_SEG)})
         ready = not blocked and status == "open"
         rows.append({
             "entry": entry, "label": row["label"], "proposed_name": note.get("proposed_name", ""),
             "bytes": row["indexed_bytes"], "status": status, "ready": "yes" if ready else "no",
             "leaf": "yes" if ready and not unbuilt else "no", "unbuilt_callees": len(unbuilt),
-            "blocked_by": "; ".join(blocked), "callers": len(callers.get(entry, ())),
+            "blocked_by": "; ".join(blocked), "models": "; ".join(models), "callers": len(callers.get(entry, ())),
             "category": note.get("category", ""), "plan": note.get("plan", ""),
             "notes_leaf": {True: "yes", False: "no"}.get(note.get("leaf"), ""),
             "globals": " ".join(note.get("globals") or []),
@@ -174,7 +225,8 @@ def main():
             stream.write("\t".join(str(r[c]).replace("\t", " ") for c in COLUMNS) + "\n")
     count = lambda **kw: sum(all(r[k] == v for k, v in kw.items()) for r in rows)
     print(f"{len(rows)} rows: {count(status='open')} open ({count(leaf='yes')} ready leaves, "
-          f"{count(ready='yes')} ready), {count(status='skip runtime')} runtime, {count(status='skip driver')} "
+          f"{count(ready='yes')} ready, {sum(r['ready'] == 'yes' and bool(r['models']) for r in rows)} of them "
+          f"with modelled I/O), {count(status='skip runtime')} runtime, {count(status='skip driver')} "
           f"driver; {sum(bool(r['possibly_in_c']) for r in rows)} possibly already in C; notes for "
           f"{sum(r['entry'] in notes for r in rows)}")
 

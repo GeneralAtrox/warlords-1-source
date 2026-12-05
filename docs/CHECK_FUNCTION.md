@@ -28,8 +28,30 @@ One tab-separated row in `research/check-specs.tsv`; the column syntax is the do
 - DS global: `state@ds:0x8fa2=bytes(4)`, C gets `ptr(state)`
 - far pointer arg: `far(army)`; segment global: `tiles@ds:0x9372=segptr(words(17037))`, C `ptr(tiles+0x42)`
 - original callee: `originals` = `int16_t w1c_ms_abs(int16_t value) @ ms_c_abs`
+  A pointer argument outside every block is copied by its pointee size; give the bytes as `uint8_t *rect[8]`.
 Put `entry` = `SSSS:OOOO` (the queue's entry) until functions.tsv has your compiled_name.
 Seed ranges that reach every branch (edges come from `int(LO..HI)` ends and the first/last `pick`).
+
+## Port I/O, interrupts and indirect calls
+The queue's `models` column says what a row's call tree needs declared; `blocked_by` is what is still not
+modelled (DOS memory INT 21h 48h-4Ah, an INT 21h whose AH is not a constant, calls through a table).
+- Port I/O: where the original runs IN or OUT, the C calls `w1_port_in(port, width)` / `w1_port_out(port,
+  value, width)` (`blocks/block_io.h`, width 1 or 2). Every OUT and IN, and every interrupt, goes in order into
+  one log per side; the two logs must be equal. What an IN reads comes from `setup`: `port:0x3da=int(0..255)`
+  (drawn per read), `port:0x61=0x20` (fixed) or `port:0x3da=seq(0,8,8,0)` (in turn, repeating); both sides
+  read the same values. An undeclared IN is not checkable; OUT needs no declaration.
+- Interrupts: the C fills a `W1DosRegs` and calls `w1_interrupt(0x21, &regs)`; `regs.data` stands for DS:DX
+  (a buffer or a file name). `setup` declares each service the call tree reaches: `int:21.19=regs(al=int(0..25))`
+  sets output registers (ax..es, al..dh, cf, zf), `int:21.3f=read(bytes(32))` fills DS:DX and sets AX,
+  `int:21.40=write` returns AX = CX; `int:10.*=..` covers every AH. The logged inputs are per service (CX and
+  the file name for 3Ch, BX CX and the bytes for 40h, ...; `check_io.py` INPUTS), else AX BX CX DX; override
+  with `log=bx+cx` inside the service. An original callee that runs an interrupt uses the same model.
+- Video memory: declare it as a global at `video:0xOFF` (A000:OFF; the far arena then moves to B000:0). There
+  is no EGA latch or plane model: the plane selects are compared in the port log, the bytes as memory.
+- Indirect calls: seed the far pointer global with `code(PLACE)`, e.g. `probe@ds:0xb2de=code(ms_c_abs)`, and
+  list the callee as `int16_t w1c_probe(int16_t line) @ *probe` in `originals`; the C calls
+  `W1C_CALL(w1c_probe)` and the checker runs whatever original the C copy of `probe` holds at that moment.
+- Examples: `blocks/io_checked.c` and its four spec rows.
 
 ## Run it (laptop2)
 ```

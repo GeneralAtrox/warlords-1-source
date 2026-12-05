@@ -3,15 +3,19 @@
 Callee runs one original function for the rebuilt C through the hook W1C_CALLEE_HOOK defines (`SYMBOL_hook`).
   On each call the C blocks are written to the original's memory, the original callee runs in Unicorn with the
   C arguments (integers as words, a pointer into a block as its near offset, or its far address when the
-  prototype's parameter says `far`; any other pointer is copied through a scratch area by its pointee type), and
+  prototype's parameter says `far`; any other pointer is copied through a scratch area by its pointee type, or by
+  the byte count `[N]` after the parameter name, e.g. `uint8_t *rect[8]`), and
   the blocks are read back into C. Memory outside the blocks starts from the same state on both sides (a 1 MB
   snapshot taken before the original run); the original's writes made inside an original callee need not be
   listed in globals, but every byte outside the stack, the arenas and the blocks must end the same on both
   sides. Inside an original callee (on either side) the BIOS clock read (INT 1Ah, AH=0) answers 0, 1, 2, ...
-  ticks, counted from the start of each side's run; any other interrupt is not checkable.
+  ticks, counted from the start of each side's run; other interrupts need a declared service (check_io.py).
+Callee `PROTOTYPE @ *g` is an indirect call through the far code pointer global g (seeded code(PLACE)): each call
+  runs the original function at the address g's rebuilt copy holds at that moment.
 """
 import ctypes as ct
 import re
+import struct
 
 from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_CX, UC_X86_REG_DX, UC_X86_REG_SP
 
@@ -76,10 +80,15 @@ class Callee:
         self.symbol, self.result, params = parse_prototype(proto)
         decls = [p.strip() for p in re.search(r"\((.*)\)", proto).group(1).split(",") if p.strip() not in ("", "void")]
         self.far = [bool(re.search(r"\bfar\b", d)) for d in decls]
-        self.sizes = [None if "*" not in d else
-                      TYPES.get(re.sub(r"\b(const|far)\b|\*|\b\w+$", "", d).strip(), (0, 8))[1] // 8 for d in decls]
+        counts = [re.search(r"\[\s*((?:0x)?[0-9a-fA-F]+)\s*\]\s*$", d) for d in decls]
+        decls = [re.sub(r"\[[^]]*\]\s*$", "", d).strip() for d in decls]
+        self.sizes = [None if "*" not in d else int(n.group(1), 0) if n else
+                      TYPES.get(re.sub(r"\b(const|far)\b|\*|\b\w+$", "", d).strip(), (0, 8))[1] // 8
+                      for d, n in zip(decls, counts)]
         self.wide = [size is None and c_type(d.rsplit(None, 1)[0])[1] == 32 for d, size in zip(decls, self.sizes)]
-        self.entry = checker.entry_of(place.strip())
+        place = place.strip()
+        self.pointer = place[1:].strip() if place.startswith("*") else None
+        self.entry = checker.entry_of(checker.pinned(self.pointer) if self.pointer else place)
         self.function = ct.CFUNCTYPE(self.result[0], *params)(self.call)
         try:
             setter = getattr(checker.lib, self.symbol + "_hook")
@@ -110,17 +119,27 @@ class Callee:
                 if not size:
                     ck.bridge_problem = f"{self.symbol}: a pointer outside the blocks needs a sized pointee type"
                     return None if self.result[0] is None else 0
+                if at + size > 0xFFF0:  # The near scratch ends below the top of DGROUP.
+                    ck.bridge_problem = f"{self.symbol}: pointer arguments outside the blocks exceed the near scratch"
+                    return None if self.result[0] is None else 0
                 cpu.mem_write(16 * DS + at, ct.string_at(value, size))
                 scratch.append((value, at, size))
-                place, at = (DS, at), at + 16
+                place, at = (DS, at), at + max(16, (size + 15) & ~15)
             if not far and place[0] not in (DS, 0):
                 ck.bridge_problem = f"{self.symbol}: a near pointer into {place[0]:04x}:, outside DGROUP (say far)"
                 return None if self.result[0] is None else 0
             words += [place[1] & 0xFFFF, place[0]] if far else [place[1] & 0xFFFF]
-        problem = ck.sync_to_dos()
+        problem, entry = ck.sync_to_dos(), self.entry
+        if self.pointer:
+            slot = next((b for b in ck.globals if b.name == self.pointer), None)
+            off, seg = struct.unpack("<HH", bytes(slot.c)[:4])
+            entry = (seg, off)
+            if entry == (0, 0):
+                ck.bridge_problem = f"{self.symbol}: the rebuilt side called through a null {self.pointer}"
+                return None if self.result[0] is None else 0
         ck.bridging, ck.foreign_int = True, None
         try:
-            if not ck.dos.run(self.entry, *words, instruction_limit=ck.limit):
+            if not ck.dos.run(entry, *words, instruction_limit=ck.limit):
                 problem = problem or (f"original {self.symbol} used INT {ck.foreign_int:02x}h" if ck.foreign_int
                                       is not None else f"original {self.symbol} did not return (limit or stack)")
         finally:

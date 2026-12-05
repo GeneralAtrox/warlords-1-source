@@ -1,0 +1,267 @@
+"""Port I/O and interrupt models for tools/check_function.py. The C side is src/modern/warlords1/blocks/block_io.h.
+
+Declared in the spec's setup column (space-separated tokens):
+  port:0xPORT=VALUES   what IN from that port reads: a number (0x20), seq(A,B,..) (in turn, then again from the
+                       start), or int(LO..HI) / pick(A,B,..) drawn afresh for each read. OUT needs no declaration.
+  int:NN.AH=SERVICE    a stubbed interrupt service (NN and AH hex; NN.* is every AH of NN):
+                       regs(R=VALUES,..)  sets output registers: ax bx cx dx si di es, al ah bl bh cl ch dl dh, and
+                                          the flags cf and zf (0 or 1)
+                       read(GEN)          DOS read (21h 3Fh): GEN's bytes, at most CX of them, go to DS:DX; AX = count
+                       write              DOS write (21h 40h): AX = CX
+                       each may add log=R+R..: the input registers the two sides must agree on (default: by service
+                       in INPUTS, else ax bx cx dx; `name` is the ASCIIZ string and `data` the CX bytes at DS:DX)
+Every OUT (port, value, width), IN (port, width) and interrupt (number, AH, logged inputs) goes in order into one
+log per side: the original's (its own code and its original callees) and the rebuilt side's (the C hooks and the
+original callees it calls). The logs must be equal. Both sides read the same values: each port and service has its
+own random stream, seeded once per case. An IN from an undeclared port or an undeclared service is not checkable.
+"""
+import ctypes as ct
+import random
+import re
+
+from unicorn import UC_HOOK_INSN
+from unicorn.x86_const import (UC_X86_INS_IN, UC_X86_INS_OUT, UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX,
+                               UC_X86_REG_DI, UC_X86_REG_DS, UC_X86_REG_DX, UC_X86_REG_EFLAGS, UC_X86_REG_ES,
+                               UC_X86_REG_SI)
+
+from check_values import SpecError, generate
+
+REGS = {"ax": UC_X86_REG_AX, "bx": UC_X86_REG_BX, "cx": UC_X86_REG_CX, "dx": UC_X86_REG_DX, "si": UC_X86_REG_SI,
+        "di": UC_X86_REG_DI, "ds": UC_X86_REG_DS, "es": UC_X86_REG_ES}
+FLAGS = {"cf": 0x0001, "zf": 0x0040}
+INPUTS = {(0x21, 0x0B): "", (0x21, 0x19): "", (0x21, 0x2A): "", (0x21, 0x2C): "", (0x21, 0x25): "al ds dx",
+          (0x21, 0x35): "al", (0x21, 0x3C): "cx name", (0x21, 0x3D): "al name", (0x21, 0x3E): "bx",
+          (0x21, 0x3F): "bx cx", (0x21, 0x40): "bx cx data", (0x21, 0x41): "name", (0x21, 0x42): "al bx cx dx",
+          (0x21, 0x43): "al cx name", (0x21, 0x44): "al bx", (0x16, None): "ah", (0x1A, None): "ah"}
+
+
+class DosRegs(ct.Structure):
+    """W1DosRegs in block_io.h."""
+    _fields_ = [(n, ct.c_uint16) for n in ("ax", "bx", "cx", "dx", "si", "di", "ds", "es", "flags")] + [
+        ("data", ct.c_void_p)]
+
+
+def args(body):
+    """Split a comma list at depth 0."""
+    out, depth, at = [], 0, 0
+    for i, ch in enumerate(body + ","):
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0:
+            out.append(body[at:i].strip())
+            at = i + 1
+    return [a for a in out if a]
+
+
+class Values:
+    """One stream of 16-bit values: a number, seq(..), int(LO..HI) or pick(..)."""
+
+    def __init__(self, text):
+        m = re.fullmatch(r"(\w+)\((.*)\)", text.strip())
+        self.kind, self.body = (m.group(1), m.group(2)) if m else ("fixed", text.strip())
+        if self.kind not in ("fixed", "seq", "int", "pick"):
+            raise SpecError(f"unknown port or register value '{text}'")
+        self.items = ([int(v, 0) for v in self.body.split("..")] if self.kind == "int" else
+                      [int(v, 0) for v in self.body.split(",")])
+
+    def next(self, stream):
+        if self.kind == "fixed":
+            return self.items[0]
+        if self.kind == "seq":
+            stream.at = getattr(stream, "at", -1) + 1
+            return self.items[stream.at % len(self.items)]
+        return stream.randint(*self.items) if self.kind == "int" else stream.choice(self.items)
+
+
+class Service:
+    def __init__(self, key, text):
+        m = re.fullmatch(r"(\w+)(?:\((.*)\))?", text.strip())
+        if not m or m.group(1) not in ("regs", "read", "write"):
+            raise SpecError(f"unknown interrupt service '{text}' (regs(..), read(..) or write)")
+        self.kind, self.outputs, self.data = m.group(1), {}, None
+        number, ah = key
+        self.log = INPUTS.get(key, INPUTS.get((number, None), "ax bx cx dx")).split()
+        for item in args(m.group(2) or ""):
+            name, _, value = item.partition("=")
+            if name == "log":
+                self.log = [r for r in value.split("+") if r]
+            elif self.kind == "read" and not value:
+                self.data = name
+            elif name in REGS or name in FLAGS or re.fullmatch(r"[abcd][lh]", name):
+                self.outputs[name] = Values(value)
+            else:
+                raise SpecError(f"unknown register '{name}' in '{text}'")
+
+
+class Side:
+    """Register and memory access for one interrupt: the original CPU's, or the C struct's."""
+
+    def __init__(self, cpu=None, regs=None):
+        self.cpu, self.regs = cpu, regs
+
+    def get(self, name):
+        if name in FLAGS:
+            flags = self.cpu.reg_read(UC_X86_REG_EFLAGS) if self.cpu else self.regs.flags
+            return int(bool(flags & FLAGS[name]))
+        word = self.cpu.reg_read(REGS[name[0] + "x"]) if self.cpu else getattr(self.regs, name[0] + "x")
+        if name not in REGS:
+            return (word >> 8) & 0xFF if name[1] == "h" else word & 0xFF
+        return self.cpu.reg_read(REGS[name]) if self.cpu else getattr(self.regs, name)
+
+    def set(self, name, value):
+        if name in FLAGS:
+            flags = self.cpu.reg_read(UC_X86_REG_EFLAGS) if self.cpu else self.regs.flags
+            flags = flags | FLAGS[name] if value else flags & ~FLAGS[name]
+            self.cpu.reg_write(UC_X86_REG_EFLAGS, flags) if self.cpu else setattr(self.regs, "flags", flags & 0xFFFF)
+            return
+        if name not in REGS:
+            word = self.get(name[0] + "x")
+            value = (word & 0x00FF) | (value & 0xFF) << 8 if name[1] == "h" else (word & 0xFF00) | (value & 0xFF)
+            name = name[0] + "x"
+        self.cpu.reg_write(REGS[name], value & 0xFFFF) if self.cpu else setattr(self.regs, name, value & 0xFFFF)
+
+    def read(self, n):
+        if self.cpu:
+            return bytes(self.cpu.mem_read(16 * self.get("ds") + self.get("dx"), n))
+        if not self.regs.data:
+            raise SpecError("the C side passed no data pointer")
+        return ct.string_at(self.regs.data, n)
+
+    def write(self, data):
+        if self.cpu:
+            self.cpu.mem_write(16 * self.get("ds") + self.get("dx"), data)
+        elif not self.regs.data:
+            raise SpecError("the C side passed no data pointer")
+        else:
+            ct.memmove(self.regs.data, data, len(data))
+
+    def string(self):
+        if self.cpu:
+            return self.read(128).split(b"\0")[0].decode("latin-1")
+        if not self.regs.data:
+            raise SpecError("the C side passed no data pointer")
+        return ct.string_at(self.regs.data).decode("latin-1")
+
+
+class IoModel:
+    """The ports and services one spec declares, the log of the side running now, and the first problem."""
+
+    def __init__(self, checker, setup_tokens):
+        self.checker, self.ports, self.services, self.seed = checker, {}, {}, 0
+        for token in setup_tokens:
+            head, _, value = token.partition("=")
+            kind, _, what = head.partition(":")
+            if kind == "port":
+                self.ports[int(what, 0)] = Values(value)
+            elif kind == "int":
+                number, _, ah = what.partition(".")
+                key = (int(number, 16), None if ah in ("", "*") else int(ah, 16))
+                self.services[key] = Service(key, value)
+        self.declared = bool(self.ports or self.services)
+        self.reset()
+        cpu = checker.dos.cpu
+        cpu.hook_add(UC_HOOK_INSN, self.original_in, None, 1, 0, UC_X86_INS_IN)
+        cpu.hook_add(UC_HOOK_INSN, self.original_out, None, 1, 0, UC_X86_INS_OUT)
+        self.c_hooks = None
+        try:
+            setter = checker.lib.w1c_io_hooks
+        except AttributeError:
+            return  # A library built before block_io.c: the C side has no I/O.
+        out_t = ct.CFUNCTYPE(None, ct.c_uint16, ct.c_uint16, ct.c_int16)
+        in_t = ct.CFUNCTYPE(ct.c_uint16, ct.c_uint16, ct.c_int16)
+        int_t = ct.CFUNCTYPE(None, ct.c_uint8, ct.POINTER(DosRegs))
+        self.c_hooks = (out_t(self.c_out), in_t(self.c_in), int_t(self.c_interrupt))
+        setter.argtypes, setter.restype = [out_t, in_t, int_t], None
+        setter(*self.c_hooks)
+
+    def new_case(self, rng):
+        if self.declared:
+            self.seed = rng.randrange(1 << 32)
+
+    def reset(self):
+        """Before each side runs: an empty log and the case's streams from their start."""
+        self.log, self.problem, self.streams = [], None, {}
+
+    def stream(self, key):
+        if key not in self.streams:
+            self.streams[key] = random.Random(f"{self.seed}:{key}")
+        return self.streams[key]
+
+    def fail(self, text):
+        self.problem = self.problem or text
+
+    def port_in(self, port, width):
+        self.log.append(("in", port, width))
+        if port not in self.ports:
+            self.fail(f"IN from port 0x{port:x} is not declared (setup port:0x{port:x}=..)")
+            return 0
+        return self.ports[port].next(self.stream(("port", port))) & ((1 << 8 * width) - 1)
+
+    def port_out(self, port, value, width):
+        self.log.append(("out", port, value & ((1 << 8 * width) - 1), width))
+
+    def original_in(self, cpu, port, size, data):
+        value = self.port_in(port, size)
+        if self.problem:
+            cpu.emu_stop()
+        return value
+
+    def original_out(self, cpu, port, size, value, data):
+        self.port_out(port, value, size)
+
+    def c_out(self, port, value, width):
+        self.port_out(port, value, width)
+
+    def c_in(self, port, width):
+        return self.port_in(port, width)
+
+    def interrupt(self, side, number):
+        """Answer one interrupt from the declared services; False when none is declared."""
+        ah = side.get("ah")
+        service = self.services.get((number, ah)) or self.services.get((number, None))
+        if service is None:
+            return False
+        try:
+            logged = tuple((r, side.string() if r == "name" else side.read(side.get("cx")).hex() if r == "data"
+                            else side.get(r)) for r in service.log)
+            self.log.append(("int", number, ah, logged))
+            if service.kind == "read":
+                data = service.data and generate(service.data, self.stream(("data", number, ah)), None,
+                                                   self.checker.install)
+                data = (data or b"")[:side.get("cx")]
+                side.write(data)
+                side.set("ax", len(data))
+            elif service.kind == "write":
+                side.set("ax", side.get("cx"))
+            for name, values in service.outputs.items():
+                side.set(name, values.next(self.stream(("int", number, ah, name))))
+        except SpecError as error:
+            self.fail(f"INT {number:02x}h AH={ah:02x}h: {error}")
+        return True
+
+    def original_interrupt(self, cpu, number):
+        return self.interrupt(Side(cpu=cpu), number)
+
+    def c_interrupt(self, number, regs):
+        if not self.interrupt(Side(regs=regs.contents), number):
+            ah = regs.contents.ax >> 8
+            self.fail(f"rebuilt side used INT {number:02x}h AH={ah:02x}h, not declared (setup int:{number:02x}.{ah:02x}=..)")
+
+    def difference(self, original):
+        """The first place where the original's log (given) and the rebuilt side's (self.log) part."""
+        for k, (a, b) in enumerate(zip(original, self.log)):
+            if a != b:
+                return f"I/O event {k} differs: original {show(a)}, rebuilt side {show(b)}"
+        if len(original) != len(self.log):
+            longer, who = (original, "original") if len(original) > len(self.log) else (self.log, "rebuilt side")
+            return (f"the original made {len(original)} I/O events, the rebuilt side {len(self.log)}; next on the "
+                    f"{who}: {show(longer[min(len(original), len(self.log))])}")
+        return None
+
+
+def show(event):
+    if event[0] == "out":
+        return f"OUT 0x{event[1]:x} <- 0x{event[2]:x} ({event[3]} bytes)"
+    if event[0] == "in":
+        return f"IN 0x{event[1]:x} ({event[2]} bytes)"
+    inputs = " ".join(f"{r}={v:#x}" if isinstance(v, int) else f"{r}={v!r}" for r, v in event[3])
+    return f"INT {event[1]:02x}h AH={event[2]:02x}h {inputs}".rstrip()

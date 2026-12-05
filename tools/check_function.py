@@ -22,17 +22,22 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              g@LOCATION=farptr(GENERATOR): the global is a far pointer (offset, segment) to a guarded buffer
              the checker makes; C takes ptr(g+N) for the buffer or cell(g) for the pointer variable.
              g@LOCATION=segptr(GENERATOR): the global is a segment word; the buffer starts at offset 0 of it.
+             g@LOCATION=code(PLACE): a far code pointer (offset, segment) to an original function, for an
+             indirect call; an `originals` callee `PROTO @ *g` runs whatever g holds when the C calls it.
+             LOCATION video:0xOFF is video memory at A000:OFF (the far arena then starts at B000:0).
   dos_args   comma-separated words pushed for the original (cdecl, first argument lowest). The game is
              medium model: a data pointer is near, one word. near(b+N) pushes the offset, far(b+N) offset then
              segment, long(v) two words. Blank: inputs in order (integers as words, buffers as near(b)).
   c_args     comma-separated C arguments: values, ptr(b+N) for a pointer, cell(g). Blank: inputs in order
              (buffers as pointers). Globals reach C only through ptr(g).
   setup      optional, space-separated: limit=N (instructions per call), ignore=ds:0xOFF+N[,..] (bytes the
-             original writes that are run-time scratch, not compared; RUNTIME_SCRATCH below is always ignored)
+             original writes that are run-time scratch, not compared; RUNTIME_SCRATCH below is always ignored);
+             port:0xPORT=.. and int:NN.AH=.. declare port reads and interrupt services (tools/check_io.py)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
   notes      free text
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
-             or SSSS:OOOO). The C calls them with W1C_CALL (src/modern/warlords1/blocks/block_hooks.h).
+             or SSSS:OOOO, or *g for the far pointer global g). The C calls them with W1C_CALL
+             (src/modern/warlords1/blocks/block_hooks.h). Port I/O and interrupts: blocks/block_io.h.
 
 Each buffer and global is compared byte for byte after the call (buffers with guard bytes on both sides), and
 so is the return value (AL, AX or DX:AX by the C return type). A write by the original outside the stack, the
@@ -47,11 +52,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_hooks as hooks  # noqa: E402
-from check_dos import DS, Original
+from check_io import IoModel  # noqa: E402
+import struct
+
+from check_dos import DS, FAR, Original
 from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, norm,
                           parse_prototype, split)
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
-from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
+from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
 
 SPECS, FUNCTIONS = ROOT / "research/check-specs.tsv", ROOT / "research/functions.tsv"
 NAME_MAP = ROOT / "src/modern/warlords1/name-map.tsv"
@@ -106,7 +114,8 @@ class Checker:
         self.function.argtypes, self.function.restype = self.params, self.result[0]
         self.foreign_int, self.globals, self.stray, self.blocks, self.far = None, [], [], [], []
         self.bridging, self.callee_sp, self.bridge_problem, self.clock = False, None, None, 0
-        self.entered_hooks = []
+        self.entered_hooks, self.foreign_ah = [], 0
+        self.io = IoModel(self, [t for t in split(spec.get("setup"), " ") if t.startswith(("port:", "int:"))])
         self.callees = [hooks.Callee(self, text) for text in split(spec.get("originals"), ";")]
         for callee in self.callees:
             linear = 16 * callee.entry[0] + callee.entry[1]
@@ -149,6 +158,8 @@ class Checker:
             return 16 * seg + off + (int(n, 0) if n else 0)
         if kind == "ds":
             return DS, int(rest, 0)
+        if kind == "video":
+            return 0xA000, int(rest, 0)
         if kind == "abs":
             seg, off = rest.split(":")
             return int(seg, 16) - 0x1000, int(off, 0)
@@ -159,9 +170,20 @@ class Checker:
             return self.dos.word(code(expr)), int(off, 0)
         raise SpecError(f"unknown location '{text}'")
 
+    def pinned(self, name):
+        """The PLACE of the code(PLACE) generator of global `name`, for an `originals` callee `@ *name`."""
+        for item in split(self.spec.get("globals"), ";"):
+            head, _, gen = item.partition("=")
+            if head.partition("@")[0].strip() == name and gen.strip().startswith("code("):
+                return gen.strip()[5:-1].strip()
+        raise SpecError(f"'*{name}': no global {name}@..=code(PLACE) in globals")
+
     def interrupt(self, cpu, number):
-        if not hooks.clock_read(self, cpu, number):
-            self.foreign_int = number
+        if self.io.original_interrupt(cpu, number):
+            if self.io.problem:
+                cpu.emu_stop()
+        elif not hooks.clock_read(self, cpu, number):
+            self.foreign_int, self.foreign_ah = number, cpu.reg_read(UC_X86_REG_AH)
             cpu.emu_stop()
 
     def memory_write(self, cpu, access, address, size, value, data):
@@ -176,7 +198,9 @@ class Checker:
 
     def make_case(self, rng, edge):
         values, blocks, self.globals, self.stray, self.far, self.global_names = {}, [], [], [], [], set()
-        arena = Arena()
+        video = any(item.partition("@")[2].strip().startswith("video:")
+                    for item in split(self.spec.get("globals"), ";"))
+        arena = Arena(FAR + 0x10000 if video else FAR)
         for item in split(self.spec.get("inputs"), ";"):
             name, _, gen = item.partition("=")
             value = generate(gen, rng, edge, self.install)
@@ -197,9 +221,15 @@ class Checker:
                 blocks.append(far.target)
                 values[name] = far.target
                 continue
-            block = Block(name, *self.location(place), generate(gen, rng, None, self.install), False)
+            if gen.startswith("code(") and gen.endswith(")"):
+                seg, off = self.entry_of(gen[5:-1].strip())
+                data = struct.pack("<HH", off, seg)
+            else:
+                data = generate(gen, rng, None, self.install)
+            block = Block(name, *self.location(place), data, False)
             self.globals.append(block)
             values[name] = block
+        self.io.new_case(rng)
         return values, blocks + self.globals
 
     def arguments(self, values):
@@ -246,9 +276,15 @@ class Checker:
         before = hooks.snapshot(cpu) if self.callees else None
         self.foreign_int = self.callee_sp = self.bridge_problem = None
         self.clock = 0
+        self.io.reset()
         if not self.dos.run(self.entry, *words, instruction_limit=self.limit):
-            return shown, ("original used INT %02xh, not checkable" % self.foreign_int
-                           if self.foreign_int is not None else "original did not return (instruction limit or stack)")
+            return shown, self.io.problem or (
+                f"original used INT {self.foreign_int:02x}h AH={self.foreign_ah:02x}h, not declared (setup "
+                f"int:{self.foreign_int:02x}.{self.foreign_ah:02x}=..)" if self.foreign_int is not None
+                else "original did not return (instruction limit or stack)")
+        if self.io.problem:
+            return shown, self.io.problem
+        original_io = self.io.log
         ax, dx = (cpu.reg_read(r) for r in (UC_X86_REG_AX, UC_X86_REG_DX))
         if self.stray:
             at = self.stray[0] - 16 * DS
@@ -258,11 +294,12 @@ class Checker:
         if before:  # The rebuilt side's original callees start from the same memory.
             cpu.mem_write(0, before)
         self.clock = 0
+        self.io.reset()
         try:
             result = self.function(*c_args)
         except OSError as error:
             return shown, f"rebuilt C crashed: {error}"
-        problem = self.bridge_problem
+        problem = self.bridge_problem or self.io.problem or self.io.difference(original_io)
         rebuilt = hooks.snapshot(cpu) if before else None
         if before:
             cpu.mem_write(0, after)
