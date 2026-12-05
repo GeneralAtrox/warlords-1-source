@@ -67,3 +67,40 @@ uint16_t w1_read_effect_sample_file(uint16_t name, uint8_t *length)
     (void)W1C_CALL(w1c_fclose_g1)(stream);
     return segment;
 }
+
+/* 1fac:00f8. With sound enabled (word at ds:208c): load the effect's sample when its far pointer (record words at
+   ds:3ba4 and 3ba6, 10 bytes per effect from ds:3ba0) is null; when there is one, install the effect timer handler,
+   program the divisor 48h, call the player the driver table at ds:3b94 holds for the record's driver word (ds:3ba2;
+   two entries of offset and segment are modelled) with the sample's offset, segment and length word (ds:3ba8), then
+   set divisor 0 and restore the handler. The sample is released unless the retain word (ds:246e) is set and the
+   effect is 0. `records` is the block from ds:3ba0. */
+void w1_play_sampled_effect(int16_t effect, const uint8_t *enabled, const uint8_t *retain, const uint8_t *records)
+{
+    const uint16_t record = (uint16_t)((uint16_t)effect * 10u);
+    const uint16_t offset_at = (uint16_t)(0x3ba4u + record);
+
+    if (w1b_word(enabled, 0, 0) == 0) {
+        return;
+    }
+    if (w1b_word(records, 0x3ba0u, offset_at) == 0 && w1b_word(records, 0x3ba0u, (uint16_t)(offset_at + 2u)) == 0) {
+        W1C_CALL(w1c_cache_effect_sample_g7)(effect);
+    }
+    if (w1b_word(records, 0x3ba0u, offset_at) != 0 || w1b_word(records, 0x3ba0u, (uint16_t)(offset_at + 2u)) != 0) {
+        const uint16_t sample_offset = w1b_word(records, 0x3ba0u, offset_at);
+        const uint16_t sample_segment = w1b_word(records, 0x3ba0u, (uint16_t)(offset_at + 2u));
+        const uint16_t length = w1b_word(records, 0x3ba0u, (uint16_t)(offset_at + 4u));
+
+        W1C_CALL(w1c_install_effect_timer_g7)();
+        (void)W1C_CALL(w1c_set_effect_divisor_g7)(0x48);
+        if (w1b_word(records, 0x3ba0u, (uint16_t)(record + 0x3ba2u)) == 1u) {
+            W1C_CALL(w1c_effect_player1_g7)(sample_offset, sample_segment, length);
+        } else {
+            W1C_CALL(w1c_effect_player0_g7)(sample_offset, sample_segment, length);
+        }
+        (void)W1C_CALL(w1c_set_effect_divisor_g7)(0);
+        W1C_CALL(w1c_restore_effect_timer_g7)();
+    }
+    if (w1b_word(retain, 0, 0) == 0 || effect != 0) {
+        W1C_CALL(w1c_release_effect_sample_g7)(effect);
+    }
+}

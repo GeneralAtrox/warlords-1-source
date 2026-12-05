@@ -93,3 +93,61 @@ void w1_initialize_retail_options_controls(const uint8_t *type, const uint8_t *d
     (void)W1C_CALL(w1c_draw_text_word_g7)(0xb4, 1, 0x3ce2);
     (void)W1C_CALL(w1c_draw_text_word_g7)(0x114, 1, 0x3ce8);
 }
+
+/* 200c:121c. Vector destination dialog buttons: 5fh cycles to the next candidate city (200c:1280 with 0), 60h to the
+   previous (with 1) and each then sets that button's state to 1; 61h picks the city of the selected index (word at
+   ds:a076, 100 bytes per city from ds:4632) by its x (+0) and y (+2). Other buttons do nothing. `cities` is the block
+   from ds:4632. */
+void w1_dispatch_vector_destination_button(int16_t button, const uint8_t *cities, const uint8_t *selected)
+{
+    if (button == 0x5f) {
+        W1C_CALL(w1c_cycle_vector_dialog_city_g7)(0);
+        W1C_CALL(w1c_button_state_g2)(0x5f, 1);
+    } else if (button == 0x60) {
+        W1C_CALL(w1c_cycle_vector_dialog_city_g7)(1);
+        W1C_CALL(w1c_button_state_g2)(0x60, 1);
+    } else if (button == 0x61) {
+        const uint16_t record = (uint16_t)(w1b_word(selected, 0, 0) * 100u);
+
+        W1C_CALL(w1c_pick_vector_dialog_city_g7)(w1b_word(cities, 0x4632u, (uint16_t)(0x4632u + record)),
+                                                 w1b_word(cities, 0x4632u, (uint16_t)(0x4634u + record)));
+    }
+}
+
+/* 200c:130e. Vector dialog orders. The destination-selection word (ds:3c00) is cleared first. Order 5dh clears the
+   current city's production order (200c:13f4 with -1). 5eh turns selection on: the selected index (ds:a076) becomes
+   the current city (ds:a07c), the city's vector targets are drawn for the destination city (ds:a08e) or, when that
+   is -1, the current city; without a mouse buttons 5dh, 5eh and 62h are hidden and 5fh, 60h, 61h enabled. 62h clears
+   the current city's route flag byte (+4eh) and word (+54h) in the table from ds:4632. Unless selection is on, the
+   routes are collected again and the details redrawn. `cities` is the block from ds:4632. */
+void w1_dispatch_vector_dialog_order(int16_t order, uint8_t *selecting, uint8_t *selected, const uint8_t *current,
+                                     const uint8_t *destination, uint8_t *cities)
+{
+    w1b_put(selecting, 0, 0, 0);
+    if (order == 0x5d) {
+        W1C_CALL(w1c_set_production_order_g7)(0xffffu);
+    } else if (order == 0x5e) {
+        w1b_put(selecting, 0, 0, 1);
+        w1b_put(selected, 0, 0, w1b_word(current, 0, 0));
+        W1C_CALL(w1c_draw_city_vector_targets_g7)(w1b_word(destination, 0, 0) == 0xffffu ? w1b_word(current, 0, 0)
+                                                                                      : w1b_word(destination, 0, 0), 1);
+        if (W1C_CALL(w1c_board_mouse_available_g7)() == 0) {
+            W1C_CALL(w1c_hide_board_button_g7)(0x5d);
+            W1C_CALL(w1c_hide_board_button_g7)(0x5e);
+            W1C_CALL(w1c_hide_board_button_g7)(0x62);
+            W1C_CALL(w1c_button_state_g2)(0x5f, 1);
+            W1C_CALL(w1c_button_state_g2)(0x60, 1);
+            W1C_CALL(w1c_button_state_g2)(0x61, 1);
+        }
+    } else if (order == 0x62) {
+        const uint16_t record = (uint16_t)(w1b_word(current, 0, 0) * 100u);
+
+        cities[(uint16_t)(0x4680u + record - 0x4632u)] = 0;
+        w1b_put(cities, 0x4632u, (uint16_t)(0x4686u + record), 0);
+    }
+    if (w1b_word(selecting, 0, 0) != 0) {
+        return;
+    }
+    W1C_CALL(w1c_collect_vector_review_routes_g7)();
+    (void)W1C_CALL(w1c_draw_vector_review_details_g7)();
+}
