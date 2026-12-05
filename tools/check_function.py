@@ -2,10 +2,11 @@
 
 Usage:
   .work/checker/venv/Scripts/python -I tools/check_function.py NAME.. | --all [--cases N] [--seed S] [--c-symbol S]
-      [--research DIR] [--library DLL] [--install DIR]
+      [--research DIR] [--library DLL] [--install DIR] [--budget SECONDS] [--pidfile FILE]
 
 Prints `NAME matches (N cases)`, `NAME differs: case K ...` or `NAME cannot be checked: why`; --all checks every
-row and prints only the rows that do not match, then `M/N rows match`.
+row and prints only the rows that do not match, then `M/N rows match`. Time limits, the run's budget and supervised
+batches: tools/check_limits.py.
 Exit code 0 matches, 1 differs, 2 cannot be checked. --research is the folder with WARLORDS.mz.exe and calls.tsv
 (default .work/checker/research, else the research root's decompilation/retail-2.10); --library the compare DLL
 tools/build_compare_dll.py makes (default .work/checker/dll/warlords1_compare.dll).
@@ -38,9 +39,11 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              port:0xPORT=.. and int:NN.AH=.. declare port reads and interrupt services (tools/check_io.py);
              dosmem[=PARAS] and dosblocks=A+B.. model DOS memory and the run-time heap (tools/check_memory.py);
              reg:R=EXPR, ret=R and frame=NAME seed entry registers, read the result from a register or flag, and
-             give a fragment its caller's frame (tools/check_calls.py); env=NAME starts every case from an
+             give a fragment its caller's frame, near[=OFF] enters by a near call (tools/check_calls.py);
+             seconds=S and polls=N bound a case, input=EVENTS scripts the keyboard and mouse (tools/check_input.py,
+             tools/check_limits.py); env=NAME starts every case from an
              environment of original initialisation (tools/check_env.py; globals then take keep(N)); files
-             and file:NAME=GEN model DOS files (tools/check_files.py)
+             file:NAME=GEN and flip:NAME=N model DOS files (tools/check_files.py)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
   notes      free text
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
@@ -56,8 +59,10 @@ arenas and the declared blocks is a difference: the spec must list that global. 
 import argparse
 import csv
 import ctypes as ct
+import os
 import random
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -65,13 +70,16 @@ import check_calls as calls  # noqa: E402
 import check_env  # noqa: E402
 import check_files  # noqa: E402
 import check_hooks as hooks  # noqa: E402
+import check_limits  # noqa: E402
 import check_memory  # noqa: E402
+from check_input import POLLS  # noqa: E402
 from check_io import IoModel, Side  # noqa: E402
+from check_limits import Waits  # noqa: E402
 
 from check_dos import DS, FAR, NEAR_END, STACK_LO, Original
-from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, ghidra,
-                          norm, parse_prototype, retail_names, split)
-from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
+from check_values import (ROOT, Arena, Block, FarPointer, GUARD, SegPointer, SpecError, generate, ghidra, norm,
+                          parse_prototype, retail_names, split)
+from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
 
 SPECS = ROOT / "research/check-specs.tsv"
@@ -87,9 +95,13 @@ class Checker:
         self.spec, self.install = spec, install
         self.symbol, self.result, self.params = parse_prototype(spec["prototype"])
         self.symbol = c_symbol or self.symbol
-        tokens, env, steps = check_env.merge(split(spec.get("setup"), " "))
+        own = split(spec.get("setup"), " ")
+        tokens, env, steps, env_tokens = check_env.merge(own)
         self.setup, self.base = dict((s.split("=", 1) + [""])[:2] for s in tokens), None
         self.limit = int(self.setup.get("limit", 2000000))
+        self.seconds = float(self.setup.get("seconds", check_limits.CASE_SECONDS))
+        self.watchdog, self.phase, self.case_text = check_limits.watch(), "start", ""
+        self.watched, self.write_hooks = None, []
         self.dos = Original(research / "WARLORDS.mz.exe")
         self.dos.other_interrupt = self.interrupt
         self.names = retail_names()
@@ -108,14 +120,17 @@ class Checker:
         self.foreign_int, self.globals, self.stray, self.blocks, self.far = None, [], [], [], []
         self.bridging, self.callee_sp, self.bridge_problem, self.clock = False, None, None, 0
         self.entered_hooks, self.foreign_ah, self.call_sps = [], 0, {}
-        self.io = IoModel(self, [t for t in tokens if t.startswith(("port:", "int:"))],
-                          check_memory.parse(self.setup), check_files.parse(self.setup, tokens, install))
+        io_tokens = ("port:", "int:", "input=")
+        self.io = IoModel(self, [t for t in tokens if t.startswith(io_tokens)], check_memory.parse(self.setup),
+                          check_files.parse(self.setup, tokens, install), int(self.setup.get("polls", POLLS)),
+                          [t for t in env_tokens if t.startswith(io_tokens)] if env else None,
+                          [t for t in own if t.startswith("int:")])
         self.callees = [hooks.Callee(self, text) for text in split(spec.get("originals"), ";")]
         for callee in self.callees:
             linear = 16 * callee.entry[0] + callee.entry[1]
             self.dos.cpu.hook_add(UC_HOOK_CODE, lambda cpu, *_, c=callee: c.entered(cpu), begin=linear, end=linear)
         self.calls = calls.CallLog(self)
-        self.dos.cpu.hook_add(UC_HOOK_MEM_WRITE, self.memory_write)
+        self.near = calls.near_return(self, research) if "near" in self.setup else None
         if env:
             check_env.build(self, env, steps)
 
@@ -178,19 +193,6 @@ class Checker:
             self.foreign_int, self.foreign_ah = number, cpu.reg_read(UC_X86_REG_AH)
             cpu.emu_stop()
 
-    def memory_write(self, cpu, access, address, size, value, data):
-        if 16 * DS + cpu.reg_read(UC_X86_REG_SP) - 64 <= address < 16 * DS + STACK_LO:  # A deep stack frame:
-            self.stack_low = min(self.stack_low, address)  # scratch on both sides, never compared.
-            return
-        if self.bridging or any(lo <= address < hi for lo, hi in hooks.SKIP + self.ignored):
-            return
-        if self.callee_sp is not None:  # An original callee's writes are compared with the rebuilt side's.
-            if cpu.reg_read(UC_X86_REG_SP) <= self.callee_sp:
-                return
-            self.callee_sp = None
-        if not any(b.start <= address < b.start + len(b.c) for b in self.globals):
-            self.stray.append(address)
-
     def make_case(self, rng, edge):
         values, blocks, self.globals, self.stray, self.far, self.global_names = {}, [], [], [], [], set()
         video = any(item.partition("@")[2].strip().startswith("video:")
@@ -225,46 +227,37 @@ class Checker:
             values[name] = block
         self.globals += memory.new_blocks(self.dos.image) if memory else []
         self.io.new_case(rng)
+        hooks.watch_writes(self)
         return values, blocks + self.globals
 
-    def arguments(self, values):
-        def near(ref):
-            if ref.block.seg != DS:
-                raise SpecError(f"near({ref.block.name}): the buffer is in the far arena (too big); use far()")
-            return [ref.block.off + ref.offset]
-        def far(ref):
-            return [ref.block.off + ref.offset, ref.block.seg]
-        def long(v):
-            return [v & 0xFFFF, (v >> 16) & 0xFFFF]
-        def ptr(ref):
-            lead = GUARD if ref.block.guard else 0
-            return ct.c_void_p(ct.addressof(ref.block.c) + lead + ref.offset)
-        def cell(ref):
-            if ref.block.far is None:
-                raise SpecError(f"cell({ref.block.name}): not a farptr global")
-            return ct.c_void_p(ct.addressof(ref.block.far.cell))
-        env = {"__builtins__": {}, "near": near, "far": far, "long": long, "ptr": ptr, "cell": cell, **values}
-        inputs = [v for k, v in values.items() if k not in self.global_names]
-        if self.spec.get("dos_args", "").strip():
-            raw = eval("(" + self.spec["dos_args"] + ",)", env)
-        else:
-            raw = [near(v) if isinstance(v, Ref) else v for v in inputs]
-        words = []
-        for item in raw:
-            words.extend(item if isinstance(item, list) else [item & 0xFFFF])
-        if self.spec.get("c_args", "").strip():
-            c_args = list(eval("(" + self.spec["c_args"] + ",)", env))
-        else:
-            c_args = [ptr(v) if isinstance(v, Ref) else v for v in inputs]
-        if len(c_args) != len(self.params):
-            raise SpecError(f"{len(c_args)} C arguments for {len(self.params)} parameters")
-        return words, c_args, calls.entry_registers(self, env)
+    def waiting(self, text):
+        """The side running now waits for input (check_io.py): the rebuilt C cannot be stopped from inside."""
+        if self.phase == "rebuilt":
+            self.watchdog.finish(f"differs: {self.case_text}: the rebuilt side {text}; the original returned", 1)
 
-    def run_case(self, rng, edge):
+    def overdue(self):
+        """The watchdog's verdict when a case passes its time (check_limits.py)."""
+        stalled = self.io.stalled("time")
+        if self.phase == "rebuilt" and stalled:
+            return f"differs: {self.case_text}: the rebuilt side {stalled}; the original returned", 1
+        who = "the rebuilt side" if self.phase == "rebuilt" else f"the {self.phase} side"
+        return f"cannot be checked: {who} did not finish {self.case_text} within {self.seconds:g} s", 2
+
+    def run_case(self, rng, edge, k=0):
         values, blocks = self.make_case(rng, edge)
-        words, c_args, (prepare, frame) = self.arguments(values)
+        words, c_args, (prepare, frame) = calls.arguments(self, values)
         shown = " ".join(f"{k}={v}" if not isinstance(v, Block) else f"{k}={bytes(v.c)[GUARD:GUARD + 12].hex()}"
                          for k, v in values.items() if k not in self.global_names)
+        self.case_text = f"case {k} input {shown or '(globals only)'}"
+        self.phase, start = "original", time.monotonic()
+        self.watchdog.arm(self.seconds, self.overdue)
+        try:
+            return self.run_sides(values, blocks, words, c_args, prepare, frame, shown, start)
+        finally:
+            self.watchdog.disarm()
+            self.phase = "done"
+
+    def run_sides(self, values, blocks, words, c_args, prepare, frame, shown, start):
         cpu, self.blocks = self.dos.cpu, blocks
         for block in blocks:
             block.write(cpu)
@@ -274,8 +267,13 @@ class Checker:
         self.stack_low = 16 * DS + STACK_LO
         self.clock = 0
         self.io.reset()
-        if not self.dos.run(self.entry, *words, instruction_limit=self.limit, prepare=prepare, frame=frame) \
-                and not self.io.exited:
+        if not self.dos.run(self.entry, *words, instruction_limit=self.limit, prepare=prepare, frame=frame,
+                            near=self.near, timeout=self.seconds) and not self.io.exited:
+            late = time.monotonic() - start >= self.seconds
+            stalled = self.io.waiting or (not self.io.problem and self.io.stalled("time" if late else "instruction"))
+            if stalled or late:
+                raise Waits(f"{stalled or f'original did not finish within {self.seconds:g} s'} in "
+                            f"{self.case_text.partition(' input')[0]}")
             return shown, self.io.problem or (
                 f"original used INT {self.foreign_int:02x}h AH={self.foreign_ah:02x}h, not declared (setup "
                 f"int:{self.foreign_int:02x}.{self.foreign_ah:02x}=..)" if self.foreign_int is not None
@@ -295,6 +293,7 @@ class Checker:
             cpu.mem_write(0, before)
         self.clock = 0
         self.io.reset()
+        self.phase = "rebuilt"
         try:
             result = self.function(*c_args)
         except OSError as error:
@@ -326,7 +325,7 @@ class Checker:
     def check(self, cases, seed):
         rng = random.Random(seed)
         for k in range(cases):
-            shown, problem = self.run_case(rng, k if k < 2 else None)
+            shown, problem = self.run_case(rng, k if k < 2 else None, k)
             if problem:
                 return f"differs: case {k} input {shown or '(globals only)'}: {problem}"
         return f"matches ({cases} cases)"
@@ -352,29 +351,35 @@ def main():
     parser.add_argument("--research", type=Path, default=local if local.exists() else RESEARCH)
     parser.add_argument("--library", type=Path, default=ROOT / ".work/checker/dll/warlords1_compare.dll")
     parser.add_argument("--install", type=Path, default=next(filter(Path.exists, INSTALLS), None))
+    parser.add_argument("--budget", type=float, default=check_limits.BUDGET, help="seconds for the whole run")
+    parser.add_argument("--pidfile", type=Path, help="write this process's PID here")
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    status, matched = 0, 0
+    if args.pidfile:
+        args.pidfile.write_text(str(os.getpid()))
     if args.all:
         with SPECS.open(encoding="utf-8") as stream:
             args.names = [r["name"] for r in csv.DictReader(stream, delimiter="\t") if not r["name"].startswith("#")]
+    if len(args.names) > 1 and not args.worker:  # Several rows: a supervised worker process (check_limits.py).
+        passthrough = ["--cases", str(args.cases), "--seed", str(args.seed), "--research", str(args.research),
+                       "--library", str(args.library)] + (["--install", str(args.install)] if args.install else []) + (
+                       ["--c-symbol", args.c_symbol] if args.c_symbol else [])
+        status, matched = check_limits.supervise(args.names, passthrough, args.budget, not args.all)
+        if args.all:
+            print(f"{matched}/{len(args.names)} rows match")
+        return status
+    watchdog, status = check_limits.watch(args.budget), 0
     for name in args.names:
+        watchdog.name = name
         try:
             checker = Checker(load_spec(name), args.research, args.library, args.install, args.c_symbol)
             verdict = checker.check(args.cases, args.seed)
-        except SpecError as error:
-            print(f"{name} cannot be checked: {error}", flush=True)
-            status = max(status, 2)
-            continue
-        except Exception as error:  # A checker fault on one row must not stop --all.
-            print(f"{name} cannot be checked: checker error {type(error).__name__}: {error}", flush=True)
-            status = max(status, 2)
-            continue
-        matched += verdict.startswith("matches")
-        if not (args.all and verdict.startswith("matches")):
-            print(f"{name} {verdict}", flush=True)
-        status = max(status, int(verdict.startswith("differs")))
-    if args.all:
-        print(f"{matched}/{len(args.names)} rows match")
+        except SpecError as error:  # Waits too: the original waits for input or runs out of time.
+            verdict = f"cannot be checked: {error}"
+        except Exception as error:  # A checker fault on one row must not stop a batch.
+            verdict = f"cannot be checked: checker error {type(error).__name__}: {error}"
+        print(f"{name} {verdict}", flush=True)
+        status = max(status, check_limits.status_of(f"{name} {verdict}"))
     return status
 
 

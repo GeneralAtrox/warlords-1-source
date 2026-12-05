@@ -4,7 +4,10 @@ w1_interrupt (blocks/block_io.h) with W1DosRegs.data standing for the name or bu
 Declared by the setup token `files` (and `files=CWD`, default WARLORDS: what 47h reports as the current directory
 of drive C:). Files are the real game folder's (--install: the retail copy, read-only; a file is read when it is
 first opened, never written back) and seeded ones: `file:NAME=GEN` (GEN as for buffers, drawn afresh for each case,
-e.g. `file:SAVE3.SAV=bytes(2048) +0x0:fixed(5733)`). A name is matched without case, drive, the current directory
+e.g. `file:SAVE3.SAV=bytes(2048) +0x0:fixed(5733)`). `flip:NAME=N`: for its first N opens (3Dh) and attribute
+reads (43h) in each side's run, the file is the opposite of what it is (a present file is missing, a missing one is
+there and empty), as when a disk is swapped in during a retry loop; counted from the case's start, not in an
+environment's steps. A name is matched without case, drive, the current directory
 and a leading backslash, so `C:\\WARLORDS\\PICTS\\MAIN.PCK` and `picts\\main.pck` are one file.
 
 Services (AH): 0Eh select drive, 19h current drive (C:), 3Bh chdir, 3Ch create (an empty file in memory), 3Dh open,
@@ -21,16 +24,20 @@ side reads land in its memory and are compared there. Files written are compared
 """
 import copy
 
+from pathlib import Path
+
 from check_values import SpecError, generate
 
 SERVICES = (0x0E, 0x19, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x47, 0x57)
 STAMP = (0x6000, 0x1A21)  # 57h: every file is dated 1993-01-01 12:00.
 DRIVE = 2  # C:
+READ = {}  # (game folder, key) -> the file's bytes or None: each real file is read from disk once per process.
 
 
 class DosFiles:
-    def __init__(self, cwd, install, seeds):
+    def __init__(self, cwd, install, seeds, flips=None):
         self.cwd, self.install, self.seeds = cwd.strip("\\").upper(), install, seeds
+        self.flips = {self.key(name): n for name, n in (flips or {}).items()}
         self.start = ({}, {})  # (files, handles) each side starts from: the environment's, else nothing.
         self.case_files = {}
         self.reset()
@@ -45,10 +52,15 @@ class DosFiles:
         return name
 
     def real(self, key):
-        """The game folder's bytes for key, or None."""
+        """The game folder's bytes for key, or None (read once per process)."""
         if self.install is None:
             return None
-        at = self.install
+        if (self.install, key) not in READ:
+            READ[(self.install, key)] = self.read(key)
+        return READ[(self.install, key)]
+
+    def read(self, key):
+        at = Path(self.install)
         for part in key.split("\\"):
             found = [p for p in at.iterdir() if p.name.upper() == part] if at.is_dir() else []
             if not found:
@@ -60,17 +72,28 @@ class DosFiles:
         if key not in self.files and key not in self.deleted:
             data = self.real(key)
             if data is not None:
-                self.files[key] = bytearray(data)
-        return self.files.get(key)
+                self.files[key] = data  # bytes until a side writes it (body)
+        found = self.files.get(key)
+        if self.tries is not None and self.tries.get(key, 0) < self.flips.get(key, 0):
+            self.tries[key] = self.tries.get(key, 0) + 1
+            return b"" if found is None else None
+        return found
+
+    def body(self, key):
+        """The file's bytes to write into: copied from the shared bytes on the first write."""
+        if not isinstance(self.files[key], bytearray):
+            self.files[key] = bytearray(self.files[key])
+        return self.files[key]
 
     def new_case(self, rng, install):
-        self.case_files = {self.key(name): bytearray(generate(gen, rng, None, install)) for name, gen in self.seeds}
+        self.case_files = {self.key(name): bytes(generate(gen, rng, None, install)) for name, gen in self.seeds}
 
     def reset(self):
         files, handles = self.start
-        self.files = {k: bytearray(v) for k, v in files.items()}
-        self.files.update({k: bytearray(v) for k, v in self.case_files.items()})
+        self.files = dict(files)  # Copy on write: bytes are shared until a side writes (body).
+        self.files.update(self.case_files)
         self.handles, self.deleted, self.written = copy.deepcopy(handles), set(), set()
+        self.tries = {}
 
     def keep(self):
         """The current files and handles become every side's start (after an environment ran)."""
@@ -105,7 +128,10 @@ class DosFiles:
                 self.files[key] = bytearray()
                 self.deleted.discard(key)
                 self.written.add(key)
-            self.open(side, key, self.lookup(key))
+            data = self.lookup(key)
+            if data is not None and key not in self.files:  # A flipped missing file is there, empty.
+                self.files[key] = bytearray()
+            self.open(side, key, data)
         elif ah in (0x3E, 0x3F, 0x40, 0x42, 0x57) and bx >= 5 and bx not in self.handles:
             self.fail(side, 6)
         elif ah == 0x3E:
@@ -124,7 +150,7 @@ class DosFiles:
             cx = side.get("cx")
             if bx >= 5:
                 key, pos = self.handles[bx]
-                body = self.files[key]
+                body = self.body(key)
                 if cx == 0:
                     del body[pos:]
                 else:
@@ -147,7 +173,7 @@ class DosFiles:
             key = self.key(side.string())
             if self.lookup(key) is None:
                 return self.fail(side, 2)
-            del self.files[key]
+            self.files.pop(key, None)
             self.deleted.add(key)
             self.written.add(key)
         elif ah == 0x43:
@@ -187,8 +213,9 @@ def file_difference(original, rebuilt):
 def parse(setup, tokens, install):
     """The DosFiles a spec's setup declares (dict token -> value, and the raw tokens), or None."""
     seeds = [(t[5:].partition("=")[0], t.partition("=")[2]) for t in tokens if t.startswith("file:")]
+    flips = {t[5:].partition("=")[0]: int(t.partition("=")[2] or "1", 0) for t in tokens if t.startswith("flip:")}
     if "files" not in setup:
-        if seeds:
-            raise SpecError("file:NAME=.. needs the setup token files")
+        if seeds or flips:
+            raise SpecError("file:NAME=.. and flip:NAME=N need the setup token files")
         return None
-    return DosFiles(setup["files"] or "WARLORDS", install, seeds)
+    return DosFiles(setup["files"] or "WARLORDS", install, seeds, flips)

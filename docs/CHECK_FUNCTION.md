@@ -110,13 +110,32 @@ both sides starts from them. Steps: `369d:0085(1)` (far call with word arguments
 port:, dosmem, files) join the spec's, which win per key. Reuse a row; add steps only in the order the game runs them.
 - Globals the C reads but the spec does not vary: `keep(N)`, the N bytes there before the case (the environment's,
   else the load image's), with overlays as usual: `ctx@ds:0xae2e=keep(0x4a) +0x3a:words(1,0..15)`.
-- `files` models INT 21h 0Eh 19h 3Bh-44h 47h 57h on the real game folder (`--install`, default `.worketail`, else the
+- `files` models INT 21h 0Eh 19h 3Bh-44h 47h 57h on the real game folder (`--install`, default `.work
+etail`, else the
   GOG folder; read-only, writes stay in memory) plus seeded files `file:SAVE1.SAV=bytes(2048)` (drawn per case).
   Handles start at 5; 47h reports `\WARLORDS` (`files=DIR` changes it). Every call is logged with its inputs, and
   the files each side wrote are compared at the end. The C side calls `w1_interrupt(0x21, &regs)` with `regs.data`
   for the name or buffer (DS:SI for 47h), or calls the run-time's fopen/fread as `originals`.
 - Nothing the steps do is compared. A step that needs an undeclared interrupt or port, or does not return, makes
   the row uncheckable and names the step. Examples: `blocks/env_checked.c` and its rows.
+
+## Input, limits and fragments (`tools/check_input.py`, `tools/check_limits.py`)
+- Every case is bounded: `limit=N` instructions and `seconds=S` (default 60) of wall clock, both sides; `--budget S`
+  (default 840) bounds the run, which then exits by itself. An original that keeps polling the keyboard or mouse ends
+  with `cannot be checked: waits for input at SSSS:OOOO (INT 16h AH=01h poll, ...)` (exit code 2); the rebuilt C still
+  waiting after the original returned is a difference. `--all` and name lists run in a supervised worker process, so
+  a stuck row costs one case's time. A wrapper (an ssh job) passes `--pidfile F` and kills that PID's tree, never a name.
+- `input=key(0x1c0d),idle(3),mouse(120,40,1),mouse(120,40,0),key(0x011b)` scripts INT 16h, INT 33h and the DOS console
+  reads (21h 01h, 06h-08h, 0Bh, 0Ch) alike for both sides, so a function that waits for a key or a click is checked
+  when the script ends its loop; `polls=N` (default 2000) is how long it may poll after the script. The spec's own
+  `int:16.AH`/`int:33.AH` still win. Example: `w1_run_board_pull_down_menu`.
+- Near fragments: `near` enters by a near call from the same segment (returns just after the first near call in
+  calls.tsv, or `near=OFF`); BP points at the caller's saved BP, so `dos_args` are the caller's arguments (BP+6 on),
+  with `reg:si=..` and `ret=si` as usual. Example: `w1_refill_packed_picture_window`.
+- `flip:DISK.2=1` (with `files`): the file is missing for its first open (a missing one appears), e.g. a disk-swap
+  retry loop (`w1_wait_for_resource_disk~retry`).
+- Environment steps run with the environment's own `int:`/`port:` declarations only (a spec's INT 21h override applies
+  to its cases). Each environment's start is built once and kept in `.work/envcache` for later rows and runs.
 
 ## Run it (laptop2)
 ```
@@ -129,7 +148,7 @@ cd /d D:\Projects\warlords-1-source
 the function never reads the same way); fix the C, never the comparison. `original wrote undeclared memory at
 ds:0xNNNN` means add that global to `globals` and to your C. `cannot be checked` means the spec or the
 function's call tree is outside what the checker runs (interrupts, port I/O): say so and move on.
-A build takes about 15 s, a 200-case check about a second.
+A build takes about 15 s; a 200-case check a second, rows on an environment 0.05-1 s a case.
 
 ## Done means
 - `check_function.py NAME` prints `matches` with at least 200 cases, and your notes say what the cases cover;

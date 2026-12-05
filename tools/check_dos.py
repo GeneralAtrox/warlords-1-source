@@ -86,25 +86,33 @@ class Original:
             memory[at:at + len(code)] = code
         return bytes(memory)
 
-    def run(self, entry, *words, instruction_limit=2000000, prepare=None, pops=False, frame=b"", sp=None):
+    def run(self, entry, *words, instruction_limit=2000000, prepare=None, pops=False, frame=b"", sp=None, near=None,
+            timeout=0):
         """Far-call entry (load seg, off) with the stack words (first word lowest); True when it returned to STOP
         with the stack balanced. prepare(cpu) sets entry registers after the standard ones (DS = ES = SS =
         DGROUP); pops: the callee removes its own words (stdcall, pascal); frame: a caller's frame below the
         return address (its locals, lowest first) with BP pointing just above it at a saved BP of 0, for a code
         fragment that ends with the caller's `mov sp,bp; pop bp; retf`; sp: the entry SP (at the far return address)
-        instead of just below STACK_TOP."""
+        instead of just below STACK_TOP; near: a near call from offset near-3 of the same segment (a fragment ending
+        in a near `ret`): the near return word goes below the frame and the saved BP, the run ends back at CS:near,
+        and BP points at the saved BP, so the words are the caller's arguments at BP+6; timeout: seconds of wall
+        clock (0: none)."""
         cpu, (cs, ip) = self.cpu, entry
-        stack = bytes(frame) + struct.pack("<H", 0) * bool(frame) + struct.pack(
-            f"<{2 + len(words)}H", 0, STOP, *(w & 0xFFFF for w in words))
+        caller = bool(frame) or near is not None
+        stack = (b"" if near is None else struct.pack("<H", near)) + bytes(frame) + struct.pack("<H", 0) * caller +             struct.pack(f"<{2 + len(words)}H", 0, STOP, *(w & 0xFFFF for w in words))
         sp = STACK_TOP - len(stack) if sp is None or sp + len(stack) > STACK_TOP else sp
-        ret_at = sp + len(frame) + 2 * bool(frame)
+        ret_at = sp + len(stack) - 4 - 2 * len(words)
         cpu.mem_write(16 * DS + sp, stack)
         for reg, value in ((UC_X86_REG_CS, cs), (UC_X86_REG_IP, ip), (UC_X86_REG_DS, DS), (UC_X86_REG_ES, DS),
-                           (UC_X86_REG_SS, DS), (UC_X86_REG_SP, sp), (UC_X86_REG_BP, ret_at - 2 * bool(frame))):
+                           (UC_X86_REG_SS, DS), (UC_X86_REG_SP, sp), (UC_X86_REG_BP, ret_at - 2 * caller)):
             cpu.reg_write(reg, value)
         if prepare:
             prepare(cpu)
-        cpu.emu_start(16 * cs + ip, 16 * STOP, count=instruction_limit)
+        until = 16 * STOP if near is None else 16 * cs + near
+        cpu.emu_start(16 * cs + ip, until, timeout=int(timeout * 1e6), count=instruction_limit)
+        if near is not None:
+            return (cpu.reg_read(UC_X86_REG_CS), cpu.reg_read(UC_X86_REG_IP), cpu.reg_read(UC_X86_REG_SP)) == (
+                cs, near, sp + 2)
         return ((cpu.reg_read(UC_X86_REG_CS), cpu.reg_read(UC_X86_REG_IP)) == (STOP, 0)
                 and cpu.reg_read(UC_X86_REG_SP) == ret_at + 4 + (2 * len(words) if pops else 0))
 

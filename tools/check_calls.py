@@ -22,13 +22,18 @@ Entry registers, setup tokens for a function that takes inputs in registers or r
   ret=R       the original's result is register or flag R (cf, cx, al, ..) instead of AL / AX / DX:AX.
   frame=NAME  the input buffer NAME is the caller's frame below BP (its locals, lowest address first), for a code
               fragment that ends with its caller's epilogue; BP points just above it (check_dos.run).
+  near[=OFF]  the original is entered by a near call and ends with a near `ret` (a fragment of its segment that
+              reads its caller's frame): the near return goes to OFF in the same segment, by default just after the
+              first near call to it from its own segment in the research calls.tsv. BP points at the caller's saved
+              BP, so dos_args are the caller's arguments (BP+6 on) and frame=NAME its locals.
 """
+import ctypes as ct
 import re
 import struct
 
-from check_dos import STOP
+from check_dos import DS, STOP
 from check_io import Side
-from check_values import GUARD, SpecError, split
+from check_values import GUARD, Ref, SpecError, split
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_BP, UC_X86_REG_DS, UC_X86_REG_SP, UC_X86_REG_SS
 
@@ -133,3 +138,54 @@ def entry_registers(checker, env):
         for reg, value in values.items():
             cpu.reg_write(UC_X86_REG_BP, value) if reg == "bp" else Side(cpu=cpu).set(reg, value)
     return (prepare if values else None), frame
+
+
+def near_return(checker, research):
+    """The return offset of a near-call entry: setup near=OFF, else just after a near call from the same segment."""
+    if checker.setup["near"]:
+        return int(checker.setup["near"], 0)
+    seg, off = checker.entry
+    target = f"{seg + 0x1000:04x}:{off:04x}"
+    with (research / "calls.tsv").open(encoding="utf-8") as stream:
+        for line in stream:
+            caller, site, callee = (line.split("	") + ["", ""])[:3]
+            if callee.lower() == target and site[:4].lower() == target[:4]:
+                at = int(site[5:], 16)
+                if checker.dos.image[16 * seg + at] == 0xE8:  # call near rel16
+                    return at + 3
+    raise SpecError(f"near: no near call to {target} from its segment in calls.tsv; give near=OFF")
+
+
+def arguments(checker, values):
+    """(words for the original, C arguments, (prepare, frame)) from a case's values (check_function.py)."""
+    def near(ref):
+        if ref.block.seg != DS:
+            raise SpecError(f"near({ref.block.name}): the buffer is in the far arena (too big); use far()")
+        return [ref.block.off + ref.offset]
+    def far(ref):
+        return [ref.block.off + ref.offset, ref.block.seg]
+    def long(v):
+        return [v & 0xFFFF, (v >> 16) & 0xFFFF]
+    def ptr(ref):
+        lead = GUARD if ref.block.guard else 0
+        return ct.c_void_p(ct.addressof(ref.block.c) + lead + ref.offset)
+    def cell(ref):
+        if ref.block.far is None:
+            raise SpecError(f"cell({ref.block.name}): not a farptr global")
+        return ct.c_void_p(ct.addressof(ref.block.far.cell))
+    env = {"__builtins__": {}, "near": near, "far": far, "long": long, "ptr": ptr, "cell": cell, **values}
+    inputs = [v for k, v in values.items() if k not in checker.global_names]
+    if checker.spec.get("dos_args", "").strip():
+        raw = eval("(" + checker.spec["dos_args"] + ",)", env)
+    else:
+        raw = [near(v) if isinstance(v, Ref) else v for v in inputs]
+    words = []
+    for item in raw:
+        words.extend(item if isinstance(item, list) else [item & 0xFFFF])
+    if checker.spec.get("c_args", "").strip():
+        c_args = list(eval("(" + checker.spec["c_args"] + ",)", env))
+    else:
+        c_args = [ptr(v) if isinstance(v, Ref) else v for v in inputs]
+    if len(c_args) != len(checker.params):
+        raise SpecError(f"{len(c_args)} C arguments for {len(checker.params)} parameters")
+    return words, c_args, entry_registers(checker, env)

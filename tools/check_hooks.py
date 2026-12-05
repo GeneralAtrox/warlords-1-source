@@ -27,6 +27,7 @@ import ctypes as ct
 import re
 import struct
 
+from unicorn import UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_CX, UC_X86_REG_DX, UC_X86_REG_SP
 
 from check_dos import DS, FAR, FAR_END, MEMORY, NEAR, NEAR_SCRATCH, STACK_LO, STACK_TOP
@@ -71,6 +72,40 @@ def memory_difference(original, rebuilt, blocks, ignored):
                     f"rebuilt side 0x{rebuilt[i]:02x}")
         at = max(at, hi)
     return None
+
+
+def watch_writes(checker):
+    """Hook the original's memory writes only where a write is not allowed anyway: outside the stack, the arenas, the
+    ignored ranges and the case's globals. Ordinary writes (pushes, buffers, globals) then cost no Python call; the
+    hooks change only when the ranges do."""
+    skip = sorted(SKIP + checker.ignored + [(b.start, b.start + len(b.c)) for b in checker.globals])
+    ranges, at = [], 0
+    for lo, hi in skip + [(MEMORY, MEMORY)]:
+        if at < lo:
+            ranges.append((at, lo - 1))
+        at = max(at, hi)
+    if ranges != checker.watched:
+        cpu = checker.dos.cpu
+        for handle in checker.write_hooks:
+            cpu.hook_del(handle)
+        checker.write_hooks = [cpu.hook_add(UC_HOOK_MEM_WRITE, lambda cpu, _, address, *rest: memory_write(
+            checker, cpu, address), begin=lo, end=hi) for lo, hi in ranges]
+        checker.watched = ranges
+
+
+def memory_write(checker, cpu, address):
+    """A watched write (watch_writes): a deep stack frame, an original callee's, or a stray write."""
+    if 16 * DS + cpu.reg_read(UC_X86_REG_SP) - 64 <= address < 16 * DS + STACK_LO:  # A deep stack frame:
+        checker.stack_low = min(checker.stack_low, address)  # scratch on both sides, never compared.
+        return
+    if checker.bridging:
+        return
+    if checker.callee_sp is not None:  # An original callee's writes are compared with the rebuilt side's.
+        if cpu.reg_read(UC_X86_REG_SP) <= checker.callee_sp:
+            return
+        checker.callee_sp = None
+    if not any(b.start <= address < b.start + len(b.c) for b in checker.globals):
+        checker.stray.append(address)
 
 
 def clock_read(checker, cpu, number):

@@ -9,6 +9,7 @@ Declared in the spec's setup column (space-separated tokens):
                        read(GEN)          DOS read (21h 3Fh): GEN's bytes, at most CX of them, go to DS:DX; AX = count
                        write              DOS write (21h 40h): AX = CX
                        files              DOS files (check_files.py; set by the setup token files for its services)
+                       input              the scripted keyboard and mouse (check_input.py; set by setup input=..)
                        exit               the program ends (21h 4Ch, AL the code): the side's run stops there, as if
                                           it returned; an original callee such as the run-time's exit() may get there.
                                           The original's result is then not compared; the C returns after its exit.
@@ -20,6 +21,8 @@ Every OUT (port, value, width), IN (port, width), interrupt (number, AH, logged 
 callee (check_calls.py) goes in order into one log per side: the original's (its own code and its original callees) and the rebuilt side's (the C hooks and the
 original callees it calls). The logs must be equal. Both sides read the same values: each port and service has its
 own random stream, seeded once per case. An IN from an undeclared port or an undeclared service is not checkable.
+While an environment's start-up steps run (check_env.py) only the environment's own port: and int: declarations hold;
+the spec's own (an INT 21h override, input=) apply to the cases only.
 """
 import ctypes as ct
 import random
@@ -27,6 +30,7 @@ import re
 
 import check_files
 import check_hooks as hooks
+import check_input
 from check_dos import DS
 
 from unicorn import UC_HOOK_INSN
@@ -91,7 +95,7 @@ class Values:
 class Service:
     def __init__(self, key, text):
         m = re.fullmatch(r"(\w+)(?:\((.*)\))?", text.strip())
-        if not m or m.group(1) not in ("regs", "read", "write", "dosmem", "exit", "files"):
+        if not m or m.group(1) not in ("regs", "read", "write", "dosmem", "exit", "files", "input"):
             raise SpecError(f"unknown interrupt service '{text}' (regs(..), read(..) or write)")
         self.kind, self.outputs, self.data = m.group(1), {}, None
         number, ah = key
@@ -165,27 +169,31 @@ class Side:
 class IoModel:
     """The ports and services one spec declares, the log of the side running now, and the first problem."""
 
-    def __init__(self, checker, setup_tokens, memory=None, files=None):
-        self.checker, self.ports, self.services, self.seed, self.memory = checker, {}, {}, 0, memory
-        self.files = files
-        for ah in (0x48, 0x49, 0x4A) if memory else ():  # DOS memory: check_memory.py.
-            self.services[(0x21, ah)] = Service((0x21, ah), "dosmem")
-        for ah in check_files.SERVICES if files else ():  # DOS files: check_files.py.
-            self.services[(0x21, ah)] = Service((0x21, ah), "files")
-        for token in setup_tokens:
-            head, _, value = token.partition("=")
-            kind, _, what = head.partition(":")
-            if kind == "port":
-                self.ports[int(what, 0)] = Values(value)
-            elif kind == "int":
-                number, _, ah = what.partition(".")
-                key = (int(number, 16), None if ah in ("", "*") else int(ah, 16))
-                self.services[key] = Service(key, value)
-        self.declared = bool(self.ports or self.services)
+    def __init__(self, checker, setup_tokens, memory=None, files=None, polls=check_input.POLLS, env_tokens=None,
+                 own=()):
+        self.checker, self.seed, self.memory, self.files, self.allowed = checker, 0, memory, files, polls
+        script = next((t.partition("=")[2] for t in setup_tokens if t.startswith("input=")), None)
+        self.script = None if script is None else check_input.Script(script)
+        own_keys = set()
+        for token in own:
+            number, _, ah = token.partition("=")[0][4:].partition(".")
+            own_keys.add((int(number, 16), None if ah in ("", "*") else int(ah, 16)))
+        self.ports, self.services = self.declare(setup_tokens, own_keys)
+        self.case_declared = (self.ports, self.services)
+        self.env_declared = None if env_tokens is None else self.declare(env_tokens, set())
+        self.declared = bool(self.ports or self.services or self.script)
         self.reset()
         cpu = checker.dos.cpu
         cpu.hook_add(UC_HOOK_INSN, self.original_in, None, 1, 0, UC_X86_INS_IN)
-        cpu.hook_add(UC_HOOK_INSN, self.original_out, None, 1, 0, UC_X86_INS_OUT)
+        self.raw_out = None
+        add = getattr(cpu, "_Uc__do_hook_add", None)  # A raw callback: OUT loops (plane selects) are hot.
+        if add:
+            out_t = ct.CFUNCTYPE(None, ct.c_void_p, ct.c_uint32, ct.c_int, ct.c_uint32, ct.c_void_p)
+            self.raw_out = out_t(lambda _, port, size, value, __: self.log.append(
+                ("out", port, value & ((1 << 8 * size) - 1), size)))
+            add(UC_HOOK_INSN, self.raw_out, 1, 0, ct.c_int(UC_X86_INS_OUT))
+        else:
+            cpu.hook_add(UC_HOOK_INSN, self.original_out, None, 1, 0, UC_X86_INS_OUT)
         self.c_hooks = None
         try:
             setter = checker.lib.w1c_io_hooks
@@ -202,6 +210,33 @@ class IoModel:
         if hasattr(checker.lib, "w1c_pointer_hook"):
             checker.lib.w1c_pointer_hook.argtypes, checker.lib.w1c_pointer_hook.restype = [pointer_t], None
             checker.lib.w1c_pointer_hook(self.c_pointer)
+
+    def declare(self, tokens, own_keys):
+        """(ports, services) from setup tokens; the input script takes INT 16h, 33h and the console reads, except
+        services the spec's own setup declares."""
+        ports, services = {}, {}
+        for ah in (0x48, 0x49, 0x4A) if self.memory else ():  # DOS memory: check_memory.py.
+            services[(0x21, ah)] = Service((0x21, ah), "dosmem")
+        for ah in check_files.SERVICES if self.files else ():  # DOS files: check_files.py.
+            services[(0x21, ah)] = Service((0x21, ah), "files")
+        for token in tokens:
+            head, _, value = token.partition("=")
+            kind, _, what = head.partition(":")
+            if kind == "port":
+                ports[int(what, 0)] = Values(value)
+            elif kind == "int":
+                number, _, ah = what.partition(".")
+                key = (int(number, 16), None if ah in ("", "*") else int(ah, 16))
+                services[key] = Service(key, value)
+        if self.script and any(t.startswith("input=") for t in tokens):
+            for number in (0x16, 0x33):
+                for key in [k for k in services if k[0] == number and k not in own_keys]:
+                    del services[key]
+            for key, log in [((0x16, None), "ah"), ((0x33, None), "reads")] + [
+                    ((0x21, ah), {0x06: "dl", 0x0C: "al"}.get(ah, "ah")) for ah in check_input.CONSOLE]:
+                if key not in own_keys and (key[1] is None or (key[0], None) not in own_keys):
+                    services[key] = Service(key, f"input(log={log})")
+        return ports, services
 
     def c_dos_pointer(self, seg, off):
         """w1_dos_pointer: the C address of seg:off (segment 0 is DGROUP) inside a block, else a problem."""
@@ -221,6 +256,9 @@ class IoModel:
     def reset(self):
         """Before each side runs: an empty log and the case's streams from their start."""
         self.log, self.problem, self.streams, self.exited = [], None, {}, False
+        self.polls, self.after_end, self.last_poll, self.waiting = 0, 0, None, None
+        if self.script:
+            self.script.reset()
         if self.memory:
             self.memory.reset()
         if self.files:
@@ -233,6 +271,17 @@ class IoModel:
 
     def fail(self, text):
         self.problem = self.problem or text
+
+    def stalled(self, limit):
+        """'waits for input at ..' when a side stopped at a limit (instruction or time) after polling, else None."""
+        if self.polls < 20 or not self.last_poll:
+            return None
+        return f"waits for input at {self.last_poll[0]} ({self.last_poll[1]} poll, {self.polls} polls before the {limit} limit)"
+
+    def wait(self, text):
+        self.waiting = self.waiting or text
+        self.fail(text)
+        self.checker.waiting(text)
 
     def port_in(self, port, width):
         self.log.append(("in", port, width))
@@ -251,10 +300,10 @@ class IoModel:
         return value
 
     def original_out(self, cpu, port, size, value, data):
-        self.port_out(port, value, size)
+        self.log.append(("out", port, value & ((1 << 8 * size) - 1), size))  # port_out, inline: OUT loops are hot.
 
     def c_out(self, port, value, width):
-        self.port_out(port, value, width)
+        self.log.append(("out", port, value & ((1 << 8 * width) - 1), width))
 
     def c_in(self, port, width):
         return self.port_in(port, width)
@@ -265,6 +314,9 @@ class IoModel:
         service = self.services.get((number, ah)) or self.services.get((number, None))
         if service is None:
             return False
+        kind = check_input.poll_kind(number, side)
+        scripted = service.kind == "input"
+        ended = not scripted or self.script.ended()
         try:
             names = service.log
             if names == ["reads"]:
@@ -287,10 +339,18 @@ class IoModel:
                 self.memory.service(side, ah)
             elif service.kind == "files":
                 self.files.service(side, ah)
+            elif scripted and self.script.service(side, number, ah) == "read":
+                self.wait(f"waits for input at {check_input.place(side)} ({kind} read, no key left in the script)")
             for name, values in service.outputs.items():
                 side.set(name, values.next(self.stream(("int", number, ah, name))))
         except SpecError as error:
             self.fail(f"INT {number:02x}h AH={ah:02x}h: {error}")
+        if kind:
+            self.polls, self.after_end = self.polls + 1, self.after_end + ended
+            self.last_poll = (check_input.place(side), kind)
+            if self.after_end > self.allowed and not self.waiting:
+                self.wait(f"waits for input at {self.last_poll[0]} ({kind} poll, {self.after_end} polls"
+                          f"{' after the script ended' if self.script else ''})")
         return True
 
     def original_interrupt(self, cpu, number):
