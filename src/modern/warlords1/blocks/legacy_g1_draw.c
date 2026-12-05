@@ -22,14 +22,13 @@ static uint16_t word_of(const uint8_t *p)
    +0x18, flags +0x1a (bit 0: rows from `height` on continue in the descriptor at +0x1c). It drives the planar
    hardware (OUT 3CEh/3C4h) to select each plane, then ORs the addressed bit of every plane into the colour.
    The modern reader has four planes and one descriptor; the wrapper picks the descriptor and row. */
-uint16_t w1b_read_picture_pixel(uint16_t unused, const uint8_t *picture, int16_t x, int16_t y, const uint8_t *shift)
+uint16_t w1b_read_picture_pixel(const uint8_t *picture, int16_t x, int16_t y, const uint8_t *shift)
 {
     const uint8_t *desc = picture;
     unsigned row = (uint16_t)y, plane;
     unsigned count = picture[0x18];
     W1Picture pic;
 
-    (void)unused;
     (void)shift;
     if ((picture[0x1a] & 1) && !(y < (int16_t)word_of(picture + 6))) {
         desc = (const uint8_t *)w1_near_pointer(word_of(picture + 0x1c));
