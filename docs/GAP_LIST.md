@@ -36,6 +36,23 @@ splitting an oversized file that the current work touches.
   passive human, up to 1000 turns) never stalled a computer turn: all-computer wars at levels 1-3 end
   with a winner at turns 274-912. What remains in group 4 is listed there.
 
+## The decompilation bar (the Warlords III standard, adapted)
+
+Set 2026-12-05 from the owner's instruction to finish the decompilation "to the same standard as
+Warlords 3". Warlords III is judged by: every indexed function named with evidence, a tool that checks
+each name sits at its address, and behaviour proven against the retail program. Warlords I has no
+original source to rebuild byte for byte, so its bar is:
+
+| Measure | Retail 2.10 today | Bar |
+| --- | --- | --- |
+| Functions indexed | 839 | all |
+| Named with written evidence | 342 | 839 |
+| Rebuilt in C | 243 | every game function; compiler library and hardware layer listed with a reason instead |
+| Proven by the shared checker (emulated original against the C) | 0 (243 proven by older DOSBox fixtures) | every rebuilt function |
+| Whole-game proof | headless matches, no original comparison | a seeded match compared with the original |
+
+Demo 1.02: 827 indexed, 304 named with evidence, 199 rebuilt. Retail comes first.
+
 ## 1. Boot
 
 | Gap | State |
