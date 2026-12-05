@@ -6,6 +6,9 @@
 /* Picture rectangle copy of segment 37bd (EGA planar pictures). w1c_select_display_plane is the plane select
    (366c:0014) defined in seg_37bd.c. */
 W1C_CALLEE(uint16_t, w1c_select_display_plane, (uint16_t plane));
+W1C_CALLEE_HOOK(void, w1c_ega_write_mode_g3, (int16_t mode))
+W1C_CALLEE_HOOK(void, w1c_ega_latch_g3, (void))
+W1C_CALLEE_HOOK(void, w1c_unaligned_copy_g3, (uint8_t *source, int16_t source_x, int16_t source_y, uint16_t width, int16_t height, uint8_t *destination, uint16_t destination_x, int16_t destination_y))
 
 
 static uint16_t rectcopy_word(const uint8_t *p)
@@ -117,6 +120,75 @@ void w1_copy_picture_rectangle_unaligned(const uint8_t *source, int16_t source_x
                 destination_offset = (uint16_t)(destination_offset + destination_stride);
                 --rows;
             } while (rows != 0);
+        }
+    }
+}
+
+/* 37bd:01ba. Copies a rectangle between planar pictures. Byte-aligned rectangles (x and width multiples of 8)
+   are copied byte by byte, either through one segment per picture (EGA write mode and latch set up by
+   366c:0043 and 366c:0036, both run as the original) when each picture's first two plane segments are equal, or
+   plane by plane; anything else goes to the unaligned copy (37bd:04ce, run as the original). The blocks are as
+   for w1_copy_picture_rectangle_unaligned: `shift` is the byte at DGROUP b8a2h, `children` the lower picture
+   sections from `child_base`, `pixels` video memory from segment `pixel_base`. */
+void w1_copy_picture_rectangle(uint8_t *source, int16_t source_x, int16_t source_y, uint16_t width, int16_t height, uint8_t *destination, uint16_t destination_x, int16_t destination_y, const uint8_t *shift, const uint8_t *children, uint16_t child_base, uint8_t *pixels, uint16_t pixel_base)
+{
+    uint16_t bytes, row_source, row_destination;
+    const uint8_t *source_part, *destination_part;
+
+    if (((uint16_t)source_x & 7u) != 0 || (width & 7u) != 0 || (destination_x & 7u) != 0) {
+        W1C_CALL(w1c_unaligned_copy_g3)(source, source_x, source_y, width, height, destination, destination_x, destination_y);
+        return;
+    }
+    bytes = rectcopy_shift(width, *shift);
+    row_source = (uint16_t)source_y;
+    row_destination = (uint16_t)destination_y;
+    if (rectcopy_word(source + 10) == rectcopy_word(source + 12) && rectcopy_word(destination + 10) == rectcopy_word(destination + 12)) {
+        uint16_t segment_source, segment_destination, from, to, rows;
+
+        W1C_CALL(w1c_ega_write_mode_g3)(1);
+        W1C_CALL(w1c_ega_latch_g3)();
+        source_part = rectcopy_part(source, children, child_base, &row_source);
+        segment_source = rectcopy_word(source_part + 10);
+        from = (uint16_t)((uint32_t)rectcopy_word(source_part + 8) * row_source * 2u + rectcopy_shift((uint16_t)source_x, *shift));
+        destination_part = rectcopy_part(destination, children, child_base, &row_destination);
+        segment_destination = rectcopy_word(destination_part + 10);
+        to = (uint16_t)((uint32_t)rectcopy_word(destination_part + 8) * row_destination * 2u + rectcopy_shift(destination_x, *shift));
+        for (rows = (uint16_t)height; rows != 0; --rows) {
+            uint16_t count;
+
+            for (count = bytes; count != 0; --count) {
+                *rectcopy_pixel(pixels, pixel_base, segment_destination, to) = *rectcopy_pixel(pixels, pixel_base, segment_source, from);
+                ++from;
+                ++to;
+            }
+            to = (uint16_t)(to + rectcopy_word(destination + 8) * 2u - bytes);
+            from = (uint16_t)(from + rectcopy_word(source + 8) * 2u - bytes);
+        }
+        W1C_CALL(w1c_ega_write_mode_g3)(0);
+        return;
+    }
+    for (uint16_t plane = 0; plane < source[0x18]; ++plane) {
+        uint16_t segment_source, segment_destination, from, to, rows;
+
+        row_source = (uint16_t)source_y;
+        row_destination = (uint16_t)destination_y;
+        W1C_CALL(w1c_select_display_plane)(plane);
+        source_part = rectcopy_part(source, children, child_base, &row_source);
+        segment_source = rectcopy_word(source_part + 10u + plane * 2u);
+        from = (uint16_t)((uint32_t)rectcopy_word(source_part + 8) * row_source * 2u + rectcopy_shift((uint16_t)source_x, *shift));
+        destination_part = rectcopy_part(destination, children, child_base, &row_destination);
+        segment_destination = rectcopy_word(destination_part + 10u + plane * 2u);
+        to = (uint16_t)((uint32_t)rectcopy_word(destination_part + 8) * row_destination * 2u + rectcopy_shift(destination_x, *shift));
+        for (rows = (uint16_t)height; rows != 0; --rows) {
+            uint16_t count;
+
+            for (count = bytes; count != 0; --count) {
+                *rectcopy_pixel(pixels, pixel_base, segment_destination, to) = *rectcopy_pixel(pixels, pixel_base, segment_source, from);
+                ++from;
+                ++to;
+            }
+            to = (uint16_t)(to + rectcopy_word(destination + 8) * 2u - bytes);
+            from = (uint16_t)(from + rectcopy_word(source + 8) * 2u - bytes);
         }
     }
 }
