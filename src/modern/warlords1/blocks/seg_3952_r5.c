@@ -85,7 +85,7 @@ void w1_configure_sound_backend(const uint8_t *psg_enabled, uint8_t *entry, uint
     if (w1s_get(psg_enabled) != 0) {
         W1C_CALL(w1c_psg_init_g3)();
         w1s_set(entry, 0x002f);
-        w1s_set(entry + 2, 0x39df);
+        w1s_set(entry + 2, 0x29df);
         w1s_set(backend, 0xb4e3);
         w1s_set(backend + 2, 1);
         return;
@@ -93,7 +93,7 @@ void w1_configure_sound_backend(const uint8_t *psg_enabled, uint8_t *entry, uint
     w1s_set(backend, 0x2870);
     w1s_set(backend + 2, 0x12);
     w1s_set(entry, 0x0832);
-    w1s_set(entry + 2, 0x3952);
+    w1s_set(entry + 2, 0x2952);
 }
 
 /* 3952:07d2: mute a channel: PSG attenuation 0fh, or the speaker gate off and the PIT divisor ffffh. */
