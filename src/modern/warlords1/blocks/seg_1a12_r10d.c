@@ -48,7 +48,7 @@ void w1_draw_tool_marker_r10d(const uint8_t *focus, const uint8_t *left, const u
    byte 4) that is live (x not -1, byte 5 not ffh) and inside the view (ds:b712..b6f6, ds:ad60..d1ca), and at
    (x, y) when x is not -1, counts in its square; the square's type becomes the army's when its priority
    (signed bytes at ds:32ea) is higher, except the selected army (far pointer ds:b2e2 equal to the record in
-   segment 48f4h) when the group flag ds:377c is 0, whose type is written last. Then each square with armies,
+   segment 38f4h as the checker loads it, the immediate in the code) when the group flag ds:377c is 0, whose type is written last. Then each square with armies,
    columns 8..0 and rows 7..0, is drawn by 1a12:07a0(50ah, terrain, type, count, column, row), terrain being
    bits 780h of the map word. Returns 1. */
 int16_t w1_draw_visible_armies_r10d(int16_t x, int16_t y, const uint8_t *count, const uint8_t *armies,
@@ -85,7 +85,7 @@ int16_t w1_draw_visible_armies_r10d(int16_t x, int16_t y, const uint8_t *count, 
         }
         cell = (int16_t)((ax - (int16_t)word_at(left)) * 8 + ay - (int16_t)word_at(top));
         ++many[cell];
-        if (word_at(view) == (uint16_t)(army * 0x18) && word_at(view + 2) == 0x48f4 && word_at(group) == 0) {
+        if (word_at(view) == (uint16_t)(army * 0x18) && word_at(view + 2) == 0x38f4 && word_at(group) == 0) {
             selected = 1;
             continue;
         }
