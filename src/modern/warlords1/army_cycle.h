@@ -9,6 +9,8 @@ typedef struct { int16_t x, y; } W1ArmyCycle;
 
 void w1_set_cycle_origin(W1ArmyCycle *cycle, int16_t side);
 void w1_begin_group_cycle(W1Production *world);
+/* The nearest unvisited ready group of the side, or NULL; checked directly against 1c8b:013e. */
+W1Army *find_next_group(W1Production *world, W1ArmyCycle *cycle);
 int w1_next_group(W1PlayerOrders *orders, W1ArmyCycle *cycle);
 void w1_quit_group(W1PlayerOrders *orders, W1ArmyCycle *cycle);
 int w1_defend_group(W1PlayerOrders *orders, W1ArmyCycle *cycle);
