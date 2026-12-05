@@ -133,6 +133,11 @@ void w1_open_turns(W1TurnController *t, W1Edition edition, W1SavedGame *game,
     else t->phase = game->diplomacy.human[game->production.player] ? W1_TURN_HUMAN : W1_TURN_COMPUTER;
 }
 
+enum W1TurnPhase w1_start_first_round(W1TurnController *t)
+{
+    return next_computer(t,0);
+}
+
 enum W1TurnPhase w1_end_human_turn(W1TurnController *t)
 {
     W1SavedGame *g = t->game;

@@ -108,11 +108,13 @@ static int start_campaign(W1GameBoard *board, enum W1FrontEndAction action)
         board->finished = 1;
         return 1;
     }
-    if (action == W1_FRONT_END_START && turns.phase == W1_TURN_HUMAN) {
-        /* 1a12:007E for the first human side, then 1312:226A on turn one. */
-        begin_human_side_notice(board, game.production.player);
-        open_capital_review();
-        draw_board(board);
+    if (action == W1_FRONT_END_START) {
+        /* Round one: the computer sides move first, then each human side gets
+         * 1a12:007E's notice, its hero offer and, on turn one, 1312:226A. */
+        w1_start_first_round(&turns);
+        if (turns.phase == W1_TURN_COMPUTER && !watching_computers()) run_computer_sides(0);
+        cycle_side = -1;
+        redraw_handoff(board);
     }
     if (action == W1_FRONT_END_LOAD) open_campaign_picker(board, 0, -1);
     return 1;
