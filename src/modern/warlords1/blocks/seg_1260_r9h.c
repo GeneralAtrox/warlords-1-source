@@ -126,7 +126,7 @@ void w1_launch_dos_game_r9h(int16_t argc, const uint8_t *argv, uint8_t *display,
         put_word(ega, 0);
     }
     put_word(handler, word_at(vga) != 0 ? 0x02ea : 0x0090);
-    put_word(handler + 2, 0x105f);
+    put_word(handler + 2, 0x005f); /* the load image's segment word for 105fh */
     display[1] = 1;
     W1C_CALL(w1c_init_kybd_int_r9h)();
     W1C_CALL(w1c_init_brk_int_r9h)();
@@ -150,8 +150,8 @@ void w1_launch_dos_game_r9h(int16_t argc, const uint8_t *argv, uint8_t *display,
     W1C_CALL(w1c_dispatch_sound_g7)(3);
     W1C_CALL(w1c_load_interface_pictures_r9h)();
     W1C_CALL(w1c_initialize_bitmap_fonts_r9h)();
-    W1C_CALL(w1c_initialize_pointer_r9h)(W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0, 0, 9, 0xb),
-                                         mouse);
+    (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0, 0, 9, 0xb); /* returns its rectangle */
+    W1C_CALL(w1c_initialize_pointer_r9h)(&rectangle, mouse);
     if (display[0] == 2) {
         W1C_CALL(w1c_setup_message_g2)(0, 0, 0x8b4, 0xf, 0);
         W1C_CALL(w1c_wait_for_setup_key_g2)();

@@ -38,6 +38,6 @@ W1C_CALLEE(void, w1c_initialize_save_directory_r9h, (void));
 W1C_CALLEE(void, w1c_initialize_sound_services_r9h, (void));
 W1C_CALLEE(void, w1c_load_interface_pictures_r9h, (void));
 W1C_CALLEE(void, w1c_initialize_bitmap_fonts_r9h, (void));
-W1C_CALLEE(void, w1c_initialize_pointer_r9h, (uint16_t rectangle, int16_t mouse));
+W1C_CALLEE(void, w1c_initialize_pointer_r9h, (uint64_t *rectangle, int16_t mouse));
 W1C_CALLEE(void, w1c_end_human_turn_r9h, (void));
 #endif

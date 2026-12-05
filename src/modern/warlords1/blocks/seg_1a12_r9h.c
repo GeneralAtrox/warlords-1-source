@@ -21,13 +21,12 @@ static uint16_t word_at(const uint8_t *at)
    (picture 50ah) to the screen at (8, 5), then mark the selection: the far pointer at ds:b2e2 (offset, segment)
    to its x, y words gives the group marker (1b90:09de) when ds:377c is set, else the army marker (1b90:09a0);
    with no selection and the pointer state (17f0:0006) 0, a human current side (ds:7e86 word of ds:7ea6 = 1)
-   gets the keyboard focus action 1a12:02d0. Returns 1. `focus` is ds:af00..af05, `selection` ds:b2e2..b2e5. */
+   gets the keyboard focus action 1a12:02d0. Returns 1. `focus` is ds:af00..af05; `selection` is the C view of the
+   far pointer ds:b2e2: its x, y words, NULL when the pointer is null. */
 uint16_t w1_redraw_tactical_view_r9h(const uint8_t *focus, const uint8_t *selection, const uint8_t *group,
                                      const uint8_t *human, const uint8_t *side)
 {
     uint64_t rectangle = 0;
-    uint16_t offset = word_at(selection);
-    uint16_t segment = word_at(selection + 2);
 
     (void)W1C_CALL(w1c_centre_strategic_1b90_0aee_r9f)((int16_t)word_at(focus), (int16_t)word_at(focus + 4));
     W1C_CALL(w1c_draw_viewport_terrain_r9h)();
@@ -35,8 +34,8 @@ uint16_t w1_redraw_tactical_view_r9h(const uint8_t *focus, const uint8_t *select
     W1C_CALL(w1c_draw_visible_armies_r9h)(-1, -1);
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0, 0, 0x168, 0xa0);
     W1C_CALL(w1c_copy_picture_to_window_g2)(0x50a, &rectangle, 8, 5);
-    if ((offset | segment) != 0) {
-        const uint8_t *point = (const uint8_t *)w1_dos_pointer(segment, offset);
+    if (selection != 0) {
+        const uint8_t *point = selection;
 
         if (word_at(group) != 0) {
             W1C_CALL(w1c_draw_selected_group_marker_g3)(word_at(point), word_at(point + 2));
