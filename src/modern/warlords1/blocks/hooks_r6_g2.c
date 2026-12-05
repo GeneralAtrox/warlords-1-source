@@ -14,3 +14,5 @@ W1C_CALLEE_HOOK(void, w1c_draw_masked_sprite_g2, (uint16_t picture, uint64_t *re
 W1C_CALLEE_HOOK(uint16_t, w1c_allocate_planar_picture_g2, (uint8_t *picture, uint16_t width, uint16_t height))
 W1C_CALLEE_HOOK(void, w1c_fatal_error_g2, (uint16_t message))
 W1C_CALLEE_HOOK(uint16_t, w1c_draw_strategic_cities_g2, (void))
+W1C_CALLEE_HOOK(void, w1c_button_variant_g2, (int16_t id, int16_t variant))
+W1C_CALLEE_HOOK(void, w1c_button_state_g2, (int16_t id, int16_t state))

@@ -26,4 +26,7 @@ W1C_CALLEE(uint16_t, w1c_allocate_planar_picture_g2, (uint8_t *picture, uint16_t
 W1C_CALLEE(void, w1c_fatal_error_g2, (uint16_t message));
 /* 2e41:0296: draw the strategic map's city markers. */
 W1C_CALLEE(uint16_t, w1c_draw_strategic_cities_g2, (void));
+/* 1312:19aa and 1312:1b0e: set a board button's variant, and its state (drawing it when that changes). */
+W1C_CALLEE(void, w1c_button_variant_g2, (int16_t id, int16_t variant));
+W1C_CALLEE(void, w1c_button_state_g2, (int16_t id, int16_t state));
 #endif
