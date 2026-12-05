@@ -60,4 +60,14 @@ W1C_CALLEE(void, w1c_enable_pointer_area_g7, (uint16_t area));
 W1C_CALLEE(void, w1c_draw_number_field_g7, (int16_t x, int16_t y, uint16_t value, int16_t width));
 W1C_CALLEE(void, w1c_draw_report_army_icon_g7, (uint16_t side, uint16_t kind, int16_t x, int16_t y));
 W1C_CALLEE(void, w1c_pick_report_hero_g7, (uint16_t x, uint16_t y));
+/* 39e5:24c2 sprintf (destination, format, then the formatted values as words). */
+W1C_CALLEE(int16_t, w1c_sprintf_g7, (uint16_t destination, uint16_t format, ...));
+/* 1b90:00b6 find a city's footprint (x, y, flag); 2e41:032c draw a strategic marker; 200c:0be4 draw the vector review
+   map. */
+W1C_CALLEE(uint16_t, w1c_find_city_footprint_g7, (uint16_t x, uint16_t y, uint16_t flag));
+W1C_CALLEE(void, w1c_draw_strategic_marker_g7, (uint16_t footprint));
+W1C_CALLEE(void, w1c_draw_vector_review_map_g7, (void));
+/* 11a6:0388 load the retail combat pictures, 11a6:0452 release them, 34ef:0372 fill a picture rectangle with an ink. */
+W1C_CALLEE(void, w1c_load_combat_pictures_g7, (void));
+W1C_CALLEE(void, w1c_release_combat_pictures_g7, (void));
 #endif
