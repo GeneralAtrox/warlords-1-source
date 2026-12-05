@@ -12,6 +12,8 @@ typedef struct {
     int16_t have_demo_expansion_movement, demo_expansion_movement;
 } W1Reinforcements;
 
+/* The retail 29b2:1484 predicate with the opposite polarity: nonzero when a roster unit qualifies. */
+int capable_roster(const W1ProductionCity *city, const int16_t *movement, int required);
 void w1_assess_reinforcement_cities(W1SavedGame *game, W1ComputerContext *ai, int16_t source,
                                     int assault, W1Reinforcements *supply);
 void w1_queue_quick_defender(W1SavedGame *game, const W1ComputerContext *ai, int16_t city);

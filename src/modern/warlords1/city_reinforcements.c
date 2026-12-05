@@ -2,7 +2,7 @@
 #include "demo_offensive_orders.h"
 #include <string.h>
 
-static int capable_roster(const W1ProductionCity *city, const int16_t *movement, int required)
+int capable_roster(const W1ProductionCity *city, const int16_t *movement, int required)
 {
     for (int i = 9; i >= 0; --i)
         if (city->available[i] && movement[i] != 3 && city->strength[i] >= 4 &&
