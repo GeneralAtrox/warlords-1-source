@@ -904,7 +904,7 @@ warlords1	retail-2.10	1312:10c0	FUN_1312_10c0	hide_board_button	Clears the visib
 warlords1	retail-2.10	1312:110e	FUN_1312_110e	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.		69
 warlords1	retail-2.10	1312:1154	FUN_1312_1154	reset_tactical_board_controls	Clears the current descriptors, reactivates pointer areas one through three, and sets buttons one through seven to their raised state.		140
 warlords1	retail-2.10	1312:11e0	FUN_1312_11e0			w1_handle_hero_input	175
-warlords1	retail-2.10	1312:1952	FUN_1312_1952	find_board_button_index	Returns the zero-based index of the first button descriptor with the supplied ID, or zero if it is absent.		87
+warlords1	retail-2.10	1312:1952	FUN_1312_1952	find_board_button_index	Returns the zero-based index of the first button descriptor with the supplied ID, or zero if it is absent.	w1_find_board_button_index	87
 warlords1	retail-2.10	1312:19aa	FUN_1312_19aa	set_board_button_variant	Changes the button descriptor variant and clears its visibility word when the variant changes. An identical value leaves the descriptor alone.		97
 warlords1	retail-2.10	1312:1a0c	FUN_1312_1a0c	get_board_button_variant	Returns the variant word in AX for the first button ID match. An absent ID in a nonempty table leaves its entry count in AX. The analysis listing gives this routine a void return type.		79
 warlords1	retail-2.10	1312:1a5c	FUN_1312_1a5c	set_board_button_state_without_redraw	Writes the supplied button state and sets visibility without calling the painter.		88
@@ -961,7 +961,7 @@ warlords1	retail-2.10	1583:0a54	FUN_1583_0a54	restore_board_pull_down_background
 warlords1	retail-2.10	1583:0ad0	FUN_1583_0ad0	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.		111
 warlords1	retail-2.10	1583:0b40	FUN_1583_0b40	update_board_menu_row_highlight	Updates the current row highlight, inverting the previous and selected row rectangles when needed. The original replay checks the draw arguments and state when selecting, repeating and clearing a row.		241
 warlords1	retail-2.10	1583:0c32	FUN_1583_0c32	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
-warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
+warlords1	retail-2.10	1583:0cb2	FUN_1583_0cb2	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.	w1_find_first_available_menu_item	81
 warlords1	retail-2.10	1583:0d04	FUN_1583_0d04	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
 warlords1	retail-2.10	1583:0d5c	FUN_1583_0d5c	set_board_menu_tick	Modifies the heading tick mask independently of availability. Row zero replaces the low mask for the whole heading. Original replay checks setting a row, clearing the mask and the resulting tick draw. No original caller is indexed.		163
 warlords1	retail-2.10	1583:0e00	FUN_1583_0e00	set_board_menu_row_availability	Modifies the heading availability mask independently of ticks. Row zero replaces the low mask for the whole heading. Original replay checks row disablement, whole-heading disablement and recovery. No original caller is indexed.		163
@@ -1074,7 +1074,7 @@ warlords1	retail-2.10	1b90:0006	FUN_1b90_0006			w1_start_new_game	22
 warlords1	retail-2.10	1b90:001c	FUN_1b90_001c			w1_initialize_world_state	9
 warlords1	retail-2.10	1b90:0026	FUN_1b90_0026			w1_dice	111
 warlords1	retail-2.10	1b90:0096	FUN_1b90_0096	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.		31
-warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6	find_city_footprint	Scans all 80 city records in descending order for a coordinate within a two-by-two footprint. Returns the city record pointer or zero. The player attack caller uses this lookup before opening captured-city production review. The later getCityAt in src/modern/game/rules/game_state_access.cpp:443 matches the same four coordinates, scans in ascending order and returns a city index.		95
+warlords1	retail-2.10	1b90:00b6	FUN_1b90_00b6	find_city_footprint	Scans all 80 city records in descending order for a coordinate within a two-by-two footprint. Returns the city record pointer or zero. The player attack caller uses this lookup before opening captured-city production review. The later getCityAt in src/modern/game/rules/game_state_access.cpp:443 matches the same four coordinates, scans in ascending order and returns a city index.	w1_find_city_footprint	95
 warlords1	retail-2.10	1b90:0116	FUN_1b90_0116			w1_finish_war_round	729
 warlords1	retail-2.10	1b90:03f0	FUN_1b90_03f0			w1_count_owned_cities	66
 warlords1	retail-2.10	1b90:0434	FUN_1b90_0434			offer_surrender	560
@@ -1194,11 +1194,11 @@ warlords1	retail-2.10	26d5:030c	FUN_26d5_030c	cycle_faction_setup_control	Cycles
 warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4	draw_faction_setup_row	Draws the human or computer marker at the chosen faction row. The computer marker and label are indexed by that faction difficulty.		150
 warlords1	retail-2.10	26d5:046a	FUN_26d5_046a	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
 warlords1	retail-2.10	26d5:050c	FUN_26d5_050c	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.		212
-warlords1	retail-2.10	26d5:05e2	FUN_26d5_05e2	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.		165
+warlords1	retail-2.10	26d5:05e2	FUN_26d5_05e2	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.	w1_decode_faction_setup_shortcut	165
 warlords1	retail-2.10	26d5:0690	FUN_26d5_0690	draw_new_game_setup_panel	Runs on the New Game branch of faction setup. Fills the right-hand strategic panel using the active display mode and draws four source rectangles from the setup picture.		222
 warlords1	retail-2.10	274c:0000	FUN_274c_0000			w1_begin_computer_strategy	135
 warlords1	retail-2.10	274c:0088	FUN_274c_0088			w1_initialize_ai_hostility	240
-warlords1	retail-2.10	274c:017a	FUN_274c_017a				110
+warlords1	retail-2.10	274c:017a	FUN_274c_017a			w1_decrement_counters_for_factions_under_25_cities	110
 warlords1	retail-2.10	274c:01ea	FUN_274c_01ea	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.		137
 warlords1	retail-2.10	274c:0274	FUN_274c_0274			w1_rebuild_army_occupancy	163
 warlords1	retail-2.10	274c:0318	FUN_274c_0318	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. The near call enters 274c:0320, the same bytes indexed as 277d:0010. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.		8
@@ -1356,9 +1356,9 @@ warlords1	retail-2.10	3435:0042	FUN_3435_0042	translate_rectangle	Adds signed ho
 warlords1	retail-2.10	3435:0058	FUN_3435_0058	inset_rectangle	Moves the origin inward by the two margins and subtracts twice each margin from width and height. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		37
 warlords1	retail-2.10	3435:007e	FUN_3435_007e				23
 warlords1	retail-2.10	3435:0096	FUN_3435_0096				111
-warlords1	retail-2.10	3435:0106	FUN_3435_0106	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		51
+warlords1	retail-2.10	3435:0106	FUN_3435_0106	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_rectangles_equal	51
 warlords1	retail-2.10	3435:013a	FUN_3435_013a				27
-warlords1	retail-2.10	3435:0156	FUN_3435_0156				51
+warlords1	retail-2.10	3435:0156	FUN_3435_0156			w1_rectangle_contains_coordinates	51
 warlords1	retail-2.10	3435:018a	FUN_3435_018a				92
 warlords1	retail-2.10	3435:01e6	FUN_3435_01e6	fill_context_rectangle	Draws one horizontal context span for each row of a rectangle. A zero-height rectangle leaves the destination unchanged. Vector review backgrounds and the caption strip share it.		71
 warlords1	retail-2.10	3457:000e	FUN_3457_000e	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.		25
@@ -1373,7 +1373,7 @@ warlords1	retail-2.10	3486:013a	FUN_3486_013a	draw_context_vertical_span	Adds th
 warlords1	retail-2.10	3486:016c	FUN_3486_016c	swap_words	Exchanges the two referenced 16-bit values, including aliased references. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		34
 warlords1	retail-2.10	349e:000e	FUN_349e_000e	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
 warlords1	retail-2.10	349e:004c	FUN_349e_004c	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
-warlords1	retail-2.10	349e:00f8	FUN_349e_00f8	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
+warlords1	retail-2.10	349e:00f8	FUN_349e_00f8	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.	w1_remove_list_node	89
 warlords1	retail-2.10	349e:0152	FUN_349e_0152				74
 warlords1	retail-2.10	34b7:000e	FUN_34b7_000e				92
 warlords1	retail-2.10	34b7:006a	FUN_34b7_006a	initialize_drawing_context	Initializes a 64-byte frame or client drawing context with explicit or fallback picture, duplicate bounds and default ink 15. Both original replays verify every byte of caller-supplied storage. The body also supports owned storage and a save-under picture.		296
@@ -1421,7 +1421,7 @@ warlords1	retail-2.10	3587:0280	FUN_3587_0280	get_bitmap_glyph_width	Maps the in
 warlords1	retail-2.10	3587:02a2	FUN_3587_02a2	get_bitmap_font_height	Reads the line height word at offset 12h of the active bitmap font descriptor.		13
 warlords1	retail-2.10	3587:02b0	FUN_3587_02b0	get_bitmap_text_width	Sums the font width table entries for each glyph in a NUL-terminated string.		46
 warlords1	retail-2.10	3587:02e0	FUN_3587_02e0	measure_bitmap_text	Writes the string pixel width and active line height through two output pointers. An empty string still receives the font line height.		39
-warlords1	retail-2.10	3587:0308	FUN_3587_0308				90
+warlords1	retail-2.10	3587:0308	FUN_3587_0308			w1_get_bitmap_glyph_index	90
 warlords1	retail-2.10	3587:0362	FUN_3587_0362				97
 warlords1	retail-2.10	3587:03c4	FUN_3587_03c4				29
 warlords1	retail-2.10	366c:0006	FUN_366c_0006				14
@@ -1502,7 +1502,7 @@ warlords1	retail-2.10	3952:007c	FUN_3952_007c				163
 warlords1	retail-2.10	3952:0158	FUN_3952_0158				237
 warlords1	retail-2.10	3952:0248	FUN_3952_0248				133
 warlords1	retail-2.10	3952:02ce	FUN_3952_02ce				92
-warlords1	retail-2.10	3952:032c	FUN_3952_032c				57
+warlords1	retail-2.10	3952:032c	FUN_3952_032c			w1_has_occupied_sound_sequence_slot	57
 warlords1	retail-2.10	3952:0366	FUN_3952_0366				51
 warlords1	retail-2.10	3952:039a	FUN_3952_039a				46
 warlords1	retail-2.10	3952:03c8	FUN_3952_03c8				60
