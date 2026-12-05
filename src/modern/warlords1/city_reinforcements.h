@@ -30,4 +30,6 @@ enum W1TurnPhase w1_complete_computer_marches(W1TurnController *turn, W1Computer
                                              const W1ComputerRules *rules, const W1PlayerRules *player,
                                              W1MarchState *march, const W1MarchRules *march_rules,
                                              W1Reinforcements *supply, const W1DemoOrderMemory *memory);
+void queue_strong_unit(W1SavedGame *g, const W1ComputerContext *ai, int16_t city, int16_t dest,
+                       int matching_class, uint32_t *rng);
 #endif
