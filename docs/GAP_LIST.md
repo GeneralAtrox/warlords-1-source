@@ -29,6 +29,13 @@ splitting an oversized file that the current work touches.
   production dialog opening by itself on turn one; the dramatic sample at ruins and the horn at
   victory.
 
+- 2026-12-05: "%s: Click when ready!" opens each human turn (1a12:007E) and the capital's city review
+  opens by itself on turn one (1312:226A). The ruin and victory samples play. A new game now opens
+  round one like the original's loop (1312:000E): computer sides first, then humans, so a computer
+  in seat 0 no longer stops the game. 128 headless matches (8 seeds, levels 0-3, all-computer and one
+  passive human, up to 1000 turns) never stalled a computer turn: all-computer wars at levels 1-3 end
+  with a winner at turns 274-912. What remains in group 4 is listed there.
+
 ## 1. Boot
 
 | Gap | State |
@@ -59,8 +66,12 @@ splitting an oversized file that the current work touches.
 
 | Gap | State |
 | --- | --- |
-| Computer turns that never stall | Computer strategy, city orders, reinforcements, offensives and hero orders are rebuilt and matched in chosen Illuria positions. Outside them a side can stop in the city or city-orders stage. No list of the unrebuilt branches exists yet: it has to be found by playing whole matches against the original. |
-| A match played to the end | Victory, defeat and surrender screens exist. No whole match has been played through. |
+| Computer turns that never stall | Proven headless 2026-12-05: about 300,000 computer side-turns, no stall, crash or loop. |
+| A match played to the end | Headless all-computer wars end with a winner (levels 1-3); a passive human loses at turns 29-90. Not yet played through the window. |
+| Computer turns shown and paced like the original | Missing: the computers run inside the human's End Turn with no drawing and no Esc. Not rebuilt: 17F0:04C6 hide pointer, 2D3C:083A status line, 274C:01EA computer turn banner, 16E8:0858 key poll during computer turns. |
+| Observe and Enhance options from the start | Only the in-game options set them; check the original's defaults at a new game (200C:271C, 200C:25AC, 200C:2414). |
+| No-quarter war (1B90:0730) | Not rebuilt; human games only. |
+| Level-0 wars last 2,700-5,100 turns | All code involved is rebuilt; unproven against the original. Needs a seeded whole-match comparison with the original, not cheap today. |
 | Retail pictures in dialogs (`COMBAT1/2`, `RAZE`, `BEG`, `HEAD`) | Loaders named only. `WLC` is in. |
 
 ## 5. Sound and music
