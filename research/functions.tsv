@@ -919,13 +919,13 @@ warlords1	retail-2.10	1312:1dca	FUN_1312_1dca	dispatch_pointer_board_area	Checks
 warlords1	retail-2.10	1312:1f84	FUN_1312_1f84	dispatch_held_tactical_pointer	For the held pointer event types one and three passed by the retail board, checks enabled pointer areas and forwards the event to tactical ordering when the pointer is inside area two.	w1_dispatch_held_tactical_pointer	144
 warlords1	retail-2.10	1312:2016	FUN_1312_2016			w1_draw_war_notice	192
 warlords1	retail-2.10	1312:20d8	FUN_1312_20d8	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 4 opens quit confirmation, 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The retail jump table at CS:21d0 reaches the hero naming, Hatreds and city description handlers through calls at 1312:214a, 1312:217a and 1312:21c8.		186
-warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
-warlords1	retail-2.10	1312:226a	FUN_1312_226a	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
+warlords1	retail-2.10	1312:2224	FUN_1312_2224	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.	w1_open_city_production_notice	70
+warlords1	retail-2.10	1312:226a	FUN_1312_226a	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.	w1_open_city_production_review	81
 warlords1	retail-2.10	1312:22bc	FUN_1312_22bc	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.		102
 warlords1	retail-2.10	1312:2322	FUN_1312_2322	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.		76
 warlords1	retail-2.10	1312:236e	FUN_1312_236e	open_paid_hero_offer	Installs the paid recruitment control table, forwards the chosen city and price to the offer renderer, and sets the modal state. The later openNewhero in src/modern/game/ui/armies/new_hero_dialog.cpp:60 opens a hero offer using a different dialog and data model.		73
 warlords1	retail-2.10	1312:23b8	FUN_1312_23b8	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		75
-warlords1	retail-2.10	1312:2404	FUN_1312_2404	wait_for_second_board_press	Waits for the previous press to clear, then checks for another left or right press. Sets the result word and returns one on success. The demo allows three clock ticks and retail allows five.		168
+warlords1	retail-2.10	1312:2404	FUN_1312_2404	wait_for_second_board_press	Waits for the previous press to clear, then checks for another left or right press. Sets the result word and returns one on success. The demo allows three clock ticks and retail allows five.	w1_wait_for_second_board_press	168
 warlords1	retail-2.10	1312:24ac	FUN_1312_24ac			w1_noop_1312_24ac	1
 warlords1	retail-2.10	155c:000e	FUN_155c_000e	get_main_board_control_table	Builds and returns the active main-board descriptor with the corresponding button and pointer area arrays and counts.	w1_get_main_board_control_table	28
 warlords1	retail-2.10	155c:002a	FUN_155c_002a	get_city_production_control_table	Builds and returns the active city production review descriptor. The open-city review routine installs the result before drawing its roster.	w1_get_city_production_control_table	28
@@ -983,9 +983,9 @@ warlords1	retail-2.10	16e8:01c4	FUN_16e8_01c4			w1_draw_fixed_width_text	101
 warlords1	retail-2.10	16e8:022a	FUN_16e8_022a			w1_draw_text_at_character_position	71
 warlords1	retail-2.10	16e8:0272	FUN_16e8_0272				647
 warlords1	retail-2.10	16e8:0504	FUN_16e8_0504			w1_edit_board_text	800
-warlords1	retail-2.10	16e8:082e	FUN_16e8_082e	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.		15
-warlords1	retail-2.10	16e8:083e	FUN_16e8_083e				25
-warlords1	retail-2.10	16e8:0858	FUN_16e8_0858	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
+warlords1	retail-2.10	16e8:082e	FUN_16e8_082e	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.	w1_wait_for_setup_key	15
+warlords1	retail-2.10	16e8:083e	FUN_16e8_083e			w1_wait_for_window_event_mask_aa	25
+warlords1	retail-2.10	16e8:0858	FUN_16e8_0858	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.	w1_poll_computer_turn_keys	64
 warlords1	retail-2.10	16e8:089a	FUN_16e8_089a	poll_setup_key_with_feedback	Polls for a setup key until input arrives, the elapsed clock limit is reached, or 20000 iterations pass. Extended scan codes carry bit 8. Escape sets the cancellation word, and Control+F updates the input flag and returns zero after feedback.	w1_poll_computer_turn_keys	203
 warlords1	retail-2.10	16e8:0966	FUN_16e8_0966			w1_seed_random_and_mix_setup_state	77
 warlords1	retail-2.10	16e8:09b4	FUN_16e8_09b4			w1_mix_setup_poll_state	57
@@ -1064,7 +1064,7 @@ warlords1	retail-2.10	1a12:0a42	FUN_1a12_0a42			w1_focus_player_capital	66
 warlords1	retail-2.10	1a12:0a84	FUN_1a12_0a84	step_tactical_focus	Moves the tactical focus by one square in one of eight directions, leaving the coordinates within the board, and redraws. The original replay checks all directions at two corners and an interior position, plus the redraw on an unrecognized direction.		98
 warlords1	retail-2.10	1a12:0b1c	FUN_1a12_0b1c			w1_page_map	123
 warlords1	retail-2.10	1a12:0b9a	FUN_1a12_0b9a			w1_center_selected_army	37
-warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
+warlords1	retail-2.10	1a12:0bc0	FUN_1a12_0bc0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.	w1_show_battle_map_effect	243
 warlords1	retail-2.10	1a12:0cb4	FUN_1a12_0cb4	dispatch_map_navigation_key	Maps keypad direction digits to a one-tile focus step followed by a viewport redraw, and the four extended navigation keys to viewport paging. With no army selected it also pages during City Orders destination selection. It returns zero when the key is outside those sets.		148
 warlords1	retail-2.10	1ae7:0000	FUN_1ae7_0000	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.	w1_flash_battle_casualty	131
 warlords1	retail-2.10	1ae7:0084	FUN_1ae7_0084	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.	w1_animate_battle_casualties	405
@@ -1088,7 +1088,7 @@ warlords1	retail-2.10	1b90:0aee	FUN_1b90_0aee	center_board_focus	Moves the strat
 warlords1	retail-2.10	1b90:0caa	FUN_1b90_0caa	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.	w1_erase_strategic_focus_marker	49
 warlords1	retail-2.10	1b90:0cdc	FUN_1b90_0cdc	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.	w1_draw_strategic_focus_marker	127
 warlords1	retail-2.10	1c65:000c	FUN_1c65_000c			w1_fun_1c65_000c	22
-warlords1	retail-2.10	1c65:0022	FUN_1c65_0022	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.		109
+warlords1	retail-2.10	1c65:0022	FUN_1c65_0022	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.	w1_draw_linked_board_captions	109
 warlords1	retail-2.10	1c65:008f	FUN_1c65_008f			w1_draw_linked_board_label_fields	107
 warlords1	retail-2.10	1c65:00fa	FUN_1c65_00fa	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.	w1_fill_board_bounds	66
 warlords1	retail-2.10	1c65:013c	FUN_1c65_013c			w1_fun_1c65_013c	28
@@ -1398,10 +1398,10 @@ warlords1	retail-2.10	34ef:0324	FUN_34ef_0324			w1_forward_context_adjusted_rect
 warlords1	retail-2.10	34ef:0372	FUN_34ef_0372	fill_picture_rectangle	Fills the supplied picture at the specified coordinates with an explicit color. Used by the retail battle backdrop at 1ae7:069f and 1ae7:0702 and by the demo board redraw at 1000:50a2. Original replay checks all four EGA planes, partial-byte edges and zero height with a nonzero active context origin.	w1_fill_picture_rectangle	77
 warlords1	retail-2.10	352b:0000	FUN_352b_0000			w1_run_dos_launch_setup	57
 warlords1	retail-2.10	352b:003a	FUN_352b_003a	refresh_window_input_cursor	Calls the pointer-position update from the human board, menu and event wait loops.	w1_refresh_window_input_cursor	6
-warlords1	retail-2.10	352b:0040	FUN_352b_0040				52
-warlords1	retail-2.10	3532:00fa	FUN_3532_00fa				272
+warlords1	retail-2.10	352b:0040	FUN_352b_0040			w1_format_and_report_diagnostic	52
+warlords1	retail-2.10	3532:00fa	FUN_3532_00fa			w1_handle_board_window_shadow_style	272
 warlords1	retail-2.10	3552:000c	FUN_3552_000c	create_board_window	Creates or initializes a board window with frame and client drawing contexts, invokes style phases 0, 4, 2 and 3, and pushes it as current. Original replay checks supplied storage, callback order and the unchanged client rectangle.		346
-warlords1	retail-2.10	3552:016a	FUN_3552_016a	destroy_board_window	Pops the previous window, runs style phase 1 and releases both drawing contexts. Original replay checks activation and callback during nested destruction. The body also releases an owned title and window allocation.		111
+warlords1	retail-2.10	3552:016a	FUN_3552_016a	destroy_board_window	Pops the previous window, runs style phase 1 and releases both drawing contexts. Original replay checks activation and callback during nested destruction. The body also releases an owned title and window allocation.	w1_destroy_board_window	111
 warlords1	retail-2.10	3552:01da	FUN_3552_01da	set_current_board_window	Returns the previous active window and selects the incoming window and its client drawing context. A null window selects the fallback context. Original replay checks both paths.	w1_set_current_board_window	45
 warlords1	retail-2.10	3552:0208	FUN_3552_0208	get_current_board_window	Returns the active window word. Original replay calls the getter during nested selection and restoration.	w1_get_current_board_window	4
 warlords1	retail-2.10	3552:020c	FUN_3552_020c	push_board_window	Saves the current window and activates the supplied window and its client context. Original replay checks nested activation.	w1_push_board_window	57
@@ -1414,7 +1414,7 @@ warlords1	retail-2.10	3552:0358	FUN_3552_0358			w1_noop_3552_0358	1
 warlords1	retail-2.10	3587:000a	FUN_3587_000a	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.	w1_initialize_bitmap_font_descriptor	151
 warlords1	retail-2.10	3587:00a2	FUN_3587_00a2			w1_draw_bitmap_glyph	150
 warlords1	retail-2.10	3587:0138	FUN_3587_0138	draw_bitmap_text	Draws a NUL-terminated string glyph by glyph at a fixed y. It takes the next x from the glyph renderer and returns the final position.	w1_draw_bitmap_text	48
-warlords1	retail-2.10	3587:016a	FUN_3587_016a				57
+warlords1	retail-2.10	3587:016a	FUN_3587_016a			w1_draw_formatted_bitmap_text	57
 warlords1	retail-2.10	3587:01a4	FUN_3587_01a4			w1_draw_right_aligned_bitmap_number	104
 warlords1	retail-2.10	3587:020e	FUN_3587_020e			w1_draw_label_field	112
 warlords1	retail-2.10	3587:0280	FUN_3587_0280	get_bitmap_glyph_width	Maps the input character to the active font glyph index, then returns its width byte from the font table.	w1_get_bitmap_glyph_width	33
@@ -1506,7 +1506,7 @@ warlords1	retail-2.10	3952:032c	FUN_3952_032c			w1_has_occupied_sound_sequence_s
 warlords1	retail-2.10	3952:0366	FUN_3952_0366			w1_stop_sound_channel	51
 warlords1	retail-2.10	3952:039a	FUN_3952_039a			w1_stop_all_sound_channels	46
 warlords1	retail-2.10	3952:03c8	FUN_3952_03c8			w1_stop_sound_channel_by_key	60
-warlords1	retail-2.10	3952:0404	FUN_3952_0404	tickSoundChannels	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick. Verified by replay_move_alert.py.		106
+warlords1	retail-2.10	3952:0404	FUN_3952_0404	tickSoundChannels	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick. Verified by replay_move_alert.py.	w1_tick_sound_channels	106
 warlords1	retail-2.10	3952:046e	FUN_3952_046e			w1_tick_tone_sequence	216
 warlords1	retail-2.10	3952:0548	FUN_3952_0548			w1_advance_sound_sequence_to_next_note	57
 warlords1	retail-2.10	3952:0582	FUN_3952_0582			w1_load_sound_sequence_note	300
