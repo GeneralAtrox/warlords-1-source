@@ -24,4 +24,6 @@ W1C_CALLEE(void, w1c_draw_masked_sprite_g2, (uint16_t picture, uint64_t *rectang
    1 or 0. 39e5:09fa: the run-time's fatal error exit (message address). */
 W1C_CALLEE(uint16_t, w1c_allocate_planar_picture_g2, (uint8_t *picture, uint16_t width, uint16_t height));
 W1C_CALLEE(void, w1c_fatal_error_g2, (uint16_t message));
+/* 2e41:0296: draw the strategic map's city markers. */
+W1C_CALLEE(uint16_t, w1c_draw_strategic_cities_g2, (void));
 #endif
