@@ -82,7 +82,7 @@ static int tile_in_view(const W1Viewport *view, int x, int y, int tile_x, int ti
            (tile_x == -1 || (x == tile_x && y == tile_y));
 }
 
-static int selection_cursor_in_view(int column, int row)
+int selection_cursor_in_view(int column, int row)
 {
     return (unsigned)column < 9 && (unsigned)row < 8;
 }
