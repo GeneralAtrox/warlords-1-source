@@ -29,7 +29,7 @@ int w1_measure_cpu_speed(W1ReadTicks read_ticks)
     uint32_t before = read_ticks(), start;
     do {
         start = read_ticks();
-    } while (start == before);
+    } while ((int32_t)start < (int32_t)(before + 1u)); /* the original waits for before + 1, as a signed long */
     count_for_speed_test();
     return w1_calculate_speed_class((uint16_t)(read_ticks() - start));
 }
