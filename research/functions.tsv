@@ -1169,9 +1169,9 @@ warlords1	retail-2.10	200c:271c	FUN_200c_271c	toggle_retail_side_enhancement	Tog
 warlords1	retail-2.10	200c:2796	FUN_200c_2796	toggle_retail_intense_combat	Toggles the global Intense Combat bit from control 53h and refreshes its checkbox. Argument -1 refreshes without changing the bit. War3/Combopt.cpp:52 opens the later combat options dialog.	w1_toggle_retail_intense_combat	61
 warlords1	retail-2.10	2289:0004	FUN_2289_0004			w1_attack_player_tile	1122
 warlords1	retail-2.10	2289:0466	FUN_2289_0466			w1_move_attacking_stack	493
-warlords1	retail-2.10	2289:0653	FUN_2289_0653	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39
+warlords1	retail-2.10	2289:0653	FUN_2289_0653	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.	w1_show_attack_prelude	39
 warlords1	retail-2.10	2289:067a	FUN_2289_067a			w1_resolve_battle	655
-warlords1	retail-2.10	2289:090f	FUN_2289_090f	show_ruin_encounter_overlay	Draws the 64 by 20 arrival or casualty image over the hero map tile using viewport-relative coordinates. The demo refreshes the tile first. Retail redraws the tactical viewport. The later drawExploreRuinElement in src/modern/game/ui/world/explore_ruin_dialog.cpp:199 handles presentation in the ruin exploration dialog.		177
+warlords1	retail-2.10	2289:090f	FUN_2289_090f	show_ruin_encounter_overlay	Draws the 64 by 20 arrival or casualty image over the hero map tile using viewport-relative coordinates. The demo refreshes the tile first. Retail redraws the tactical viewport. The later drawExploreRuinElement in src/modern/game/ui/world/explore_ruin_dialog.cpp:199 handles presentation in the ruin exploration dialog.	w1_show_ruin_encounter_overlay	177
 warlords1	retail-2.10	2289:09c0	FUN_2289_09c0			w1_apply_battle_result	1717
 warlords1	retail-2.10	2289:1075	FUN_2289_1075			w1_relocate_captured_capital	297
 warlords1	retail-2.10	2289:119e	FUN_2289_119e			w1_attack_ai_target	512
@@ -1189,23 +1189,23 @@ warlords1	retail-2.10	24ef:164c	FUN_24ef_164c			w1_score_enemy_cities	464
 warlords1	retail-2.10	24ef:181e	FUN_24ef_181e			w1_assign_flying_assault	547
 warlords1	retail-2.10	24ef:1a46	FUN_24ef_1a46			w1_update_conquest_priorities	288
 warlords1	retail-2.10	24ef:1b68	FUN_24ef_1b68			w1_reconsider_staging_target	764
-warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	open_faction_setup_menu	Loads the palette-specific setup picture, draws the eight faction rows and waits for either a new game or a continue request when a saved game is available. The later openStartup in src/modern/game/ui/setup/startup_dialog.cpp:58 opens the startup menu.		770
-warlords1	retail-2.10	26d5:030c	FUN_26d5_030c	cycle_faction_setup_control	Cycles a faction from human to computer control, through the four computer levels and back to human. It redraws the affected row and updates the combined computer difficulty figure.		199
+warlords1	retail-2.10	26d5:0008	FUN_26d5_0008	open_faction_setup_menu	Loads the palette-specific setup picture, draws the eight faction rows and waits for either a new game or a continue request when a saved game is available. The later openStartup in src/modern/game/ui/setup/startup_dialog.cpp:58 opens the startup menu.	w1_open_faction_setup_menu	770
+warlords1	retail-2.10	26d5:030c	FUN_26d5_030c	cycle_faction_setup_control	Cycles a faction from human to computer control, through the four computer levels and back to human. It redraws the affected row and updates the combined computer difficulty figure.	w1_cycle_faction_setup_control	199
 warlords1	retail-2.10	26d5:03d4	FUN_26d5_03d4	draw_faction_setup_row	Draws the human or computer marker at the chosen faction row. The computer marker and label are indexed by that faction difficulty.	w1_draw_faction_setup_row	150
-warlords1	retail-2.10	26d5:046a	FUN_26d5_046a	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
+warlords1	retail-2.10	26d5:046a	FUN_26d5_046a	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.	w1_dispatch_faction_setup_input	159
 warlords1	retail-2.10	26d5:050c	FUN_26d5_050c	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.	w1_hit_test_faction_setup_menu	212
 warlords1	retail-2.10	26d5:05e2	FUN_26d5_05e2	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.	w1_decode_faction_setup_shortcut	165
 warlords1	retail-2.10	26d5:0690	FUN_26d5_0690	draw_new_game_setup_panel	Runs on the New Game branch of faction setup. Fills the right-hand strategic panel using the active display mode and draws four source rectangles from the setup picture.	w1_draw_new_game_setup_panel	222
 warlords1	retail-2.10	274c:0000	FUN_274c_0000			w1_begin_computer_strategy	135
 warlords1	retail-2.10	274c:0088	FUN_274c_0088			w1_initialize_ai_hostility	240
 warlords1	retail-2.10	274c:017a	FUN_274c_017a			w1_decrement_counters_for_factions_under_25_cities	110
-warlords1	retail-2.10	274c:01ea	FUN_274c_01ea	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.		137
+warlords1	retail-2.10	274c:01ea	FUN_274c_01ea	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.	w1_show_computer_turn_banner	137
 warlords1	retail-2.10	274c:0274	FUN_274c_0274			w1_rebuild_army_occupancy	163
 warlords1	retail-2.10	274c:0318	FUN_274c_0318	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. The near call enters 274c:0320, the same bytes indexed as 277d:0010. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.	w1_run_computer_city_production	8
 warlords1	retail-2.10	277d:0010	FUN_277d_0010			w1_advance_city_production	620
 warlords1	retail-2.10	277d:0282	FUN_277d_0282	retain_blocked_city_production	Four-byte no-op that returns one. The production caller takes this path at a hostile-occupied port or a full land city and leaves its order pending. The replay also verifies the distinct full friendly port branch clears the remaining production count.	w1_retain_blocked_city_production	4
 warlords1	retail-2.10	277d:0286	FUN_277d_0286			w1_continue_vector_deliveries	734
-warlords1	retail-2.10	277d:056a	FUN_277d_056a	poll_vector_arrival_notice	Consumes one original event while a vectored arrival notice is shown. It returns one to show the next arrival, zero to stop further notices, or minus one to poll again. The stop path refreshes the board command panel. Delivery continues for both answers.		165
+warlords1	retail-2.10	277d:056a	FUN_277d_056a	poll_vector_arrival_notice	Consumes one original event while a vectored arrival notice is shown. It returns one to show the next arrival, zero to stop further notices, or minus one to poll again. The stop path refreshes the board command panel. Delivery continues for both answers.	w1_poll_vector_arrival_notice	165
 warlords1	retail-2.10	277d:0610	FUN_277d_0610	hit_test_vector_arrival_buttons	Checks the pointer against the Stop and Continue arrival buttons, returning zero for the right button, one for the left, and minus one outside both rectangles.	w1_hit_test_vector_arrival_buttons	114
 warlords1	retail-2.10	277d:0684	FUN_277d_0684	decode_vector_arrival_key	Returns zero for Escape and lowercase e, and one for every other key. The original arrival caller uses zero to suppress further notices in this delivery pass.	w1_decode_vector_arrival_key	38
 warlords1	retail-2.10	277d:06aa	FUN_277d_06aa	draw_vector_arrival_button	Copies the selected arrival control from the army picture to the screen at row 183, using the second 13-pixel strip when pressed. The original display callback was recorded for both controls and both states.	w1_draw_vector_arrival_button	92
@@ -1252,7 +1252,7 @@ warlords1	retail-2.10	2b32:0918	FUN_2b32_0918			w1_deselect_player_army	106
 warlords1	retail-2.10	2b32:09c2	FUN_2b32_09c2			w1_open_stack_report	1314
 warlords1	retail-2.10	2b32:0eea	FUN_2b32_0eea			sort_stack_rows	137
 warlords1	retail-2.10	2b32:0f76	FUN_2b32_0f76			w1_apply_stack_report	267
-warlords1	retail-2.10	2b32:1082	FUN_2b32_1082	refresh_retail_attack_selection	Refreshes the command panel when no army is selected. With an army it redraws the selected tile, restores the individual or group marker and updates the attack cursor direction.		111
+warlords1	retail-2.10	2b32:1082	FUN_2b32_1082	refresh_retail_attack_selection	Refreshes the command panel when no army is selected. With an army it redraws the selected tile, restores the individual or group marker and updates the attack cursor direction.	w1_refresh_retail_attack_selection	111
 warlords1	retail-2.10	2c41:0002	FUN_2c41_0002			w1_offer_construction	320
 warlords1	retail-2.10	2c41:0144	FUN_2c41_0144			w1_build_fortification	119
 warlords1	retail-2.10	2c5c:000c	FUN_2c5c_000c	dispatch_deferred_board_action	Consumes the deferred action word at offset BC12h through a 44-entry original jump table at demo 1fb6:5dee or retail 2c5c:00cc. Actions include Find, Army Info, the strategic reports, site orders and disbanding. Each path clears the word and returns one. Original calls through the table were verified directly because the exports provide a partial body. The later main-screen routine mainscrEvent in src/War3/Mainscr.cpp:365 dispatches gameplay actions.		109
@@ -1268,10 +1268,10 @@ warlords1	retail-2.10	2cad:0832	FUN_2cad_0832			w1_drop_listed_item	75
 warlords1	retail-2.10	2cad:087e	FUN_2cad_087e			w1_open_hero_item_menu	113
 warlords1	retail-2.10	2d3c:0000	FUN_2d3c_0000	clear_board_caption_strip	Chooses background color seven or three from the display palette and fills the caption rectangle bounded by (8,167) and (632,199). Production and vector arrival use the same board strip.	w1_clear_board_caption_strip	56
 warlords1	retail-2.10	2d3c:0038	FUN_2d3c_0038			w1_draw_active_faction_caption	127
-warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.		251
+warlords1	retail-2.10	2d3c:00b8	FUN_2d3c_00b8	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.	w1_redraw_command_panel	251
 warlords1	retail-2.10	2d3c:01b8	FUN_2d3c_01b8	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.	w1_draw_faction_finance_status	214
-warlords1	retail-2.10	2d3c:028e	FUN_2d3c_028e	draw_board_focus_status	Formats the focus coordinates and selects a region label from a four-column, two-row world lookup. Draws those fields in the bottom status area.		186
-warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.		456
+warlords1	retail-2.10	2d3c:028e	FUN_2d3c_028e	draw_board_focus_status	Formats the focus coordinates and selects a region label from a four-column, two-row world lookup. Draws those fields in the bottom status area.	w1_draw_board_focus_status	186
+warlords1	retail-2.10	2d3c:0348	FUN_2d3c_0348	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.	w1_draw_selected_army_status	456
 warlords1	retail-2.10	2d3c:0512	FUN_2d3c_0512			describe_city	229
 warlords1	retail-2.10	2d3c:05f8	FUN_2d3c_05f8			describe_site	359
 warlords1	retail-2.10	2d3c:0762	FUN_2d3c_0762			describe_terrain	216
@@ -1279,9 +1279,9 @@ warlords1	retail-2.10	2d3c:083a	FUN_2d3c_083a	draw_board_status_line	For a non-n
 warlords1	retail-2.10	2d3c:088e	FUN_2d3c_088e			w1_inspect_tile	398
 warlords1	retail-2.10	2de9:0004	FUN_2de9_0004			w1_place_ruin_contents	409
 warlords1	retail-2.10	2e03:0000	FUN_2e03_0000			w1_build_object_list	450
-warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2				143
-warlords1	retail-2.10	2e03:0252	FUN_2e03_0252	browse_hero_object_list	Moves the highlighted hero object back or forward without wrapping, then formats and redraws its neighboring labels. Both editions use this for Previous and Next in the hero item menus.		311
-warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.		83
+warlords1	retail-2.10	2e03:01c2	FUN_2e03_01c2			w1_draw_initial_hero_object_list	143
+warlords1	retail-2.10	2e03:0252	FUN_2e03_0252	browse_hero_object_list	Moves the highlighted hero object back or forward without wrapping, then formats and redraws its neighboring labels. Both editions use this for Previous and Next in the hero item menus.	w1_browse_hero_object_list	311
+warlords1	retail-2.10	2e03:038c	FUN_2e03_038c	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.	w1_dispatch_list_item_action	83
 warlords1	retail-2.10	2e41:0002	FUN_2e41_0002			w1_winning_scores	387
 warlords1	retail-2.10	2e41:0186	FUN_2e41_0186			w1_settle_turn_treasury	87
 warlords1	retail-2.10	2e41:01de	FUN_2e41_01de			w1_recalculate_side_finances	183
@@ -1299,14 +1299,14 @@ warlords1	retail-2.10	2f0e:0002	FUN_2f0e_0002			w1_send_selected_city_unit	683
 warlords1	retail-2.10	2f0e:02b2	FUN_2f0e_02b2			w1_build_selected_city_unit	257
 warlords1	retail-2.10	2f0e:03b6	FUN_2f0e_03b6			w1_stop_city_order	65
 warlords1	retail-2.10	2f0e:03f8	FUN_2f0e_03f8			w1_close_city_orders	38
-warlords1	retail-2.10	2f0e:041e	FUN_2f0e_041e	draw_city_production_review	Initializes the roster by scanning the ten producible unit types, clears the selected slot, formats each available unit price and build time, and draws the source city and route markers. The compare_city_vector_map.py replay checks the map output against the DOS executables. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 provides the corresponding city production review.		586
+warlords1	retail-2.10	2f0e:041e	FUN_2f0e_041e	draw_city_production_review	Initializes the roster by scanning the ten producible unit types, clears the selected slot, formats each available unit price and build time, and draws the source city and route markers. The compare_city_vector_map.py replay checks the map output against the DOS executables. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 provides the corresponding city production review.	w1_draw_city_production_review	586
 warlords1	retail-2.10	2f0e:066a	FUN_2f0e_066a			w1_choose_city_unit	359
 warlords1	retail-2.10	2f0e:07d2	FUN_2f0e_07d2			w1_draw_city_unit_details	326
 warlords1	retail-2.10	2f0e:091a	FUN_2f0e_091a			finish_human_setup	65
 warlords1	retail-2.10	2f0e:095c	FUN_2f0e_095c			process_human_city_reports	111
 warlords1	retail-2.10	2f0e:09cc	FUN_2f0e_09cc			process_human_city_reports	267
 warlords1	retail-2.10	2f0e:0ad8	FUN_2f0e_0ad8			w1_report_city_production	1070
-warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c	show_production_notice_for_city	Stores the index of the city whose production report caused the human turn to pause, then opens the report prompt with the supplied text.		25
+warlords1	retail-2.10	2f0e:0f0c	FUN_2f0e_0f0c	show_production_notice_for_city	Stores the index of the city whose production report caused the human turn to pause, then opens the report prompt with the supplied text.	w1_show_production_notice_for_city	25
 warlords1	retail-2.10	2f0e:0f26	FUN_2f0e_0f26			w1_repeat_city_production	190
 warlords1	retail-2.10	2f0e:0fe6	FUN_2f0e_0fe6			w1_cancel_city_vector	42
 warlords1	retail-2.10	2f0e:1010	FUN_2f0e_1010			w1_produce_city_unit	385
@@ -1335,7 +1335,7 @@ warlords1	retail-2.10	31e1:04b0	FUN_31e1_04b0	get_attack_direction_from_cursor	R
 warlords1	retail-2.10	31e1:04e0	FUN_31e1_04e0	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.	w1_set_board_cursor_action	57
 warlords1	retail-2.10	31e1:051a	FUN_31e1_051a	get_board_notice_cursor_shape	Reads the current board cursor shape. The war notice uses this copy to save and restore the original cursor, and original replay checks its returned value in both editions.	w1_get_board_notice_cursor_shape	4
 warlords1	retail-2.10	3232:000e	FUN_3232_000e			w1_order_player_pixel	392
-warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode. The keyboard dispatcher calls this for F9 and numeric plus in City Orders. A non-city tile leaves the pressed City or Loc button active. The original board replay selects a city, moves with keypad digits and page keys, sets the vector with either confirmation key, and compares the full save with Windows and DOS.		182
+warlords1	retail-2.10	3232:019a	FUN_3232_019a	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode. The keyboard dispatcher calls this for F9 and numeric plus in City Orders. A non-city tile leaves the pressed City or Loc button active. The original board replay selects a city, moves with keypad digits and page keys, sets the vector with either confirmation key, and compares the full save with Windows and DOS.	w1_dispatch_focused_tile_action	182
 warlords1	retail-2.10	3257:0004	FUN_3257_0004			w1_move_ai_towards	1191
 warlords1	retail-2.10	3257:04c6	FUN_3257_04c6			w1_execute_observed_ai_order	945
 warlords1	retail-2.10	3257:087a	FUN_3257_087a			w1_approach_city_corner	61
@@ -1362,7 +1362,7 @@ warlords1	retail-2.10	3435:0156	FUN_3435_0156			w1_rectangle_contains_coordinate
 warlords1	retail-2.10	3435:018a	FUN_3435_018a			w1_outline_context_rectangle	92
 warlords1	retail-2.10	3435:01e6	FUN_3435_01e6	fill_context_rectangle	Draws one horizontal context span for each row of a rectangle. A zero-height rectangle leaves the destination unchanged. Vector review backgrounds and the caption strip share it.	w1_fill_context_rectangle	71
 warlords1	retail-2.10	3457:000e	FUN_3457_000e	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.	w1_poll_and_dequeue_window_event	25
-warlords1	retail-2.10	3457:0028	FUN_3457_0028	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.		24
+warlords1	retail-2.10	3457:0028	FUN_3457_0028	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.	w1_peek_window_event	24
 warlords1	retail-2.10	3457:0040	FUN_3457_0040	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.	w1_wait_for_window_event_mask_aa	42
 warlords1	retail-2.10	3457:006c	FUN_3457_006c	find_window_event	Collects input, then scans the event list using the supplied mask. Copies the first matching 16-byte record or builds an empty event on a miss. Consuming mode removes skipped entries and the match.	w1_find_window_event	147
 warlords1	retail-2.10	3457:0100	FUN_3457_0100	collect_window_events	Compares stored and current mouse button states to enqueue press and release events. Reads one pending key and enqueues its character or extended scan code.	w1_collect_window_events	177
