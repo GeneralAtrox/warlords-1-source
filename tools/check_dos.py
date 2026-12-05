@@ -1,0 +1,96 @@
+"""The original retail 2.10 executable in Unicorn, for tools/check_function.py.
+
+Loads the unpacked WARLORDS.mz.exe (the research root's decompilation/retail-2.10 copy; the packed retail
+WARLORDS.EXE is an EXEPACK shell around the same image) at linear 0, so a Ghidra address SSSS:OOOO is load
+segment SSSS-1000h. The game is Microsoft C, medium model: far code, near data, SS = DS (DGROUP 44c0h).
+
+Memory used by the checker, outside the image:
+  DGROUP DS:d1d0-e000  stack (the original's own stack area, grown into the unused near heap); SP starts at dff0
+  DGROUP DS:e000-fc00  near arena: buffers passed as near pointers live here, with guard bytes
+  DGROUP DS:fc00-fff0  near scratch: what an original callee's pointer outside every block is copied through
+  9000:0000            STOP: the far return address pushed for each call
+  a000:0 - f000:0      far arena: buffers too big for the near arena, and far-pointer globals' buffers
+
+x87: the code is compiled for the floating-point emulator (INT 34h-3Dh). Each such interrupt is fixed up the
+way the Microsoft run-time does when a coprocessor is present (CD 34+k becomes 9B D8+k, CD 3C seg-coded
+becomes 9B with a segment prefix, CD 3D becomes 90 9B) and then runs as a real x87 instruction in Unicorn.
+"""
+import hashlib
+import struct
+
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
+from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_FPCW,
+                               UC_X86_REG_FPTAG, UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS)
+
+IMAGE_SHA256 = "be22a497d0aa87cfa158b6e08bf298967d398db2655f3bf7efead03021cfdc82"
+DS = 0x44C0
+STACK_LO, STACK_TOP, NEAR, NEAR_END, NEAR_SCRATCH = 0xD1D0, 0xDFF0, 0xE000, 0xFC00, 0xFC00
+STOP, FAR, FAR_END = 0x9000, 0xA0000, 0xF0000
+MEMORY = 1 << 20
+
+
+class Original:
+    def __init__(self, path):
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != IMAGE_SHA256:
+            raise ValueError(f"{path} is not the unpacked retail 2.10 image")
+        h = struct.unpack_from("<14H", raw)
+        self.image = raw[h[4] * 16:(h[2] - 1) * 512 + (h[1] or 512)]
+        start = h[11] * 16 + h[10]
+        if self.image[start + 10:start + 13] != b"\xbf" + struct.pack("<H", DS):
+            raise ValueError("start-up code does not load DGROUP 44c0h")
+        self.ds = DS
+        self.cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+        self.cpu.mem_map(0, MEMORY)
+        self.cpu.mem_write(0, self.image)
+        self.cpu.mem_write(STOP * 16, b"\xf4")
+        self.cpu.reg_write(UC_X86_REG_FPCW, 0x037F)
+        self.cpu.reg_write(UC_X86_REG_FPTAG, 0xFFFF)
+        self.other_interrupt = None  # check_function.py: called for every interrupt that is not the x87's.
+        self.cpu.hook_add(UC_HOOK_INTR, self.interrupt)
+
+    def interrupt(self, cpu, number, data):
+        if 0x34 <= number <= 0x3D and self.fixup(cpu, number):
+            return
+        if self.other_interrupt:
+            self.other_interrupt(cpu, number)
+        else:
+            cpu.emu_stop()
+
+    def fixup(self, cpu, number):
+        """Rewrite the emulator call just executed into the x87 instruction and run it again."""
+        ip = (cpu.reg_read(UC_X86_REG_IP) - 2) & 0xFFFF
+        at = 16 * cpu.reg_read(UC_X86_REG_CS) + ip
+        if bytes(cpu.mem_read(at, 2)) != bytes((0xCD, number)):
+            return False
+        if number <= 0x3B:
+            code = bytes((0x9B, 0xD8 + number - 0x34))
+        elif number == 0x3C:
+            esc = cpu.mem_read(at + 2, 1)[0]
+            code = bytes((0x9B, 0x26 + 8 * (esc >> 6)))
+            cpu.mem_write(at + 2, bytes((esc | 0xC0,)))
+        else:
+            code = b"\x90\x9b"
+        cpu.mem_write(at, code)
+        cpu.ctl_remove_cache(at, at + 4)
+        cpu.reg_write(UC_X86_REG_IP, ip)
+        return True
+
+    def run(self, entry, *words, instruction_limit=2000000):
+        """Far-call entry (load seg, off) with cdecl words; True when it returned to STOP with the stack balanced."""
+        cpu, (cs, ip) = self.cpu, entry
+        frame = [0, STOP] + [w & 0xFFFF for w in words]
+        sp = STACK_TOP - 2 * len(frame)
+        cpu.mem_write(16 * DS + sp, struct.pack(f"<{len(frame)}H", *frame))
+        for reg, value in ((UC_X86_REG_CS, cs), (UC_X86_REG_IP, ip), (UC_X86_REG_DS, DS), (UC_X86_REG_ES, DS),
+                           (UC_X86_REG_SS, DS), (UC_X86_REG_SP, sp)):
+            cpu.reg_write(reg, value)
+        cpu.emu_start(16 * cs + ip, 16 * STOP, count=instruction_limit)
+        return ((cpu.reg_read(UC_X86_REG_CS), cpu.reg_read(UC_X86_REG_IP)) == (STOP, 0)
+                and cpu.reg_read(UC_X86_REG_SP) == sp + 4)
+
+    def word(self, linear):
+        return struct.unpack("<H", self.cpu.mem_read(linear, 2))[0]
+
+    def result(self):
+        return self.cpu.reg_read(UC_X86_REG_AX)
