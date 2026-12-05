@@ -5,7 +5,11 @@
 #include "block_words.h"
 #include "city_orders.h"
 #include "hero_roster.h"
+#include "hooks_r5_g2.h"
+#include "hooks_r7_g7.h"
 #include "production.h"
+#include "savegame.h"
+#include "vector_review.h"
 #include "warlords1.h"
 
 /* Block-form wrappers (legacy list 2d, retail 2.10) over the rebuilt modern vector-dialog, production and report
@@ -63,4 +67,32 @@ uint16_t w1b_list_report_heroes(uint8_t *report, const uint8_t *side, const uint
         w1b_put(report, 0, (uint16_t)(2 + 2 * i), (uint16_t)out.slots[i]);
     }
     return (uint16_t)listed;
+}
+
+static W1SavedGame cycle_game;
+
+/* 200c:1280. Moves the reviewed city (word ds:a076h) to the next (`reverse` 0) or previous city of the side (byte
+   ds:7ea6h), wrapping round the 80 records at ds:4632h; it stays put without another. On a change the original
+   redraws the city's vector targets (2f0e:11e4), selects the font word ds:25e0h (34b7:0370) and draws the name field
+   at the city record's name (3587:020e). */
+void w1b_cycle_vector_dialog_city(int16_t reverse, const uint8_t *side, uint8_t *current, const uint8_t *cities,
+                                  const uint8_t *font)
+{
+    W1VectorReview panel;
+    int16_t before = (int16_t)w1b_word(current, 0, 0);
+
+    memset(&panel, 0, sizeof panel);
+    memcpy(cycle_game.production.cities, cities, sizeof cycle_game.production.cities);
+    cycle_game.production.player = (int8_t)side[0];
+    cycle_game.production.high_water = 0;
+    panel.active = 1;
+    panel.city = before;
+    w1_apply_review_control(&panel, &cycle_game, reverse ? W1_REVIEW_PREV : W1_REVIEW_NEXT);
+    if (panel.city == before) {
+        return;
+    }
+    w1b_put(current, 0, 0, (uint16_t)panel.city);
+    W1C_CALL(w1c_draw_city_vector_targets_g7)((uint16_t)panel.city, 1);
+    W1C_CALL(w1c_set_font_g2)(w1b_word(font, 0, 0));
+    (void)W1C_CALL(w1c_draw_label_field_g2)(0x2c, 0x88, (uint16_t)(panel.city * 100 + 0x4636), 0x82);
 }

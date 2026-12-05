@@ -104,3 +104,42 @@ uint16_t w1b_retail_march_order_expired(int16_t order, const uint8_t *items, con
     ai_game.production.high_water = 0;
     return (uint16_t)w1_retail_march_order_expired(&ai_game, &ai, order, NULL);
 }
+
+/* 1d88:12d6. Best ruin for a hero at (x, y): the 40 ruin records at ds:7ec6h (28 bytes: x, y, type at +18h), explored
+   when bit 15 of the map word under it is set, the seer and oracle words ds:2478h and ds:247ah, the side's ranked
+   sites (bytes at ds:3a68h + 6 * side, or at ds:3a98h + 6 * side when the byte ds:3a60h + side is set) and the dice
+   state at ds:8fa2h. Writes the distance (10000 when none) and, on success, the ruin index through the two pointers. */
+uint16_t w1b_select_ai_ruin(int16_t x, int16_t y, uint8_t *distance, uint8_t *site, int16_t preferred_only,
+                            const uint8_t *ruins, const uint8_t *side_word, const uint8_t *seer,
+                            const uint8_t *oracle, const uint8_t *alternate, const uint8_t *ranks, uint8_t *rng,
+                            const uint16_t *tiles)
+{
+    static W1Ruin sites[W1_RUIN_COUNT];
+    W1RuinPreferences preferences;
+    int16_t side = (int16_t)w1b_word(side_word, 0, 0);
+    int16_t dist = (int16_t)w1b_word(distance, 0, 0), found = (int16_t)w1b_word(site, 0, 0);
+    uint32_t state = (uint32_t)w1b_word(rng, 0, 0) | ((uint32_t)w1b_word(rng, 0, 2) << 16);
+    int16_t result;
+
+    for (int i = 0; i < W1_RUIN_COUNT; ++i) {
+        const uint8_t *record = ruins + 28 * i;
+        uint16_t rx = w1b_word(record, 0, 0), ry = w1b_word(record, 0, 2);
+
+        sites[i].x = (int16_t)rx;
+        sites[i].y = (int16_t)ry;
+        sites[i].type = record[0x18];
+        sites[i].explored = (tiles[ry * 109 + rx] & 0x8000u) != 0;
+    }
+    preferences.use_alternate = alternate[side];
+    for (int i = 0; i < W1_RUIN_RANKS; ++i) {
+        preferences.ranked_sites[0][i] = ranks[0x3a68 - 0x3a68 + 6 * side + i];
+        preferences.ranked_sites[1][i] = ranks[0x3a98 - 0x3a68 + 6 * side + i];
+    }
+    result = w1_select_ai_ruin(sites, &preferences, (int16_t)w1b_word(seer, 0, 0) != 0,
+                               (int16_t)w1b_word(oracle, 0, 0) != 0, x, y, preferred_only != 0, &state, &dist, &found);
+    w1b_put(distance, 0, 0, (uint16_t)dist);
+    w1b_put(site, 0, 0, (uint16_t)found);
+    w1b_put(rng, 0, 0, (uint16_t)state);
+    w1b_put(rng, 0, 2, (uint16_t)(state >> 16));
+    return result ? 1 : 0;
+}
