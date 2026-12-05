@@ -21,13 +21,14 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              ref:FUNC+0xN (the DGROUP word operand at that code byte) or segref:FUNC+0xN:0xOFF.
              g@LOCATION=farptr(GENERATOR): the global is a far pointer (offset, segment) to a guarded buffer
              the checker makes; C takes ptr(g+N) for the buffer or cell(g) for the pointer variable.
+             g@LOCATION=segptr(GENERATOR): the global is a segment word; the buffer starts at offset 0 of it.
   dos_args   comma-separated words pushed for the original (cdecl, first argument lowest). The game is
              medium model: a data pointer is near, one word. near(b+N) pushes the offset, far(b+N) offset then
              segment, long(v) two words. Blank: inputs in order (integers as words, buffers as near(b)).
   c_args     comma-separated C arguments: values, ptr(b+N) for a pointer, cell(g). Blank: inputs in order
              (buffers as pointers). Globals reach C only through ptr(g).
   setup      optional, space-separated: limit=N (instructions per call), ignore=ds:0xOFF+N[,..] (bytes the
-             original writes that are run-time scratch, e.g. floating-point temporaries: not compared)
+             original writes that are run-time scratch, not compared; RUNTIME_SCRATCH below is always ignored)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
   notes      free text
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
@@ -44,9 +45,11 @@ import random
 import sys
 from pathlib import Path
 
-import check_hooks as hooks
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_hooks as hooks  # noqa: E402
 from check_dos import DS, Original
-from check_values import ROOT, Arena, Block, FarPointer, GUARD, Ref, SpecError, generate, norm, parse_prototype, split
+from check_values import (ROOT, Arena, Block, FarPointer, GUARD, Ref, SegPointer, SpecError, generate, norm,
+                          parse_prototype, split)
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
 
@@ -54,6 +57,9 @@ SPECS, FUNCTIONS = ROOT / "research/check-specs.tsv", ROOT / "research/functions
 NAME_MAP = ROOT / "src/modern/warlords1/name-map.tsv"
 RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
 EDITION = "retail-2.10"
+# Run-time library scratch the original may write and C never has: the x87 square root's flag byte and its
+# double temporary (39e5:3e65..3e92). Never compared, never a stray write.
+RUNTIME_SCRATCH = [(0x924C, 1), (0x8C3F, 8)]
 
 
 def ghidra(text):
@@ -86,7 +92,7 @@ class Checker:
         self.dos = Original(research / "WARLORDS.mz.exe")
         self.dos.other_interrupt = self.interrupt
         self.names = retail_names()
-        self.ignored = []
+        self.ignored = [(16 * DS + off, 16 * DS + off + n) for off, n in RUNTIME_SCRATCH]
         for item in split(self.setup.get("ignore"), ","):
             place, _, n = item.rpartition("+")
             seg, off = self.location(place)
@@ -183,8 +189,9 @@ class Checker:
             name, _, place = head.partition("@")
             name, gen = name.strip(), gen.strip()
             self.global_names.add(name)
-            if gen.startswith("farptr(") and gen.endswith(")"):
-                far = FarPointer(name, self.location(place), generate(gen[7:-1], rng, None, self.install), arena)
+            if gen.startswith(("farptr(", "segptr(")) and gen.endswith(")"):
+                kind = FarPointer if gen[0] == "f" else SegPointer
+                far = kind(name, self.location(place), generate(gen[7:-1], rng, None, self.install), arena)
                 self.far.append(far)
                 self.globals.append(far.slot)
                 blocks.append(far.target)
@@ -272,7 +279,10 @@ class Checker:
             difference = block.first_difference(cpu)
             if difference:
                 return shown, difference
-        return shown, (hooks.memory_difference(after, rebuilt, self.blocks, self.ignored) if before else None)
+        if not before:
+            return shown, None
+        after, rebuilt = self.dos.patched(after), self.dos.patched(rebuilt)
+        return shown, hooks.memory_difference(after, rebuilt, self.blocks, self.ignored)
 
     def check(self, cases, seed):
         rng = random.Random(seed)

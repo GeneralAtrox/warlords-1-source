@@ -46,6 +46,7 @@ class Original:
         self.cpu.mem_write(STOP * 16, b"\xf4")
         self.cpu.reg_write(UC_X86_REG_FPCW, 0x037F)
         self.cpu.reg_write(UC_X86_REG_FPTAG, 0xFFFF)
+        self.patches = {}  # linear -> bytes: the fixed-up emulator calls, kept across runs.
         self.other_interrupt = None  # check_function.py: called for every interrupt that is not the x87's.
         self.cpu.hook_add(UC_HOOK_INTR, self.interrupt)
 
@@ -69,12 +70,21 @@ class Original:
             esc = cpu.mem_read(at + 2, 1)[0]
             code = bytes((0x9B, 0x26 + 8 * (esc >> 6)))
             cpu.mem_write(at + 2, bytes((esc | 0xC0,)))
+            self.patches[at + 2] = bytes((esc | 0xC0,))
         else:
             code = b"\x90\x9b"
         cpu.mem_write(at, code)
+        self.patches[at] = code
         cpu.ctl_remove_cache(at, at + 4)
         cpu.reg_write(UC_X86_REG_IP, ip)
         return True
+
+    def patched(self, memory):
+        """A memory snapshot with every emulator fixup made so far, so code patches never count as writes."""
+        memory = bytearray(memory)
+        for at, code in self.patches.items():
+            memory[at:at + len(code)] = code
+        return bytes(memory)
 
     def run(self, entry, *words, instruction_limit=2000000):
         """Far-call entry (load seg, off) with cdecl words; True when it returned to STOP with the stack balanced."""

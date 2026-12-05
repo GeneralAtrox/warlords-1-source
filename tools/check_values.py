@@ -152,6 +152,23 @@ class FarPointer:
         return None
 
 
+class SegPointer:
+    """A 2-byte global holding the segment of a buffer whose data starts at offset 0 of that segment (the game
+    keeps the map and picture segments this way). C sees the buffer through ptr(name+N); cell() is refused."""
+
+    def __init__(self, name, place, data, arena):
+        seg, off = arena.place(len(data), near=False)
+        self.target = Block(name, seg + off // 16, 0, data, True)
+        self.target.far = None
+        self.slot = Block(name + " segment", *place, struct.pack("<H", self.target.seg), False)
+
+    def sync(self, resolve=None):
+        return None
+
+    def back(self, lookup):
+        return None
+
+
 def generate(text, rng, edge, install):
     """One generated value; a buffer may carry overlays: `bytes(N) +OFF:GEN +OFF:GEN`."""
     base, *layers = re.split(r"\s+\+(?=(?:0x)?[0-9a-fA-F]+:)", text.strip())
