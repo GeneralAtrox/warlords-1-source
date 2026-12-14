@@ -30,6 +30,15 @@ STOP, FAR, FAR_END = 0x9000, 0xA0000, 0xF0000
 MEMORY = 1 << 20
 
 
+def x87_patch(number, esc):
+    """Replacement at the INT site, also used when decoding original basic blocks."""
+    if number <= 0x3B:
+        return bytes((0x9B, 0xD8 + number - 0x34))
+    if number == 0x3C:
+        return bytes((0x9B, 0x26 + 8 * (esc >> 6), esc | 0xC0))
+    return b"\x90\x9b"
+
+
 class Original:
     def __init__(self, path):
         raw = path.read_bytes()
@@ -65,15 +74,7 @@ class Original:
         at = 16 * cpu.reg_read(UC_X86_REG_CS) + ip
         if bytes(cpu.mem_read(at, 2)) != bytes((0xCD, number)):
             return False
-        if number <= 0x3B:
-            code = bytes((0x9B, 0xD8 + number - 0x34))
-        elif number == 0x3C:
-            esc = cpu.mem_read(at + 2, 1)[0]
-            code = bytes((0x9B, 0x26 + 8 * (esc >> 6)))
-            cpu.mem_write(at + 2, bytes((esc | 0xC0,)))
-            self.patches[at + 2] = bytes((esc | 0xC0,))
-        else:
-            code = b"\x90\x9b"
+        code = x87_patch(number, cpu.mem_read(at + 2, 1)[0])
         cpu.mem_write(at, code)
         self.patches[at] = code
         cpu.ctl_remove_cache(at, at + 4)

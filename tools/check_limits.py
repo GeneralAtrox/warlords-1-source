@@ -81,6 +81,8 @@ def watch(budget=None):
 
 
 def status_of(line):
+    if " matched_low_coverage " in line:
+        return 3
     return 1 if " differs" in line else 2 if " cannot be checked" in line else 0
 
 

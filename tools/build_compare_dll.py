@@ -23,7 +23,7 @@ def sources():
     names = re.search(r"add_library\(warlords1_core STATIC ([^)]*)\)", text).group(1).split()
     for listed in re.findall(r"target_sources\(warlords1_core PRIVATE ([^)]*)\)", text):
         names += listed.split()
-    return [SOURCE / n for n in names] + sorted((SOURCE / "blocks").glob("*.c"))
+    return [SOURCE / n for n in names] + sorted((SOURCE / "blocks").glob("*.c")) + [ROOT / "tools/check_stack.c"]
 
 
 def find_vcvars():

@@ -108,15 +108,13 @@ class DosMemory:
                 side.set("bx", largest)
         side.set("cf", int(bool(error)))
 
-    def new_blocks(self, image):
+    def new_blocks(self, image, fill=bytes):
         """This case's blocks: the arena, the near heap and the run-time's start-up heap globals (as the
         environment left them when there is one)."""
-        def kept(start, n, default):
-            return self.base[start:start + n] if self.base else default
-        blocks = [Block("dos memory", ARENA, 0, kept(16 * ARENA, 16 * (self.end - ARENA),
-                                                     bytes(16 * (self.end - ARENA))), False),
-                  Block("near heap", DS, HEAP_LO, kept(16 * DS + HEAP_LO, HEAP_HI - HEAP_LO,
-                                                       bytes(HEAP_HI - HEAP_LO)), False)]
+        def kept(start, n):
+            return self.base[start:start + n] if self.base else fill(n)
+        blocks = [Block("dos memory", ARENA, 0, kept(16 * ARENA, 16 * (self.end - ARENA)), False),
+                  Block("near heap", DS, HEAP_LO, kept(16 * DS + HEAP_LO, HEAP_HI - HEAP_LO), False)]
         for off, size in STARTUP:
             data = bytearray(image[16 * DS + off:16 * DS + off + size])
             if self.base:

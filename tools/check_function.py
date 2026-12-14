@@ -2,14 +2,11 @@
 
 Usage:
   .work/checker/venv/Scripts/python -I tools/check_function.py NAME.. | --all [--cases N] [--seed S] [--c-symbol S]
-      [--research DIR] [--library DLL] [--install DIR] [--budget SECONDS] [--pidfile FILE]
+      [--research DIR] [--library DLL] [--install DIR] [--budget SECONDS] [--pidfile FILE] [--no-gates]
 
-Prints `NAME matches (N cases)`, `NAME differs: case K ...` or `NAME cannot be checked: why`; --all checks every
-row and prints only the rows that do not match, then `M/N rows match`. Time limits, the run's budget and supervised
-batches: tools/check_limits.py.
-Exit code 0 matches, 1 differs, 2 cannot be checked. --research is the folder with WARLORDS.mz.exe and calls.tsv
-(default .work/checker/research, else the research root's decompilation/retail-2.10); --library the compare DLL
-tools/build_compare_dll.py makes (default .work/checker/dll/warlords1_compare.dll).
+Exit codes: 0 matches (N cases, blocks H/T), 1 differs, 2 cannot be checked, 3 matched_low_coverage.
+--all prints failures and a summary (check_limits.py). --research holds WARLORDS.mz.exe and calls.tsv.
+Build the compare DLL with tools/build_compare_dll.py. --no-gates runs the old ungated comparison.
 
 A function becomes checkable by one row in research/check-specs.tsv (tab-separated):
 
@@ -45,7 +42,7 @@ A function becomes checkable by one row in research/check-specs.tsv (tab-separat
              environment of original initialisation (tools/check_env.py; globals then take keep(N)); files
              file:NAME=GEN and flip:NAME=N model DOS files (tools/check_files.py)
   entry      optional: SSSS:OOOO (Ghidra) when research/functions.tsv has no unique compiled_name row yet
-  notes      free text
+  notes      free text, including waive=SSSS:OOOO reason for an unreachable original block
   originals  optional: `;`-separated callees that run as the ORIGINAL code, `PROTOTYPE @ PLACE` (PLACE a label
              or SSSS:OOOO, or *g for the far pointer global g), then options: stdcall, pascal, regs=R+R.., ret=R,
              log (tools/check_hooks.py). The C calls them with W1C_CALL (blocks/block_hooks.h); every call is
@@ -69,6 +66,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_calls as calls  # noqa: E402
 import check_env  # noqa: E402
 import check_files  # noqa: E402
+import check_gates  # noqa: E402
 import check_hooks as hooks  # noqa: E402
 import check_limits  # noqa: E402
 import check_memory  # noqa: E402
@@ -80,7 +78,7 @@ from check_dos import DS, FAR, NEAR_END, STACK_LO, Original
 from check_values import (ROOT, Arena, Block, FarPointer, GUARD, SegPointer, SpecError, generate, ghidra, norm,
                           parse_prototype, retail_names, split)
 from unicorn import UC_HOOK_CODE
-from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
+from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX
 
 SPECS = ROOT / "research/check-specs.tsv"
 RESEARCH = Path(r"D:\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
@@ -91,7 +89,8 @@ RUNTIME_SCRATCH = [(0x924C, 1), (0x8C3F, 8)]
 
 
 class Checker:
-    def __init__(self, spec, research, library, install=None, c_symbol=None):
+    def __init__(self, spec, research, library, install=None, c_symbol=None, gates=True):
+        self.gated, self.gates = gates, None
         self.spec, self.install = spec, install
         self.symbol, self.result, self.params = parse_prototype(spec["prototype"])
         self.symbol = c_symbol or self.symbol
@@ -193,14 +192,15 @@ class Checker:
             self.foreign_int, self.foreign_ah = number, cpu.reg_read(UC_X86_REG_AH)
             cpu.emu_stop()
 
-    def make_case(self, rng, edge):
+    def make_case(self, rng, edge, k):
         values, blocks, self.globals, self.stray, self.far, self.global_names = {}, [], [], [], [], set()
         video = any(item.partition("@")[2].strip().startswith("video:")
                     for item in split(self.spec.get("globals"), ";"))
         memory = self.io.memory
         if self.base is not None:
             self.dos.cpu.mem_write(0, self.base)
-        arena = Arena(FAR + 0x10000 if video else FAR, check_memory.HEAP_LO if memory else NEAR_END)
+        far_start = FAR + 0x10000 if video else FAR
+        arena = Arena(far_start, check_memory.HEAP_LO if memory else NEAR_END)
         for item in split(self.spec.get("inputs"), ";"):
             name, _, gen = item.partition("=")
             value = generate(calls.codes(self, gen, name.strip()), rng, edge, self.install)
@@ -225,7 +225,10 @@ class Checker:
             block = Block(name, *self.location(place), data, False)
             self.globals.append(block)
             values[name] = block
-        self.globals += memory.new_blocks(self.dos.image) if memory else []
+        if self.gates:
+            self.gates.fill(k, arena, far_start, blocks)
+        if memory:
+            self.globals += memory.new_blocks(self.dos.image, self.gates.junk if self.gates else bytes)
         self.io.new_case(rng)
         hooks.watch_writes(self)
         return values, blocks + self.globals
@@ -244,7 +247,7 @@ class Checker:
         return f"cannot be checked: {who} did not finish {self.case_text} within {self.seconds:g} s", 2
 
     def run_case(self, rng, edge, k=0):
-        values, blocks = self.make_case(rng, edge)
+        values, blocks = self.make_case(rng, edge, k)
         words, c_args, (prepare, frame) = calls.arguments(self, values)
         shown = " ".join(f"{k}={v}" if not isinstance(v, Block) else f"{k}={bytes(v.c)[GUARD:GUARD + 12].hex()}"
                          for k, v in values.items() if k not in self.global_names)
@@ -295,6 +298,8 @@ class Checker:
         self.io.reset()
         self.phase = "rebuilt"
         try:
+            if self.gates:
+                self.gates.prime(self.gates.pattern)
             result = self.function(*c_args)
         except OSError as error:
             return shown, f"rebuilt C crashed: {error}"
@@ -324,11 +329,12 @@ class Checker:
 
     def check(self, cases, seed):
         rng = random.Random(seed)
+        self.gates = check_gates.Gates(self, seed) if self.gated else None
         for k in range(cases):
             shown, problem = self.run_case(rng, k if k < 2 else None, k)
             if problem:
                 return f"differs: case {k} input {shown or '(globals only)'}: {problem}"
-        return f"matches ({cases} cases)"
+        return self.gates.verdict(cases) if self.gates else f"matches ({cases} cases)"
 
 
 def load_spec(name):
@@ -346,6 +352,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="every row of the spec table")
     parser.add_argument("--cases", type=int, default=200)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--no-gates", action="store_true", help="legacy comparison without coverage or junk fill")
     parser.add_argument("--c-symbol", help="call this C function instead of the spec's (for a negative check)")
     local = ROOT / ".work/checker/research"
     parser.add_argument("--research", type=Path, default=local if local.exists() else RESEARCH)
@@ -364,6 +371,8 @@ def main():
         passthrough = ["--cases", str(args.cases), "--seed", str(args.seed), "--research", str(args.research),
                        "--library", str(args.library)] + (["--install", str(args.install)] if args.install else []) + (
                        ["--c-symbol", args.c_symbol] if args.c_symbol else [])
+        if args.no_gates:
+            passthrough.append("--no-gates")
         status, matched = check_limits.supervise(args.names, passthrough, args.budget, not args.all)
         if args.all:
             print(f"{matched}/{len(args.names)} rows match")
@@ -372,7 +381,7 @@ def main():
     for name in args.names:
         watchdog.name = name
         try:
-            checker = Checker(load_spec(name), args.research, args.library, args.install, args.c_symbol)
+            checker = Checker(load_spec(name), args.research, args.library, args.install, args.c_symbol, not args.no_gates)
             verdict = checker.check(args.cases, args.seed)
         except SpecError as error:  # Waits too: the original waits for input or runs out of time.
             verdict = f"cannot be checked: {error}"
