@@ -5,7 +5,9 @@
 #include "block_words.h"
 #include "hooks_group2.h"
 #include "hooks_l2h.h"
+#include "city_orders.h"
 #include "hooks_r10a.h"
+#include "hooks_r10c.h"
 #include "hooks_r5_g2.h"
 #include "hooks_r7_g8.h"
 #include "board_overlays.h"
@@ -19,6 +21,10 @@
    start at offset 42h, 109 a row of 0dah bytes). The side in turn is the word ds:7ea6h. */
 
 #define ARMY_SEGMENT_P3C8 0x38f4u
+
+W1C_CALLEE_HOOK(int16_t, w1c_sprintf2_p3c8,
+                (uint8_t *unused_buffer, uint16_t format, uint16_t first, uint16_t second))
+W1C_CALLEE_HOOK(void, w1c_finish_order_p3c8, (void))
 
 _Static_assert(sizeof(W1ProductionCity) == 100, "city record");
 _Static_assert(sizeof(W1Army) == 24, "army record");
@@ -150,4 +156,68 @@ void w1b_draw_city_vector_targets(int16_t city, int16_t copy, const uint8_t *cit
     else
         W1C_CALL(w1c_blit_g2)(0x50a, 0, 0, 0xe0, 0xa0, 0x880e, 0x198, 5);
     W1C_CALL(w1c_restore_pointer_r10a)();
+}
+
+/* 2f0e:0002. The click on a destination city while a unit is ordered with a vector: the tile of the click names the
+   city (class 56h..79h; the corner of a four-tile city by the class modulo 4), which must be the side's own, with
+   a unit slot chosen (word ds:7eh); the current city is the record ds:737eh points at. A destination equal to the
+   current city, one with four routes already ending there, or a price above the gold shows a notice picture and
+   sounds the tone once (flag ds:b8b8h); otherwise the live order is placed and its text is shown. The unit types are
+   the ones the current city can build, in order. Tiles: map words behind the segment word ds:9390h. */
+static void order_notice_p3c8(uint16_t x, uint16_t y, uint8_t *tone)
+{
+    uint64_t rectangle = 0;
+
+    (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, x, y, 0x22, 0x10);
+    W1C_CALL(w1c_copy_picture_to_window_g2)(0x528, &rectangle, 0x173, 0xa8);
+    if (w1b_word(tone, 0, 0) == 0) W1C_CALL(w1c_tone_r10a)();
+    w1b_put(tone, 0, 0, 1);
+}
+
+void w1b_send_selected_city_unit(int16_t x, int16_t y, uint8_t *cities, uint8_t *tiles, const uint8_t *side,
+                                 uint8_t *players, const uint8_t *enhance, uint8_t *current, const uint8_t *slot,
+                                 uint8_t *tone, uint8_t *review)
+{
+    W1CityOrders orders;
+    W1Production *world = &game_p3c8.production;
+    int who = (int)(w1b_word(side, 0, 0) & 7);
+    uint16_t gold_at = (uint16_t)(20 * who);
+    int16_t chosen = (int16_t)w1b_word(slot, 0, 0);
+    int16_t origin = (int16_t)((int16_t)(w1b_word(current, 0, 0) - 0x4632) / 100);
+    int16_t destination;
+    enum W1CityOrderResult result;
+    uint8_t text[96];
+
+    memcpy(world->cities, cities, sizeof world->cities);
+    world->tiles = (uint16_t *)(void *)(tiles + 0x42);
+    world->player = (int16_t)w1b_word(side, 0, 0);
+    game_p3c8.player_records[who].gold = (int16_t)w1b_word(players, 0, gold_at);
+    game_p3c8.enhance[who] = (int16_t)w1b_word(enhance, 0, (uint16_t)(2 * who));
+    memset(&orders, 0, sizeof orders);
+    orders.mode = chosen == -1 ? W1_CITY_CLOSED : W1_PICK_VECTOR;
+    orders.city = origin;
+    orders.slot = chosen;
+    for (int type = 0; type < W1_CITY_UNIT_TYPES && orders.count < W1_CITY_MENU_SLOTS; ++type)
+        if (world->cities[origin].available[type]) orders.types[orders.count++] = (int16_t)type;
+    result = w1_send_selected_city_unit(&orders, W1_RETAIL_210, &game_p3c8, x, y);
+    if (result == W1_CITY_NO_CHANGE) return;
+    if (result == W1_CITY_SAME_DESTINATION) {
+        order_notice_p3c8(600, 0xb5, tone);
+    } else if (result == W1_CITY_VECTOR_LIMIT) {
+        order_notice_p3c8(600, 0xa5, tone);
+    } else if (result == W1_CITY_TOO_EXPENSIVE) {
+        order_notice_p3c8(0x230, 0xa0, tone);
+    } else {
+        destination = w1_owned_city_on_tile(world, x, y);
+        memcpy(cities, world->cities, sizeof world->cities);
+        w1b_put(players, 0, gold_at, (uint16_t)game_p3c8.player_records[who].gold);
+        (void)W1C_CALL(w1c_sprintf2_p3c8)(text, 0x6c9b, (uint16_t)(0x4632 + 100 * origin + 4),
+                                          (uint16_t)(0x4632 + 100 * destination + 4));
+        W1C_CALL(w1c_notice_r10c)(text);
+        w1b_put(current, 0, 0, 0);
+        w1b_put(review, 0, 0, 999);
+        W1C_CALL(w1c_prepare_review_r10a)(1, 0);
+        W1C_CALL(w1c_redraw_panel_r10a)();
+        W1C_CALL(w1c_finish_order_p3c8)();
+    }
 }
