@@ -221,3 +221,67 @@ void w1b_send_selected_city_unit(int16_t x, int16_t y, uint8_t *cities, uint8_t 
         W1C_CALL(w1c_finish_order_p3c8)();
     }
 }
+
+/* 2f0e:0ad8. One city's production turn for the human side: a city of another side, or one not producing, returns 0
+   at once; more than one turn left counts one down (and one turn up) and returns 0; otherwise the review is prepared
+   (16c7:0150(0, 0)), the live function builds the unit and its text in the caller's buffer (the second argument,
+   100 bytes) and the display steps go through the original callees in the original order: 16c7:0150 redraws,
+   2e41:032c(city record, flag) marks a city, 16c7:01ec shows the map, 1312:2016(text) shows a message. The text
+   pieces are the original's DGROUP strings: the formats at ds:744eh, 7487h and 74afh (a leading "%s" is the city
+   name, the rest is the live message), the suffixes " - Produced!" (747ah, 74d2h) and " -> " (74aah), the unit
+   names behind the word table ds:44f2h. The 2b32:0008 army search leaves its group table at ds:af36h, which the
+   wrapper rewrites from the live search. ds:a352h is the review city the original clears a full city's vector for. */
+static void report_display_p3c8(void *context, enum W1ReportAction action, int16_t city, int16_t flag,
+                                const char *message)
+{
+    (void)context;
+    if (action == W1_REDRAW_MAP)
+        W1C_CALL(w1c_prepare_review_r10a)(0, 0);
+    else if (action == W1_MARK_CITY)
+        W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(0x4632 + 100 * city), (uint16_t)flag);
+    else if (action == W1_SHOW_MAP)
+        W1C_CALL(w1c_finish_review_g8)();
+    else
+        W1C_CALL(w1c_notice_r10c)((uint8_t *)(void *)message);
+}
+
+static void store_group_p3c8(uint8_t *group, const W1Production *world)
+{
+    for (int i = 0; i < 8; ++i) {
+        const W1Army *found = world->found_group[i];
+        uint16_t at = (uint16_t)(4 * i);
+
+        w1b_put(group, 0, at, found ? (uint16_t)((found - world->armies) * 24) : 0);
+        w1b_put(group, 0, (uint16_t)(at + 2), found ? ARMY_SEGMENT_P3C8 : 0);
+    }
+}
+
+int16_t w1b_report_city_production(int16_t index, uint8_t *text, uint8_t *cities, uint8_t *serials, uint8_t *upkeep,
+                                   const uint8_t *ports, uint8_t *tiles, uint8_t *armies, uint8_t *high_water,
+                                   const uint8_t *side, uint8_t *group, const uint8_t *selected,
+                                   const uint8_t *names, const uint8_t *strings)
+{
+    W1Production *world = &world_p3c8;
+    W1ProductionReport report;
+    int16_t result;
+
+    load_world_p3c8(cities, serials, upkeep, ports, tiles, armies, high_water, side);
+    for (int i = 0; i < 8; ++i) world->found_group[i] = NULL;
+    memset(&report, 0, sizeof report);
+    for (int i = 0; i < 16; ++i)
+        report.units[i] = (const char *)names + ((int)w1b_word(names, 0x4440, (uint16_t)(0x44f2 + 2 * i)) - 0x4440);
+    report.port_blocked = (const char *)strings + (0x744e + 2 - 0x7440);
+    report.port_full = (const char *)strings + (0x7487 + 2 - 0x7440);
+    report.city_full = (const char *)strings + (0x74af + 2 - 0x7440);
+    report.produced = (const char *)strings + (0x747a - 0x7440);
+    report.to_city = (const char *)strings + (0x74aa - 0x7440);
+    report.selected_city = (int16_t)w1b_word(selected, 0, 0);
+    report.display = report_display_p3c8;
+    result = w1_report_city_production(W1_RETAIL_210, world, &report, index, (char *)text, 100);
+    memcpy(cities, world->cities, sizeof world->cities);
+    memcpy(serials, world->serials, sizeof world->serials);
+    memcpy(upkeep, world->upkeep, sizeof world->upkeep);
+    w1b_put(high_water, 0, 0, (uint16_t)world->high_water);
+    store_group_p3c8(group, world);
+    return result;
+}
