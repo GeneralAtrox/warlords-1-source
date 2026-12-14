@@ -4,45 +4,85 @@
 
 enum ArmyMarkerMode { FACTION_MARKERS, HERO_MARKERS, MOVEMENT_MARKERS };
 
-static int16_t draw_report_army_markers(W1Picture *screen, const W1Production *world, int side,
-                                        enum ArmyMarkerMode mode, int vga)
+typedef struct {
+    W1Picture *screen;
+    unsigned color;
+} W1ScreenDots;
+
+static void screen_dot_ink(void *context, unsigned color)
+{
+    ((W1ScreenDots *)context)->color = color;
+}
+
+static void screen_dot_fill(void *context, unsigned x, unsigned y, unsigned width, unsigned height)
+{
+    W1ScreenDots *dots = context;
+    w1_fill_rectangle(dots->screen, x, y, width, height, dots->color);
+}
+
+static const W1ReportDotPainter screen_dots = {screen_dot_ink, screen_dot_fill};
+
+/* The painter gets the ink of each phase (the shadows, then the dots) even when nothing is drawn, as the original
+   sets its ink before it counts; `draw` says whether the dots are painted. */
+static int16_t draw_report_army_markers(const W1ReportDotPainter *painter, void *context, int draw,
+                                        const W1Production *world, int side, enum ArmyMarkerMode mode, int vga)
 {
     if ((unsigned)side >= 8) return 0;
 
     unsigned white = vga ? 1 : 15, red = vga ? 13 : 12;
     unsigned shadow = side == 7 ? red : 0;
+    unsigned face = mode == FACTION_MARKERS ? w1_report_colors[vga != 0][side] : white;
     int16_t count = 0;
     /* Draw all shadows for this faction before drawing its colored dots. */
-    if (screen) {
+    painter->ink(context, shadow);
+    if (draw) {
         for (int i = world->high_water - 1; i >= 0; --i) {
             const W1Army *unit = &world->armies[i];
             if (unit->owner != side || (mode == HERO_MARKERS ? unit->type != 15 : unit->x == -1)) continue;
             unsigned x = 411 + 2*unit->x, y = 7 + unit->y;
-            w1_fill_rectangle(screen, x+3, y, 1, 1, shadow);
-            w1_fill_rectangle(screen, x, y+1, 4, 1, shadow);
+            painter->fill(context, x+3, y, 1, 1);
+            painter->fill(context, x, y+1, 4, 1);
         }
     }
+    painter->ink(context, face);
+    unsigned ink = face;
     for (int i = world->high_water - 1; i >= 0; --i) {
         const W1Army *unit = &world->armies[i];
         if (unit->owner != side || (mode == HERO_MARKERS && unit->type != 15)) continue;
         ++count;
-        if (!screen || (mode != HERO_MARKERS && unit->x == -1)) continue;
-        unsigned color = white;
-        if (mode == FACTION_MARKERS) color = w1_report_colors[vga != 0][side];
-        else if (mode == MOVEMENT_MARKERS && unit->moves && (unit->flags & 0x41) == 1) color = red;
-        w1_fill_rectangle(screen, 411 + 2*unit->x, 7 + unit->y, 3, 1, color);
+        if (!draw || (mode != HERO_MARKERS && unit->x == -1)) continue;
+        unsigned color = face;
+        if (mode == MOVEMENT_MARKERS && unit->moves && (unit->flags & 0x41) == 1) color = red;
+        if (color != ink) {
+            painter->ink(context, color);
+            ink = color;
+        }
+        painter->fill(context, 411 + 2*unit->x, 7 + unit->y, 3, 1);
     }
     return count;
 }
 
+static int16_t draw_screen_markers(W1Picture *screen, const W1Production *world, int side,
+                                   enum ArmyMarkerMode mode, int vga)
+{
+    W1ScreenDots dots = {screen, 0};
+    return draw_report_army_markers(&screen_dots, &dots, screen != NULL, world, side, mode, vga);
+}
+
+int16_t w1_draw_report_armies_with(const W1ReportDotPainter *painter, void *context, int draw,
+                                   const W1Production *world, int side, int vga)
+{
+    return draw_report_army_markers(painter, context, draw, world, side, FACTION_MARKERS, vga);
+}
+
 int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga)
 {
-    return draw_report_army_markers(screen, world, side, FACTION_MARKERS, vga);
+    return draw_screen_markers(screen, world, side, FACTION_MARKERS, vga);
 }
 
 const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, int vga)
 {
-    return draw_report_army_markers(screen, world, world->player, HERO_MARKERS, vga)
+    return draw_screen_markers(screen, world, world->player, HERO_MARKERS, vga)
         ? "Your heroes..." : "You have no heroes!";
 }
 
@@ -85,7 +125,7 @@ const char *w1_paint_special_location_map(W1Picture *screen, const W1Picture *sp
 
 const char *w1_draw_army_info(W1Picture *screen, const W1Production *world, int vga)
 {
-    draw_report_army_markers(screen, world, world->player, MOVEMENT_MARKERS, vga);
+    draw_screen_markers(screen, world, world->player, MOVEMENT_MARKERS, vga);
     return "Your armies ...";
 }
 
@@ -186,8 +226,8 @@ void w1_paint_vector_review_map(W1Picture *screen, const W1Picture *sprites,
     w1_draw_vector_review_map(world, reviewed, &painter, &paint);
 }
 
-int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
-                                      const W1SavedGame *game, int side)
+int16_t w1_draw_production_indicators_with(W1ProductionMarker marker, void *context, int draw,
+                                           const W1SavedGame *game, int side)
 {
     if ((unsigned)side >= 8 || !game->alive[side] || game->city_counts[side] < 1) return 0;
 
@@ -203,7 +243,7 @@ int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprite
             status[i] = cities[i].vector_enabled ? VECTORING : LOCAL;
         }
     }
-    if (screen) {
+    if (draw) {
         uint8_t group[W1_CITY_COUNT] = {0};
         uint8_t next = 1;
         static const uint8_t status_y[] = {0, 122, 117, 112};
@@ -227,12 +267,31 @@ int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprite
             unsigned x = 2*cities[i].x+1, y = cities[i].y+1;
             unsigned sx = 408, sy = status_y[status[i]];
             if (group[i]) {
-                draw_production_marker(screen, sprites, 400, sy, 8, 5, x, y);
+                marker(context, 400, sy, 8, 5, x, y);
                 if (status[i] == VECTORING) sx = 400;
                 sy = 123+4*group[i];
             }
-            draw_production_marker(screen, sprites, sx, sy, 6, 3, x+1, y+1);
+            marker(context, sx, sy, 6, 3, x+1, y+1);
         }
     }
     return (int16_t)(production * 100 / game->city_counts[side]);
+}
+
+typedef struct {
+    W1Picture *screen;
+    const W1Picture *sprites;
+} W1ProductionPaint;
+
+static void paint_production_marker(void *context, unsigned sx, unsigned sy, unsigned width, unsigned height,
+                                    unsigned x, unsigned y)
+{
+    const W1ProductionPaint *paint = context;
+    draw_production_marker(paint->screen, paint->sprites, sx, sy, width, height, x, y);
+}
+
+int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
+                                      const W1SavedGame *game, int side)
+{
+    W1ProductionPaint paint = {screen, sprites};
+    return w1_draw_production_indicators_with(paint_production_marker, &paint, screen != NULL, game, side);
 }

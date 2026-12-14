@@ -28,7 +28,7 @@ static void draw_masked_sprite(const W1BoardSprites *sprites, W1Picture *destina
                     column -= packed_stride;
                     ++row;
                 }
-                if (column >= destination->width / 8) continue;
+                if (column >= (unsigned)(destination->width / 8)) continue;
                 offset = (size_t)row * destination->stride + column;
             }
             for (plane = 0; plane < 4 && keep; ++plane) {
@@ -259,12 +259,10 @@ void w1_draw_city_vector_route(const W1Production *world, const W1Picture *sprit
     }
 }
 
-void w1_draw_city_vector_targets(const W1Production *world, const W1Picture *sprites,
-                                 W1Picture *frame, int left, int top, int city)
+void w1_draw_city_vector_targets_with(const W1Production *world, int city, W1CityMarker marker, void *context)
 {
     if ((unsigned)city >= W1_CITY_COUNT) return;
-    const W1ProductionCity *origin = &world->cities[city];
-    w1_draw_strategic_marker(sprites, frame, left, top, origin->x, origin->y, 1);
+    marker(context, city, 1);
     for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
         const W1ProductionCity *target = &world->cities[i];
         if (i == city || target->owner != world->player) continue;
@@ -275,6 +273,27 @@ void w1_draw_city_vector_targets(const W1Production *world, const W1Picture *spr
                 sender->vector_x == target->x && sender->vector_y == target->y)
                 ++routes;
         }
-        w1_draw_strategic_marker(sprites, frame, left, top, target->x, target->y, routes < 4 ? 0 : 3);
+        marker(context, i, routes < 4 ? 0 : 3);
     }
+}
+
+typedef struct {
+    const W1Production *world;
+    const W1Picture *sprites;
+    W1Picture *frame;
+    int left, top;
+} W1CityMarkerPaint;
+
+static void paint_city_marker(void *context, int city, int kind)
+{
+    const W1CityMarkerPaint *paint = context;
+    const W1ProductionCity *at = &paint->world->cities[city];
+    w1_draw_strategic_marker(paint->sprites, paint->frame, paint->left, paint->top, at->x, at->y, kind);
+}
+
+void w1_draw_city_vector_targets(const W1Production *world, const W1Picture *sprites,
+                                 W1Picture *frame, int left, int top, int city)
+{
+    W1CityMarkerPaint paint = {world, sprites, frame, left, top};
+    w1_draw_city_vector_targets_with(world, city, paint_city_marker, &paint);
 }

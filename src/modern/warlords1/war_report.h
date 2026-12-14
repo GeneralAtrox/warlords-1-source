@@ -37,6 +37,13 @@ void w1_draw_gold_report(W1Picture *screen, const W1Picture *font, const W1WarRe
 void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                            const int16_t cities[8], int vga);
 int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga);
+typedef struct {
+    /* Sets the ink of the next fills (called for each phase even when nothing is drawn); fill paints a rectangle. */
+    void (*ink)(void *context, unsigned color);
+    void (*fill)(void *context, unsigned x, unsigned y, unsigned width, unsigned height);
+} W1ReportDotPainter;
+int16_t w1_draw_report_armies_with(const W1ReportDotPainter *painter, void *context, int draw,
+                                   const W1Production *world, int side, int vga);
 const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, int vga);
 void w1_show_special_location_status_map(const W1SavedGame *game,
                                          void (*marker)(void *context, int site, int kind), void *context);
@@ -57,6 +64,11 @@ void w1_paint_vector_review_map(W1Picture *screen, const W1Picture *sprites,
                                 const W1Production *world, int reviewed);
 int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
                                       const W1SavedGame *game, int side);
+/* The same through a marker callback (source x, y, size and the destination on the 224 by 160 map). */
+typedef void (*W1ProductionMarker)(void *context, unsigned sx, unsigned sy, unsigned width, unsigned height,
+                                   unsigned x, unsigned y);
+int16_t w1_draw_production_indicators_with(W1ProductionMarker marker, void *context, int draw,
+                                           const W1SavedGame *game, int side);
 void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,
                               const W1WarReportText *text, const W1SavedGame *game, int vga);
 int w1_load_city_unit_art(W1Picture *art, W1Edition edition, const char *path, unsigned unit);
