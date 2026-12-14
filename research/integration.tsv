@@ -40,7 +40,7 @@ retail-2.10	1224:020a	w1_sweep_scaled_speaker_data_bits	indexed			0
 retail-2.10	1224:0246	w1_get_speaker_timing_scale_slow	indexed			0
 retail-2.10	1224:02eb	w1_measure_cpu_speed	indexed	w1_measure_cpu_speed	src/modern/warlords1/army_pick.c	0
 retail-2.10	1260:0004	w1_launch_dos_game_r9h	block-proven			0
-retail-2.10	1260:0332		named			0
+retail-2.10	1260:0332	w1_run_game_session	block-proven			0
 retail-2.10	1260:033c	w1_exit_game_to_dos	block-proven			0
 retail-2.10	1260:03d0	w1_apply_game_palette	indexed	w1_apply_game_palette	src/modern/warlords1/graphics/palette.c	0
 retail-2.10	1260:0442	w1_set_vga_dac_color	indexed			0
@@ -310,10 +310,10 @@ retail-2.10	1fe3:00f0	w1_play_effect_samples_r8c	indexed			0
 retail-2.10	1fe3:0139	w1_play_effect_samples_slow_r8c	indexed			0
 retail-2.10	1fe3:0186	w1_play_effect_samples_looped_r8c	indexed			0
 retail-2.10	1fe3:01fd	w1_wait_effect_ticks_r9h	indexed			1
-retail-2.10	1fe3:0296		indexed			0
+retail-2.10	1fe3:0296		skipped			0
 retail-2.10	200c:000c	w1_collect_vector_review_routes	complete	w1_collect_vector_review_routes	src/modern/warlords1/city_orders.c	0
-retail-2.10	200c:0030		indexed			0
-retail-2.10	200c:01b6		indexed			0
+retail-2.10	200c:0030		skipped			0
+retail-2.10	200c:01b6		skipped			0
 retail-2.10	200c:0292	w1_draw_vector_review_window	block-proven			0
 retail-2.10	200c:0516	w1_draw_vector_review_details	block-proven			0
 retail-2.10	200c:0be4	w1_draw_vector_review_map	named	w1_draw_vector_review_map	src/modern/warlords1/war_report.c	0
@@ -837,4 +837,4 @@ retail-2.10	39e5:3d78		skipped			0
 retail-2.10	39e5:3dc8		skipped			0
 retail-2.10	39e5:3df2		skipped			0
 retail-2.10	39e5:3f97		skipped			0
-retail-2.10	3df0:1fb7		indexed			0
+retail-2.10	3df0:1fb7		skipped			0

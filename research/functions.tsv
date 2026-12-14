@@ -44,7 +44,7 @@ warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
 warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries even while Loc is pressed. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L and Alt+S display separate unavailable notices and refresh the command panel. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		37
-warlords1	demo-1.02	1000:2de6	FUN_1000_2de6	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.		31
+warlords1	demo-1.02	1000:2de6	FUN_1000_2de6	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.	w1_is_reserved_control_w_key	31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. City Orders uses Tab and Right to focus the next visible control, and Shift+Tab and Left to focus the previous one. Enter dispatches when the pointer is inside that control. The DOS replays verify Send focus before selecting a unit, activation after selecting one, and the resulting vector order. With Loc pressed, Prod and Stop remain available by focus and activation.		1147
 warlords1	demo-1.02	1000:3286	FUN_1000_3286	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		91
 warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
@@ -111,8 +111,8 @@ warlords1	demo-1.02	1000:5246	FUN_1000_5246	update_board_menu_row_highlight	Upda
 warlords1	demo-1.02	1000:5338	FUN_1000_5338	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
 warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
 warlords1	demo-1.02	1000:540a	FUN_1000_540a	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
-warlords1	demo-1.02	1000:5462	FUN_1000_5462	set_board_menu_tick	Modifies the heading tick mask independently of availability. Row zero replaces the low mask for the whole heading. Original replay checks setting a row, clearing the mask and the resulting tick draw. No original caller is indexed.		163
-warlords1	demo-1.02	1000:5506	FUN_1000_5506	set_board_menu_row_availability	Modifies the heading availability mask independently of ticks. Row zero replaces the low mask for the whole heading. Original replay checks row disablement, whole-heading disablement and recovery. No original caller is indexed.		163
+warlords1	demo-1.02	1000:5462	FUN_1000_5462	set_board_menu_tick	Modifies the heading tick mask independently of availability. Row zero replaces the low mask for the whole heading. Original replay checks setting a row, clearing the mask and the resulting tick draw. No original caller is indexed.	w1_set_board_menu_tick	163
+warlords1	demo-1.02	1000:5506	FUN_1000_5506	set_board_menu_row_availability	Modifies the heading availability mask independently of ticks. Row zero replaces the low mask for the whole heading. Original replay checks row disablement, whole-heading disablement and recovery. No original caller is indexed.	w1_set_board_menu_row_availability	163
 warlords1	demo-1.02	1000:55aa	FUN_1000_55aa	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.		199
 warlords1	demo-1.02	1000:5672	FUN_1000_5672				14
 warlords1	demo-1.02	1000:5724	FUN_1000_5724	sync_board_menu_heading_availability	Compares each heading availability mask with its cached visual state and redraws changed headings. Original replay clears both mask words, repeats the unchanged state and restores availability through the high word alone.		169
@@ -163,8 +163,8 @@ warlords1	demo-1.02	1000:73a4	FUN_1000_73a4	read_board_pointer_position	Copies t
 warlords1	demo-1.02	1000:73be	FUN_1000_73be	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
 warlords1	demo-1.02	1000:7568	FUN_1000_7568	initialize_campaign_bitmap_fonts	Campaign launch builds seven font descriptors from 24-pixel picture bands and an eighth from the 54-pixel title-font picture. The display palette selects each descriptor color table.		233
 warlords1	demo-1.02	1000:7652	FUN_1000_7652				40
-warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.		50
-warlords1	demo-1.02	1000:76ac	FUN_1000_76ac	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.		54
+warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.	w1_sweepSpeakerSquareWave	50
+warlords1	demo-1.02	1000:76ac	FUN_1000_76ac	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.	w1_sweepSpeakerDataBits	54
 warlords1	demo-1.02	1000:76e2	FUN_1000_76e2				238
 warlords1	demo-1.02	1000:77d0	FUN_1000_77d0				369
 warlords1	demo-1.02	1000:7942	FUN_1000_7942	open_altar_confirmation	Opens the prayer decision when a hero encounters an altar. Original replay checks the active modal window, enabled controls 13 and 14, and the two original label addresses and positions.		142
@@ -445,12 +445,12 @@ warlords1	demo-1.02	1fb6:d62b	direction_between_tiles	direction_between_tiles	62
 warlords1	demo-1.02	1fb6:d6e3	FUN_1fb6_d6e3			w1_step_route_position	118
 warlords1	demo-1.02	1fb6:d759	FUN_1fb6_d759			w1_route_neighbor_terrain	167
 warlords1	demo-1.02	1fb6:d800	FUN_1fb6_d800				21
-warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.		33
-warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838	translate_rectangle	Adds signed horizontal and vertical deltas to the first two words of the rectangle while preserving its dimensions. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		21
-warlords1	demo-1.02	1fb6:d84e	FUN_1fb6_d84e	inset_rectangle	Moves the origin inward by the two margins and subtracts twice each margin from width and height. Direct callers include 1fb6:f0f8 at 1fb6:f1c1. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		37
+warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.	w1_set_rectangle_bounds	33
+warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838	translate_rectangle	Adds signed horizontal and vertical deltas to the first two words of the rectangle while preserving its dimensions. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_translate_rectangle	21
+warlords1	demo-1.02	1fb6:d84e	FUN_1fb6_d84e	inset_rectangle	Moves the origin inward by the two margins and subtracts twice each margin from width and height. Direct callers include 1fb6:f0f8 at 1fb6:f1c1. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_inset_rectangle	37
 warlords1	demo-1.02	1fb6:d874	FUN_1fb6_d874				23
 warlords1	demo-1.02	1fb6:d88c	FUN_1fb6_d88c				111
-warlords1	demo-1.02	1fb6:d8fc	FUN_1fb6_d8fc	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		51
+warlords1	demo-1.02	1fb6:d8fc	FUN_1fb6_d8fc	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_rectangles_equal	51
 warlords1	demo-1.02	1fb6:d930	FUN_1fb6_d930				27
 warlords1	demo-1.02	1fb6:d94c	FUN_1fb6_d94c				51
 warlords1	demo-1.02	1fb6:d980	FUN_1fb6_d980				92
@@ -465,7 +465,7 @@ warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18	build_window_event	Fills the supplie
 warlords1	demo-1.02	1fb6:dd06	FUN_1fb6_dd06				251
 warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.		49
 warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
-warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72	swap_words	Exchanges the two referenced 16-bit values, including aliased references. Direct callers include 1fb6:dd06 at 1fb6:dd1f. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.		34
+warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72	swap_words	Exchanges the two referenced 16-bit values, including aliased references. Direct callers include 1fb6:dd06 at 1fb6:dd1f. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_swap_words	34
 warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
 warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
 warlords1	demo-1.02	1fb6:df7e	FUN_1fb6_df7e	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
@@ -504,7 +504,7 @@ warlords1	demo-1.02	1fb6:ebd2	FUN_1fb6_ebd2	push_board_window	Saves the current 
 warlords1	demo-1.02	1fb6:ec0c	FUN_1fb6_ec0c	pop_board_window	Restores the saved window and its client drawing context or the fallback context. Original replay checks both restorations.		19
 warlords1	demo-1.02	1fb6:ec20	FUN_1fb6_ec20				92
 warlords1	demo-1.02	1fb6:ec7c	FUN_1fb6_ec7c				16
-warlords1	demo-1.02	1fb6:ec8c	FUN_1fb6_ec8c				22
+warlords1	demo-1.02	1fb6:ec8c	FUN_1fb6_ec8c			w1_set_board_window_words_at_8c_and_8e	22
 warlords1	demo-1.02	1fb6:eca8	FUN_1fb6_eca8			w1_position_dialog	117
 warlords1	demo-1.02	1fb6:ed1e	FUN_1fb6_ed1e				1
 warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.		151
@@ -522,12 +522,12 @@ warlords1	demo-1.02	1fb6:f078	FUN_1fb6_f078				97
 warlords1	demo-1.02	1fb6:f0da	FUN_1fb6_f0da				29
 warlords1	demo-1.02	1fb6:f0f8	FUN_1fb6_f0f8				463
 warlords1	demo-1.02	1fb6:f7dc	FUN_1fb6_f7dc				14
-warlords1	demo-1.02	1fb6:f7ea	FUN_1fb6_f7ea	select_ega_read_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Also selects the same plane through graphics controller register 4. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.		34
+warlords1	demo-1.02	1fb6:f7ea	FUN_1fb6_f7ea	select_ega_read_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Also selects the same plane through graphics controller register 4. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.	w1_select_ega_read_write_plane	34
 warlords1	demo-1.02	1fb6:f80c	FUN_1fb6_f80c				13
 warlords1	demo-1.02	1fb6:f819	FUN_1fb6_f819				18
 warlords1	demo-1.02	1fb6:f82b	FUN_1fb6_f82b	draw_masked_words_to_screen_plane	The screen branch of draw_masked_picture_planes calls this routine at 2fac:15b8 after selecting a plane. It looks up the destination offset for each scanline and combines destination bits under the mask with source bits under its complement. The replay compare_masked_picture.py reads back all four EGA planes, including inactive planes and pixels outside the rectangle.		149
-warlords1	demo-1.02	1fb6:f8c0	FUN_1fb6_f8c0	masked_copy_words_separate_segments	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Takes three independent segment words. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.		129
-warlords1	demo-1.02	1fb6:f941	FUN_1fb6_f941	masked_copy_words_single_segment	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Uses one segment for all three buffers. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.		116
+warlords1	demo-1.02	1fb6:f8c0	FUN_1fb6_f8c0	masked_copy_words_separate_segments	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Takes three independent segment words. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.	w1_masked_copy_words_separate_segments	129
+warlords1	demo-1.02	1fb6:f941	FUN_1fb6_f941	masked_copy_words_single_segment	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Uses one segment for all three buffers. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.	w1_masked_copy_words_single_segment	116
 warlords1	demo-1.02	1fb6:f9c6	FUN_1fb6_f9c6	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
 warlords1	demo-1.02	1fb6:f9f9	FUN_1fb6_f9f9	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		37
 warlords1	demo-1.02	1fb6:fa1e	FUN_1fb6_fa1e	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
@@ -537,7 +537,7 @@ warlords1	demo-1.02	1fb6:faa6	FUN_1fb6_faa6	_initErrInt	Shared library symbol fr
 warlords1	demo-1.02	1fb6:facc	FUN_1fb6_facc	_rmErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
 warlords1	demo-1.02	1fb6:faee	FUN_1fb6_faee				83
 warlords1	demo-1.02	1fb6:fb5c	FUN_1fb6_fb5c				284
-warlords1	demo-1.02	1fb6:fc7c	FUN_1fb6_fc7c				26
+warlords1	demo-1.02	1fb6:fc7c	FUN_1fb6_fc7c			w1_probe_video_controller_register	26
 warlords1	demo-1.02	1fb6:fcaf	FUN_1fb6_fcaf				29
 warlords1	demo-1.02	1fb6:fccc	FUN_1fb6_fccc				18
 warlords1	demo-1.02	1fb6:fcde	FUN_1fb6_fcde				18
@@ -665,7 +665,7 @@ warlords1	demo-1.02	2fac:5030	FUN_2fac_5030				34
 warlords1	demo-1.02	2fac:507e	FUN_2fac_507e				39
 warlords1	demo-1.02	2fac:50a5	FUN_2fac_50a5				33
 warlords1	demo-1.02	2fac:50c6	FUN_2fac_50c6				6
-warlords1	demo-1.02	2fac:50d8	FUN_2fac_50d8				27
+warlords1	demo-1.02	2fac:50d8	FUN_2fac_50d8			w1_initialize_programmable_sound_generator	27
 warlords1	demo-1.02	2fac:50fd	FUN_2fac_50fd				33
 warlords1	demo-1.02	2fac:511e	FUN_2fac_511e				17
 warlords1	demo-1.02	2fac:5140	entry				393
@@ -867,7 +867,7 @@ warlords1	retail-2.10	1224:020a	FUN_1224_020a			w1_sweep_scaled_speaker_data_bit
 warlords1	retail-2.10	1224:0246	FUN_1224_0246			w1_get_speaker_timing_scale_slow	165
 warlords1	retail-2.10	1224:02eb	FUN_1224_02eb			w1_measure_cpu_speed	217
 warlords1	retail-2.10	1260:0004	FUN_1260_0004	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.	w1_launch_dos_game_r9h	692
-warlords1	retail-2.10	1260:0332	FUN_1260_0332	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
+warlords1	retail-2.10	1260:0332	FUN_1260_0332	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.	w1_run_game_session	10
 warlords1	retail-2.10	1260:033c	FUN_1260_033c	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.	w1_exit_game_to_dos	100
 warlords1	retail-2.10	1260:03d0	FUN_1260_03d0			w1_apply_game_palette	111
 warlords1	retail-2.10	1260:0442	FUN_1260_0442			w1_set_vga_dac_color	56
