@@ -4,11 +4,16 @@
 #include "army_pick.h"
 #include "block_io.h"
 #include "block_words.h"
+#include "hooks_r10a.h"
 #include "hooks_r10c.h"
 #include "hooks_r10d.h"
 #include "hooks_r10e.h"
+#include "hooks_r5_g2.h"
 #include "hooks_r5g1.h"
+#include "hooks_r6_g2.h"
 #include "hooks_r6_g3.h"
+#include "hooks_r7_g7.h"
+#include "inventory.h"
 #include "player_orders.h"
 #include "stack_report.h"
 #include "warlords1.h"
@@ -102,15 +107,21 @@ static void open_orders_p3c6(W1PlayerOrders *o, const P3c6Selection *s, const ui
     o->edition = W1_RETAIL_210;
     o->game = &game_p3c6;
     o->rules = &rules_p3c6;
-    memcpy(rules_p3c6.priorities, priorities, sizeof rules_p3c6.priorities);
-    memcpy(rules_p3c6.costs, costs, sizeof rules_p3c6.costs);
+    if (priorities) {
+        memcpy(rules_p3c6.priorities, priorities, sizeof rules_p3c6.priorities);
+        memcpy(rules_p3c6.costs, costs, sizeof rules_p3c6.costs);
+    }
     game_p3c6.production.armies = (W1Army *)(void *)s->pool;
-    game_p3c6.production.high_water = (int16_t)w1b_word(water, 0, 0);
-    game_p3c6.production.player = (int16_t)(int8_t)side[0];
-    game_p3c6.group_count = (int16_t)w1b_word(s->count, 0, 0);
-    game_p3c6.group_moves = (int16_t)w1b_word(s->moves, 0, 0);
-    for (i = 0; i < 12; ++i) {
-        game_p3c6.group_costs[i] = (int16_t)w1b_word(s->group_costs, 0, (uint16_t)(2 * i));
+    if (water) {
+        game_p3c6.production.high_water = (int16_t)w1b_word(water, 0, 0);
+        game_p3c6.production.player = (int16_t)(int8_t)side[0];
+    }
+    if (s->count) {
+        game_p3c6.group_count = (int16_t)w1b_word(s->count, 0, 0);
+        game_p3c6.group_moves = (int16_t)w1b_word(s->moves, 0, 0);
+        for (i = 0; i < 12; ++i) {
+            game_p3c6.group_costs[i] = (int16_t)w1b_word(s->group_costs, 0, (uint16_t)(2 * i));
+        }
     }
     o->hero = far_army_p3c6(s->selection);
     for (i = 0; i < 8; ++i) {
@@ -130,6 +141,9 @@ static void store_orders_p3c6(const W1PlayerOrders *o, const P3c6Selection *s)
     }
     put_army_p3c6(s, s->selection + 0x2c, o->selection.leader);
     w1b_put(s->mode, 0, 0, (uint16_t)o->selection.group_active);
+    if (!s->count) {
+        return;
+    }
     w1b_put(s->count, 0, 0, (uint16_t)game_p3c6.group_count);
     w1b_put(s->moves, 0, 0, (uint16_t)game_p3c6.group_moves);
     for (i = 0; i < 12; ++i) {
@@ -211,7 +225,6 @@ void w1b_apply_stack_report(const uint8_t *rows, uint8_t *pool, const uint8_t *p
                             const uint8_t *priorities, const uint8_t *costs, uint8_t *selection, uint8_t *mode,
                             uint8_t *count, uint8_t *moves, uint8_t *group_costs)
 {
-    static const uint8_t unused[2] = {0, 0};
     P3c6Selection s = {pool, selection, mode, count, moves, group_costs, 0};
     W1PlayerOrders orders;
     W1StackReport report;
@@ -226,7 +239,109 @@ void w1b_apply_stack_report(const uint8_t *rows, uint8_t *pool, const uint8_t *p
             report.checked |= (uint8_t)(1u << row);
         }
     }
-    open_orders_p3c6(&orders, &s, unused, unused, (const int8_t *)(const void *)priorities, costs);
+    open_orders_p3c6(&orders, &s, NULL, NULL, (const int8_t *)(const void *)priorities, costs);
     w1_apply_stack_report(&orders, &report);
     store_orders_p3c6(&orders, &s);
+}
+
+/* 3435:0020: store x, y, width and height as a rectangle. */
+W1C_CALLEE_HOOK(uint16_t, w1c_set_rect_p3c6, (uint8_t *unused_rect, int16_t x, int16_t y, int16_t width,
+                                              int16_t height))
+
+/* The carried-item list (count ds:a86ah, ids ds:a97ah, name addresses ds:ae34h) as the original's globals; an item
+   name is the address of its 30-byte record at ds:217eh. A list never rebuilt (count -1) is left alone. */
+static void store_item_list_p3c6(const W1Inventory *items, uint8_t *count, uint8_t *ids, uint8_t *names)
+{
+    int i;
+
+    if (items->list.count < 0) {
+        return;
+    }
+    w1b_put(count, 0, 0, (uint16_t)items->list.count);
+    for (i = 0; i < items->list.count; ++i) {
+        w1b_put(ids, 0, (uint16_t)(2 * i), (uint16_t)items->list.ids[i]);
+        w1b_put(names, 0, (uint16_t)(2 * i),
+                (uint16_t)(0x217eu + (uint16_t)((const char *)items->list.names[i] - (const char *)items->items)));
+    }
+}
+
+/* 2b32:09c2. The Stack report's rows: every row button (3Bh + row) gets picture 16 and its slot word at ds:a85ah
+   becomes -1; the live report fills the slots (side ds:7ea6h, leader b2e2h, heroes' item bonus from the items at
+   ds:217eh and the hero table at offset 16h of the segment in ds:9376h) and the selected rows (the leader, or every
+   member in group mode, in the original's order) get picture 14. The header and each row are drawn: a hero's name
+   (20-byte rows at ds:cch88 by serial; one longer than 15 takes the picture's place) or the type name (word table
+   ds:44f2h), the army picture, the kind (word table ds:44e8h), a hero's bonus, the moves and the strength, in the
+   fonts at ds:25d8h and ds:25dah. Returns the row count, as the original leaves it in AX. */
+int16_t w1b_open_stack_report(uint8_t *rows, uint8_t *pool, const uint8_t *pool_segment, const uint8_t *water,
+                              const uint8_t *side, uint8_t *selection, uint8_t *mode, const uint8_t *items,
+                              const uint8_t *heroes, uint8_t *list_count, uint8_t *list_ids, uint8_t *list_names,
+                              const uint8_t *names, const uint8_t *fonts,
+                              const uint8_t *type_names, const uint8_t *kind_names)
+{
+    P3c6Selection s = {pool, selection, mode, NULL, NULL, NULL, 0};
+    W1PlayerOrders orders;
+    W1StackReport report;
+    uint8_t rect[8];
+    int i, row;
+
+    s.segment = w1b_word(pool_segment, 0, 0);
+    for (row = 7; row >= 0; --row) {
+        W1C_CALL(w1c_button_variant_g2)((int16_t)(row + 0x3b), 0x10);
+        w1b_put(rows, 0, (uint16_t)(2 * row), 0xffff);
+    }
+    open_orders_p3c6(&orders, &s, water, side, NULL, NULL);
+    memcpy(game_p3c6.inventory.items, items, sizeof game_p3c6.inventory.items);
+    game_p3c6.inventory.list.count = -1;
+    for (i = 0; i < 10; ++i) {
+        rules_p3c6.hero_bonus[i] = (int16_t)w1b_word(heroes, 0, (uint16_t)(0x16 + 2 * i));
+    }
+    (void)w1_open_stack_report(&orders, &report);
+    for (row = 0; row < report.count; ++row) {
+        w1b_put(rows, 0, (uint16_t)(2 * row), (uint16_t)report.slots[row]);
+    }
+    for (i = 0; i < (orders.selection.group_active ? 8 : 1); ++i) {
+        const W1Army *member = orders.selection.group_active ? orders.selection.slot[i] : orders.selection.leader;
+
+        for (row = 0; row < report.count; ++row) {
+            if ((report.checked >> row & 1) && member == &game_p3c6.production.armies[report.slots[row]]) {
+                W1C_CALL(w1c_button_variant_g2)((int16_t)(row + 0x3b), 14);
+            }
+        }
+    }
+    W1C_CALL(w1c_button_state_g2)(0x3a, 1);
+    W1C_CALL(w1c_set_font_g2)(w1b_word(fonts, 0, 2));
+    W1C_CALL(w1c_draw_text_r10a)(0x70, 6, 0x456d);
+    W1C_CALL(w1c_draw_text_r10a)(0xca, 6, 0x4572);
+    for (row = 0; row < report.count; ++row) {
+        const W1Army *army = &game_p3c6.production.armies[report.slots[row]];
+        int16_t top = (int16_t)(15 * row + 0xe), line = (int16_t)(15 * row + 0x12);
+        uint16_t name = (uint16_t)(0xcc88u + 0x14u * (uint16_t)army->serial);
+        int long_name = 0;
+
+        W1C_CALL(w1c_button_state_g2)((int16_t)(row + 0x3b), 1);
+        W1C_CALL(w1c_set_font_g2)(w1b_word(fonts, 0, 2));
+        if (army->type == 15) {
+            long_name = strlen((const char *)names + (uint16_t)(name - 0xcc88u)) > 15;
+            (void)W1C_CALL(w1c_draw_label_field_g2)(long_name ? 0x30 : 0x50, line, name, long_name ? 0x99 : 0x7a);
+        } else {
+            (void)W1C_CALL(w1c_draw_label_field_g2)(0x50, line, w1b_word(type_names, 0, (uint16_t)(2 * army->type)),
+                                                    0x7a);
+        }
+        if (!long_name) {
+            (void)W1C_CALL(w1c_set_rect_p3c6)(rect, (int16_t)(army->type * 32), (int16_t)(w1b_word(side, 0, 0) * 14),
+                                              0x20, 0xe);
+            W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, (uint64_t *)(void *)rect, 0x28, top, 0x41a,
+                                                w1b_word(rect, 0, 0), w1b_word(rect, 0, 2));
+        }
+        W1C_CALL(w1c_set_font_g2)(w1b_word(fonts, 0, 0));
+        (void)W1C_CALL(w1c_draw_text_r10a)(0xd2, line, w1b_word(kind_names, 0, (uint16_t)(2 * report.kind[row])));
+        if (army->type == 15) {
+            W1C_CALL(w1c_draw_number_field_g7)(0xda, line, (uint16_t)report.bonus[row], 0x12);
+        }
+        W1C_CALL(w1c_set_font_g2)(w1b_word(fonts, 0, 2));
+        W1C_CALL(w1c_draw_number_field_g7)(0x102, line, (uint16_t)(int16_t)army->moves, 0x12);
+        W1C_CALL(w1c_draw_number_field_g7)(0x12a, line, (uint16_t)report.strength[row], 0x12);
+    }
+    store_item_list_p3c6(&game_p3c6.inventory, list_count, list_ids, list_names);
+    return report.count;
 }
