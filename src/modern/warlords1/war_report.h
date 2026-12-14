@@ -75,6 +75,14 @@ int w1_load_city_unit_art(W1Picture *art, W1Edition edition, const char *path, u
 void w1_draw_city_unit_details(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
                                const W1Picture *art, const W1WarReportText *text,
                                const W1ProductionCity *city, unsigned unit, const char *name, int vga);
+/* The same through callbacks: the picture rectangle {source x, y, width, height, destination x, y} and the four
+   labels (row 0..3: unit name, city name, "Move: %d", "Strength: %d"); the dialog frame is the caller's. */
+typedef struct {
+    void (*art)(void *context, const uint16_t rect[6]);
+    void (*text)(void *context, unsigned row, const char *label);
+} W1UnitDetailsPainter;
+void w1_draw_city_unit_details_with(const W1UnitDetailsPainter *painter, void *context,
+                                    const W1ProductionCity *city, unsigned unit, const char *name);
 void w1_draw_hatreds_report(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
                            const W1Picture *sprites, const W1Picture *scenery,
                            const W1WarReportText *text, const W1SavedGame *game,

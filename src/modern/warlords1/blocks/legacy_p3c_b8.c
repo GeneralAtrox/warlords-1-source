@@ -25,6 +25,10 @@
 W1C_CALLEE_HOOK(int16_t, w1c_sprintf2_p3c8,
                 (uint8_t *unused_buffer, uint16_t format, uint16_t first, uint16_t second))
 W1C_CALLEE_HOOK(void, w1c_finish_order_p3c8, (void))
+W1C_CALLEE_HOOK(int16_t, w1c_load_picture_p3c8, (int16_t id))
+W1C_CALLEE_HOOK(void, w1c_release_p3c8, (uint8_t *unused_picture))
+W1C_CALLEE_HOOK(void, w1c_font_p3c8, (uint16_t font))
+W1C_CALLEE_HOOK(void, w1c_label_p3c8, (int16_t x, int16_t y, uint8_t *unused_text))
 
 _Static_assert(sizeof(W1ProductionCity) == 100, "city record");
 _Static_assert(sizeof(W1Army) == 24, "army record");
@@ -284,4 +288,46 @@ int16_t w1b_report_city_production(int16_t index, uint8_t *text, uint8_t *cities
     w1b_put(high_water, 0, 0, (uint16_t)world->high_water);
     store_group_p3c8(group, world);
     return result;
+}
+
+/* 2f0e:07d2. The unit description of the send-to-city order: the dialog picture 11a6:067c(1) loaded into the record
+   at ds:2eeh, when it loads, has the unit's rectangle blitted to the screen picture 880eh through the pointer
+   ds:a6b0h and is released (3845:094e); then the font ds:25e6h is set and the four labels are drawn at x a0h, y 8h,
+   18h, 28h and 38h: the unit's name (the pointer table ds:44f2h), the current city's name and its move and
+   strength with the formats ds:73c0h and 73c9h. The unit slot is the word ds:7eh, its type the word table ds:0b6b2h,
+   the current city the record ds:737eh points at. */
+typedef struct {
+    uint16_t font;
+} UnitDetails_p3c8;
+
+static void unit_art_p3c8(void *context, const uint16_t *r)
+{
+    uint8_t picture[32] = { 0 };
+
+    (void)context;
+    if (!W1C_CALL(w1c_load_picture_p3c8)(1)) return;
+    W1C_CALL(w1c_blit_g2)(0x2ee, r[0], r[1], r[2], r[3], 0x880e, r[4], r[5]);
+    W1C_CALL(w1c_release_p3c8)(picture);
+}
+
+static void unit_text_p3c8(void *context, unsigned row, const char *label)
+{
+    const UnitDetails_p3c8 *details = context;
+
+    if (row == 0) W1C_CALL(w1c_font_p3c8)(details->font);
+    W1C_CALL(w1c_label_p3c8)(0xa0, (int16_t)(8 + 16 * row), (uint8_t *)(uintptr_t)label);
+}
+
+void w1b_draw_city_unit_details(const uint8_t *cities, const uint8_t *current, const uint8_t *slot,
+                                const uint8_t *types, const uint8_t *names, const uint8_t *font)
+{
+    static const W1UnitDetailsPainter painter = { unit_art_p3c8, unit_text_p3c8 };
+    UnitDetails_p3c8 details;
+    int type = (int16_t)w1b_word(types, 0xb6b2, (uint16_t)(0xb6b2 + 2 * (int16_t)w1b_word(slot, 0, 0)));
+    const W1ProductionCity *city =
+        (const W1ProductionCity *)(const void *)(cities + (w1b_word(current, 0, 0) - 0x4632));
+    const char *name = (const char *)names + ((int)w1b_word(names, 0x4440, (uint16_t)(0x44f2 + 2 * type)) - 0x4440);
+
+    details.font = w1b_word(font, 0, 0);
+    w1_draw_city_unit_details_with(&painter, &details, city, (unsigned)type, name);
 }
