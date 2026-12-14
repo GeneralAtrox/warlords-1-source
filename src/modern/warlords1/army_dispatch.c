@@ -11,6 +11,14 @@ int w1_read_march_rules(FILE *file, W1MarchRules *rules)
     return rules->have_opening < 0 ? -1 : result;
 }
 
+static int16_t select_march_city(W1Edition edition, const W1DemoHeroAI *ai, const W1ArmyMarch *m, int16_t side,
+                                 int16_t mode, int fly, int16_t x, int16_t y, int16_t *city)
+{
+    if (m->callees && m->callees->select_city)
+        return (int16_t)m->callees->select_city(m->callees->context, side, mode, (int16_t)fly, x, y, city);
+    return w1_select_ai_city(edition, ai, side, mode, fly, x, y, city);
+}
+
 int w1_select_next_march(W1Edition edition, W1SavedGame *g, const W1DemoHeroAI *ai, W1ArmyMarch *m)
 {
     W1Production *w = &g->production;
@@ -26,7 +34,7 @@ int w1_select_next_march(W1Edition edition, W1SavedGame *g, const W1DemoHeroAI *
             if (a->owner != w->player || a->x == -1) continue;
             if (edition == W1_RETAIL_210 && a->destination_x == -1 && a->type < 10 &&
                 ai->terrain_classes[w->tiles[(long)a->y * W1_MAP_WIDTH + a->x] & 127u] != 10 &&
-                w1_select_ai_city(edition, ai, w->player, 1, 0, a->x, a->y, &m->last_city))
+                select_march_city(edition, ai, m, w->player, 1, 0, a->x, a->y, &m->last_city))
                 a->destination_x = m->last_city;
             if (a->destination_x == -1 || (a->flags & 0x40u) ||
                 (edition == W1_DEMO_102 ? a->moves < 6 : !m->second_pass && (m->first_pass_flags & 0x20u)))
@@ -280,21 +288,26 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
             for (int i = 0; i < m->count; ++i) s->slot[i]->destination_x = -1;
             reconsider = 1;
         } else
-            reconsider = w1_execute_observed_ai_order(&war, &move, &path, &context->map,
-                                                      &state->battlefield, &search, rng, show, &display);
+            reconsider = m->callees && m->callees->execute ?
+                m->callees->execute(m->callees->context, m, path.avoid_stacks) :
+                w1_execute_observed_ai_order(&war, &move, &path, &context->map,
+                                             &state->battlefield, &search, rng, show, &display);
         if (!s->group_active && s->leader && (s->leader->flags & 0x80u) && s->leader->destination_x == -1) {
             do {
                 W1Army *a = s->leader;
                 int previous_moves = a->moves;
                 /* A captured city now belongs to this side when the next order is chosen. */
                 w1_refresh_computer_context(context, rules, p, g);
-                if (a->destination_x == -1 && !w1_select_ai_city(edition, &context->ai, g->production.player, 2,
+                if (a->destination_x == -1 && !select_march_city(edition, &context->ai, m, g->production.player, 2,
                     context->movement[a->type] == 5, a->x, a->y, followup_city))
-                    a->flags &= (uint8_t)~0x80u;
+                    a->flags &= 0x7fu;
                 else {
                     a->destination_x = *followup_city;
-                    w1_execute_observed_ai_order(&war, &move, &path, &context->map,
-                                                 &state->battlefield, &search, rng, show, &display);
+                    if (m->callees && m->callees->execute)
+                        m->callees->execute(m->callees->context, m, path.avoid_stacks);
+                    else
+                        w1_execute_observed_ai_order(&war, &move, &path, &context->map,
+                                                     &state->battlefield, &search, rng, show, &display);
                 }
                 if (!s->leader || !s->leader->moves || s->leader->moves == previous_moves) break;
             } while (1);
@@ -308,7 +321,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
             if (a->x == from_x && a->y == from_y) {
                 if (!(flag_owner->flags & 0x20u)) reconsider = 1;
                 flag_owner->flags |= 0x20u;
-            } else flag_owner->flags &= (uint8_t)~0x20u;
+            } else flag_owner->flags &= 0xdfu;
         }
         if (edition == W1_RETAIL_210 && !reconsider)
             for (int i = 0; i < 8; ++i) if (s->slot[i]) s->slot[i]->flags |= 0x40u;

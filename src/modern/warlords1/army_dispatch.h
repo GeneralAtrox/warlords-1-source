@@ -4,7 +4,19 @@
 #include "retail_hero_orders.h"
 #include "site_orders.h"
 
+struct W1ArmyMarch;
+
+/* Optional stand-ins for two order callees, used by the compare wrapper: the city selector (w1_select_ai_city)
+ * and one execution of the selected group's order (w1_execute_observed_ai_order, which gets the group's
+ * avoid-stacks flag). With no stand-ins the live functions run. */
 typedef struct {
+    int (*select_city)(void *context, int16_t side, int16_t mode, int16_t fly, int16_t x, int16_t y,
+                       int16_t *city);
+    int (*execute)(void *context, struct W1ArmyMarch *march, int16_t avoid_stacks);
+    void *context;
+} W1MarchCallees;
+
+typedef struct W1ArmyMarch {
     W1Selection selected;
     W1Army *hero;
     int16_t current_order, previous_order, count, special_group;
@@ -13,6 +25,7 @@ typedef struct {
      * used when an idle army outside a city asks for its return destination. */
     int16_t second_pass, last_city;
     uint8_t first_pass_flags;
+    const W1MarchCallees *callees;
 } W1ArmyMarch;
 
 int w1_select_next_march(W1Edition edition, W1SavedGame *game, const W1DemoHeroAI *ai,
