@@ -81,14 +81,14 @@ enum W1RuinOutcome w1_enter_hero_ruin(W1PlayerOrders *orders, int16_t index,
     return encounter->outcome;
 }
 
-static int16_t w1_pray_at_altar(W1PlayerOrders *orders)
+int16_t w1_pray_at_altar(W1PlayerOrders *orders)
 {
     int16_t gain = w1_dice(orders->rng,1,2,-1) && orders->hero->strength < 9 ? 1 : 0;
     orders->hero->strength += (int8_t)gain;
     return gain;
 }
 
-static int16_t w1_sit_on_throne(W1PlayerOrders *orders)
+int16_t w1_sit_on_throne(W1PlayerOrders *orders)
 {
     W1Army *hero = orders->hero;
     int16_t change = orders->edition == W1_RETAIL_210 ?
