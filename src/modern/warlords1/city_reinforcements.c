@@ -76,7 +76,7 @@ void w1_queue_quick_defender(W1SavedGame *g, const W1ComputerContext *ai, int16_
     if (unit >= 0) queue_unit(g,W1_RETAIL_210,city,0,(int16_t)unit,-1,0);
 }
 
-static void queue_strong_unit(W1SavedGame *g, const W1ComputerContext *ai, int16_t city, int16_t dest,
+void queue_strong_unit(W1SavedGame *g, const W1ComputerContext *ai, int16_t city, int16_t dest,
                               int matching_class, uint32_t *rng)
 {
     const W1ProductionCity *c = &g->production.cities[city];
