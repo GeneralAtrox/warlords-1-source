@@ -32,4 +32,9 @@ enum W1TurnPhase w1_complete_computer_marches(W1TurnController *turn, W1Computer
                                              W1Reinforcements *supply, const W1DemoOrderMemory *memory);
 void queue_strong_unit(W1SavedGame *g, const W1ComputerContext *ai, int16_t city, int16_t dest,
                        int matching_class, uint32_t *rng);
+/* Retail 29b2:0cd6 (dest -1: find a weaker assault city of the same class first) and 29b2:10f4. */
+void supply_assault(W1SavedGame *g, W1ComputerContext *ai, W1CityPlanning *plan,
+                    W1Reinforcements *supply, int16_t source, int16_t dest, uint32_t *rng);
+void select_reinforcement_city(W1SavedGame *g, W1ComputerContext *ai, const W1CityStrategyRules *rules,
+                               W1CityPlanning *plan, W1Reinforcements *supply, int16_t source, uint32_t *rng);
 #endif
