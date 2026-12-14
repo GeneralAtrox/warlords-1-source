@@ -83,7 +83,7 @@ from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_SP
 
 SPECS = ROOT / "research/check-specs.tsv"
-RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
+RESEARCH = Path(r"D:\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
 INSTALLS = (ROOT / ".work/retail", Path(r"C:\Games\GOG Galaxy\Games\Warlords"))  # The game folder: files, file()
 # Run-time library scratch the original may write and C never has: the x87 square root's flag byte and its
 # double temporary (39e5:3e65..3e92). Never compared, never a stray write.

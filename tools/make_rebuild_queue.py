@@ -37,7 +37,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESEARCH = Path(r"C:\Projects\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
+RESEARCH = Path(r"D:\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
 EDITION, RUNTIME_SEG = "retail-2.10", "39e5"
 RUNNABLE = {"39e5:0264": "stack check: INT 21h only on overflow"}
 STOP = {"w1", "the", "of", "to", "a", "an", "and", "or", "for", "in", "on", "fun"}

@@ -13,7 +13,7 @@ from match_interrupt_symbols import game_labels
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH = ROOT / "research"
-BASES = {"original-symbol", "runtime-equivalent", "w3-equivalent", "descriptive"}
+BASES = {"original-symbol", "runtime-equivalent", "w3-equivalent", "community-label", "descriptive"}
 
 
 def read_table(path):
@@ -142,11 +142,22 @@ def main():
     args = parser.parse_args()
     editions = read_table(RESEARCH / "editions.tsv")
     maps = {}
+    rebuilt = read_table(RESEARCH / "rebuilt-names.tsv")
+    # Historical compiled names can identify a retail spec variant. Its prototype
+    # names the C function; keep the original variant in the generated indexes.
+    symbols = {(r["entry"], r["name"]): r["prototype"].partition("(")[0].split()[-1]
+               for r in read_table(RESEARCH / "check-specs.tsv") if r["entry"] and r["prototype"]}
+    supported_editions = {(r["family"], r["edition"]) for r in editions}
+    for row in rebuilt:
+        if (row["family"], row["edition"]) not in supported_editions:
+            raise ValueError(f"Unknown rebuilt edition {row['family']} {row['edition']}")
     for family in {r["family"] for r in editions}:
         source = ROOT / "src/modern" / family
         rows = read_table(source / "name-map.tsv")
         code = "\n".join(f.read_text(encoding="utf-8") for f in source.rglob("*.c")
                          if "tests" not in f.relative_to(source).parts and not f.name.startswith("test_"))
+        # seg_155c.c defines the control table getters with a macro.
+        getters = set(re.findall(r"^W1_CONTROL_TABLE\(\s*(\w+)\s*,", code, re.MULTILINE))
         supported = {e["edition"] for e in editions if e["family"] == family}
         for row in rows:
             if row["edition"] not in supported or row["name_basis"] not in BASES or not all(row.values()):
@@ -158,6 +169,20 @@ def main():
             if address in maps.setdefault(entry, {}) or not re.fullmatch("[0-9a-f]{4}:[0-9a-f]{4}", address):
                 raise ValueError(f"Invalid or duplicate entry {entry} {address}")
             maps[entry][address] = row
+        # Block implementations can have different C names from the historical caller labels.
+        for row in rebuilt:
+            if row["family"] != family:
+                continue
+            entry, address = (family, row["edition"]), row["address"].lower()
+            name = row["name"]
+            symbol = symbols.get((address, name), name) if row["edition"] == "retail-2.10" else name
+            if not symbol or (symbol not in getters and
+                              not re.search(r"\b" + re.escape(symbol) + r"\s*\([^;{}]*\)\s*\{", code)):
+                raise ValueError(f"No implementation of {name}")
+            known = maps[entry].get(address)
+            if known and known["name"] != name:
+                raise ValueError(f"Conflicting names at {entry} {address}: {known['name']} and {name}")
+            maps[entry].setdefault(address, row)
 
     caller_names = [row for path in sorted(RESEARCH.glob("*-caller-names.tsv"))
                     for row in read_table(path)]
@@ -204,7 +229,7 @@ def main():
         caller_labels = verify_caller_labels(
             (row for row in caller_names if row["edition"] == version), unpacked, header, index, targets)
         for address in names.keys() & caller_labels.keys():
-            if names[address] != "w1_" + caller_labels[address][0]:
+            if "name_basis" in mapped[address] and names[address] != "w1_" + caller_labels[address][0]:
                 raise ValueError(f"Caller and implementation names differ at {version} {address}")
         labels.update(caller_labels)
         for address, item in index.items():
