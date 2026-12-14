@@ -107,6 +107,8 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
 {
     W1GameBoard *board = (W1GameBoard *)GetWindowLongPtr(window, GWLP_USERDATA);
     if (waiting_for_battle_input && message == WM_TIMER) return 0;
+    /* The x switch: the original passes mouse_off to 17F0:0022 and reads only the keyboard. */
+    if (w1_launch_switches.mouse_off && message >= WM_MOUSEFIRST && message <= WM_MOUSELAST) return 0;
     if (waiting_for_battle_input && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN ||
         message == WM_CHAR || message == WM_SYSCHAR || message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN)) {
         battle_dismissed = 1;

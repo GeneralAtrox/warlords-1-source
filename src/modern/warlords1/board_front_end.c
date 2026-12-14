@@ -94,6 +94,9 @@ static int start_campaign(W1GameBoard *board, enum W1FrontEndAction action)
         game.difficulty[0] = game.difficulty[3] = 1;
         game.difficulty[1] = 0;
     }
+    /* 26D5:0008 on Start with the t switch: every computer side gets DS:209E = 1. */
+    if (action == W1_FRONT_END_START && w1_launch_switches.extra_tough)
+        for (int i = 0; i < 8; ++i) game.enhance[i] = (int16_t)(game.diplomacy.human[i] != 1);
     w1_ms_srand(&rng, pending.seed);
     w1_start_new_game(pending.edition, &game, pending.setup, &rng);
     memcpy(game.name, "Illuria", 7);

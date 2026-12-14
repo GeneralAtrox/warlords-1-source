@@ -25,7 +25,7 @@ int w1_open_board(W1GameBoard *board, const char *tables, const char *pictures, 
     board->mouse_present = 0;
     game.production.armies = armies;
     board->finished = 0;
-    sound_enabled = 1;
+    sound_enabled = !w1_launch_switches.sound_off; /* 1260:00D8 */
     board->present = NULL;
     board->wait_message = NULL;
     board->display = NULL;

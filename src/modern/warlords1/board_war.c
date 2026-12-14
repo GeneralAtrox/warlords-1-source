@@ -60,18 +60,38 @@ void collect_war_notices(W1GameBoard *board)
  * opens the capital's production review by itself once that is done. */
 static int capital_review_pending;
 
-void begin_human_side_notice(W1GameBoard *board, int side)
+static char *next_notice_line(W1GameBoard *board)
 {
-    static const char fallback[] = "%s: Click when ready!";
-    if ((unsigned)side >= 8 || !have_notice_text || war_notices.count >= 15) return;
+    if (!have_notice_text || war_notices.count >= 15) return NULL;
     if (!report_background) report_background=malloc(4*32*80);
-    if (!report_background) return;
+    if (!report_background) return NULL;
     if (war_notices.index>=war_notices.count) {
         memset(&war_notices,0,sizeof war_notices);
         copy_war_panel(board,0);
     }
+    notice_ticks=0;
+    return war_notices.messages[war_notices.count++];
+}
+
+void post_board_notice(W1GameBoard *board, const char *text)
+{
+    char *dest = next_notice_line(board);
+    if (dest) {
+        snprintf(dest, sizeof war_notices.messages[0], "%s", text);
+    } else {
+        snprintf(search_message, sizeof search_message, "%s", text);
+        board_feedback = search_message;
+    }
+}
+
+void begin_human_side_notice(W1GameBoard *board, int side)
+{
+    static const char fallback[] = "%s: Click when ready!";
+    static int warned;
+    if ((unsigned)side >= 8) return;
+    char *dest = next_notice_line(board);
+    if (!dest) return;
     const char *format = notice_text.line[13][0] ? notice_text.line[13] : fallback;
-    char *dest = war_notices.messages[war_notices.count++];
     size_t used = 0;
     for (; *format && used < 99; ++format) {
         if (format[0]=='%' && format[1]=='s') {
@@ -81,8 +101,13 @@ void begin_human_side_notice(W1GameBoard *board, int side)
         } else dest[used++]=*format;
     }
     dest[used]='\0';
-    notice_ticks=0;
     capital_review_pending = game.turn == 1;
+    /* Once per game, after the first notice: the t and l switches (DS:3310, DS:333A). */
+    if (!warned) {
+        warned = 1;
+        if (w1_launch_switches.extra_tough) post_board_notice(board, "Warning: Computer is in extra tough mode!");
+        if (w1_launch_switches.low_memory) post_board_notice(board, "Warning: The computer is in low memory mode.");
+    }
 }
 
 /* 1312:226A, in the input loop after the notice and the hero offer. */
@@ -270,6 +295,7 @@ void present_combat(void *context, const W1Battlefield *battle, int won)
     int neutral = battle->defending_side == 15;
     int defenders = neutral ? game.production.cities[battle->city].defense : battle->defend_count;
     open_battle_formations(board, battle, defenders, neutral);
+    if (active_edition == W1_RETAIL_210) show_battle_backdrop(board, battle); /* 1AE7:04D2 */
     board->present(board, board->display);
     w1_animate_battle_casualties(&battle->casualties, battle->attack_count, defenders,
                                 neutral ? won : -1, sound_enabled, &animation, board);

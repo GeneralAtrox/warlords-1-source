@@ -36,6 +36,18 @@ int main(int argc, char **argv)
 #ifdef _WIN32
     if (argc == 1) return launch_without_arguments();
     w1_attach_parent_console();
+    /* SCENARIO.DAT PICTURE_DIRECTORY starts the developer form; anything else is read as
+     * the original's switches (1260:0053), and with no switch matched the original prints
+     * its help and stops (1260:0141). */
+    FILE *tables = argc >= 3 ? fopen(argv[1], "rb") : NULL;
+    if (tables) fclose(tables);
+    else {
+        if (!w1_parse_launch_switches(argc, argv, &w1_launch_switches)) {
+            for (int i = 0; i < 6; ++i) printf("%s\n", w1_launch_help[i]);
+            return 1;
+        }
+        return launch_without_arguments();
+    }
 #endif
     uint16_t seed = (uint16_t)time(NULL);
     if (argc >= 5 && strcmp(argv[argc - 2], "--seed") == 0) {

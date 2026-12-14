@@ -9,7 +9,7 @@ target_sources(warlords1_core PRIVATE army_dispatch.c)
 target_sources(warlords1_core PRIVATE computer/city_strategy.c city_assault.c)
 target_sources(warlords1_core PRIVATE city_reinforcements.c retail_hero_orders.c offensive_orders.c demo_offensive_orders.c)
 target_sources(warlords1_core PRIVATE graphics/picture.c graphics/ilbm.c graphics/terrain_view.c)
-target_sources(warlords1_core PRIVATE graphics/board_overlays.c)
+target_sources(warlords1_core PRIVATE graphics/board_overlays.c battle_backdrop.c)
 target_sources(warlords1_core PRIVATE graphics/board_text.c)
 target_sources(warlords1_core PRIVATE graphics/palette.c)
 target_sources(warlords1_core PRIVATE player_orders.c player_pointer.c army_cycle.c army_commands.c army_pick.c hero_roster.c hero_report.c tile_info.c stack_report.c player_search.c ruin_encounter.c seer_advice.c)
@@ -17,9 +17,9 @@ target_sources(warlords1_core PRIVATE turns.c endgame.c war_report.c report_maps
 add_executable(w1new new_game.c)
 target_link_libraries(w1new PRIVATE warlords1_core)
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "DOS")
-    add_executable(warlords play.c board_state.c board_menu.c board_dialogs.c board_war.c board_no_quarter.c board_panel.c board_draw.c board_keys.c
+    add_executable(warlords play.c board_state.c board_menu.c board_dialogs.c board_war.c board_pictures.c board_panel.c board_draw.c board_keys.c
                               board_computer.c board_answer.c board_click.c save_picker.c board_open.c board_front_end.c
-                              front_end.c seer_board.c)
+                              front_end.c seer_board.c launch_switches.c)
     target_link_libraries(warlords PRIVATE warlords1_core)
     if(WIN32)
         target_sources(warlords PRIVATE board_win32.c launch_win32.c sampled_sound.c sound_win32.c sound_mixer.c speaker_tune.c board_win32_view.c sha256.c exe_unpack.c scenario_buf.c

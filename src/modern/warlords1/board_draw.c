@@ -96,6 +96,7 @@ void draw_board(W1GameBoard *board)
                                    type, production_text.units[type], 1);
         w1_draw_board_text(&board->frame, &font_sheet, 0, 32, 113, " OK ", 4);
     }
+    paint_surrender_scroll(board);
 }
 
 void open_board_orders(W1GameBoard *board)

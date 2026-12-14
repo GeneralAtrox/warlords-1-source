@@ -15,6 +15,7 @@
 #include "tile_info.h"
 #include "board_overlays.h"
 #include "battle_animation.h"
+#include "battle_backdrop.h"
 #include "board_text.h"
 #include "city_orders.h"
 #include "vector_review.h"
@@ -205,6 +206,13 @@ void present_combat(void *context, const W1Battlefield *battle, int won);
 void present_computer_combat(void *context, const W1Battlefield *battle, int won);
 /* board_no_quarter.c */
 void show_no_quarter(W1GameBoard *board);
+/* board_pictures.c: the retail dialog pictures; each is skipped when its file is missing. */
+int load_picts_file(W1Picture *picture, const char *name);
+void paint_surrender_scroll(W1GameBoard *board);
+void raze_site(W1GameBoard *board);
+void show_battle_backdrop(W1GameBoard *board, const W1Battlefield *battle);
+/* A war-notice page (1312:2016), or the status line when notices are unavailable. */
+void post_board_notice(W1GameBoard *board, const char *text);
 /* board_panel.c */
 void draw_turn_panel(W1GameBoard *board);
 /* board_draw.c */

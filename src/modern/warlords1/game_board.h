@@ -60,4 +60,20 @@ void w1_picker_key(W1GameBoard *board, unsigned key);
 void w1_picker_click(W1GameBoard *board, int x, int y);
 int w1_run_board_window(W1GameBoard *board);
 
+/* The original's command-line switches (1260:0004, jump table at 1260:010A). */
+typedef struct {
+    int ega;          /* e: EGA pictures and colours (accepted; the Windows build always shows VGA) */
+    int mouse_off;    /* x: the pointer is not used; keyboard only */
+    int sound_off;    /* s: the sound flag DS:208C starts off */
+    int low_memory;   /* l: DS:2472, the first human turn warns of low memory mode */
+    int war_resident; /* w: DS:246E, WAR.SJH stays loaded (every sample stays loaded here) */
+    int extra_tough;  /* t: DS:2470, every computer side starts with Enhance (DS:209E) on */
+} W1LaunchSwitches;
+extern W1LaunchSwitches w1_launch_switches;
+/* Read each argument as the original does: leading '-' and '/' skipped, only the first letter,
+ * any case; v is accepted and does nothing. Returns how many arguments matched a switch. */
+int w1_parse_launch_switches(int argc, char **argv, W1LaunchSwitches *switches);
+/* The original's help lines (DS:07BE..0858), printed when no argument matched. */
+extern const char *const w1_launch_help[6];
+
 #endif
