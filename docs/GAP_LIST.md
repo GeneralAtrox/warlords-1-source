@@ -111,10 +111,8 @@ Demo 1.02: 827 indexed, 304 named with evidence, 199 rebuilt. Retail comes first
 
 ## Housekeeping that rides along
 
-- `game_board.c` is 2,852 lines; `war_report.c` 496; `player_orders.c` 464. The limit is 400. They
-  are split when touched, behaviour unchanged. `game_board.c` needs its hundred or so file-level
-  variables moved into one shared internal header first; the save picker (about 315 lines) and the
-  board opener are the first pieces out because the front end needs them.
+- The limit is 400 lines per handwritten C or H file. Files over it are split when touched,
+  behaviour unchanged.
 - `tests/` holds 36 C and 115 Python checking programs. They stay as they are and do not grow.
 - The 16-bit DOS build keeps compiling but is not the target; the Windows program is.
 

@@ -200,7 +200,7 @@ retail-2.10	1888:05ce	w1_open_disband_confirmation	block-proven			0
 retail-2.10	1888:065c	w1_open_board_panel_with_count_dependent_buttons	block-proven			0
 retail-2.10	1888:07c2	w1_draw_city_production_notice	block-proven			0
 retail-2.10	1888:0878	w1_draw_construction_confirmation	block-proven			0
-retail-2.10	1888:0a5e	w1_draw_hatreds_report	block-proven	w1_draw_hatreds_report	src/modern/warlords1/war_report.c	0
+retail-2.10	1888:0a5e	w1_draw_hatreds_report	block-proven	w1_draw_hatreds_report	src/modern/warlords1/report_dialogs.c	0
 retail-2.10	1888:0c8c	w1_open_about_board_dialog	block-proven			0
 retail-2.10	1888:0dbe	w1_open_surrender_offer_dialog	block-proven			0
 retail-2.10	1888:0eb0	w1_open_city_unit_description	block-proven			0
@@ -316,7 +316,7 @@ retail-2.10	200c:0030		skipped			0
 retail-2.10	200c:01b6		skipped			0
 retail-2.10	200c:0292	w1_draw_vector_review_window	block-proven			0
 retail-2.10	200c:0516	w1_draw_vector_review_details	block-proven			0
-retail-2.10	200c:0be4	w1_draw_vector_review_map	complete	w1_draw_vector_review_map	src/modern/warlords1/war_report.c	0
+retail-2.10	200c:0be4	w1_draw_vector_review_map	complete	w1_draw_vector_review_map	src/modern/warlords1/report_maps.c	0
 retail-2.10	200c:0d7c	w1_draw_report_army_icon	block-proven	w1_draw_report_army_icon	src/modern/warlords1/graphics/board_overlays.c	0
 retail-2.10	200c:0dda	w1_find_initial_vector_dialog_city	complete	w1_find_initial_vector_dialog_city	src/modern/warlords1/city_orders.c	0
 retail-2.10	200c:0e5a	w1_review_vector_linked_city	block-proven	w1_review_vector_linked_city	src/modern/warlords1/vector_review.c	0
@@ -334,7 +334,7 @@ retail-2.10	200c:1e64	w1_draw_hero_report_map	named	w1_draw_hero_report_map	src/
 retail-2.10	200c:1f6e	w1_cycle_report_hero	block-proven	w1_cycle_report_hero	src/modern/warlords1/hero_report.c	0
 retail-2.10	200c:1fd2	w1_scroll_hero_items	named	w1_scroll_hero_items	src/modern/warlords1/hero_report.c	0
 retail-2.10	200c:2168	w1_pick_report_hero	named	w1_pick_report_hero	src/modern/warlords1/hero_report.c	0
-retail-2.10	200c:22b6	w1_show_special_location_status_map	complete	w1_show_special_location_status_map	src/modern/warlords1/war_report.c	0
+retail-2.10	200c:22b6	w1_show_special_location_status_map	complete	w1_show_special_location_status_map	src/modern/warlords1/report_maps.c	0
 retail-2.10	200c:2414	w1_initialize_retail_options_controls	block-proven			0
 retail-2.10	200c:2520	w1_toggle_retail_side_observe	block-proven			0
 retail-2.10	200c:25ac	w1_toggle_retail_side_player_control	block-proven			0
@@ -381,7 +381,7 @@ retail-2.10	277d:0286	w1_continue_vector_deliveries	named	w1_continue_vector_del
 retail-2.10	277d:056a	w1_poll_vector_arrival_notice	block-proven			0
 retail-2.10	277d:0610	w1_hit_test_vector_arrival_buttons	complete	w1_hit_test_vector_arrival_buttons	src/modern/warlords1/production.c	0
 retail-2.10	277d:0684	w1_decode_vector_arrival_key	complete	w1_decode_vector_arrival_key	src/modern/warlords1/production.c	0
-retail-2.10	277d:06aa	w1_draw_vector_arrival_button	block-proven	w1_draw_vector_arrival_button	src/modern/warlords1/war_report.c	0
+retail-2.10	277d:06aa	w1_draw_vector_arrival_button	block-proven	w1_draw_vector_arrival_button	src/modern/warlords1/report_maps.c	0
 retail-2.10	27ed:0006	w1_prepare_ai_strategy	named	w1_prepare_ai_strategy	src/modern/warlords1/computer/computer_strategy.c	0
 retail-2.10	27ed:061e	w1_plan_city_expansion	named	w1_plan_city_expansion	src/modern/warlords1/computer/city_strategy.c	0
 retail-2.10	27ed:0a3e	w1_run_ai_marches	named	w1_run_ai_marches	src/modern/warlords1/army_dispatch.c	0
@@ -429,8 +429,8 @@ retail-2.10	2b32:1082	w1_refresh_retail_attack_selection	block-proven			0
 retail-2.10	2c41:0002	w1_offer_construction	block-proven	w1_offer_construction	src/modern/warlords1/construction.c	0
 retail-2.10	2c41:0144	w1_build_fortification	block-proven	w1_build_fortification	src/modern/warlords1/construction.c	0
 retail-2.10	2c5c:000c	w1_dispatch_deferred_board_action_r9f	block-proven			0
-retail-2.10	2c6f:0008	w1_draw_army_info	block-proven	w1_draw_army_info	src/modern/warlords1/war_report.c	0
-retail-2.10	2c6f:0210	w1_draw_find_heroes	block-proven	w1_draw_find_heroes	src/modern/warlords1/war_report.c	0
+retail-2.10	2c6f:0008	w1_draw_army_info	block-proven	w1_draw_army_info	src/modern/warlords1/report_maps.c	0
+retail-2.10	2c6f:0210	w1_draw_find_heroes	block-proven	w1_draw_find_heroes	src/modern/warlords1/report_maps.c	0
 retail-2.10	2cad:0006	w1_offer_hero	named	w1_offer_hero	src/modern/warlords1/hero_recruitment.c	0
 retail-2.10	2cad:030e	w1_settle_hero_hire	named	w1_settle_hero_hire	src/modern/warlords1/hero_recruitment.c	0
 retail-2.10	2cad:0438	w1_create_named_hero	named	w1_create_named_hero	src/modern/warlords1/hero_recruitment.c	0
@@ -464,8 +464,8 @@ retail-2.10	2e41:0372	w1_draw_cities_report	block-proven	w1_draw_cities_report	s
 retail-2.10	2e41:0418	w1_draw_armies_report	block-proven	w1_draw_armies_report	src/modern/warlords1/war_report.c	0
 retail-2.10	2e41:04e8	w1_draw_gold_report	block-proven	w1_draw_gold_report	src/modern/warlords1/war_report.c	0
 retail-2.10	2e41:0594	w1_draw_production_report	block-proven	w1_draw_production_report	src/modern/warlords1/war_report.c	0
-retail-2.10	2e41:069c	w1_draw_report_armies	named	w1_draw_report_armies	src/modern/warlords1/war_report.c	0
-retail-2.10	2e41:0856	w1_draw_production_indicators	named	w1_draw_production_indicators	src/modern/warlords1/war_report.c	0
+retail-2.10	2e41:069c	w1_draw_report_armies	named	w1_draw_report_armies	src/modern/warlords1/report_maps.c	0
+retail-2.10	2e41:0856	w1_draw_production_indicators	named	w1_draw_production_indicators	src/modern/warlords1/report_maps.c	0
 retail-2.10	2e41:0b48	w1_draw_war_report_heading	block-proven	w1_draw_war_report_heading	src/modern/warlords1/war_report.c	0
 retail-2.10	2e41:0bf6	w1_draw_war_bar	block-proven	w1_draw_war_bar	src/modern/warlords1/war_report.c	0
 retail-2.10	2f0e:0002	w1_send_selected_city_unit	named	w1_send_selected_city_unit	src/modern/warlords1/city_orders.c	0
@@ -474,7 +474,7 @@ retail-2.10	2f0e:03b6	w1_stop_city_order	complete	w1_stop_city_order	src/modern/
 retail-2.10	2f0e:03f8	w1_close_city_orders	complete	w1_close_city_orders	src/modern/warlords1/city_orders.c	0
 retail-2.10	2f0e:041e	w1_draw_city_production_review	block-proven			0
 retail-2.10	2f0e:066a	w1_choose_city_unit	block-proven	w1_choose_city_unit	src/modern/warlords1/city_orders.c	0
-retail-2.10	2f0e:07d2	w1_draw_city_unit_details	named	w1_draw_city_unit_details	src/modern/warlords1/war_report.c	0
+retail-2.10	2f0e:07d2	w1_draw_city_unit_details	named	w1_draw_city_unit_details	src/modern/warlords1/report_dialogs.c	0
 retail-2.10	2f0e:091a	finish_human_setup	block-proven	finish_human_setup	src/modern/warlords1/turns.c	0
 retail-2.10	2f0e:095c	process_human_city_reports	block-proven	process_human_city_reports	src/modern/warlords1/production_dialog.c	0
 retail-2.10	2f0e:09cc	process_human_city_reports	block-proven	process_human_city_reports	src/modern/warlords1/production_dialog.c	0
@@ -501,9 +501,9 @@ retail-2.10	307e:0fa2	w1_reveal_site	named	w1_reveal_site	src/modern/warlords1/s
 retail-2.10	307e:10c8	w1_locate_magic_item	named	w1_locate_magic_item	src/modern/warlords1/seer_advice.c	0
 retail-2.10	307e:1320	w1_place_site_ally	named	w1_place_site_ally	src/modern/warlords1/site_orders.c	0
 retail-2.10	307e:153b	w1_spend_search_movement	complete	w1_spend_search_movement	src/modern/warlords1/player_search.c	0
-retail-2.10	31e1:0004	w1_player_pointer_tile	block-proven	w1_player_pointer_tile	src/modern/warlords1/player_orders.c	0
+retail-2.10	31e1:0004	w1_player_pointer_tile	block-proven	w1_player_pointer_tile	src/modern/warlords1/player_pointer.c	0
 retail-2.10	31e1:003e	w1_get_board_cursor_shape	block-proven			0
-retail-2.10	31e1:0042	attack_cursor_direction	named	attack_cursor_direction	src/modern/warlords1/player_orders.c	0
+retail-2.10	31e1:0042	attack_cursor_direction	named	attack_cursor_direction	src/modern/warlords1/player_pointer.c	0
 retail-2.10	31e1:04b0	w1_get_attack_direction_from_cursor	block-proven			0
 retail-2.10	31e1:04e0	w1_set_board_cursor_action	block-proven			0
 retail-2.10	31e1:051a	w1_get_board_notice_cursor_shape	block-proven			0
