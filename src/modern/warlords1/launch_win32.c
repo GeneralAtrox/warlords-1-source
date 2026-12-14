@@ -26,11 +26,34 @@ static int join(char *out, size_t size, const char *folder, const char *name)
     return written > 0 && (size_t)written < size;
 }
 
+static int is_dos_executable(const char *path)
+{
+    unsigned char hdr[64], sig[4];
+    FILE *file;
+    unsigned long pe_off;
+    if (!file_exists(path)) return 0;
+    file = fopen(path, "rb");
+    if (!file) return 0;
+    if (fread(hdr, 1, sizeof hdr, file) < 2 || hdr[0] != 'M' || hdr[1] != 'Z') {
+        fclose(file);
+        return 0;
+    }
+    pe_off = (unsigned long)hdr[60] | ((unsigned long)hdr[61] << 8) |
+             ((unsigned long)hdr[62] << 16) | ((unsigned long)hdr[63] << 24);
+    if (pe_off >= 64 && fseek(file, (long)pe_off, SEEK_SET) == 0 &&
+        fread(sig, 1, 4, file) == 4 && memcmp(sig, "PE\0\0", 4) == 0) {
+        fclose(file);
+        return 0;
+    }
+    fclose(file);
+    return 1;
+}
+
 /* The original program in a folder: retail first, then the demo. */
 static int original_program(const char *folder, char *exe, size_t size)
 {
-    return (join(exe, size, folder, "WARLORDS.EXE") && file_exists(exe)) ||
-           (join(exe, size, folder, "WARDEMO.EXE") && file_exists(exe));
+    return (join(exe, size, folder, "WARLORDS.EXE") && is_dos_executable(exe)) ||
+           (join(exe, size, folder, "WARDEMO.EXE") && is_dos_executable(exe));
 }
 
 static void find_program_folder(void)
@@ -62,6 +85,7 @@ static int choose_folder(char *folder)
 static int find_game(char *game, char *exe, size_t size, const char *settings)
 {
     static const char *const usual[] = {
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Warlords",
         "C:\\Games\\GOG Galaxy\\Games\\Warlords", "C:\\GOG Games\\Warlords",
         "C:\\Program Files (x86)\\GOG Galaxy\\Games\\Warlords"
     };
