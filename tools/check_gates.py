@@ -18,9 +18,12 @@ def linear(entry):
 
 @functools.cache
 def entries():
+    """Function starts that bound a body; export artifacts (entries inside another function) are not."""
+    with (FUNCTIONS.parent / "export-artifacts.tsv").open(encoding="utf-8") as stream:
+        artifacts = {r["entry"] for r in csv.DictReader(stream, delimiter="\t") if r["edition"] == EDITION}
     with FUNCTIONS.open(encoding="utf-8") as stream:
         return sorted(linear(ghidra(r["entry"])) for r in csv.DictReader(stream, delimiter="\t")
-                      if r["edition"] == EDITION)
+                      if r["edition"] == EDITION and r["entry"] not in artifacts)
 
 
 def static_blocks(image, entry):

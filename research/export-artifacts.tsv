@@ -1,0 +1,4 @@
+edition	entry	inside_entry	inside_name	real_target	reason
+retail-2.10	1fe3:0296	1fe3:0293		2f0e:0fe6	Not a function: linear 200C6h starts inside MOV CS:[0216h],ES at 1fe3:0293 (the speaker routine's tail before RETF at 1fe3:029b). Ghidra resolved the near CALL at 2f0e:0ea3 64 KiB low; its real target is 2f0e:0fe6 (w1_cancel_city_vector).
+retail-2.10	200c:0030	200c:000c	w1_collect_vector_review_routes	2f0e:1010	Not a function: starts inside the MOV [SI-5F80h],AX at 200c:002f of collect_vector_review_routes. Ghidra resolved the near CALLs at 2f0e:0c7d, 0d5d and 0eb8 64 KiB low; their real target is 2f0e:1010 (w1_produce_city_unit).
+retail-2.10	200c:01b6	200c:000c	w1_collect_vector_review_routes	2f0e:1196	Not a function: starts inside the MOV [BP-8],AL at 200c:01b5 of collect_vector_review_routes. Ghidra resolved the near CALLs at 2f0e:05ec and 065a 64 KiB low; their real target is 2f0e:1196 (draw_city_production_unit_icon).

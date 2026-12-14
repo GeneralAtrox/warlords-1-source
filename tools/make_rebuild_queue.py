@@ -7,7 +7,9 @@ functions/, else the research root's decompilation/retail-2.10). --notes is opti
 with id (SSSS:OOOO), proposed_name, category, plan, leaf, globals, purpose (the GPT notes sweep, default
 .work/sweep/notes/notes.jsonl when present). Without notes those columns stay blank.
 
-status   open: rebuild it. skip runtime: Microsoft C run-time (segment 39e5), replaced natively.
+status   open: rebuild it. skip runtime: Microsoft C run-time (segment 39e5) and its floating-point emulator
+         (segment 3df0, MSEM87), replaced natively. skip artifact: a Ghidra export entry that is not a function
+         (research/export-artifacts.tsv: it starts inside an instruction of another function).
          skip driver: its own body uses an interrupt the checker does not model (see models).
 ready    yes when tools/check_function.py can run it: everything in the original's whole call tree (as original
          code) is modelled: no interrupt but the x87's and the modelled services, and no indirect call outside
@@ -38,7 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH = Path(r"D:\Warlords 3 Darklords Rising Source\ResearchFiles\Warlords 1\decompilation\retail-2.10")
-EDITION, RUNTIME_SEG = "retail-2.10", "39e5"
+EDITION, RUNTIME_SEG = "retail-2.10", ("39e5", "3df0")  # run-time; MSEM87 x87 emulator
 RUNNABLE = {"39e5:0264": "stack check: INT 21h only on overflow"}
 STOP = {"w1", "the", "of", "to", "a", "an", "and", "or", "for", "in", "on", "fun"}
 DOS_SERVICES = {0x0B, 0x0E, 0x19, 0x25, 0x2A, 0x2C, 0x35, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43,
@@ -218,13 +220,15 @@ def main():
     facts = body_facts(args.research, entries, image)
     callees, callers = call_graph(args.research, entries, image)
     modern = modern_names()
+    artifacts = {r["entry"] for r in read_tsv(ROOT / "research/export-artifacts.tsv") if r["edition"] == EDITION}
     rows = []
     for entry, row in entries.items():
         if row["compiled_name"]:
             continue
         note = notes.get(entry, {})
         swi, ports = facts.get(entry, ([], False))
-        status = ("skip runtime" if entry.startswith(RUNTIME_SEG) else
+        status = ("skip artifact" if entry in artifacts else
+                  "skip runtime" if entry.startswith(RUNTIME_SEG) else
                   "skip driver" if any(not modelled(*s) for s in swi) else "open")
         blocked, models = blockers(entry, callees, facts, entries)
         unbuilt = sorted({c for c in callees.get(entry, []) if c in entries and not entries[c]["compiled_name"]
@@ -254,7 +258,7 @@ def main():
     print(f"{len(rows)} rows: {count(status='open')} open ({count(leaf='yes')} ready leaves, "
           f"{count(ready='yes')} ready, {sum(r['ready'] == 'yes' and bool(r['models']) for r in rows)} of them "
           f"with modelled I/O), {count(status='skip runtime')} runtime, {count(status='skip driver')} "
-          f"driver; {sum(bool(r['possibly_in_c']) for r in rows)} possibly already in C; notes for "
+          f"driver, {count(status='skip artifact')} export artifacts; {sum(bool(r['possibly_in_c']) for r in rows)} possibly already in C; notes for "
           f"{sum(r['entry'] in notes for r in rows)}")
 
 

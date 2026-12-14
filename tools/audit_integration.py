@@ -211,7 +211,7 @@ def inventory(reachable, wrappers):
         name = compiled.partition("~")[0]
         named = row["evidence_label"] and row["naming_evidence"]
         target = checked_target(name, specs[entry], reachable, wrappers)
-        if queue.get(entry) in ("skip runtime", "skip driver"):
+        if queue.get(entry) in ("skip runtime", "skip driver", "skip artifact"):
             state = "skipped"
         elif not named:
             state = "indexed"
