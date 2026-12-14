@@ -12,6 +12,7 @@ typedef enum {
     W1_SOUND_DRUMROLL, /* Start on the setup screen, 26d5:02CD */
     W1_SOUND_DRAMATIC, /* a hero enters a ruin, 307e:03D1 */
     W1_SOUND_HORN,     /* the title and the last human's victory, 1260:02CE and 1b90:039C */
+    W1_SOUND_RING,     /* effect 4 in the table at DS:3BA0; no code in retail 2.10 plays it */
     W1_SOUND_COUNT
 } W1Sound;
 

@@ -44,6 +44,8 @@ int w1_take_board_alert(void);
 /* A sampled effect waiting to play (W1Sound), or -1; and the folder of its file. */
 int w1_take_board_sound(void);
 const char *w1_board_sound_folder(void);
+/* 1 while sound is on (Alt+M, or the original's s switch at start). */
+int w1_board_sound_on(void);
 int w1_board_naming_hero(void);
 int w1_board_showing_vector_arrival(void);
 int w1_board_uses_dialog_focus(void);

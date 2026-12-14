@@ -6,7 +6,7 @@
 enum { HEADER_BYTES = 44, PERIOD_COUNTS = 72 };
 
 static const char *const file_names[W1_SOUND_COUNT] = {
-    "WAR.SJH", "DRUMROLL.SJH", "DRAMATIC.SJH", "HORN.SJH"
+    "WAR.SJH", "DRUMROLL.SJH", "DRAMATIC.SJH", "HORN.SJH", "RING.SJH"
 };
 
 /* 16,572 Hz interrupts; the horn holds each sample for three of them. */

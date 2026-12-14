@@ -260,3 +260,8 @@ const char *w1_board_sound_folder(void)
 {
     return sound_folder;
 }
+
+int w1_board_sound_on(void)
+{
+    return sound_enabled != 0;
+}

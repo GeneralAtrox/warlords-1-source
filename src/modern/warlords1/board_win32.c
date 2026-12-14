@@ -1,8 +1,6 @@
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#include "board_win32.h"
 #include <string.h>
 #include "sound_win32.h"
-#include "game_board.h"
 #include "war_report.h"
 
 typedef struct {
@@ -22,34 +20,6 @@ static BoardBitmap bitmap;
 static uint8_t pixels[640 * 200];
 static int alt_held;
 
-/* A plane nibble describes four consecutive pixels, most significant bit first.
- * Windows stores the first of four packed palette indices in the low byte. */
-static const uint32_t expanded_nibble[16] = {
-    0x00000000, 0x01000000, 0x00010000, 0x01010000,
-    0x00000100, 0x01000100, 0x00010100, 0x01010100,
-    0x00000001, 0x01000001, 0x00010001, 0x01010001,
-    0x00000101, 0x01000101, 0x00010101, 0x01010101
-};
-
-static void convert_board_frame(const W1Picture *frame, uint8_t *output)
-{
-    for (unsigned y = 0; y < 200; ++y) {
-        size_t row = (size_t)y * frame->stride;
-        for (unsigned column = 0; column < 80; ++column) {
-            size_t index = row + column;
-            uint8_t a = frame->planes[0][index], b = frame->planes[1][index];
-            uint8_t c = frame->planes[2][index], d = frame->planes[3][index];
-            uint32_t first = expanded_nibble[a >> 4] | (expanded_nibble[b >> 4] << 1) |
-                             (expanded_nibble[c >> 4] << 2) | (expanded_nibble[d >> 4] << 3);
-            uint32_t last = expanded_nibble[a & 15] | (expanded_nibble[b & 15] << 1) |
-                            (expanded_nibble[c & 15] << 2) | (expanded_nibble[d & 15] << 3);
-            memcpy(output, &first, sizeof(first));
-            memcpy(output + 4, &last, sizeof(last));
-            output += 8;
-        }
-    }
-}
-
 static void update_bitmap(const W1GameBoard *board)
 {
     w1_play_board_sounds();
@@ -59,7 +29,7 @@ static void update_bitmap(const W1GameBoard *board)
         bitmap.colors[i].rgbGreen = (BYTE)((color.green << 2) | (color.green >> 4));
         bitmap.colors[i].rgbBlue = (BYTE)((color.blue << 2) | (color.blue >> 4));
     }
-    convert_board_frame(&board->frame, pixels);
+    w1_win32_convert_frame(&board->frame, pixels);
 }
 
 static void present_observed_frame(const W1GameBoard *board, void *context)
@@ -77,26 +47,6 @@ void w1_present_focus_step(W1GameBoard *board)
     Sleep(29); /* Two refreshes at the DOS display's approximately 70 Hz. */
 }
 
-/* The DOS display's 640 by 200 pixels fill a 4:3 monitor. Keep that aspect
- * ratio when the window is resized and when converting mouse coordinates. */
-static RECT board_area(HWND window)
-{
-    RECT area;
-    int width, height;
-    GetClientRect(window, &area);
-    width = area.right;
-    height = area.bottom;
-    if ((int64_t)width * 3 > (int64_t)height * 4)
-        width = height * 4 / 3;
-    else
-        height = width * 3 / 4;
-    area.left = (area.right - width) / 2;
-    area.top = (area.bottom - height) / 2;
-    area.right = area.left + width;
-    area.bottom = area.top + height;
-    return area;
-}
-
 /* While the computer sides move the pointer is hidden, as 17F0:04C6 hides the original's. */
 static void sync_pointer(HWND window)
 {
@@ -110,20 +60,12 @@ static void sync_pointer(HWND window)
 
 static void paint_board(HWND window, HDC dc)
 {
-    RECT client, area = board_area(window);
+    RECT client, area = w1_win32_board_area(window);
     sync_pointer(window);
     GetClientRect(window, &client);
     FillRect(dc, &client, (HBRUSH)GetStockObject(BLACK_BRUSH));
     StretchDIBits(dc, area.left, area.top, area.right - area.left, area.bottom - area.top,
                   0, 0, 640, 200, pixels, (const BITMAPINFO *)&bitmap, DIB_RGB_COLORS, SRCCOPY);
-}
-
-static uint32_t bios_ticks(void)
-{
-    SYSTEMTIME time;
-    GetLocalTime(&time);
-    uint32_t ms = (((uint32_t)time.wHour * 60 + time.wMinute) * 60 + time.wSecond) * 1000 + time.wMilliseconds;
-    return (uint32_t)((uint64_t)ms * 1193182 / 65536000);
 }
 
 static int waiting_for_battle_input;
@@ -150,13 +92,13 @@ static void wait_battle_message(const W1GameBoard *board, int16_t ticks)
 {
     waiting_for_battle_input = 1;
     battle_dismissed = 0;
-    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,NULL,board->display);
+    w1_wait_for_input_or_timeout(ticks,w1_win32_bios_ticks,poll_battle_input,NULL,board->display);
     waiting_for_battle_input = 0;
 }
 
 static void sample_pick(W1GameBoard *board, int alt)
 {
-    board->pick.ticks = bios_ticks();
+    board->pick.ticks = w1_win32_bios_ticks();
     board->shift_down = GetKeyState(VK_SHIFT) < 0;
     board->pick.alt_down = alt || GetKeyState(VK_MENU) < 0;
 }
@@ -204,7 +146,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             unsigned choice = key >= VK_NUMPAD1 && key <= VK_NUMPAD8 ? (unsigned)('1' + key - VK_NUMPAD1) : (unsigned)key;
             w1_picker_key(board, choice);
         } else {
-            RECT area = board_area(window);
+            RECT area = w1_win32_board_area(window);
             if (area.right > area.left && area.bottom > area.top)
                 w1_picker_click(board, ((short)LOWORD(data) - area.left) * 640 / (area.right - area.left),
                                 ((short)HIWORD(data) - area.top) * 200 / (area.bottom - area.top));
@@ -230,7 +172,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         return 0;
     } else if (board && (message == WM_MOUSEMOVE || message == WM_LBUTTONUP || message == WM_RBUTTONUP ||
                message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK || message == WM_MBUTTONDOWN || message == WM_RBUTTONDOWN)) {
-        RECT area = board_area(window);
+        RECT area = w1_win32_board_area(window);
         int w = area.right - area.left, h = area.bottom - area.top;
         if (w <= 0 || h <= 0) return 0;
         int cx = (short)LOWORD(data), cy = (short)HIWORD(data);
@@ -363,7 +305,7 @@ int w1_run_board_window(W1GameBoard *board)
     MSG message;
     HWND window;
     int received;
-    w1_calibrate_board_pick(board, bios_ticks);
+    w1_calibrate_board_pick(board, w1_win32_bios_ticks);
     wc.lpfnWndProc = board_proc;
     wc.style = CS_DBLCLKS;
     wc.hInstance = GetModuleHandle(NULL);
@@ -390,5 +332,6 @@ int w1_run_board_window(W1GameBoard *board)
         TranslateMessage(&message);
         DispatchMessage(&message);
     }
+    w1_close_board_sounds();
     return received == 0;
 }
