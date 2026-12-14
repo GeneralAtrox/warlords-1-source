@@ -66,7 +66,7 @@ void draw_board(W1GameBoard *board)
         w1_draw_city_vector_targets(&game.production, &army_sheet, &board->frame, 408, 5,
                                     vector_review.displayed_destination >= 0 ? vector_review.displayed_destination : vector_review.city);
     else if (vector_review.active)
-        w1_draw_vector_review_map(&board->frame, &army_sheet, &game.production, vector_review.city);
+        w1_paint_vector_review_map(&board->frame, &army_sheet, &game.production, vector_review.city);
     else if (city_orders.mode == W1_REVIEW_CITY || city_orders.mode == W1_CITY_UNIT_INFO)
         w1_draw_city_vector_route(&game.production, &army_sheet, &board->frame, 408, 5, city_orders.city);
     else if (city_orders.mode == W1_PICK_VECTOR)

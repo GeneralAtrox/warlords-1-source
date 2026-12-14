@@ -20,7 +20,8 @@ typedef struct {
 int w1_format_battle_message(char caption[64], const W1SavedGame *game, const char factions[][20],
                              const char suffixes[][40], enum W1BattleMessage kind, int name_index);
 void w1_wait_for_input_or_timeout(int16_t ticks, uint32_t (*read_ticks)(void),
-                                  int (*poll_input)(void *), void *context);
+                                  int (*poll_input)(void *),
+                                  void (*refresh_cursor)(void *), void *context);
 void w1_collect_war_notices(W1WarNotices *notices, W1WarEnding *end, const W1WarNoticeText *text,
                             const char factions[][20]);
 void w1_draw_notice_caption(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
@@ -37,14 +38,23 @@ void w1_draw_cities_report(W1Picture *screen, const W1Picture *font, const W1War
                            const int16_t cities[8], int vga);
 int16_t w1_draw_report_armies(W1Picture *screen, const W1Production *world, int side, int vga);
 const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, int vga);
-const char *w1_show_special_location_status_map(W1Picture *screen, const W1Picture *sprites, const W1SavedGame *game);
+void w1_show_special_location_status_map(const W1SavedGame *game,
+                                         void (*marker)(void *context, int site, int kind), void *context);
+const char *w1_paint_special_location_map(W1Picture *screen, const W1Picture *sprites, const W1SavedGame *game);
 const char *w1_draw_army_info(W1Picture *screen, const W1Production *world, int vga);
 void w1_draw_armies_report(W1Picture *screen, const W1Picture *font, const W1WarReportText *text,
                           const W1Production *world, int vga);
 void w1_draw_vector_arrival_button(W1Picture *screen, const W1Picture *sprites, int keep_showing, int pressed);
 void w1_draw_route_notice(W1Picture *screen, const W1Picture *scenery, enum W1RouteNotice notice);
-void w1_draw_vector_review_map(W1Picture *screen, const W1Picture *sprites,
-                             const W1Production *world, int reviewed);
+typedef struct {
+    /* A border round a destination (incoming 0) or round a city sending here (1). */
+    void (*route_border)(void *context, int incoming, unsigned x, unsigned y);
+    void (*marker)(void *context, int city, int kind);
+} W1VectorMapPainter;
+void w1_draw_vector_review_map(const W1Production *world, int reviewed,
+                               const W1VectorMapPainter *painter, void *context);
+void w1_paint_vector_review_map(W1Picture *screen, const W1Picture *sprites,
+                                const W1Production *world, int reviewed);
 int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,
                                       const W1SavedGame *game, int side);
 void w1_draw_production_report(W1Picture *screen, const W1Picture *font, const W1Picture *sprites,

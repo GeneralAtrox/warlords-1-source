@@ -124,7 +124,7 @@ static int poll_battle_input(void *context)
 
 static void wait_battle_message(const W1GameBoard *board, int16_t ticks)
 {
-    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,(void *)board);
+    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,NULL,(void *)board);
 }
 
 static int board_key(W1GameBoard *board, int key)

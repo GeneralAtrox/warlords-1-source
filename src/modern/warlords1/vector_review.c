@@ -191,6 +191,7 @@ void w1_pick_vector_dialog_city(W1VectorReview *panel, W1SavedGame *game, int16_
     if (nearest < 0) return;
     const W1ProductionCity *city = &game->production.cities[nearest];
     if (w1_lords_distance(city->x, city->y, x, y) > 6) return;
+    panel->picked = nearest;
     if (panel->target < 0) review_city(panel, &game->production, nearest);
     else confirm_target(panel, game, nearest);
 }

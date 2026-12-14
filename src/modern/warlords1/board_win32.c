@@ -150,7 +150,7 @@ static void wait_battle_message(const W1GameBoard *board, int16_t ticks)
 {
     waiting_for_battle_input = 1;
     battle_dismissed = 0;
-    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,board->display);
+    w1_wait_for_input_or_timeout(ticks,bios_ticks,poll_battle_input,NULL,board->display);
     waiting_for_battle_input = 0;
 }
 
@@ -186,7 +186,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         paint_board(window, (HDC)key);
         return 0;
     } else if (board && w1_picker_is_saving(board) && message == WM_CHAR) {
-        w1_picker_key(board, key);
+        w1_picker_key(board, (unsigned)key);
         present_observed_frame(board, window);
         return 0;
     } else if (board && w1_picker_is_saving(board) && message == WM_KEYDOWN) {
@@ -201,7 +201,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
                (message == WM_KEYDOWN || message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK)) {
         if (message == WM_KEYDOWN) {
             if (data & (1L << 30)) return 0;
-            unsigned choice = key >= VK_NUMPAD1 && key <= VK_NUMPAD8 ? '1' + key - VK_NUMPAD1 : key;
+            unsigned choice = key >= VK_NUMPAD1 && key <= VK_NUMPAD8 ? (unsigned)('1' + key - VK_NUMPAD1) : (unsigned)key;
             w1_picker_key(board, choice);
         } else {
             RECT area = board_area(window);
@@ -302,7 +302,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         }
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
         if (key >= VK_F1 && key <= VK_F8) {
-            if (!(data & (1L << 30)) && w1_board_answer(board, 0x13b + key-VK_F1)) {
+            if (!(data & (1L << 30)) && w1_board_answer(board, (unsigned)(0x13b + key-VK_F1))) {
                 update_bitmap(board);
                 InvalidateRect(window, NULL, FALSE);
             }

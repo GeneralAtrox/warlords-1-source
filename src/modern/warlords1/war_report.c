@@ -24,11 +24,13 @@ int w1_format_battle_message(char caption[64], const W1SavedGame *game, const ch
 }
 
 void w1_wait_for_input_or_timeout(int16_t ticks, uint32_t (*read_ticks)(void),
-                                  int (*poll_input)(void *), void *context)
+                                  int (*poll_input)(void *),
+                                  void (*refresh_cursor)(void *), void *context)
 {
     uint32_t now = read_ticks();
     uint32_t deadline = now + (uint32_t)(int32_t)ticks;
     while ((int32_t)now < (int32_t)deadline) {
+        if (refresh_cursor) refresh_cursor(context);
         /* The DOS routine checks the absolute low word again in case the clock went backwards. */
         int16_t remaining = (int16_t)(deadline - now);
         if (remaining < 0) remaining = (int16_t)(-(int32_t)remaining);
@@ -200,7 +202,8 @@ const char *w1_draw_find_heroes(W1Picture *screen, const W1Production *world, in
         ? "Your heroes..." : "You have no heroes!";
 }
 
-const char *w1_show_special_location_status_map(W1Picture *screen, const W1Picture *sprites, const W1SavedGame *game)
+void w1_show_special_location_status_map(const W1SavedGame *game,
+                                         void (*draw_marker)(void *context, int site, int kind), void *context)
 {
     for (int i = W1_RUIN_COUNT - 1; i >= 0; --i) {
         const W1SiteRecord *site = &game->inventory.sites[i];
@@ -211,8 +214,28 @@ const char *w1_show_special_location_status_map(W1Picture *screen, const W1Pictu
         else if (site->type == 2) {
             if ((i == 1 && game->seer_used) || (i == 7 && game->oracle_used)) marker = 3;
         } else if (game->production.tiles[site->y * W1_MAP_WIDTH + site->x] & 0x8000) marker = 3;
-        w1_draw_strategic_marker(sprites, screen, 408, 5, site->x, site->y, marker);
+        draw_marker(context, i, marker);
     }
+}
+
+typedef struct {
+    W1Picture *screen;
+    const W1Picture *sprites;
+    const W1SavedGame *game;
+    const W1Production *world;
+} W1MapPaint;
+
+static void paint_site_marker(void *context, int i, int kind)
+{
+    const W1MapPaint *paint = context;
+    const W1SiteRecord *site = &paint->game->inventory.sites[i];
+    w1_draw_strategic_marker(paint->sprites, paint->screen, 408, 5, site->x, site->y, kind);
+}
+
+const char *w1_paint_special_location_map(W1Picture *screen, const W1Picture *sprites, const W1SavedGame *game)
+{
+    W1MapPaint paint = {screen, sprites, game, NULL};
+    w1_show_special_location_status_map(game, paint_site_marker, &paint);
     return "Status of special locations";
 }
 
@@ -285,8 +308,8 @@ static void draw_route_border(W1Picture *screen, const W1Picture *sprites, unsig
         draw_production_marker(screen, sprites, 400+224-x, sy, x+8-224, 5, 0, y+1);
 }
 
-void w1_draw_vector_review_map(W1Picture *screen, const W1Picture *sprites,
-                             const W1Production *world, int reviewed)
+void w1_draw_vector_review_map(const W1Production *world, int reviewed,
+                               const W1VectorMapPainter *painter, void *context)
 {
     if ((unsigned)reviewed >= W1_CITY_COUNT) return;
     const W1ProductionCity *origin = &world->cities[reviewed];
@@ -297,19 +320,39 @@ void w1_draw_vector_review_map(W1Picture *screen, const W1Picture *sprites,
         unsigned x = 2*city->x + 1, y = city->y + 1;
         for (int j = W1_CITY_COUNT - 1; j >= 0; --j) {
             const W1ProductionCity *sender = &world->cities[j];
-            if (sender->vector_enabled && sender->vector_x == city->x && sender->vector_y == city->y) {
-                draw_route_border(screen, sprites, 112, x, y);
-                break;
-            }
+            /* The original repeats the border once per route that ends here. */
+            if (sender->vector_enabled && sender->vector_x == city->x && sender->vector_y == city->y)
+                painter->route_border(context, 0, x, y);
         }
         int marker = 0;
         if (i != reviewed) {
             if (city->vector_enabled && city->vector_x == origin->x && city->vector_y == origin->y)
-                draw_route_border(screen, sprites, 117, x, y);
+                painter->route_border(context, 1, x, y);
             marker = city->remaining ? 4 : 3;
         }
-        w1_draw_strategic_marker(sprites, screen, 408, 5, city->x, city->y, marker);
+        painter->marker(context, i, marker);
     }
+}
+
+static void paint_route_border(void *context, int incoming, unsigned x, unsigned y)
+{
+    const W1MapPaint *paint = context;
+    draw_route_border(paint->screen, paint->sprites, incoming ? 117 : 112, x, y);
+}
+
+static void paint_city_marker(void *context, int i, int kind)
+{
+    const W1MapPaint *paint = context;
+    const W1ProductionCity *city = &paint->world->cities[i];
+    w1_draw_strategic_marker(paint->sprites, paint->screen, 408, 5, city->x, city->y, kind);
+}
+
+void w1_paint_vector_review_map(W1Picture *screen, const W1Picture *sprites,
+                                const W1Production *world, int reviewed)
+{
+    static const W1VectorMapPainter painter = {paint_route_border, paint_city_marker};
+    W1MapPaint paint = {screen, sprites, NULL, world};
+    w1_draw_vector_review_map(world, reviewed, &painter, &paint);
 }
 
 int16_t w1_draw_production_indicators(W1Picture *screen, const W1Picture *sprites,

@@ -15,7 +15,7 @@ typedef struct {
     int active, alert_pending;
     unsigned focus;
     enum W1RouteNotice notice;
-    int16_t city, target, displayed_destination, selected, last_invalid_slot, types[4], count;
+    int16_t picked, city, target, displayed_destination, selected, last_invalid_slot, types[4], count;
     W1CityRoutes routes;
 } W1VectorReview;
 

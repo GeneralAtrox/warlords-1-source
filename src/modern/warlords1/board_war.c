@@ -113,7 +113,7 @@ void draw_report_chart(W1GameBoard *board)
                                    &report_text, &game, advice_names.factions, active_edition, 1);
             prompt = "How the other leaders view you";
         } else if (showing_scores == W1_SPECIAL_LOCATIONS) {
-            prompt = w1_show_special_location_status_map(&board->frame, &army_sheet, &game);
+            prompt = w1_paint_special_location_map(&board->frame, &army_sheet, &game);
         } else if (showing_scores == W1_FIND_HEROES) {
             prompt = w1_draw_find_heroes(&board->frame, &game.production, 1);
         } else {
@@ -234,26 +234,31 @@ static void w1_flash_battle_casualty(void *context, W1BattlePoint point)
     board->present(board, board->display);
 }
 
-static void w1_draw_battle_formations(W1GameBoard *board, const W1Battlefield *battle,
-                                      int defenders, int neutral)
+typedef struct { W1GameBoard *board; const W1Battlefield *battle; } W1FormationPaint;
+
+static void paint_formation_icon(void *context, W1BattlePoint point, int generic)
 {
+    W1FormationPaint *paint = context;
+    int type = 2, side = 8;
+    if (!generic) {
+        const W1Army *unit = point.attacking ? paint->battle->attackers[point.index]
+                                             : paint->battle->defenders[point.index];
+        type = unit->type;
+        side = unit->owner;
+    }
+    w1_draw_report_army_icon(&paint->board->frame, &army_sheet, side, type,
+                             COMBAT_ICON_X+point.x, COMBAT_ICON_Y+point.y, 0);
+}
+
+static void open_battle_formations(W1GameBoard *board, const W1Battlefield *battle,
+                                   int defenders, int neutral)
+{
+    W1FormationPaint paint = {board, battle};
     draw_board(board);
     w1_fill_rectangle(&board->frame, COMBAT_LEFT, COMBAT_TOP, COMBAT_WIDTH, COMBAT_HEIGHT, COMBAT_INK);
     w1_draw_beveled_frame(&board->frame, COMBAT_LEFT, COMBAT_TOP, COMBAT_WIDTH, COMBAT_HEIGHT, 15, 8);
     w1_draw_board_text(&board->frame, &font_sheet, 0, COMBAT_ICON_X/8, COMBAT_TOP+3, "Battle", 6);
-    for (int i = 0; i < defenders; ++i) {
-        W1BattlePoint point = w1_battle_formation_point(0, defenders, i);
-        int type = neutral ? 2 : battle->defenders[i]->type;
-        int side = neutral ? 8 : battle->defenders[i]->owner;
-        w1_draw_report_army_icon(&board->frame, &army_sheet, side, type,
-                                 COMBAT_ICON_X+point.x, COMBAT_ICON_Y+point.y, 0);
-    }
-    for (int i = 0; i < battle->attack_count; ++i) {
-        W1BattlePoint point = w1_battle_formation_point(1, battle->attack_count, i);
-        const W1Army *unit = battle->attackers[i];
-        w1_draw_report_army_icon(&board->frame, &army_sheet, unit->owner, unit->type,
-                                 COMBAT_ICON_X+point.x, COMBAT_ICON_Y+point.y, 0);
-    }
+    w1_draw_battle_formations(battle->attack_count, defenders, neutral, paint_formation_icon, &paint);
 }
 
 void present_combat(void *context, const W1Battlefield *battle, int won)
@@ -264,7 +269,7 @@ void present_combat(void *context, const W1Battlefield *battle, int won)
     const W1BattleAnimation animation = {battle_sound, battle_wait, w1_flash_battle_casualty};
     int neutral = battle->defending_side == 15;
     int defenders = neutral ? game.production.cities[battle->city].defense : battle->defend_count;
-    w1_draw_battle_formations(board, battle, defenders, neutral);
+    open_battle_formations(board, battle, defenders, neutral);
     board->present(board, board->display);
     w1_animate_battle_casualties(&battle->casualties, battle->attack_count, defenders,
                                 neutral ? won : -1, sound_enabled, &animation, board);
@@ -280,7 +285,7 @@ void present_computer_combat(void *context, const W1Battlefield *battle, int won
     (void)won;
     if (!board->present || !board->wait_message || !font_sheet.height) return;
     const W1BattleAnimation animation = {battle_sound, battle_wait, w1_flash_battle_casualty};
-    w1_draw_battle_formations(board, battle, battle->defend_count, 0);
+    open_battle_formations(board, battle, battle->defend_count, 0);
     board->present(board, board->display);
     battle_wait(board, 10);
     w1_animate_battle_casualties(&battle->casualties, battle->attack_count, battle->defend_count,

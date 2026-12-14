@@ -148,7 +148,14 @@ def main():
     symbols = {(r["entry"], r["name"]): r["prototype"].partition("(")[0].split()[-1]
                for r in read_table(RESEARCH / "check-specs.tsv") if r["entry"] and r["prototype"]}
     supported_editions = {(r["family"], r["edition"]) for r in editions}
+    # Optional columns of rebuilt-names.tsv name a compiled entry that has no upstream evidence.
+    described = {}
     for row in rebuilt:
+        label, basis = row.get("evidence_label") or "", row.get("naming_evidence") or ""
+        if bool(label) != bool(basis) or label.startswith("FUN_") or (basis and basis.partition(":")[0] not in BASES):
+            raise ValueError(f"Incomplete naming evidence for {row['name']} in {row['edition']}")
+        if label:
+            described[row["family"], row["edition"], row["address"].lower()] = label, basis
         if (row["family"], row["edition"]) not in supported_editions:
             raise ValueError(f"Unknown rebuilt edition {row['family']} {row['edition']}")
     for family in {r["family"] for r in editions}:
@@ -232,6 +239,15 @@ def main():
             if "name_basis" in mapped[address] and names[address] != "w1_" + caller_labels[address][0]:
                 raise ValueError(f"Caller and implementation names differ at {version} {address}")
         labels.update(caller_labels)
+        # Retail entries nothing above names take their rebuilt-names.tsv evidence, then name-map.tsv's.
+        if version == "retail-2.10":
+            for address, row in mapped.items():
+                if all(labels.get(address, ("", ""))):
+                    continue
+                if (family, version, address) in described:
+                    labels[address] = described[family, version, address]
+                elif "name_basis" in row:
+                    labels[address] = row["name"].removeprefix("w1_"), f"{row['name_basis']}: {row['evidence']}"
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,
