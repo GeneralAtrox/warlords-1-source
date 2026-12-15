@@ -19,6 +19,7 @@ typedef struct {
     int16_t orders[W1_CITY_COUNT];
     W1Ruin ruins[W1_RUIN_COUNT];
     W1MagicItem items[W1_MAGIC_ITEMS];
+    int16_t first_march_city; /* Retail 27ED:0A3E's incoming [BP-26h]. */
     W1StrategyMap map;
     W1ExplorationTargets targets;
     W1DemoHeroAI ai;

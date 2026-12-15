@@ -232,6 +232,7 @@ int w1_prepare_ai_strategy(W1Edition edition, W1SavedGame *g, W1ComputerContext 
         if (g->alive[i] && g->player_records[i].aggressor && !g->diplomacy.human[i]) any_aggressor = 1;
     }
     if (!any_aggressor) {
+        if (edition == W1_RETAIL_210) context->first_march_city = (int16_t)*rng;
         int selected = w1_dice(rng, 1, 8, -1);
         if (selected < 8) g->player_records[selected].aggressor = 1;
         else {
@@ -249,9 +250,13 @@ int w1_prepare_ai_strategy(W1Edition edition, W1SavedGame *g, W1ComputerContext 
             const W1Army *army = &g->production.armies[i];
             if (army->owner == side && army->type == 15) ++heroes;
         }
-        /* DOS rolls even when there are no heroes or the reserve is already full. */
-        if (heroes < 2 && (w1_dice(rng, 1, 8, -1) == 0 || !heroes) && *reserve < 3)
-            ++*reserve;
+        /* DOS rolls even when there are no heroes or the reserve is already full.
+         * As in the aggressor roll, 39E5:2C9E pushes the low seed word over
+         * the march local before the CRT advances the generator. */
+        if (heroes < 2) {
+            if (edition == W1_RETAIL_210) context->first_march_city = (int16_t)*rng;
+            if ((w1_dice(rng, 1, 8, -1) == 0 || !heroes) && *reserve < 3) ++*reserve;
+        }
     }
     if (p->gold > 1000) *reserve = 0;
     if ((unsigned)*reserve <= 3 && p->gold < rules->reserve_gold[*reserve] &&
@@ -271,6 +276,10 @@ enum W1TurnPhase w1_start_computer_orders(W1TurnController *t, W1ComputerContext
         if (w1_begin_computer_strategy(t, &c->ai) != W1_TURN_COMPUTER_STRATEGY) return t->phase;
     }
     if (t->phase == W1_TURN_COMPUTER_STRATEGY) {
+        /* 2CAD:0006's one-die hero offer leaves the die count (1B90:005C)
+         * where the first march takes its previous city. Creating a hero
+         * overwrites it with a non-city pointer (2CAD:05C8). */
+        if (t->edition == W1_RETAIL_210) c->first_march_city = t->offer.price ? 1 : -1;
         if (!w1_prepare_ai_strategy(t->edition, g, c, rules, memory ? memory->data_segment : NULL, t->rng))
             return t->phase;
         t->phase = W1_TURN_COMPUTER_HERO_ORDERS;

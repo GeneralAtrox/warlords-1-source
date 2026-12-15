@@ -290,7 +290,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
                 w1_refresh_computer_context(context, rules, p, g);
                 if (a->destination_x == -1 && !w1_select_ai_city(edition, &context->ai, g->production.player, 2,
                     context->movement[a->type] == 5, a->x, a->y, followup_city))
-                    a->flags &= (uint8_t)~0x80u;
+                    a->flags &= 0x7fu;
                 else {
                     a->destination_x = *followup_city;
                     w1_execute_observed_ai_order(&war, &move, &path, &context->map,
@@ -308,7 +308,7 @@ int w1_run_ai_marches(W1Edition edition, W1SavedGame *g, const W1HeroRules *hero
             if (a->x == from_x && a->y == from_y) {
                 if (!(flag_owner->flags & 0x20u)) reconsider = 1;
                 flag_owner->flags |= 0x20u;
-            } else flag_owner->flags &= (uint8_t)~0x20u;
+            } else flag_owner->flags &= 0xdfu;
         }
         if (edition == W1_RETAIL_210 && !reconsider)
             for (int i = 0; i < 8; ++i) if (s->slot[i]) s->slot[i]->flags |= 0x40u;
@@ -321,8 +321,13 @@ enum W1TurnPhase w1_march_computer_armies(W1TurnController *t, W1ComputerContext
                                           const W1DemoOrderMemory *memory)
 {
     if (w1_start_computer_orders(t,c,rules,player_rules,memory) != W1_TURN_COMPUTER_ARMIES) return t->phase;
+    if (t->edition == W1_RETAIL_210) state->last_followup_city = c->first_march_city;
     if (w1_run_ai_marches(t->edition,t->game,t->heroes,march_rules->guardian_strength,c,rules,
-                          player_rules,state,memory,t->rng) == 1)
+                          player_rules,state,memory,t->rng) == 1) {
+        /* 27ED:0E03 passes a local, not a persistent target. Between sweeps
+         * 29B2:0278 pushes BP over it, which supplies no city-neighbor bonus. */
+        if (t->edition == W1_RETAIL_210) state->last_followup_city = -1;
         t->phase = W1_TURN_COMPUTER_CITIES;
+    }
     return t->phase;
 }
