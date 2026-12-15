@@ -30,6 +30,8 @@ void w1_open_turns(W1TurnController *turns, W1Edition edition, W1SavedGame *game
 /* Check saved indexes before a computer phase mutates the board or consumes RNG. */
 int w1_city_ai_indices_valid(W1Edition edition, const W1SavedGame *game);
 enum W1TurnPhase w1_end_human_turn(W1TurnController *turns);
+/* 1b90:0434: offer a lone human far ahead in cities the enemy's surrender (once per game); 1 when offered. */
+int w1_offer_surrender(W1TurnController *turns);
 /* A new game opens round one like any other: the computer sides in order, then the humans. */
 enum W1TurnPhase w1_start_first_round(W1TurnController *turns);
 enum W1TurnPhase w1_turn_hero_input(W1TurnController *turns, enum W1HeroInput input, const char *name);
