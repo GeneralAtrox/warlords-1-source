@@ -431,7 +431,7 @@ retail-2.10	2c41:0144	w1_build_fortification	block-proven	w1_build_fortification
 retail-2.10	2c5c:000c	w1_dispatch_deferred_board_action_r9f	block-proven			0
 retail-2.10	2c6f:0008	w1_draw_army_info	block-proven	w1_draw_army_info	src/modern/warlords1/report_maps.c	0
 retail-2.10	2c6f:0210	w1_draw_find_heroes	block-proven	w1_draw_find_heroes	src/modern/warlords1/report_maps.c	0
-retail-2.10	2cad:0006	w1_offer_hero	named	w1_offer_hero	src/modern/warlords1/hero_recruitment.c	0
+retail-2.10	2cad:0006	w1_offer_hero	complete	w1_offer_hero	src/modern/warlords1/hero_recruitment.c	0
 retail-2.10	2cad:030e	w1_settle_hero_hire	named	w1_settle_hero_hire	src/modern/warlords1/hero_recruitment.c	0
 retail-2.10	2cad:0438	w1_create_named_hero	named	w1_create_named_hero	src/modern/warlords1/hero_recruitment.c	0
 retail-2.10	2cad:06bc	w1_open_hero_item_menu	block-proven	w1_open_hero_item_menu	src/modern/warlords1/inventory.c	0
@@ -507,7 +507,7 @@ retail-2.10	31e1:0042	attack_cursor_direction	named	attack_cursor_direction	src/
 retail-2.10	31e1:04b0	w1_get_attack_direction_from_cursor	block-proven			0
 retail-2.10	31e1:04e0	w1_set_board_cursor_action	block-proven			0
 retail-2.10	31e1:051a	w1_get_board_notice_cursor_shape	block-proven			0
-retail-2.10	3232:000e	w1_order_player_pixel	named			0
+retail-2.10	3232:000e	w1_order_player_pixel	complete	w1_dispatch_player_pixel	src/modern/warlords1/player_pointer.c	0
 retail-2.10	3232:019a	w1_dispatch_focused_tile_action	block-proven			0
 retail-2.10	3257:0004	w1_move_ai_towards	named	w1_move_ai_towards	src/modern/warlords1/computer/ai_movement.c	0
 retail-2.10	3257:04c6	w1_execute_observed_ai_order	named	w1_execute_observed_ai_order	src/modern/warlords1/site_orders.c	0
