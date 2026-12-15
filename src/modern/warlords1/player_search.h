@@ -24,6 +24,8 @@ typedef struct {
 int w1_read_library_text(FILE *file, W1LibraryText *text);
 /* Returns whether the original waited for the player after displaying the clue. */
 int w1_search_library(W1PlayerOrders *orders, const W1LibraryText *text, char message[96]);
+/* The same; clue[0] is the d3 category (1 saying, 2 item, 3 site) and clue[1] the saying, item or site rolled. */
+int w1_search_library_clue(W1PlayerOrders *orders, const W1LibraryText *text, char message[96], int16_t clue[2]);
 int16_t w1_bless_selected_armies(W1Selection *selection, int16_t site);
 W1SearchResult w1_search_player_tile(W1PlayerOrders *orders, W1PlayerSearch *result);
 

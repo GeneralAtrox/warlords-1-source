@@ -110,13 +110,22 @@ static void library_message(char output[96], const char *format, const char *fir
 
 int w1_search_library(W1PlayerOrders *orders, const W1LibraryText *text, char message[96])
 {
+    int16_t clue[2];
+    return w1_search_library_clue(orders, text, message, clue);
+}
+
+int w1_search_library_clue(W1PlayerOrders *orders, const W1LibraryText *text, char message[96], int16_t clue[2])
+{
     W1SavedGame *game = orders->game;
     W1Inventory *inventory = &game->inventory;
     message[0] = 0;
     int category = w1_dice(orders->rng, 1, 3, 0);
+    clue[0] = (int16_t)category;
+    clue[1] = -1;
     switch (category) {
     case 1: {
         int saying = w1_dice(orders->rng, 1, 12, -1);
+        clue[1] = (int16_t)saying;
         if (saying < 12) strcpy(message, text->sayings[saying]);
         else {
             /* The word after the twelve pointers is 0x6564 in both games.
@@ -139,6 +148,7 @@ int w1_search_library(W1PlayerOrders *orders, const W1LibraryText *text, char me
     }
     case 2: {
         int index = w1_dice(orders->rng, 1, W1_MAGIC_ITEMS, -1);
+        clue[1] = (int16_t)index;
         if (index == W1_MAGIC_ITEMS) {
             /* The adjacent record starts at the eight side-alive words. Its
              * location and site fields overlap two rules whose values are 2. */
@@ -162,6 +172,7 @@ int w1_search_library(W1PlayerOrders *orders, const W1LibraryText *text, char me
     }
     case 3: {
         int index = w1_dice(orders->rng, 1, 32, 7);
+        clue[1] = (int16_t)index;
         if (index == W1_RUIN_COUNT) {
             library_message(message, text->messages[4], text->following_guardian, text->following_site_name);
             break;

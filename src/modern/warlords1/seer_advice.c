@@ -38,7 +38,7 @@ int w1_list_advice_sites(W1PlayerOrders *orders, W1SeerAdvice *advice)
     return list_advice(orders, advice, W1_ADVICE_SITES, W1_ALL_SITES);
 }
 
-static void w1_reveal_site(W1SavedGame *game, W1SeerAdvice *advice, int16_t id)
+void w1_reveal_site(W1SavedGame *game, W1SeerAdvice *advice, int16_t id)
 {
     const W1SiteRecord *site = &game->inventory.sites[id];
     advice->site = id;
@@ -50,7 +50,7 @@ static void w1_reveal_site(W1SavedGame *game, W1SeerAdvice *advice, int16_t id)
     if (site->type == 4 && site->item_index < W1_MAGIC_ITEMS) advice->item = site->item_index;
 }
 
-static void w1_locate_magic_item(W1SavedGame *game, W1SeerAdvice *advice, int16_t id)
+void w1_locate_magic_item(W1SavedGame *game, W1SeerAdvice *advice, int16_t id)
 {
     const W1ItemRecord *item = &game->inventory.items[id];
     const W1Production *world = &game->production;
