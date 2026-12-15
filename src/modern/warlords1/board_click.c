@@ -46,10 +46,48 @@ int w1_board_click_strategic_map(W1GameBoard *board, int pixel_x, int pixel_y)
         y = pixel_y + player_rules.cursor_hotspots[9][1] - 7;
     }
     if (board_feedback == tile_detail) board_feedback = NULL;
-    w1_center_board_focus(&game.view, &focus_marker, x, y, present_focus_move, board);
+    w1_center_board_focus(&game.view, &focus_marker, (int16_t)x, (int16_t)y, present_focus_move, board);
     sync_keyboard_focus(board);
     draw_board(board);
     return 1;
+}
+
+static int16_t city_button(int16_t id)
+{
+    return (int16_t)(id == 2 ? city_orders.mode != W1_PICK_CITY : city_orders.mode != W1_PICK_VECTOR);
+}
+
+static int16_t city_under_pointer(int16_t x, int16_t y)
+{
+    return w1_owned_city_on_tile(&game.production, x, y);
+}
+
+static void send_to_city(int16_t x, int16_t y)
+{
+    choose_board_city(x, y, city_under_pointer(x, y));
+}
+
+static void tactical_click(W1GameBoard *board, int px, int py, unsigned buttons, int inspect, int city_order)
+{
+    static const W1PixelControls controls = {city_button, send_to_city, city_under_pointer};
+    W1PixelClick click = {0};
+    w1_prepare_player_pixel(&click, &orders, px, py, inspect, city_order);
+    w1_dispatch_player_pixel(&click, (int16_t)buttons, &controls);
+    if (city_order) {
+        if (click.action == W1_PIXEL_REVIEW) choose_board_city(click.x, click.y, click.city);
+        if (click.action == W1_PIXEL_REJECT) {
+            board_feedback = NULL;
+            w1_close_city_orders(&city_orders);
+            orders.blocked_move_alert = 1;
+        }
+        draw_board(board);
+    } else if (click.action == W1_PIXEL_INSPECT &&
+               (unsigned)click.x < W1_MAP_WIDTH && (unsigned)click.y < W1_MAP_HEIGHT) {
+        show_tile_info(board, click.x, click.y);
+    } else {
+        w1_apply_pixel_order(&orders, &board->pick, &click, px, py, 0);
+        after_order(board);
+    }
 }
 
 int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
@@ -119,7 +157,7 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
             if (pixel_x >= 320 && pixel_x < 392) return w1_board_answer(board, 'p');
         }
         if (pixel_x >= 411 && pixel_x < 629 && pixel_y >= 7 && pixel_y < 163 &&
-            w1_pick_report_hero(&orders, &hero_report, (pixel_x-411)/2, pixel_y-7)) {
+            w1_pick_report_hero(&orders, &hero_report, (int16_t)((pixel_x-411)/2), (int16_t)(pixel_y-7))) {
             draw_board(board);
             return 1;
         }
@@ -229,10 +267,7 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
             return 0;
         }
         if (pixel_x < 8 || pixel_x >= 368 || pixel_y < 5 || pixel_y >= 165) return 0;
-        int16_t x, y;
-        w1_city_order_pointer_tile(&orders, pixel_x, pixel_y, &x, &y);
-        choose_city_at(x, y, 1);
-        draw_board(board);
+        tactical_click(board, pixel_x, pixel_y, buttons, 0, 1);
         return 1;
     }
     if (turns.phase == W1_TURN_HUMAN && font_sheet.height &&
@@ -295,11 +330,15 @@ int w1_board_click(W1GameBoard *board, int pixel_x, int pixel_y,
     if (w1_board_click_strategic_map(board, pixel_x, pixel_y)) return 1;
     if (allow_orders && pixel_x > 8 && pixel_x < 367 && pixel_y > 5 && pixel_y < 164) {
         int16_t x, y;
+        board->pick.alt_down = (int16_t)alt_down;
+        if (active_edition == W1_RETAIL_210) {
+            tactical_click(board, pixel_x, pixel_y, buttons, inspect, 0);
+            return 1;
+        }
         if (w1_inspect_player_pixel(&orders, pixel_x, pixel_y, inspect, &x, &y)) {
             show_tile_info(board, x, y);
             return 1;
         }
-        board->pick.alt_down = (int16_t)alt_down;
         w1_order_player_mouse(&orders, &board->pick, (int16_t)pixel_x, (int16_t)pixel_y, buttons);
         after_order(board);
         return 1;

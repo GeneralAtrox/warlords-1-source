@@ -51,4 +51,30 @@ int w1_player_pointer_tile(const W1PlayerOrders *orders, int px, int py, int shi
 int16_t attack_cursor_direction(const W1PlayerOrders *orders, int px, int py);
 int16_t w1_order_player_pixel(W1PlayerOrders *orders, int16_t pixel_x, int16_t pixel_y, int group);
 
+/* Retail 3232:000e. The pointer includes the cursor hotspot. A vector
+   destination can change the controls before the city button is read. */
+typedef enum {
+    W1_PIXEL_NONE, W1_PIXEL_REVIEW, W1_PIXEL_REJECT, W1_PIXEL_PICK,
+    W1_PIXEL_MARCH, W1_PIXEL_ATTACK, W1_PIXEL_INSPECT, W1_PIXEL_DESELECT
+} W1PixelAction;
+
+typedef struct {
+    int16_t px, py, left, top, mode, side;
+    int selected, review;
+    const W1ProductionCity *cities;
+    int16_t x, y, city;
+    W1PixelAction action;
+} W1PixelClick;
+
+typedef struct {
+    int16_t (*button)(int16_t id);
+    void (*send)(int16_t x, int16_t y);
+    int16_t (*find_city)(int16_t x, int16_t y);
+} W1PixelControls;
+
+int16_t w1_pointer_mode(int cursor, int px);
+void w1_prepare_player_pixel(W1PixelClick *click, const W1PlayerOrders *orders,
+                             int px, int py, int shift, int city_order);
+int16_t w1_dispatch_player_pixel(W1PixelClick *click, int16_t event, const W1PixelControls *controls);
+
 #endif

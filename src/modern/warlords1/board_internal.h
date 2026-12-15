@@ -226,7 +226,7 @@ void sync_keyboard_focus(W1GameBoard *board);
 void after_order(W1GameBoard *board);
 /* board_keys.c */
 void next_owned_city(int step);
-int choose_city_at(int x, int y, int tactical_click);
+int choose_board_city(int x, int y, int16_t city);
 int construction_key(W1GameBoard *board, unsigned key);
 int hero_item_key(W1GameBoard *board, unsigned key);
 int choosing_city_on_map(void);
