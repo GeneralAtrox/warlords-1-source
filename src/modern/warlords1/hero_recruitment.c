@@ -198,16 +198,22 @@ int16_t w1_offer_hero(W1Edition edition, W1SavedGame *game, const W1HeroRules *r
     }
     if (best_city < 0) return 0;
     offer->city = (int16_t)best_city;
+    const W1HeroSeam *seam = w1_hero_seam;
     if (human) {
-        if (game->turn == 1) {
+        offer->decision = game->turn == 1 ? W1_HERO_NAME : W1_HERO_HIRE;
+        if (seam && seam->present) seam->present(seam->context, offer);
+        if (offer->decision == W1_HERO_NAME) {
             ++game->inventory.hero_count;
-            offer->decision = W1_HERO_NAME;
-            w1_suggest_hero_name(edition, game, rules, offer->name, rng);
-        } else offer->decision = W1_HERO_HIRE;
+            if (seam && seam->name_recruit) seam->name_recruit(seam->context, human, rng);
+            else w1_suggest_hero_name(edition, game, rules, offer->name, rng);
+        }
     } else if (game->turn == 1 || (int16_t)(offer->price + 300) < gold) {
-        if (edition == W1_RETAIL_210) w1_suggest_hero_name(edition, game, rules, offer->name, rng);
-        else strcpy(offer->name, rules->demo_computer_name);
-        w1_create_named_hero(edition, game, rules, offer, offer->name, ai, rng);
+        if (seam && seam->name_recruit) seam->name_recruit(seam->context, human, rng);
+        else {
+            if (edition == W1_RETAIL_210) w1_suggest_hero_name(edition, game, rules, offer->name, rng);
+            else strcpy(offer->name, rules->demo_computer_name);
+            w1_create_named_hero(edition, game, rules, offer, offer->name, ai, rng);
+        }
     }
     return 1;
 }

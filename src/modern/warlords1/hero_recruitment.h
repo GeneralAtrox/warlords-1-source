@@ -29,6 +29,10 @@ typedef struct {
     void (*settling)(void *context);
     void (*entourage)(void *context, int16_t count);
     void (*errand)(void *context, W1Army *hero);
+    /* Show the human offer, then enter naming after the opening hero is counted.
+       For a computer the naming step also registers the recruit. */
+    void (*present)(void *context, const W1HeroOffer *offer);
+    void (*name_recruit)(void *context, int human, uint32_t *rng);
 } W1HeroSeam;
 extern const W1HeroSeam *w1_hero_seam;
 

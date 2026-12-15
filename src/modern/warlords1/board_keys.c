@@ -16,17 +16,10 @@ void next_owned_city(int step)
     highlighted_city = -1;
 }
 
-int choose_city_at(int x, int y, int tactical_click)
+int choose_board_city(int x, int y, int16_t city)
 {
     board_feedback = NULL;
-    int16_t city = w1_owned_city_on_tile(&game.production, x, y);
-    if (city < 0) {
-        if (tactical_click && city_orders.mode == W1_PICK_CITY) {
-            w1_close_city_orders(&city_orders);
-            orders.blocked_move_alert = 1;
-        }
-        return 1;
-    }
+    if (city < 0) return 1;
     highlighted_city = city;
     if (city_orders.mode == W1_PICK_CITY) {
         city_review_focus = W1_CITY_REVIEW_BUILD;
@@ -204,7 +197,8 @@ int city_key(W1GameBoard *board, unsigned key)
             next_owned_city(key == '[' ? -1 : 1);
             board_feedback = NULL;
         } else if (key == 0x143 || key == '+') {
-            choose_city_at(game.view.x, game.view.y, 0);
+            choose_board_city(game.view.x, game.view.y,
+                              w1_owned_city_on_tile(&game.production, game.view.x, game.view.y));
         } else if (page_tactical_view(board, key)) {
             return 1;
         } else if (key >= '1' && key <= '9' && key != '5') {
@@ -213,7 +207,7 @@ int city_key(W1GameBoard *board, unsigned key)
             return 1;
         } else if (key == 13 && highlighted_city >= 0) {
             W1ProductionCity *city = &game.production.cities[highlighted_city];
-            choose_city_at(city->x, city->y, 0);
+            choose_board_city(city->x, city->y, w1_owned_city_on_tile(&game.production, city->x, city->y));
         } else return 0;
     } else return 0;
     draw_board(board);

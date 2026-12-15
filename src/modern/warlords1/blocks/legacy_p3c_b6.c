@@ -39,7 +39,6 @@ int16_t w1b_attack_cursor_direction(const uint8_t *left, const uint8_t *top, con
                                     const uint8_t *terrain, const uint8_t *side, const uint8_t *leader,
                                     const uint8_t *shift_flags, uint8_t *sector)
 {
-    static const int16_t actions[14] = {999, 0, 0, 0, 0, 0, 0, 0, 0, 6, 3, 5, 1, 7};
     static W1SavedGame game;
     static W1PlayerRules rules;
     W1PlayerOrders orders;
@@ -64,7 +63,7 @@ int16_t w1b_attack_cursor_direction(const uint8_t *left, const uint8_t *top, con
     } else {
         cursor = w1_player_pointer_tile(&orders, px, py, shift_flags[0] & 3, &x, &y);
     }
-    W1C_CALL(w1c_set_cursor_r10c)((int16_t)cursor, cursor == 10 && px >= 367 ? 999 : actions[cursor]);
+    W1C_CALL(w1c_set_cursor_r10c)((int16_t)cursor, w1_pointer_mode(cursor, px));
     if (cursor == 12) {
         w1b_put(sector, 0, 0, (uint16_t)(attack_cursor_direction(&orders, px, py) + 1));
     }

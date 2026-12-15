@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from prepare_scenario import extract  # noqa: E402
 
-HUMAN, COMPUTER = 0, 3  # enum W1TurnPhase
+HUMAN, COMPUTER, FINISHED = 0, 3, 4  # enum W1TurnPhase
 
 
 class Field(ct.Structure):
@@ -92,8 +92,11 @@ class Retail:
         cpu.reg_write(UC_X86_REG_SP, STACK_TOP)
         cpu.reg_write(self.cs, 0x312)
         cpu.reg_write(self.ip, 0xe)
-        for ip in (0x15f, 0x3c7):
-            at = linear(0x1312, ip)
+        # The no-survivors branch of the round end calls exit (1260:033c).
+        # Stop at the call, before teardown touches any of the final state.
+        self.boundaries = {linear(0x1312, 0x15f): COMPUTER, linear(0x1312, 0x3c7): HUMAN,
+                           linear(0x1b90, 0x319): FINISHED}
+        for at in self.boundaries:
             cpu.hook_add(UC_HOOK_CODE, self.boundary, begin=at, end=at)
 
     def headless(self):
@@ -110,7 +113,7 @@ class Retail:
             0x16c7: (0x150, 0x1ec), 0x2e41: (0x32c,), 0x19d8: (0x38,),
             0x2d3c: (0xb8, 0x348, 0x83a), 0x31e1: (0x42, 0x4e0), 0x34b7: (0x370,),
             0x1312: (0x2016, 0x2224, 0x226a, 0x23b8),
-            0x29b2: (0xa6a,), 0x1c65: (0x1bf,), 0x1224: (4,),
+            0x29b2: (0xa6a,), 0x1c65: (0x1bf,), 0x1224: (4,), 0x12ab: (0x48,),
             0x1ae7: (0x21c, 0x84), 0x1888: (0xfca,), 0x1a12: (0x412, 0xbc0),
             0x1b90: (0x970, 0x9a0, 0x9de, 0xcaa),
         }.items():
@@ -160,6 +163,7 @@ class Retail:
             self.resume = False
             return
         self.stopped = True
+        self.phase = self.boundaries[at]
         cpu.emu_stop()
 
     def advance(self):
@@ -171,7 +175,7 @@ class Retail:
         self.cpu.emu_start(linear(0x1312, ip), 0xfffff, timeout=10_000_000)
         if not self.stopped:
             raise RuntimeError(f"DOS stalled at {self.location()}")
-        return COMPUTER if self.cpu.reg_read(self.ip) == 0x15f else HUMAN
+        return self.phase
 
     def snapshot(self, fields):
         return {name: bytes(self.cpu.mem_read(self.address(f.segment_slot, f.offset), f.size))
@@ -245,7 +249,7 @@ def run(native, dos, args, timer):
         timer.name = f"side-turn {count} {position(left)}" if count else "opening"
         before = number(left, "ms_rand")
         phase = native.advance(count == 0)
-        if phase not in (HUMAN, COMPUTER):
+        if phase not in (HUMAN, COMPUTER, FINISHED):
             raise RuntimeError(f"native stopped in phase {phase}")
         original_phase = dos.advance()
         left, right = native.snapshot(), dos.snapshot(native.fields)
@@ -255,6 +259,12 @@ def run(native, dos, args, timer):
         if diff:
             where = timer.name if count else f"opening {position(right)}"
             return mismatch(where, diff, before, left, right, max(0, count - 1))
+        # Victory or defeat sets war_over on both sides but can leave the
+        # board open for observation. Require the entire handoff to match.
+        if phase == FINISHED or number(left, "war_over"):
+            print(f"{count} side-turns match byte-for-byte, finished {position(left)}, "
+                  f"RNG=0x{number(left, 'ms_rand'):08x}")
+            return 0
     print(f"{args.turns} side-turns match byte-for-byte, next {position(left)}, RNG=0x{number(left, 'ms_rand'):08x}")
     return 0
 
