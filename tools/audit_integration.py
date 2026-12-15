@@ -1,27 +1,28 @@
-"""Write the static retail integration inventory (DECOMPILE_RULES sections 1.2 and 4.2).
+"""Audit retail reachability and current dos_check evidence (DECOMPILE_RULES sections 4 and 5).
 
 Run with Python on the Windows build host. Uses Clang from PATH or Visual Studio
-to read the actual preprocessed C, with no linking or game files required.
-
-The lifecycle columns are static candidates. A corresponding check-spec supplies
-the comparison side of the join. The four source tables contain no section 5
-verdicts, so this inventory alone never certifies a comparison for release.
+to read preprocessed C. The candidate column preserves the static inventory.
+Only a current proof of the same callable can promote a candidate to its state.
+The audit does not run comparisons or establish /W4 compliance.
 """
 import collections
 import concurrent.futures
 import csv
+import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/modern/warlords1"
 RESEARCH = ROOT / "research"
 EDITION = "retail-2.10"
-FIELDS = "edition entry compiled_name state live_symbol live_file unresolved_calls".split()
-STATES = ("complete", "integrated", "block-proven", "named", "indexed", "skipped")
+FIELDS = "edition entry compiled_name state live_symbol live_file unresolved_calls verdict candidate".split()
+STATES = ("complete", "integrated", "block-proven", "weak_spec", "matched_low_coverage",
+          "ungated", "named", "indexed", "skipped")
 
 
 def live_sources():
@@ -136,6 +137,9 @@ def wrapper_targets(code, public):
         delegated = [t for t in targets if t.removeprefix("w1_") == operation]
         if m[2].startswith("w1b_") and len(delegated) == 1:
             yield m[2], delegated
+        elif m[2] == "w1b_write_saved_game" and targets == ["w1_write_saved_game_to"]:
+            # The playable FILE adapter and the DOS shim share this record writer.
+            yield m[2], targets
         elif m[2] == "w1b_cycle_vector_dialog_city" and targets == ["w1_apply_review_control"]:
             # legacy_l2d_vector.c translates direction to PREV/NEXT. The
             # playable controller chooses the city. The shim logs redraws.
@@ -228,20 +232,121 @@ def inventory(reachable, wrappers):
         yield EDITION, row["entry"], compiled, state, target, filename, unresolved[entry]
 
 
+def valid_gates(record, plan, specs):
+    """Require all planned faults and a reason for every surviving fault."""
+    blocks, hit = record.get("blocks"), record.get("hit")
+    missed, waived = record.get("missing"), record.get("waived")
+    if not (isinstance(blocks, int) and isinstance(hit, int) and 0 < hit <= blocks
+            and isinstance(missed, list) and isinstance(waived, list)
+            and hit + len(missed) + len(waived) == blocks):
+        return False
+    if len(missed) * 10 > blocks and not (blocks >= 3 and len(missed) == 1):
+        return False
+    notes = "\n".join(s.get("notes") or "" for s in specs)
+    outcomes = record.get("mutants")
+    if not isinstance(outcomes, list) or len(outcomes) != len(plan):
+        return False
+    for expected, result in zip(plan, outcomes):
+        if not isinstance(result, dict) or any(result.get(k) != v for k, v in expected.items()):
+            return False
+        if result.get("kind") == "survived":
+            reason = re.search(r"\bequivalent=" + re.escape(expected["symbol"]) + r"[ \t]+([^\n;]+)", notes)
+            if not reason or not reason[1].strip() or reason[1].strip() != result.get("equivalent"):
+                return False
+        elif result.get("kind") not in ("differs", "crash", "timeout"):
+            return False
+    return (record.get("coverage_ok") is True and record.get("weak") is False
+            and record.get("killed") == sum(m["kind"] != "survived" for m in outcomes))
+
+
+def proofs():
+    """Index by spec group, never by DOS entry alone. Recompute the kit's content key."""
+    sys.path.insert(0, str(ROOT / "tools/dos_check"))
+    from dos_check import config
+    config.configure(ROOT, EDITION, None, None)
+    from dos_check.mutate import generate, resolve
+    from dos_check.runner import address, groups
+    from dos_check.values import parse_prototype, SpecError
+    from dos_check.verdict import audit_record, build_for, key_for
+
+    found = collections.defaultdict(list)
+    cached = collections.defaultdict(list)
+    for path in (config.WORK / "verdicts").glob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf8"))
+            if (data["edition"] == EDITION and data["key"] == path.stem
+                    and type(data["cases"]) is int and data["cases"] >= 200 and type(data["seed"]) is int):
+                cached[data["entry"], data["symbol"], tuple(data["names"])].append(data)
+        except (KeyError, TypeError, ValueError):
+            continue
+    if not cached:
+        return found
+    build = build_for("warlords1")
+    for _, entry, specs in groups([], True):
+        if entry is None:
+            continue
+        at = address(entry)
+        symbol = parse_prototype(specs[0]["prototype"])[0]
+        records = cached.get((at, symbol, tuple(s["name"] for s in specs)))
+        if not records:
+            continue
+        try:
+            wrapper, live = resolve(build, symbol, at)
+        except SpecError:
+            continue
+        for record in records:
+            if (record.get("live_symbol") != live.name or
+                    record.get("live_file") != live.path.relative_to(ROOT).as_posix()):
+                continue
+            job = dict(entry=entry, specs=specs, cases=record["cases"], seed=record["seed"])
+            # The kit hashes the timeout but omits it from the record. argparse
+            # uses int 10 by default and float 10.0 for an explicit --timeout 10.
+            if not any(key_for(job, build, wrapper, live, t) == record["key"] for t in (10, 10.0, 60.0)):
+                continue
+            if audit_record(record["key"]) != record:
+                continue
+            verdict = record.get("verdict")
+            if verdict == "matches":
+                if not valid_gates(record, generate(wrapper, live)[2], specs):
+                    continue
+            elif verdict not in ("weak_spec", "matched_low_coverage"):
+                continue
+            found[at].append((symbol, live.name, verdict))
+    return found
+
+
+def audited(reachable, wrappers, records):
+    for edition, entry, compiled, candidate, target, path, unresolved in inventory(reachable, wrappers):
+        state, verdict = candidate, ""
+        if candidate in ("complete", "integrated", "block-proven"):
+            # A different shim at the same address cannot certify a reachable function.
+            results = {v for symbol, live, v in records.get(entry.lower(), ())
+                       if candidate == "block-proven" or
+                       (live == target and (symbol == target or target in wrappers.get(symbol, ())))}
+            verdict = next((v for v in ("matches", "weak_spec", "matched_low_coverage")
+                            if v in results), "ungated")
+            if verdict != "matches":
+                state = verdict
+        yield edition, entry, compiled, state, target, path, unresolved, verdict, candidate
+
+
 def main():
-    rows = list(inventory(*scan()))
+    rows = list(audited(*scan(), proofs()))
     with (RESEARCH / "integration.tsv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(FIELDS)
         writer.writerows(rows)
     counts = collections.Counter(row[3] for row in rows)
-    print(f"{EDITION} static candidates (spec presence only, section 5 verdicts unaudited)")
-    print(f"{'State':<16} {'Entries':>7}")
+    print(f"{EDITION} integration with cached gates 5(a), 5(b), 5(c)")
+    print(f"{'State':<22} {'Entries':>7}")
     for state in STATES:
-        print(f"{state:<16} {counts[state]:7d}")
-    print(f"{'Total':<16} {len(rows):7d}")
+        print(f"{state:<22} {counts[state]:7d}")
+    print(f"{'Total':<22} {len(rows):7d}")
     print(f"Open (indexed + named): {counts['indexed'] + counts['named']}")
 
 
 if __name__ == "__main__":
+    python = ROOT / ".work/checker/venv/Scripts/python.exe"
+    if python.exists() and Path(sys.executable) != python:
+        sys.exit(subprocess.run([python, "-I", __file__], timeout=600).returncode)
     main()

@@ -1,6 +1,7 @@
 """Run one original retail 2.10 function and its rebuilt C function on the same generated inputs.
 
 Usage:
+  .work/checker/venv/Scripts/python -I tools/check_function.py --dos-check NAME.. [--json] [--refresh]
   .work/checker/venv/Scripts/python -I tools/check_function.py NAME.. | --all [--cases N] [--seed S] [--c-symbol S]
       [--research DIR] [--library DLL] [--install DIR] [--budget SECONDS] [--pidfile FILE] [--no-gates]
 
@@ -61,6 +62,14 @@ import random
 import sys
 import time
 from pathlib import Path
+
+if __name__ == "__main__" and "--dos-check" in sys.argv[1:]:
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools/dos_check"))
+    from dos_check.__main__ import main as dos_main
+    sys.argv.remove("--dos-check")
+    sys.argv.extend(["--repo", str(root)])
+    sys.exit(dos_main())
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_calls as calls  # noqa: E402
