@@ -41,6 +41,9 @@ void draw_turn_panel(W1GameBoard *board)
         w1_draw_vector_arrival_button(&board->frame, &army_sheet, 0, 0);
         return;
     }
+    /* The text rows below cover 169-176, 179-186 and 189-196 only. Clear the whole panel, as the
+     * captions at y 172 and 178 do, or their glyph and button rows stay visible between the lines. */
+    w1_fill_rectangle(&board->frame, 8, 167, 624, 32, 3);
     sprintf(status, "Turn %d  Side %d  Gold %d", game.turn, side, game.player_records[side].gold);
     switch (turns.phase) {
     case W1_TURN_HUMAN:
