@@ -96,8 +96,8 @@ void queue_strong_unit(W1SavedGame *g, const W1ComputerContext *ai, int16_t city
     if (unit >= 0) queue_unit(g,W1_RETAIL_210,city,0,unit,dest,0);
 }
 
-static void supply_assault(W1SavedGame *g, W1ComputerContext *ai, W1CityPlanning *plan,
-                          W1Reinforcements *supply, int16_t source, int16_t dest, uint32_t *rng)
+void supply_assault(W1SavedGame *g, W1ComputerContext *ai, W1CityPlanning *plan,
+                    W1Reinforcements *supply, int16_t source, int16_t dest, uint32_t *rng)
 {
     W1Production *w = &g->production;
     W1ProductionCity *c = &w->cities[source];
@@ -121,8 +121,8 @@ static void supply_assault(W1SavedGame *g, W1ComputerContext *ai, W1CityPlanning
     queue_strong_unit(g,ai,source,dest,1,rng);
 }
 
-static void select_reinforcement_city(W1SavedGame *g, W1ComputerContext *ai, const W1CityStrategyRules *rules,
-                                      W1CityPlanning *plan, W1Reinforcements *supply, int16_t source, uint32_t *rng)
+void select_reinforcement_city(W1SavedGame *g, W1ComputerContext *ai, const W1CityStrategyRules *rules,
+                               W1CityPlanning *plan, W1Reinforcements *supply, int16_t source, uint32_t *rng)
 {
     W1Production *w = &g->production;
     W1ProductionCity *origin = &w->cities[source];
