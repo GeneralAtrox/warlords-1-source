@@ -13,7 +13,7 @@ w1_find_first_available_menu_item	1000:53b8	1	differs	200					original returns 1
 w1_find_board_button_index	1000:3ad2	1	differs	200					original returns 4088 rebuilt returns 4
 w1_get_bitmap_glyph_index	1fb6:f01e	1	differs	200					original returns 10834 rebuilt returns 0
 w1_find_city_footprint	1000:9fe8	1	differs	200					original returns 22692 rebuilt returns 25670
-w1_decrement_counters_for_factions_under_25_cities	1fb6:1eac	1	differs	200					original wrote undeclared memory at ds:0xaaa6
+w1_decrement_counters_for_factions_under_25_cities	1fb6:1eac	1	matches	200	12	12	6	6	Gates 5a, 5b and 5c passed
 w1_decode_faction_setup_shortcut	1fb6:1b9a	1	matches	200	26	26	5	5	Gates 5a, 5b and 5c passed
 w1_remove_list_node	1fb6:df7e	1	matches	200	9	9	3	3	Gates 5a, 5b and 5c passed
 w1_select_ega_read_write_plane	1fb6:f7ea	1	matches	200	1	1	3	3	Gates 5a, 5b and 5c passed
@@ -41,13 +41,13 @@ w1_set_keyboard_pointer_position	1000:6f22	1	matches	200	1	1	2	2	Gates 5a, 5b an
 w1_board_pointer_in_rectangle	1000:727a	1	matches	200	6	6	4	4	Gates 5a, 5b and 5c passed
 w1_board_pointer_in_rectangle_wrap	1000:727a	1	matches	200	6	6	4	4	Gates 5a, 5b and 5c passed
 w1_test_either_ram_word_nonzero	1000:72da	1	matches	200	3	3	3	3	Gates 5a, 5b and 5c passed
-w1_read_board_pointer_xy	1000:738e	1	differs	200					win[0] original 0x00 rebuilt 0xf1
-w1_read_board_pointer_position	1000:73a4	1	differs	200					win[0] original 0x00 rebuilt 0xfd
+w1_read_board_pointer_xy	1000:738e	1	matches	200	1	1	2	2	Gates 5a, 5b and 5c passed
+w1_read_board_pointer_position	1000:73a4	1	matches	200	1	1	2	2	Gates 5a, 5b and 5c passed
 w1_process_campaign_bitmap_font_descriptors	1000:7652	1	differs	200					I/O event 0 differs: original call w1c_release_font_descriptor_g2(0xa946), rebuilt side call w1c_release_font_descriptor_g2(0xb718)
 w1_center_board_panel_in_tactical_area	1000:8a0a	1	differs	200					I/O event 0 differs: original call w1c_set_rectangle_bounds_g2(?, 0xc0bc, 0xc055, 0x8000, 0x8000), rebuilt side call w1c_set_rectangle_bounds_g2([buffe...
 w1_record_board_selection_marker	1000:8a4a	1	matches	200	1	1	2	2	Gates 5a, 5b and 5c passed
-w1_reset_board_table_entries	1000:8aaa	1	differs	200					count[1] original 0xff rebuilt 0x00
-w1_append_board_table_entry	1000:8af0	1	differs	200					original wrote undeclared memory at ds:0x949a
+w1_reset_board_table_entries	1000:8aaa	1	matches	200	6	6	4	4	Gates 5a, 5b and 5c passed
+w1_append_board_table_entry	1000:8af0	1	matches	200	4	4	5	5	Gates 5a, 5b and 5c passed
 w1_fun_1c65_000c	1000:ab42	1	matches	200	3	3	0	0	Gates 5a, 5b and 5c passed
 w1_fun_1c65_013c	1000:ac6d	1	matches	200	3	3	0	2	Gates 5a, 5b and 5c passed
 w1_set_report_palette_ink	1000:ac89	1	matches	200	7	7	5	5	Gates 5a, 5b and 5c passed
@@ -55,7 +55,7 @@ w1_measure_board_text	1000:acbe	1	matches	200	4	4	1	2	Gates 5a, 5b and 5c passed
 w1_fun_1fac_01c0	1000:d264	1	matches	200	1	1	0	0	Gates 5a, 5b and 5c passed
 w1_hit_test_faction_setup_menu	1fb6:1ac4	1	matches	200	16	17	2	3	Gates 5a, 5b and 5c passed
 w1_retain_blocked_city_production	1fb6:22c4	1	matches	200	1	1	2	2	Gates 5a, 5b and 5c passed
-w1_get_attack_direction_from_cursor	1fb6:b87a	1	differs	200					original returns 0 rebuilt returns 48223
+w1_get_attack_direction_from_cursor	1fb6:b87a	1	matches	200	7	7	5	5	Gates 5a, 5b and 5c passed
 w1_set_rectangle_bounds	1fb6:d816	1	matches	200	1	1	2	2	Gates 5a, 5b and 5c passed
 w1_translate_rectangle	1fb6:d838	1	matches	200	1	1	3	3	Gates 5a, 5b and 5c passed
 w1_inset_rectangle	1fb6:d84e	1	matches	200	1	1	3	3	Gates 5a, 5b and 5c passed
@@ -89,7 +89,7 @@ w1_masked_copy_words_separate_segments	1fb6:f8c0	1	matches	200	5	5	5	5	Gates 5a,
 w1_masked_copy_words_single_segment	1fb6:f941	1	matches	200	5	5	6	6	Gates 5a, 5b and 5c passed
 w1_copy_words_to_display_scanlines	2fac:39f7	1	matches	200	3	3	6	6	Gates 5a, 5b and 5c passed
 w1_release_picture_storage_descriptor	1fb6:ff56	1	differs	200					original wrote undeclared memory at ds:0x8748
-w1_update_two_bit_mismatch_mask	2fac:0110	1	differs	200					original wrote undeclared memory at ds:0x9a5a
+w1_update_two_bit_mismatch_mask	2fac:0110	1	matches	200	11	11	4	5	Gates 5a, 5b and 5c passed
 w1_write_packed_two_bit_pixel	2fac:016e	1	differs	200					original wrote undeclared memory at linear 0x2b6c0
 w1_read_packed_two_bit_pixel	2fac:0216	1	differs	200					original returns 0 rebuilt returns 3
 w1_write_packed_pixel_bit	2fac:02a8	1	differs	200					original wrote undeclared memory at linear 0x2b6c0
@@ -137,8 +137,8 @@ w1_move_pointer_into_rectangle	1000:7364	1	matches	200	6	6	3	3	Gates 5a, 5b and 
 w1_update_board_menu_row_highlight	1000:5246	2	differs	200					original wrote undeclared memory at ds:0x9eb6
 w1_update_board_menu_heading_highlight	1000:55aa	2	differs	200					original wrote undeclared memory at ds:0x9eaa
 w1_sync_board_menu_heading_availability	1000:5724	2	differs	200					original did not return (instruction limit or stack)
-w1_erase_tactical_selection_marker	1000:8a68	1	differs	200					original wrote undeclared memory at ds:0x267e
-w1_advance_board_marker_frame	1000:8b86	1	differs	200					original w1c_draw_selection_cursor_g1 did not return (limit or stack)
+w1_erase_tactical_selection_marker	1000:8a68	1	matches	200	4	4	3	3	Gates 5a, 5b and 5c passed
+w1_advance_board_marker_frame	1000:8b86	1	differs	200					original wrote undeclared memory at ds:0x93b8
 w1_settle_board_marker_animation	1000:8a86	1	matches	200	5	5	5	5	Gates 5a, 5b and 5c passed
 w1_probe_resource_disk	1000:01da	1	matches	200	13	13	6	6	Gates 5a, 5b and 5c passed
 w1_set_pc_speaker_enabled_1fac	1000:d108	1	matches	200	4	4	5	5	Gates 5a, 5b and 5c passed
@@ -210,7 +210,7 @@ w1_execute_sound_sequence_command	2fac:4eae	1	matches	200	13	13	5	5	Gates 5a, 5b
 w1_advance_sound_sequence_to_next_note	2fac:4d46	1	matches	200	7	7	6	6	Gates 5a, 5b and 5c passed
 w1_initialize_sound_sequence_slot	2fac:4a46	1	matches	200	8	8	6	6	Gates 5a, 5b and 5c passed
 w1_admit_sound_sequence	2fac:4956	2	differs	200					the original made 0 I/O events, the rebuilt side 3; next on the rebuilt side: call w1c_seq_stop_g3(0xa620)
-w1_queue_sound_sequence	2fac:483e	1	differs	200					I/O event 0 differs: original call w1c_seq_admit_g3(0xc006, 0x3, 0x0, 0x3), rebuilt side call w1c_seq_admit_g3(0xc006, 0x3, 0x20fa, 0x3)
+w1_queue_sound_sequence	2fac:483e	1	matches	200	7	7	4	4	Gates 5a, 5b and 5c passed
 w1_start_three_sound_sequences	2fac:487a	1	differs	200					original wrote undeclared memory at ds:0x98f3
 w1_copy_rectangle_across_source_sections	2fac:1a1e	1	matches	200	8	8	5	5	Gates 5a, 5b and 5c passed
 w1_copy_rectangle_across_destination_sections	2fac:1aae	1	matches	200	8	8	5	5	Gates 5a, 5b and 5c passed
@@ -269,7 +269,7 @@ w1_push_board_window	1fb6:ebd2	1	differs	200					I/O event 0 differs: original c
 w1_run_dos_launch_setup	1fb6:e756	1	differs	200					the original made 2 I/O events, the rebuilt side 3; next on the rebuilt side: call w1c_launch_storage_g3(0x4d55, 0xffb)
 w1_initialize_bitmap_font_descriptor	1fb6:ed20	2	differs	200					I/O event 2 differs: original call w1c_diagnostic_g3(0x7b9c), rebuilt side call w1c_diagnostic_g3(0x86ce)
 w1_cache_effect_sample	1000:d230	1	matches	200	2	2	3	3	Gates 5a, 5b and 5c passed
-w1_initialize_save_directory	1000:0000	2	differs	200					original wrote undeclared memory at ds:0x9c1e
+w1_initialize_save_directory	1000:0000	2	matches	200	13	14	5	5	Gates 5a, 5b and 5c passed
 w1_set_board_cursor_action	1fb6:b8aa	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_poll_and_dequeue_window_event	1fb6:da24	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_draw_active_faction_caption	1fb6:6b80	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
@@ -296,7 +296,7 @@ w1b_list_advice_sites	1fb6:acce	1	differs	200					names[0] original 0x9c rebuilt
 w1_load_default_save_slot	1000:09ae	3	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_select_saved_game_slot	1000:0382	2	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_abort_on_resource_error	1000:181a	1	error	200					SpecError: env=screen step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
-w1_poll_computer_turn_keys	1000:6534	1	differs	200					original wrote undeclared memory at ds:0x0796
+w1_poll_computer_turn_keys	1000:6534	1	matches	200	10	10	4	4	Gates 5a, 5b and 5c passed
 w1_wait_for_setup_key	1000:650a	1	matches	200	3	3	3	3	Gates 5a, 5b and 5c passed
 w1_wait_for_window_event_mask_aa	1000:651a	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_open_construction_confirmation	1000:4388	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
@@ -314,11 +314,11 @@ w1_open_battle_window	1000:89d4	1	error	200					SpecError: env=interface step 36
 w1_draw_city_production_notice	1000:7eaa	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_draw_paid_hero_offer	1000:7b66	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_open_board_panel_with_count_dependent_buttons	1000:7d44	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
-w1_poll_setup_key_with_feedback	1000:6576	1	differs	200					original wrote undeclared memory at ds:0x0796
+w1_poll_setup_key_with_feedback	1000:6576	2	matches	200	23	26	5	6	Gates 5a, 5b and 5c passed
 w1_edit_setup_unsigned_field	1000:66d8	1	matches	200	57	57	4	5	Gates 5a, 5b and 5c passed
 w1_initialize_campaign_bitmap_fonts	1000:7568	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_initialize_city_production_review_controls	1000:85c4	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
-w1_play_sampled_effect	1000:d19c	2	matches	200	15	15	4	4	Gates 5a, 5b and 5c passed
+w1_play_sampled_effect	1000:d19c	1	matches	200	15	15	4	4	Gates 5a, 5b and 5c passed
 w1_build_window_event	1fb6:dc18	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_post_window_event	1fb6:dbca	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
 w1_collect_window_events	1fb6:db16	1	error	200					SpecError: env=interface step 369d:0085(1): IN from port 0x0 is not declared (setup port:0x0=..)
@@ -403,7 +403,7 @@ w1_scan_saved_game_slots_r10c	1000:008e	1	differs	200					I/O event 0 differs: o
 w1b_get_city_production	1fb6:46e8	1	matches	200	12	12	4	4	Gates 5a, 5b and 5c passed
 w1b_set_ai_production_order	1fb6:47ac	1	differs	200					cities[76] original 0x1f rebuilt 0x00
 w1b_rebuild_army_occupancy	1fb6:1fa6	1	matches	200	10	10	6	6	Gates 5a, 5b and 5c passed
-w1b_initialize_ai_hostility	1fb6:1db0	1	differs	200					original wrote undeclared memory at ds:0xaa2e
+w1b_initialize_ai_hostility	1fb6:1db0	1	differs	200					host[4] original 0x03 rebuilt 0x02
 w1b_find_city_expansion_targets	1fb6:459c	1	matches	200	18	19	6	6	Gates 5a, 5b and 5c passed
 w1b_find_army	1fb6:5238	2	differs	200					original returns 868417656 rebuilt returns 955515000
 w1b_refresh_tile_occupancy	1fb6:5332	1	matches	200	8	8	6	6	Gates 5a, 5b and 5c passed
@@ -617,13 +617,13 @@ w1_open_retail_board_options		1	no unique entry						No unique Demo address for 
 w1_open_hero_report_window		1	no unique entry						No unique Demo address for this spec family
 w1_open_city_unit_description		1	no unique entry						No unique Demo address for this spec family
 w1_draw_linked_board_captions		1	no unique entry						No unique Demo address for this spec family
-w1_toggle_retail_side_player_control		2	no unique entry						No unique Demo address for this spec family
-w1_initialize_retail_options_controls		2	no unique entry						No unique Demo address for this spec family
-w1_show_battle_map_effect		3	no unique entry						No unique Demo address for this spec family
-w1_dispatch_vector_destination_button		2	no unique entry						No unique Demo address for this spec family
-w1_dispatch_vector_dialog_order		3	no unique entry						No unique Demo address for this spec family
-w1_draw_vector_review_window		2	no unique entry						No unique Demo address for this spec family
-w1_draw_hero_report_panel		2	no unique entry						No unique Demo address for this spec family
+w1_toggle_retail_side_player_control		1	no unique entry						No unique Demo address for this spec family
+w1_initialize_retail_options_controls		1	no unique entry						No unique Demo address for this spec family
+w1_show_battle_map_effect		2	no unique entry						No unique Demo address for this spec family
+w1_dispatch_vector_destination_button		1	no unique entry						No unique Demo address for this spec family
+w1_dispatch_vector_dialog_order		2	no unique entry						No unique Demo address for this spec family
+w1_draw_vector_review_window		1	no unique entry						No unique Demo address for this spec family
+w1_draw_hero_report_panel		1	no unique entry						No unique Demo address for this spec family
 w1_draw_vector_review_details		1	no unique entry						No unique Demo address for this spec family
 w1_refresh_retail_attack_selection		3	no unique entry						No unique Demo address for this spec family
 w1_redraw_command_panel		2	no unique entry						No unique Demo address for this spec family
