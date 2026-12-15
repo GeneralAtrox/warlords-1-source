@@ -276,7 +276,7 @@ int16_t w1b_prepare_battle(int16_t x, int16_t y)
 }
 
 /* 2289:09c0's notice to a human side that took a city: "Your armies pillage %d gp!" (3d55h) at ds:a0eah. */
-static void present_loot_p3c9(void *context, int gold)
+void w1b_present_loot_p3c9(void *context, int gold)
 {
     (void)context;
     (void)W1C_CALL(w1c_sprintf_r10c)(ds_p3c9(0xa0ea), 0x3d55, (uint16_t)gold);
@@ -292,7 +292,7 @@ int16_t w1b_apply_battle_result(int16_t won, int16_t x, int16_t y)
     W1Battlefield *b = w1b_load_field_p3c9();
     int16_t result;
 
-    war->present_loot = present_loot_p3c9;
+    war->present_loot = w1b_present_loot_p3c9;
     result = w1_apply_battle_result(war, b, won, x, y);
     w1b_store_war_p3c9();
     return result;
