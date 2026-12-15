@@ -1,10 +1,11 @@
-"""Audit retail reachability and current dos_check evidence (DECOMPILE_RULES sections 4 and 5).
+"""Audit reachability and current dos_check evidence (DECOMPILE_RULES sections 4 and 5).
 
 Run with Python on the Windows build host. Uses Clang from PATH or Visual Studio
 to read preprocessed C. The candidate column preserves the static inventory.
 Only a current proof of the same callable can promote a candidate to its state.
 The audit does not run comparisons or establish /W4 compliance.
 """
+import argparse
 import collections
 import concurrent.futures
 import csv
@@ -174,6 +175,13 @@ def comparisons(functions):
     Use the callable in the prototype for variants such as NAME~missing.
     """
     names, specs = collections.defaultdict(set), collections.defaultdict(set)
+    if EDITION == "demo-1.02":
+        from dos_check.runner import address, groups
+        from dos_check.values import parse_prototype
+        for _, entry, group in groups([], True):
+            if entry is not None:
+                specs[address(entry)].add(parse_prototype(group[0]["prototype"])[0])
+        return specs
     for entry, row in functions.items():
         for field in ("compiled_name", "listing_label", "evidence_label"):
             if row[field]:
@@ -207,7 +215,8 @@ def checked_target(name, symbols, reachable, wrappers):
 def inventory(reachable, wrappers):
     functions = {r["entry"].lower(): r for r in table("functions")}
     specs = comparisons(functions)
-    queue = {r["entry"].lower(): r["status"] for r in table("rebuild-queue")}
+    queue = {r["entry"].lower(): r["status"] for r in table(
+        "demo-remaining" if EDITION == "demo-1.02" else "rebuild-queue")}
     unresolved = collections.Counter(r["caller_entry"].lower() for r in table("calls")
                                      if r["callee_entry"].lower() not in functions)
     for entry, row in functions.items():
@@ -261,9 +270,7 @@ def valid_gates(record, plan, specs):
 
 def proofs():
     """Index by spec group, never by DOS entry alone. Recompute the kit's content key."""
-    sys.path.insert(0, str(ROOT / "tools/dos_check"))
     from dos_check import config
-    config.configure(ROOT, EDITION, None, None)
     from dos_check.mutate import generate, resolve
     from dos_check.runner import address, groups
     from dos_check.values import parse_prototype, SpecError
@@ -271,6 +278,7 @@ def proofs():
 
     found = collections.defaultdict(list)
     cached = collections.defaultdict(list)
+    passed = set()
     for path in (config.WORK / "verdicts").glob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf8"))
@@ -280,7 +288,7 @@ def proofs():
         except (KeyError, TypeError, ValueError):
             continue
     if not cached:
-        return found
+        return found, passed
     build = build_for("warlords1")
     for _, entry, specs in groups([], True):
         if entry is None:
@@ -309,30 +317,46 @@ def proofs():
             if verdict == "matches":
                 if not valid_gates(record, generate(wrapper, live)[2], specs):
                     continue
+                passed.add((at, symbol, tuple(record["names"])))
             elif verdict not in ("weak_spec", "matched_low_coverage"):
                 continue
             found[at].append((symbol, live.name, verdict))
-    return found
+    return found, passed
 
 
 def audited(reachable, wrappers, records):
     for edition, entry, compiled, candidate, target, path, unresolved in inventory(reachable, wrappers):
         state, verdict = candidate, ""
-        if candidate in ("complete", "integrated", "block-proven"):
+        # Demo has live symbols without naming evidence, and two RETF matches
+        # outside the compiled inventory. Show gates without promoting either.
+        evidence_only = EDITION == "demo-1.02" and candidate in ("indexed", "named")
+        if candidate in ("complete", "integrated", "block-proven") or evidence_only:
             # A different shim at the same address cannot certify a reachable function.
             results = {v for symbol, live, v in records.get(entry.lower(), ())
-                       if candidate == "block-proven" or
+                       if evidence_only or candidate == "block-proven" or
                        (live == target and (symbol == target or target in wrappers.get(symbol, ())))}
             verdict = next((v for v in ("matches", "weak_spec", "matched_low_coverage")
-                            if v in results), "ungated")
-            if verdict != "matches":
+                            if v in results), "" if evidence_only else "ungated")
+            if verdict != "matches" and not evidence_only:
                 state = verdict
         yield edition, entry, compiled, state, target, path, unresolved, verdict, candidate
 
 
 def main():
-    rows = list(audited(*scan(), proofs()))
-    with (RESEARCH / "integration.tsv").open("w", encoding="utf-8", newline="") as stream:
+    global EDITION
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--edition", choices=("retail-2.10", "demo-1.02"), default=EDITION)
+    parser.add_argument("--research", type=Path)
+    parser.add_argument("--install", type=Path)
+    args = parser.parse_args()
+    EDITION = args.edition
+    sys.path.insert(0, str(ROOT / "tools/dos_check"))
+    from dos_check import config
+    config.configure(ROOT, EDITION, args.research, args.install)
+    records, passed = proofs()
+    rows = list(audited(*scan(), records))
+    output = "integration-demo.tsv" if EDITION == "demo-1.02" else "integration.tsv"
+    with (RESEARCH / output).open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(FIELDS)
         writer.writerows(rows)
@@ -343,10 +367,12 @@ def main():
         print(f"{state:<22} {counts[state]:7d}")
     print(f"{'Total':<22} {len(rows):7d}")
     print(f"Open (indexed + named): {counts['indexed'] + counts['named']}")
+    if EDITION == "demo-1.02":
+        print(f"Passing gates: {len(passed)} spec groups, {len({p[0] for p in passed})} DOS entries")
 
 
 if __name__ == "__main__":
     python = ROOT / ".work/checker/venv/Scripts/python.exe"
     if python.exists() and Path(sys.executable) != python:
-        sys.exit(subprocess.run([python, "-I", __file__], timeout=600).returncode)
+        sys.exit(subprocess.run([python, "-I", __file__, *sys.argv[1:]], timeout=600).returncode)
     main()
