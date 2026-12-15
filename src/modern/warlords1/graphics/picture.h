@@ -15,6 +15,15 @@ int w1_create_picture(W1Picture *picture, uint16_t width, uint16_t height);
 unsigned w1_read_picture_pixel(const W1Picture *picture, unsigned x, unsigned y);
 void w1_release_picture(W1Picture *picture);
 int w1_decode_picture_planes(FILE *stream, W1Picture *picture);
+/* The packed stream's bytes: read gives count bytes (nonzero on success); command_done, when set, runs after
+ * every command as the original 12df:0039 refills its file window there. */
+typedef struct {
+    int (*read)(void *context, uint8_t *bytes, size_t count);
+    void (*command_done)(void *context);
+    void *context;
+} W1PackedSource;
+/* Decode four planes of size bytes each (12df:0039); 0 for a stream that would run outside a plane. */
+int w1_decode_packed_planes(const W1PackedSource *source, uint8_t *const planes[4], size_t size);
 int w1_load_packed_picture(W1Picture *picture, const char *directory, const char *filename);
 /* Load a byte-aligned region using one temporary source plane. */
 int w1_load_packed_picture_region(W1Picture *picture, const char *filename,
