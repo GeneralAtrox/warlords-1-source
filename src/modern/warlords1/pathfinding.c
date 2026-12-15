@@ -1,20 +1,6 @@
-#include "pathfinding.h"
+#include "pathfinding_internal.h"
 #include "warlords1.h"
 #include <string.h>
-
-typedef struct { int16_t x, y; } Point;
-typedef struct {
-    int16_t direction[W1_ROUTE_WORDS];
-    uint16_t cost;
-    int steps;
-} Route;
-typedef struct {
-    const W1PathMap *map;
-    Point start, target;
-    uint16_t distance;
-    int city_target, cheapest, allowance;
-    Route best;
-} Search;
 
 static const int8_t offsets[9][2] = {
     {0,-1}, {1,-1}, {1,0}, {1,1}, {0,1}, {-1,1}, {-1,0}, {-1,-1}, {0,0}
@@ -68,7 +54,7 @@ int16_t w1_step_route_position(int16_t *x, int16_t *y, int16_t direction)
     return 1;
 }
 
-static void empty_route(Route *route)
+void w1_route_clear(Route *route)
 {
     for (int i = 0; i < W1_ROUTE_WORDS; ++i) route->direction[i] = W1_ROUTE_END;
     route->cost = 0;
@@ -104,7 +90,7 @@ int16_t w1_shorten_route(W1Edition edition, int16_t route[W1_ROUTE_WORDS])
     return 1;
 }
 
-static int w1_choose_route_direction(const Search *search, Point at, int direct, int previous, int remaining)
+int w1_choose_route_direction(const Search *search, Point at, int direct, int previous, int remaining)
 {
     const W1PathMap *map = search->map;
     int passable[8];
@@ -162,7 +148,7 @@ static int w1_choose_route_direction(const Search *search, Point at, int direct,
     return i;
 }
 
-static int w1_trace_route_leg(const Search *search, Point start, Point target, int reverse, Route *route)
+int w1_trace_route_leg(const Search *search, Point start, Point target, int reverse, Route *route)
 {
     Point at = start;
     int previous = W1_ROUTE_END, retries = 2, steps = 0;
@@ -170,7 +156,7 @@ static int w1_trace_route_leg(const Search *search, Point start, Point target, i
     limit += limit / 4 + 4;
     if (limit < 10) limit = 10;
     if (search->best.direction[0] == W1_ROUTE_END) limit += search->allowance;
-    empty_route(route);
+    w1_route_clear(route);
     while (!same(at, target)) {
         int remaining = distance(at, target);
         int direct = w1_lords_direction(at.x, at.y, target.x, target.y);
@@ -197,11 +183,11 @@ static int w1_trace_route_leg(const Search *search, Point start, Point target, i
     return 1;
 }
 
-static int w1_best_bidirectional_leg(const Search *search, Point a, Point b, Route *leg, Route *last)
+int w1_best_bidirectional_leg(const Search *search, Point a, Point b, Route *leg, Route *last)
 {
     Route trial;
     int found = 0;
-    empty_route(leg);
+    w1_route_clear(leg);
     if (w1_trace_route_leg(search, a, b, 0, &trial)) { *leg = trial; found = 1; }
     if (w1_trace_route_leg(search, b, a, 1, &trial)) {
         if (leg->direction[0] == W1_ROUTE_END || trial.cost < leg->cost) *leg = trial;
@@ -211,7 +197,7 @@ static int w1_best_bidirectional_leg(const Search *search, Point a, Point b, Rou
     return found;
 }
 
-static int w1_keep_cheaper_route(Search *search, const Route *trial, int waypoint)
+int w1_keep_cheaper_route(Search *search, const Route *trial, int waypoint)
 {
     if (trial->direction[0] == W1_ROUTE_END ||
         (search->best.direction[0] != W1_ROUTE_END && trial->cost >= search->best.cost)) return 0;
@@ -219,7 +205,7 @@ static int w1_keep_cheaper_route(Search *search, const Route *trial, int waypoin
     return waypoint || trial->cost <= 2u * search->distance;
 }
 
-static void w1_rank_route_waypoints(const Search *search, int16_t selected[8], int16_t distant[8])
+void w1_rank_route_waypoints(const Search *search, int16_t selected[8], int16_t distant[8])
 {
     int totals[37];
     for (int i = 0; i < 37; ++i) {
@@ -252,7 +238,7 @@ int16_t w1_build_army_route(const W1PathMap *map, int16_t start_x, int16_t start
     search.city_target = terrain_at(map, search.target) == 10;
     search.distance = (uint16_t)distance(search.start, search.target);
     search.allowance = 0;
-    empty_route(&search.best);
+    w1_route_clear(&search.best);
     if (!same(search.start, search.target)) {
         int accepted = 0;
         for (search.cheapest = 1; search.cheapest >= 0; --search.cheapest) {
@@ -320,81 +306,4 @@ int16_t w1_execute_ai_move(W1AIMovement *move, const W1PathMap *path, int16_t ta
     request.show_context = context;
     return w1_move_ai_towards(move, target_x, target_y, build_for_selection,
                               show_move ? show_step : NULL, &request);
-}
-
-/* Flat entry points for the block-form checks of the original's route builders (their state is in DOS globals). */
-static void init_block_search(Search *search, const W1PathMap *map, const int16_t at[4], uint16_t distance,
-                              int16_t city_target, int16_t cheapest, int16_t allowance, int16_t best_empty)
-{
-    memset(search, 0, sizeof *search);
-    search->map = map;
-    search->start.x = at[0]; search->start.y = at[1];
-    search->target.x = at[2]; search->target.y = at[3];
-    search->distance = distance; search->city_target = city_target;
-    search->cheapest = cheapest; search->allowance = allowance;
-    empty_route(&search->best);
-    if (!best_empty) search->best.direction[0] = 0;
-}
-
-int16_t w1_route_keep_cheaper(int16_t best[W1_ROUTE_WORDS], uint16_t *best_cost, const int16_t trial[W1_ROUTE_WORDS],
-                              uint16_t trial_cost, uint16_t distance, int16_t waypoint)
-{
-    Search search;
-    Route candidate;
-    int16_t accepted;
-    memset(&search, 0, sizeof search);
-    memcpy(search.best.direction, best, sizeof search.best.direction);
-    search.best.cost = *best_cost; search.distance = distance;
-    memcpy(candidate.direction, trial, sizeof candidate.direction);
-    candidate.cost = trial_cost;
-    accepted = (int16_t)w1_keep_cheaper_route(&search, &candidate, waypoint);
-    memcpy(best, search.best.direction, sizeof search.best.direction); *best_cost = search.best.cost;
-    return accepted;
-}
-
-void w1_route_rank_waypoints(const W1PathMap *map, int16_t start_x, int16_t start_y, int16_t target_x,
-                             int16_t target_y, int16_t selected[8], int16_t distant[8])
-{
-    Search search;
-    const int16_t at[4] = { start_x, start_y, target_x, target_y };
-    init_block_search(&search, map, at, (uint16_t)w1_lords_distance(start_x, start_y, target_x, target_y), 0, 0, 0, 1);
-    w1_rank_route_waypoints(&search, selected, distant);
-}
-
-int16_t w1_route_trace_leg(const W1PathMap *map, int16_t start_x, int16_t start_y, int16_t target_x, int16_t target_y,
-                           uint16_t distance, int16_t city_target, int16_t cheapest, int16_t allowance,
-                           int16_t best_empty, int16_t leg_x, int16_t leg_y, int16_t leg_target_x,
-                           int16_t leg_target_y, int16_t reverse, int16_t route[W1_ROUTE_WORDS], uint16_t *cost,
-                           int16_t *steps)
-{
-    Search search;
-    Route leg;
-    Point from = { leg_x, leg_y }, to = { leg_target_x, leg_target_y };
-    const int16_t at[4] = { start_x, start_y, target_x, target_y };
-    int16_t result;
-    init_block_search(&search, map, at, distance, city_target, cheapest, allowance, best_empty);
-    result = (int16_t)w1_trace_route_leg(&search, from, to, reverse, &leg);
-    memcpy(route, leg.direction, sizeof leg.direction);
-    *cost = leg.cost;
-    *steps = (int16_t)leg.steps;
-    return result;
-}
-
-int16_t w1_route_best_leg(const W1PathMap *map, int16_t start_x, int16_t start_y, int16_t target_x, int16_t target_y,
-                          uint16_t distance, int16_t city_target, int16_t cheapest, int16_t allowance,
-                          int16_t best_empty, int16_t ax, int16_t ay, int16_t bx, int16_t by,
-                          int16_t route[W1_ROUTE_WORDS], uint16_t *cost, int16_t *steps,
-                          int16_t last_route[W1_ROUTE_WORDS], uint16_t *last_cost, int16_t *last_steps)
-{
-    Search search;
-    Route leg, last;
-    Point a = { ax, ay }, b = { bx, by };
-    const int16_t at[4] = { start_x, start_y, target_x, target_y };
-    int16_t found;
-    init_block_search(&search, map, at, distance, city_target, cheapest, allowance, best_empty);
-    found = (int16_t)w1_best_bidirectional_leg(&search, a, b, &leg, &last);
-    memcpy(route, leg.direction, sizeof leg.direction);
-    memcpy(last_route, last.direction, sizeof last.direction);
-    *cost = leg.cost; *steps = (int16_t)leg.steps; *last_cost = last.cost; *last_steps = (int16_t)last.steps;
-    return found;
 }
