@@ -19,5 +19,5 @@ enum W1ConstructionRequest w1_offer_construction(W1ConstructionOrder *order, con
 enum W1ConstructionRequest w1_offer_razing(W1ConstructionOrder *order, W1Edition edition,
     const W1SavedGame *game, const W1Army *leader, const int16_t terrain[128]);
 void w1_build_fortification(W1ConstructionOrder *order, W1SavedGame *game);
-void w1_raze_fortification(W1ConstructionOrder *order, W1Edition edition, W1SavedGame *game);
+int16_t w1_raze_fortification(W1ConstructionOrder *order, W1Edition edition, W1SavedGame *game);
 #endif
