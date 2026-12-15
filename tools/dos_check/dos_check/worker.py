@@ -81,6 +81,17 @@ def supervise(path, library, symbols, timeout, budget):
                     yield dict(kind="crash", case=last_case, code=code)
                     break
                 msg = json.loads(line)
+                if msg["event"] == "watchdog":
+                    outcome = msg["result"]
+                    code = proc.wait(timeout=10)
+                    if outcome["kind"] == "differs":
+                        if code != 1 or (pending[0] and native is None):
+                            raise RuntimeError("unexpected watchdog difference outside a native call")
+                        if native is not None:
+                            outcome["case"] = native
+                    pending.pop(0)
+                    yield outcome
+                    break
                 native = msg.get("case")
                 if native is not None:
                     last_case = native
