@@ -57,6 +57,7 @@ from .check_input import POLLS
 from .check_io import IoModel, Side
 from .check_limits import Waits
 
+from ..config import EDITION
 from .check_dos import DS, FAR, NEAR_END, STACK_LO, Original
 from .check_values import (Arena, Block, FarPointer, GUARD, SegPointer, SpecError, generate, ghidra, norm,
                           parse_prototype, edition_names, split)
@@ -65,7 +66,9 @@ from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_DX
 
 # Run-time library scratch the original may write and C never has: the x87 square root's flag byte and its
 # double temporary (39e5:3e65..3e92). Never compared, never a stray write.
-RUNTIME_SCRATCH = [(0x924C, 1), (0x8C3F, 8)]
+# Demo 2fac:8ee3..8f10 has the same instructions with different DS operands.
+RUNTIME_SCRATCH = ([(0x8722, 1), (0x8115, 8)] if EDITION == "demo-1.02"
+                   else [(0x924C, 1), (0x8C3F, 8)])
 
 
 class Checker:
@@ -277,6 +280,7 @@ class Checker:
         self.clock = 0
         self.io.reset()
         self.phase = "rebuilt"
+        self.bridge_error = None
         try:
             if self.progress:
                 self.progress(self.case_index)
@@ -287,6 +291,14 @@ class Checker:
                 self.progress(None)
         except OSError as error:
             return shown, f"rebuilt C crashed: {error}"
+        if self.bridge_error:
+            # A bad argument can already have caused a different logged call
+            # before the emulator stopped. A truncated matching prefix alone
+            # is inconclusive and must never kill a mutant.
+            error, count = self.bridge_error
+            if original_io[:count] != self.io.log[:count]:
+                return shown, self.io.difference(original_io)
+            raise error
         problem = self.bridge_problem or self.io.problem or self.io.difference(original_io) or (
             files and check_files.file_difference(original_files, files.written_files()))
         rebuilt = hooks.snapshot(cpu) if before else None

@@ -97,7 +97,7 @@ def resolve(build, symbol, entry):
     paths = tuple(build.files)
     path_set = set(paths)
     wrapper = definition(build, paths, symbol)
-    audit = ROOT / "research/integration.tsv"
+    audit = ROOT / "research" / ("integration-demo.tsv" if EDITION == "demo-1.02" else "integration.tsv")
     record = next((r for r in rows(audit) if r["edition"] == EDITION and
                    r["entry"].lower() == entry), {}) if audit.exists() else {}
     live_sym = record.get("checked_target") or record.get("live_symbol")
