@@ -50,7 +50,7 @@ def supervise(path, library, symbols, timeout, budget):
     while pending:
         command = [sys.executable, "-I", str(KIT), "--repo", str(ROOT), "--edition", EDITION,
                    "--research", str(COLLECTION), "--install", str(INSTALL),
-                   "--worker", str(path), "--library", str(library)]
+                   "--worker", str(path), "--library", str(library), "--budget", str(budget)]
         for symbol in pending:
             if symbol:
                 command.extend(["--c-symbol", symbol])

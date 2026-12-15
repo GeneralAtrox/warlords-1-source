@@ -36,6 +36,9 @@ def main():
     config.configure(args.repo, args.edition, args.research, args.install)
     if args.worker:
         from dos_check.worker import worker
+        if config.MSC:
+            from dos_check.msc import check_limits
+            check_limits.watch(args.budget)
         worker(args.worker, args.library, args.c_symbol)
         return 0
     if bool(args.names) == args.all or len(args.c_symbol) > 1:

@@ -157,6 +157,7 @@ def edits(fn):
     body = next(i for i, t in enumerate(ts) if t.start() == fn.brace)
     chosen = {}
     starts, strides = reverse_loops(ts)
+    pointers = set(re.findall(r"(?:^|[({;,])\s*(?:\w+\s+)*\w+\s*\*\s*(\w+)\s*(?=[,)=;])", fn.text))
     for i in range(body + 1, len(ts) - 1):
         token = ts[i]
         op, prev = token[0], ts[i - 1][0]
@@ -168,7 +169,13 @@ def edits(fn):
         if op in SWAP and not address_of and prev not in ("return", "case") and (
                 re.fullmatch(r"\w+", prev) or prev in (")", "]")):
             kind = "arithmetic" if op in "+-" else "bitwise"
-            chosen.setdefault(kind, strides.get(i, (token.start(), token.end(), SWAP[op])))
+            if op == "-" and prev in pointers and ts[i + 1][0] in pointers:
+                # p + q is invalid C. Halve a pointer distance to perturb
+                # the selected record without moving outside the array.
+                left, right = ts[i - 1].start(), ts[i + 1].end()
+                chosen.setdefault(kind, (left, right, f"(({fn.text[left:right]}) / 2)"))
+            else:
+                chosen.setdefault(kind, strides.get(i, (token.start(), token.end(), SWAP[op])))
         if op in ("+=", "-=", "&=", "|="):
             kind = "arithmetic" if op[0] in "+-" else "bitwise"
             chosen.setdefault(kind, (token.start(), token.end(), SWAP[op[0]] + "="))
