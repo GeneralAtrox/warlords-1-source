@@ -1,4 +1,5 @@
 """Case watchdog for MSC input loops."""
+import json
 import os
 import threading
 import time
@@ -38,7 +39,10 @@ class Watchdog:
 
     def finish(self, text, code):
         """Print the row's verdict and end the process (the rebuilt C may be stuck in native code)."""
-        print(f"{self.name} {text}", flush=True)
+        # The worker cannot unwind a native call. Report a terminal event so
+        # the supervisor can resume the remaining mutants in a fresh process.
+        result = dict(kind="differs" if code == 1 else "error", reason=text)
+        print(json.dumps(dict(event="watchdog", result=result)), flush=True)
         os._exit(code)
 
 
