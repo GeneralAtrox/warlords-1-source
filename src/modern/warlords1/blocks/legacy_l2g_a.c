@@ -35,7 +35,7 @@ uint32_t w1b_find_army(int16_t x, int16_t y, uint8_t *count, uint8_t *group, con
 {
     const W1Army *pool = (const W1Army *)(const void *)armies;
     const W1Army *found[8];
-    int16_t total = 0;
+    int16_t total = (int16_t)w1b_word(count, 0, 0);
     const W1Army *first = w1_find_army(pool, (int16_t)w1b_word(high_water, 0, 0), x, y, found, &total);
     int i;
 
