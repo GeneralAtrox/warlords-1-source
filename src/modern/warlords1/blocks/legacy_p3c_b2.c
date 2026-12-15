@@ -116,21 +116,11 @@ uint32_t w1b_place_site_ally(int16_t type, int16_t x, int16_t y, uint8_t *tiles,
     return (uint32_t)ARMY_SEGMENT_P3C2 << 16 | (uint16_t)((ally - pool) * 24);
 }
 
-/* 307e:0ad5. The temple: notice 7994h, the live w1_bless_selected_armies on the leader (ds:b2e2h) or, with a group
-   (ds:377ch), the eight slots ds:b2bah, then the caption for the number newly blessed and the panel. */
-int16_t w1b_bless_selected_armies(int16_t site, const uint8_t *leader, const uint8_t *slots, const uint8_t *group)
+/* 307e:0ad5's display: notice 7994h, the caption for the number of armies newly blessed, then the panel. Also the
+   temple of the Search dispatcher 307e:000c. */
+void w1b_bless_captions_p3c2(int16_t blessed)
 {
-    W1Selection selection;
-    int16_t blessed;
-
-    memset(&selection, 0, sizeof selection);
-    selection.leader = far_army_p3c2(leader);
-    for (int i = 0; i < 8; ++i) {
-        selection.slot[i] = far_army_p3c2(slots + 4 * i);
-    }
-    selection.group_active = (int16_t)w1b_word(group, 0, 0);
     W1C_CALL(w1c_war_notice_r10a)(0x7994);
-    blessed = w1_bless_selected_armies(&selection, site);
     if (blessed == 0) {
         (void)W1C_CALL(w1c_sprintf0_g3)(0xad0e, 0x79ca);
     } else if (blessed == 1) {
@@ -140,5 +130,20 @@ int16_t w1b_bless_selected_armies(int16_t site, const uint8_t *leader, const uin
     }
     W1C_CALL(w1c_war_notice_r10a)(0xad0e);
     W1C_CALL(w1c_redraw_panel_r10a)();
+}
+
+/* 307e:0ad5. The temple: the live w1_bless_selected_armies on the leader (ds:b2e2h) or, with a group (ds:377ch),
+   the eight slots ds:b2bah, with the temple's notices. */
+int16_t w1b_bless_selected_armies(int16_t site, const uint8_t *leader, const uint8_t *slots, const uint8_t *group)
+{
+    W1Selection selection;
+
+    memset(&selection, 0, sizeof selection);
+    selection.leader = far_army_p3c2(leader);
+    for (int i = 0; i < 8; ++i) {
+        selection.slot[i] = far_army_p3c2(slots + 4 * i);
+    }
+    selection.group_active = (int16_t)w1b_word(group, 0, 0);
+    w1b_bless_captions_p3c2(w1_bless_selected_armies(&selection, site));
     return 1;
 }
