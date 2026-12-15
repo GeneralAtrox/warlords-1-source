@@ -2,7 +2,12 @@
 #include <string.h>
 
 #include "block_io.h"
+#include "block_words.h"
+#include "hooks_r5_g2.h"
+#include "hooks_r6g1.h"
+#include "hooks_r7_g5.h"
 #include "picture.h"
+#include "text_editor.h"
 
 /* Block-form wrappers (retail 2.10) over the live picture decoder and board text editor. */
 
@@ -61,4 +66,66 @@ void w1b_decode_picture_planes(uint8_t *plane0, uint16_t handle, uint8_t *window
     planes[2] = plane2;
     planes[3] = plane3;
     (void)w1_decode_packed_planes(&reader, planes, size);
+}
+
+/* The editor's drawing and input: the original's callees, in the order it calls them. */
+typedef struct {
+    int16_t x, y, at;
+    uint16_t font_a, font_b;
+} EditorFieldP3c1;
+
+static uint16_t editor_clock_p3c1(void *context)
+{
+    uint8_t ticks[4] = {0};
+    (void)context;
+    (void)W1C_CALL(w1c_bios_ticks_g5)(0, ticks);
+    return w1b_word(ticks, 0, 0);
+}
+
+static void editor_cell_p3c1(void *context, unsigned index, int cursor, char cell)
+{
+    EditorFieldP3c1 *field = context;
+    if (index == 0) field->at = field->x;
+    W1C_CALL(w1c_set_font_g2)(cursor ? field->font_b : field->font_a);
+    field->at = W1C_CALL(w1c_draw_glyph_g2)(field->at, field->y, (int16_t)(uint8_t)cell);
+}
+
+static int editor_key_p3c1(void *context)
+{
+    EditorFieldP3c1 *field = context;
+    uint8_t event[16] = {0};
+    W1C_CALL(w1c_set_font_g2)(field->font_a);
+    W1C_CALL(w1c_dequeue_window_event_g5)(0xffffu, 0xffffu, event);
+    return w1b_word(event, 0, 0) == 7 ? (int)w1b_word(event, 0, 2) : -1;
+}
+
+static void editor_alert_p3c1(void *context)
+{
+    (void)context;
+    W1C_CALL(w1c_play_feedback_tone_g1)();
+}
+
+/* 16e8:0504 edit_board_text(text, x, y, width, field, font_a, font_b). The pointer is hidden, the text copied to
+   the editor and the live loop runs it: font_a for the field, font_b for the cursor cell, one glyph per cell
+   from x. Enter copies the width's characters back; then the text is drawn as a label (x, y, text, field), the
+   pointer restored and the last key returned. text_off is the text's DGROUP offset. */
+int16_t w1b_edit_board_text(uint8_t *text, uint16_t text_off, int16_t x, int16_t y, uint16_t width, int16_t field,
+                            uint16_t font_a, uint16_t font_b)
+{
+    EditorFieldP3c1 cells = {x, y, x, font_a, font_b};
+    W1TextEditorLoop loop = {editor_clock_p3c1, editor_cell_p3c1, editor_key_p3c1, editor_alert_p3c1, NULL};
+    W1TextEditor editor;
+    unsigned key;
+
+    W1C_CALL(w1c_hide_pointer_g2)();
+    memset(&editor, 0, sizeof editor);
+    for (size_t i = 0; i + 1 < sizeof editor.text && text[i]; ++i)
+        editor.text[i] = (char)text[i];
+    W1C_CALL(w1c_set_font_g2)(font_a);
+    loop.context = &cells;
+    key = w1_run_board_text_editor(&editor, width, &loop);
+    if (key == 13) memcpy(text, editor.text, width);
+    (void)W1C_CALL(w1c_draw_label_field_g2)(x, y, text_off, field);
+    W1C_CALL(w1c_restore_pointer_g2)();
+    return (int16_t)key;
 }
