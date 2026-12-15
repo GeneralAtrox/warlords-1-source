@@ -1,67 +1,67 @@
 family	edition	entry	listing_label	evidence_label	naming_evidence	compiled_name	indexed_bytes
-warlords1	demo-1.02	1000:0000	FUN_1000_0000	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.		141
+warlords1	demo-1.02	1000:0000	FUN_1000_0000	initialize_save_directory	Reads the working path, supplies a root path on failure, appends the trailing separator if required and scans the saved-game slots.	w1_initialize_save_directory	141
 warlords1	demo-1.02	1000:008e	FUN_1000_008e			w1_scan_saved_game_slots	282
-warlords1	demo-1.02	1000:01aa	FUN_1000_01aa	format_current_drive_prefix	Calls the one-based drive query, adds 0x60 to its low byte, then writes the colon and terminator. compare_saves.py observes c: and its terminator between two unchanged guards on the mounted C drive.		47
-warlords1	demo-1.02	1000:01da	FUN_1000_01da	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.		340
-warlords1	demo-1.02	1000:032e	FUN_1000_032e				84
-warlords1	demo-1.02	1000:0382	FUN_1000_0382	select_saved_game_slot	In save mode requests a 15-character label. Enter copies through the first NUL and preserves the trailing bytes in the 16-byte slot label. Cancelling leaves an occupied slot selected and clears selection for an empty slot. compare_saves.py checks all four outcomes in the original routine. The playable picker handles these transitions in w1_picker_key; compare_board_slots.py checks cancellation and a shorter replacement label on both platforms.		208
+warlords1	demo-1.02	1000:01aa	FUN_1000_01aa	format_current_drive_prefix	Calls the one-based drive query, adds 0x60 to its low byte, then writes the colon and terminator. compare_saves.py observes c: and its terminator between two unchanged guards on the mounted C drive.	w1_format_current_drive_prefix	47
+warlords1	demo-1.02	1000:01da	FUN_1000_01da	probe_resource_disk	Checks for three marker files under the configured disk path and returns a bit mask. A successful probe closes its file immediately. The wait loop uses the bits to accept the matching resource media.	w1_probe_resource_disk	340
+warlords1	demo-1.02	1000:032e	FUN_1000_032e			w1_build_resource_disk_path	84
+warlords1	demo-1.02	1000:0382	FUN_1000_0382	select_saved_game_slot	In save mode requests a 15-character label. Enter copies through the first NUL and preserves the trailing bytes in the 16-byte slot label. Cancelling leaves an occupied slot selected and clears selection for an empty slot. compare_saves.py checks all four outcomes in the original routine. The playable picker handles these transitions in w1_picker_key; compare_board_slots.py checks cancellation and a shorter replacement label on both platforms.	w1_select_saved_game_slot	208
 warlords1	demo-1.02	1000:0454	FUN_1000_0454	refresh_save_slot_controls	w1_refresh_save_controls recovers the row and button state. Save enables all eight rows; load enables occupied rows, additionally requiring compatibility in retail. A previously selected occupied incompatible row stays selected. compare_saves.py captures the ten button updates and eight label draws at x=70/261, y=28/48/68/88, width 121, across all three modes and nine selections.		255
 warlords1	demo-1.02	1000:0558	FUN_1000_0558	wait_for_resource_disk	Looks up the requested resource mask and repeats a disk prompt until the probe reports an acceptable file set. Callers use it for save media and board resource changes.		82
 warlords1	demo-1.02	1000:05aa	FUN_1000_05aa	build_packed_font_expansion_table	The packed display branches at 2fac:17ac and 2fac:17f2 reach the far call at 2fac:17dc. It expands 256 masks into two-bit pixels for each of four colors and writes the byte-swapped words to DGROUP 8ac2 through 92c1. The normal demo EGA branch leaves this range clear.		138
 warlords1	demo-1.02	1000:0636	FUN_1000_0636				599
 warlords1	demo-1.02	1000:0890	FUN_1000_0890				249
-warlords1	demo-1.02	1000:098a	FUN_1000_098a				35
-warlords1	demo-1.02	1000:09ae	FUN_1000_09ae	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader. compare_saves.py starts on slot seven, verifies war1.sav opens, and compares the loaded game state.		30
+warlords1	demo-1.02	1000:098a	FUN_1000_098a			w1_reset_ega_write_state	35
+warlords1	demo-1.02	1000:09ae	FUN_1000_09ae	load_default_save_slot	Sets the save slot index to zero and delegates to the selected-slot loader. compare_saves.py starts on slot seven, verifies war1.sav opens, and compares the loaded game state.	w1_load_default_save_slot	30
 warlords1	demo-1.02	1000:09cc	FUN_1000_09cc	load_selected_save_slot	Appends the slot filename to the disk prefix and reads it. Returns 1 even on failure. compare_saves.py checks three nondefault filenames and their loaded state, and records the original error text pointer from the draw callback. The later openLoadGameDialog in src/modern/game/ui/turn/load_game_dialog.cpp:54 provides the corresponding load entry point.		125
 warlords1	demo-1.02	1000:0a49	FUN_1000_0a49	save_selected_game_slot	Builds the selected slot filename and calls the writer. On success it flags the slot as occupied. The rebuilt board uses w1_write_save_slot to stage a complete replacement before committing a numbered save. compare_saves.py exercises saving to empty and occupied slots, checking the complete files including all 16 label bytes against the C writer. On failure it removes the attempted file, refreshes the slot list and displays an error. The later openSaveas in src/modern/game/ui/turn/save_as_dialog.cpp:51 provides the corresponding save entry point.		157
 warlords1	demo-1.02	1000:0ae6	FUN_1000_0ae6			w1_read_saved_game	1371
 warlords1	demo-1.02	1000:1041	FUN_1000_1041			w1_write_saved_game	1788
 warlords1	demo-1.02	1000:173d	FUN_1000_173d			w1_load_illuria_map	220
-warlords1	demo-1.02	1000:181a	FUN_1000_181a	abort_on_resource_error	Signals a resource error, displays the supplied message, waits for acknowledgement and enters the DOS shutdown path.		42
-warlords1	demo-1.02	1000:1844	FUN_1000_1844				39
+warlords1	demo-1.02	1000:181a	FUN_1000_181a	abort_on_resource_error	Signals a resource error, displays the supplied message, waits for acknowledgement and enters the DOS shutdown path.	w1_abort_on_resource_error	42
+warlords1	demo-1.02	1000:1844	FUN_1000_1844			w1_release_flagged_picture_planes	39
 warlords1	demo-1.02	1000:186c	FUN_1000_186c	load_interface_pictures	Loads cursor, control-panel and font pictures, builds the cursor mask and passes the panel image to the board setup helper. Retail loads the mouse and scenery resources in the same startup routine.		174
 warlords1	demo-1.02	1000:191a	FUN_1000_191a	load_world_resources	Prepares the board pictures and loads the world map. The demo loads scenery, combat and army pictures directly. Retail runs faction setup and delegates combat-picture loading to its own function.		551
 warlords1	demo-1.02	1000:1b46	FUN_1000_1b46				660
-warlords1	demo-1.02	1000:1ddc	FUN_1000_1ddc	playFeedbackTone	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence. Verified by replay_move_alert.py.		53
+warlords1	demo-1.02	1000:1ddc	FUN_1000_1ddc	playFeedbackTone	Blocked movement requests this shared feedback sound. The sound-enabled word gates the built-in note sequence. Verified by replay_move_alert.py.	w1_playFeedbackTone	53
 warlords1	demo-1.02	1000:1e11	FUN_1000_1e11				92
 warlords1	demo-1.02	1000:1e6d	FUN_1000_1e6d				49
 warlords1	demo-1.02	1000:1e9e	FUN_1000_1e9e				49
 warlords1	demo-1.02	1000:1ecf	FUN_1000_1ecf				49
-warlords1	demo-1.02	1000:1f00	FUN_1000_1f00				29
-warlords1	demo-1.02	1000:1f1d	FUN_1000_1f1d				88
-warlords1	demo-1.02	1000:1f75	FUN_1000_1f75				24
-warlords1	demo-1.02	1000:1f8d	FUN_1000_1f8d				29
+warlords1	demo-1.02	1000:1f00	FUN_1000_1f00			w1_initialize_sound_services	29
+warlords1	demo-1.02	1000:1f1d	FUN_1000_1f1d			w1_dispatch_builtin_sound_sequence	88
+warlords1	demo-1.02	1000:1f75	FUN_1000_1f75			w1_stop_sound_channels_wrapper	24
+warlords1	demo-1.02	1000:1f8d	FUN_1000_1f8d			w1_shut_down_sound_services	29
 warlords1	demo-1.02	1000:1faa	FUN_1000_1faa				56
 warlords1	demo-1.02	1000:1fe2	FUN_1000_1fe2				60
 warlords1	demo-1.02	1000:201e	FUN_1000_201e				168
 warlords1	demo-1.02	1000:20c6	FUN_1000_20c6	launch_dos_game	Handles DOS startup options, initializes the display and save directory, loads the title and interface pictures and transfers control to the main turn dispatcher.		612
-warlords1	demo-1.02	1000:2356	FUN_1000_2356	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.		10
+warlords1	demo-1.02	1000:2356	FUN_1000_2356	run_game_session	Calls the main side-turn loop, then calls the game cleanup routine if the loop returns.	w1_run_game_session	10
 warlords1	demo-1.02	1000:2360	FUN_1000_2360	exit_game_to_dos	Restores text video mode, releases game services and exits the DOS process through the CRT. The board Exit button first dismisses the confirmation and then invokes this routine. The later handleQuitGameConfirmation in src/modern/game/ui/setup/main_screen.cpp:2347 closes game services and exits the application.		83
 warlords1	demo-1.02	1000:23b4	FUN_1000_23b4				47
 warlords1	demo-1.02	1000:23e4	FUN_1000_23e4			w1_apply_game_palette	111
 warlords1	demo-1.02	1000:2456	FUN_1000_2456			w1_set_vga_dac_color	56
-warlords1	demo-1.02	1000:248e	FUN_1000_248e				64
+warlords1	demo-1.02	1000:248e	FUN_1000_248e			w1_read_bios_dac_palette_entry	64
 warlords1	demo-1.02	1000:24ce	FUN_1000_24ce			w1_end_human_turn	1264
 warlords1	demo-1.02	1000:29c6	FUN_1000_29c6	dispatch_board_shortcut	Dispatches keyboard input by active board mode. F5-F8 select city roster entries even while Loc is pressed. In normal play Alt+O and Alt+M toggle Observe and sound, and Ctrl+Q queues quit confirmation. Alt+L and Alt+S display separate unavailable notices and refresh the command panel. War3/shortcut.cpp:185 doShortcut is the later keyboard dispatcher.		972
 warlords1	demo-1.02	1000:2dc0	FUN_1000_2dc0	filter_modal_board_key	Returns zero with no modal dialog. In modal mode, consumes Escape and Delete quietly and requests feedback for other keys. Retail also routes F5 through F8 to production slot selection.		37
 warlords1	demo-1.02	1000:2de6	FUN_1000_2de6	is_reserved_control_w_key	Returns one for the ASCII Control+W value 17h. Both main command dispatchers consume that value before running any gameplay shortcut.	w1_is_reserved_control_w_key	31
 warlords1	demo-1.02	1000:2e06	FUN_1000_2e06	dispatch_board_key	Passes board direction keys to the selected army or the viewport according to the selection pointer. City Orders uses Tab and Right to focus the next visible control, and Shift+Tab and Left to focus the previous one. Enter dispatches when the pointer is inside that control. The DOS replays verify Send focus before selecting a unit, activation after selecting one, and the resulting vector order. With Loc pressed, Prod and Stop remain available by focus and activation.		1147
 warlords1	demo-1.02	1000:3286	FUN_1000_3286	focus_pointer_on_board_button	Converts the button bounds and stored pointer target to screen coordinates and passes them to the pointer-move helper. Dialogs use this to focus the initial or restored control.		91
-warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.		137
-warlords1	demo-1.02	1000:336c	FUN_1000_336c	update_pressed_board_button	Compares the hovered descriptor index with the recorded pressed index. Keeps the button depressed and returns one on a match. Restores its raised state and returns zero when the pointer moves away.		76
-warlords1	demo-1.02	1000:33ba	FUN_1000_33ba	switch_board_control_mode	Changes both control-mode words when the requested mode changes. Finishes the startup-menu path when leaving mode zero and restores tactical controls on entry to mode one. Hides and restores the cursor around the update.		63
+warlords1	demo-1.02	1000:32e2	FUN_1000_32e2	activate_board_button	Looks up the current button descriptor, tests its enabled state and draws it pressed. One input path records a pending button press, while the other immediately calls the board command dispatcher.	w1_activate_board_button	137
+warlords1	demo-1.02	1000:336c	FUN_1000_336c	update_pressed_board_button	Compares the hovered descriptor index with the recorded pressed index. Keeps the button depressed and returns one on a match. Restores its raised state and returns zero when the pointer moves away.	w1_update_pressed_board_button	76
+warlords1	demo-1.02	1000:33ba	FUN_1000_33ba	switch_board_control_mode	Changes both control-mode words when the requested mode changes. Finishes the startup-menu path when leaving mode zero and restores tactical controls on entry to mode one. Hides and restores the cursor around the update.	w1_switch_board_control_mode	63
 warlords1	demo-1.02	1000:33fa	FUN_1000_33fa	clear_board_controls	Clears the state and visibility words of all buttons, then clears the active word of each pointer area. The descriptor strides are 22 bytes for buttons and 12 in demo or 14 in retail for pointer areas.		111
-warlords1	demo-1.02	1000:346a	FUN_1000_346a	hide_board_button	Clears the visibility word of the first button descriptor with the requested ID.		78
-warlords1	demo-1.02	1000:34b8	FUN_1000_34b8	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.		69
-warlords1	demo-1.02	1000:34fe	FUN_1000_34fe	reset_tactical_board_controls	Clears the current descriptors, reactivates pointer areas one through three, and sets buttons one through seven to their raised state.		140
+warlords1	demo-1.02	1000:346a	FUN_1000_346a	hide_board_button	Clears the visibility word of the first button descriptor with the requested ID.	w1_hide_board_button	78
+warlords1	demo-1.02	1000:34b8	FUN_1000_34b8	draw_visible_board_buttons	Visits the active button table in descending order and calls the button painter for every enabled display entry.	w1_draw_visible_board_buttons	69
+warlords1	demo-1.02	1000:34fe	FUN_1000_34fe	reset_tactical_board_controls	Clears the current descriptors, reactivates pointer areas one through three, and sets buttons one through seven to their raised state.	w1_reset_tactical_board_controls	140
 warlords1	demo-1.02	1000:358a	FUN_1000_358a			w1_handle_hero_input	1220
-warlords1	demo-1.02	1000:3ad2	FUN_1000_3ad2	find_board_button_index	Returns the zero-based index of the first button descriptor with the supplied ID, or zero if it is absent.		87
-warlords1	demo-1.02	1000:3b2a	FUN_1000_3b2a	set_board_button_variant	Changes the button descriptor variant and clears its visibility word when the variant changes. An identical value leaves the descriptor alone.		97
-warlords1	demo-1.02	1000:3b8c	FUN_1000_3b8c	get_board_button_variant	Returns the variant word in AX for the first button ID match. An absent ID in a nonempty table leaves its entry count in AX. The analysis listing gives this routine a void return type.		79
-warlords1	demo-1.02	1000:3bdc	FUN_1000_3bdc	set_board_button_state_without_redraw	Writes the supplied button state and sets visibility without calling the painter.		88
-warlords1	demo-1.02	1000:3c34	FUN_1000_3c34	get_board_button_state	Returns the first matching button state or the 255 sentinel if the ID is absent.		89
-warlords1	demo-1.02	1000:3c8e	FUN_1000_3c8e	set_board_button_state	Finds the button by ID in the current table, records its new state and redraws it. The state is skipped only when its value is unchanged and the button is already initialized.		141
-warlords1	demo-1.02	1000:3d1c	FUN_1000_3d1c	redraw_board_button_by_id	Scans the active button table in ascending order and paints the first descriptor with the requested ID, including a descriptor whose visibility flag is clear.		91
+warlords1	demo-1.02	1000:3ad2	FUN_1000_3ad2	find_board_button_index	Returns the zero-based index of the first button descriptor with the supplied ID, or zero if it is absent.	w1_find_board_button_index	87
+warlords1	demo-1.02	1000:3b2a	FUN_1000_3b2a	set_board_button_variant	Changes the button descriptor variant and clears its visibility word when the variant changes. An identical value leaves the descriptor alone.	w1_set_board_button_variant	97
+warlords1	demo-1.02	1000:3b8c	FUN_1000_3b8c	get_board_button_variant	Returns the variant word in AX for the first button ID match. An absent ID in a nonempty table leaves its entry count in AX. The analysis listing gives this routine a void return type.	w1_get_board_button_variant	79
+warlords1	demo-1.02	1000:3bdc	FUN_1000_3bdc	set_board_button_state_without_redraw	Writes the supplied button state and sets visibility without calling the painter.	w1_set_board_button_state_without_redraw	88
+warlords1	demo-1.02	1000:3c34	FUN_1000_3c34	get_board_button_state	Returns the first matching button state or the 255 sentinel if the ID is absent.	w1_get_board_button_state	89
+warlords1	demo-1.02	1000:3c8e	FUN_1000_3c8e	set_board_button_state	Finds the button by ID in the current table, records its new state and redraws it. The state is skipped only when its value is unchanged and the button is already initialized.	w1_set_board_button_state	141
+warlords1	demo-1.02	1000:3d1c	FUN_1000_3d1c	redraw_board_button_by_id	Scans the active button table in ascending order and paints the first descriptor with the requested ID, including a descriptor whose visibility flag is clear.	w1_redraw_board_button_by_id	91
 warlords1	demo-1.02	1000:3d78	FUN_1000_3d78	find_board_button_under_pointer	With mouse support active, tests visible buttons in reverse order against the pointer. On a match, records the hovered button ID and highlight color, then returns its index.		166
 warlords1	demo-1.02	1000:3e20	FUN_1000_3e20	find_board_area_under_pointer	Returns the ID of the last active pointer area containing the cursor, or zero if the mouse is unavailable or the pointer misses.		146
 warlords1	demo-1.02	1000:3eb4	FUN_1000_3eb4	enable_board_pointer_area	Finds the last pointer area with the requested ID and sets its active word to one.		72
@@ -70,11 +70,11 @@ warlords1	demo-1.02	1000:3f44	FUN_1000_3f44	dispatch_pointer_board_area	Checks p
 warlords1	demo-1.02	1000:4086	FUN_1000_4086			w1_draw_war_notice	182
 warlords1	demo-1.02	1000:413e	FUN_1000_413e	dispatch_board_dialog	Dispatches a numbered dialog through the board menu table. Dialog 4 opens quit confirmation, 7 opens hero naming, 11 opens Hatreds, and 15 opens the city roster description. The demo jump table begins at CS:4236.		297
 warlords1	demo-1.02	1000:428a	FUN_1000_428a	open_city_production_notice	Switches to the production-notice button table, calls the notice renderer, and updates the modal and focus state before returning to the input loop.		70
-warlords1	demo-1.02	1000:42d0	FUN_1000_42d0	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.		81
-warlords1	demo-1.02	1000:4322	FUN_1000_4322	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.		102
-warlords1	demo-1.02	1000:4388	FUN_1000_4388	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.		76
+warlords1	demo-1.02	1000:42d0	FUN_1000_42d0	open_city_production_review	Installs the city review control table, sets the production-review mode, renders the city roster, and updates keyboard focus when needed. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp opens the corresponding production interface.	w1_open_city_production_review	81
+warlords1	demo-1.02	1000:4322	FUN_1000_4322	restore_main_board_after_city_review	Restores the main-board control table and button two, clears production mode, and restores keyboard focus and the viewport when mouse input is disabled.	w1_restore_main_board_after_city_review	102
+warlords1	demo-1.02	1000:4388	FUN_1000_4388	open_construction_confirmation	Installs the construction confirmation button table, forwards the construction kind and quote to its renderer, then records the modal and keyboard focus state.	w1_open_construction_confirmation	76
 warlords1	demo-1.02	1000:43d4	FUN_1000_43d4	open_paid_hero_offer	Installs the paid recruitment control table, forwards the chosen city and price to the offer renderer, and sets the modal state. The later openNewhero in src/modern/game/ui/armies/new_hero_dialog.cpp:60 opens a hero offer using a different dialog and data model.		73
-warlords1	demo-1.02	1000:441e	FUN_1000_441e	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.		32
+warlords1	demo-1.02	1000:441e	FUN_1000_441e	dismiss_board_dialog	Closes the saved dialog, restores the normal board controls, clears the modal flag and restores focus. Its redraw argument optionally refreshes the tactical view.	w1_dismiss_board_dialog	32
 warlords1	demo-1.02	1000:443e	FUN_1000_443e				43
 warlords1	demo-1.02	1000:446a	FUN_1000_446a	wait_for_second_board_press	Waits for the previous press to clear, then checks for another left or right press. Sets the result word and returns one on success. The demo allows three clock ticks and retail allows five.		168
 warlords1	demo-1.02	1000:4512	FUN_1000_4512				1
@@ -97,119 +97,119 @@ warlords1	demo-1.02	1000:46b8	FUN_1000_46b8				28
 warlords1	demo-1.02	1000:46d4	FUN_1000_46d4	get_save_load_control_table	Builds and returns the shared save and load dialog descriptor with the original buttons and pointer areas. In both editions IDs 32 through 35 are Cancel, Save, Load and Name; 36 through 43 select slots. compare_war_report.py checks the pixel output of the ten Load dialog buttons in both states and palettes against w1_draw_save_button.		28
 warlords1	demo-1.02	1000:46f0	FUN_1000_46f0				28
 warlords1	demo-1.02	1000:470c	FUN_1000_470c	bind_board_menu_state	Binds the supplied board menu descriptor and lazily initializes its state block with default heading and row values. The original startup-control replay checks the descriptor, active state pointer and defaults in both editions.		77
-warlords1	demo-1.02	1000:475a	FUN_1000_475a	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.		212
-warlords1	demo-1.02	1000:4830	FUN_1000_4830	run_board_pull_down_menu	Runs the board pull-down controller in pointer or keyboard mode. It opens the heading, waits for menu events, restores the display, then finds the command for the heading and row. Original replay verifies both input paths, cancellation, no-selection returns and reverse lookup when two rows match.		473
-warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.		465
-warlords1	demo-1.02	1000:4be8	FUN_1000_4be8	refresh_board_menu_pointer_selection	Updates the open menu heading from the pointer position, then stores and highlights the row under the pointer. The original replay moves between headings before committing the row.		68
-warlords1	demo-1.02	1000:4c2c	FUN_1000_4c2c	switch_board_menu_heading	Clears saved highlight indices, restores the previous pull-down and opens the incoming heading. The original replay counts both panel operations through keyboard and pointer heading changes.		85
-warlords1	demo-1.02	1000:4c82	FUN_1000_4c82	layout_and_draw_board_pull_down	Preserves the heading strip, measures the drop-down panels, builds row offsets from the availability mask, and draws labels, accelerators and separators. Original replay checks computed dimensions, disabled row sentinel, draw coordinates and save callbacks. The demo linear export splits the body after its font call.		187
+warlords1	demo-1.02	1000:475a	FUN_1000_475a	dispatch_board_menu_key	Matches a keyboard accelerator against the menu headings in reverse order. Restores the recorded item for the same heading or chooses the first available item. F1 and Insert enter keyboard menu mode directly. Replaces the caller key word with the resulting menu command. The later main-screen event dispatcher mainscrEvent in src/War3/Mainscr.cpp:365 handles menu event dispatch.	w1_dispatch_board_menu_key	212
+warlords1	demo-1.02	1000:4830	FUN_1000_4830	run_board_pull_down_menu	Runs the board pull-down controller in pointer or keyboard mode. It opens the heading, waits for menu events, restores the display, then finds the command for the heading and row. Original replay verifies both input paths, cancellation, no-selection returns and reverse lookup when two rows match.	w1_run_board_pull_down_menu	473
+warlords1	demo-1.02	1000:4a0e	FUN_1000_4a0e	dispatch_open_board_menu_key	Handles Enter, Escape and arrow keys in the open pull-down. The replay verifies saved Enter selection, Escape cancellation, up and down skipping unavailable row entries, changing heading, and feedback at an edge.	w1_dispatch_open_board_menu_key	465
+warlords1	demo-1.02	1000:4be8	FUN_1000_4be8	refresh_board_menu_pointer_selection	Updates the open menu heading from the pointer position, then stores and highlights the row under the pointer. The original replay moves between headings before committing the row.	w1_refresh_board_menu_pointer_selection	68
+warlords1	demo-1.02	1000:4c2c	FUN_1000_4c2c	switch_board_menu_heading	Clears saved highlight indices, restores the previous pull-down and opens the incoming heading. The original replay counts both panel operations through keyboard and pointer heading changes.	w1_switch_board_menu_heading	85
+warlords1	demo-1.02	1000:4c82	FUN_1000_4c82	layout_and_draw_board_pull_down	Preserves the heading strip, measures the drop-down panels, builds row offsets from the availability mask, and draws labels, accelerators and separators. Original replay checks computed dimensions, disabled row sentinel, draw coordinates and save callbacks. The demo linear export splits the body after its font call.	w1_layout_and_draw_board_pull_down	187
 warlords1	demo-1.02	1000:4d3e	FUN_1000_4d3e				708
-warlords1	demo-1.02	1000:5008	FUN_1000_5008				335
-warlords1	demo-1.02	1000:515a	FUN_1000_515a	restore_board_pull_down_background	Restores the picture saved beneath the drop-down and releases it. A flag also restores the heading strip and clears its saved state. Original replay checks the copy arguments and releases with and without that flag.		123
-warlords1	demo-1.02	1000:51d6	FUN_1000_51d6	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.		111
-warlords1	demo-1.02	1000:5246	FUN_1000_5246	update_board_menu_row_highlight	Updates the current row highlight, inverting the previous and selected row rectangles when needed. The original replay checks the draw arguments and state when selecting, repeating and clearing a row.		241
-warlords1	demo-1.02	1000:5338	FUN_1000_5338	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.		126
-warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.		81
-warlords1	demo-1.02	1000:540a	FUN_1000_540a	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.		88
+warlords1	demo-1.02	1000:5008	FUN_1000_5008			w1_save_and_draw_board_pull_down_background	335
+warlords1	demo-1.02	1000:515a	FUN_1000_515a	restore_board_pull_down_background	Restores the picture saved beneath the drop-down and releases it. A flag also restores the heading strip and clears its saved state. Original replay checks the copy arguments and releases with and without that flag.	w1_restore_board_pull_down_background	123
+warlords1	demo-1.02	1000:51d6	FUN_1000_51d6	find_board_menu_row	Builds nine-pixel row rectangles from the open menu geometry and returns the matching row index or 255. Original replay checks row and panel boundaries.	w1_find_board_menu_row	111
+warlords1	demo-1.02	1000:5246	FUN_1000_5246	update_board_menu_row_highlight	Updates the current row highlight, inverting the previous and selected row rectangles when needed. The original replay checks the draw arguments and state when selecting, repeating and clearing a row.	w1_update_board_menu_row_highlight	241
+warlords1	demo-1.02	1000:5338	FUN_1000_5338	find_board_menu_heading	Uses the stored heading for keyboard navigation. Otherwise scans the heading rectangles in reverse and returns the matching heading ID or 255. Original replay checks keyboard selection, overlap and boundary coordinates.	w1_find_board_menu_heading	126
+warlords1	demo-1.02	1000:53b8	FUN_1000_53b8	find_first_available_menu_item	Scans bits one through 30 of the heading availability mask and returns the first enabled item index or the 255 sentinel.	w1_find_first_available_menu_item	81
+warlords1	demo-1.02	1000:540a	FUN_1000_540a	resolve_keyboard_menu_row	Keeps an available selected row or the no-row sentinel. A disabled row falls back to the first available item for the heading. The original replay covers all three behaviors.	w1_resolve_keyboard_menu_row	88
 warlords1	demo-1.02	1000:5462	FUN_1000_5462	set_board_menu_tick	Modifies the heading tick mask independently of availability. Row zero replaces the low mask for the whole heading. Original replay checks setting a row, clearing the mask and the resulting tick draw. No original caller is indexed.	w1_set_board_menu_tick	163
 warlords1	demo-1.02	1000:5506	FUN_1000_5506	set_board_menu_row_availability	Modifies the heading availability mask independently of ticks. Row zero replaces the low mask for the whole heading. Original replay checks row disablement, whole-heading disablement and recovery. No original caller is indexed.	w1_set_board_menu_row_availability	163
-warlords1	demo-1.02	1000:55aa	FUN_1000_55aa	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.		199
-warlords1	demo-1.02	1000:5672	FUN_1000_5672				14
-warlords1	demo-1.02	1000:5724	FUN_1000_5724	sync_board_menu_heading_availability	Compares each heading availability mask with its cached visual state and redraws changed headings. Original replay clears both mask words, repeats the unchanged state and restores availability through the high word alone.		169
+warlords1	demo-1.02	1000:55aa	FUN_1000_55aa	update_board_menu_heading_highlight	Updates heading highlight state and inverts the affected menu-bar rectangles. The original replay checks first selection, repeated selection and the 255 clear sentinel.	w1_update_board_menu_heading_highlight	199
+warlords1	demo-1.02	1000:5672	FUN_1000_5672			w1_noop_1583_0f6c	14
+warlords1	demo-1.02	1000:5724	FUN_1000_5724	sync_board_menu_heading_availability	Compares each heading availability mask with its cached visual state and redraws changed headings. Original replay clears both mask words, repeats the unchanged state and restores availability through the high word alone.	w1_sync_board_menu_heading_availability	169
 warlords1	demo-1.02	1000:57d0	FUN_1000_57d0	board_menu_idle_hook	The normal human board idle branch calls this far-return stub immediately before updating the cursor role. Original replay confirms it leaves row availability, ticks and toggle captions intact.		1
-warlords1	demo-1.02	1000:57d2	FUN_1000_57d2	initialize_board_menu	Binds the board menu, prepares the ten-row saved-strip picture, resets heading highlights and synchronizes heading availability. Verified from the regular mode change using the original menu table, then the Alt+R menu route to Cities.		134
+warlords1	demo-1.02	1000:57d2	FUN_1000_57d2	initialize_board_menu	Binds the board menu, prepares the ten-row saved-strip picture, resets heading highlights and synchronizes heading availability. Verified from the regular mode change using the original menu table, then the Alt+R menu route to Cities.	w1_initialize_board_menu	134
 warlords1	demo-1.02	1000:5858	FUN_1000_5858			w1_toggle_observe	35
 warlords1	demo-1.02	1000:587c	FUN_1000_587c			w1_toggle_sound	35
 warlords1	demo-1.02	1000:58a0	FUN_1000_58a0				65
 warlords1	demo-1.02	1000:58e2	FUN_1000_58e2	draw_board_button	Draws an icon button or a measured text button. Text updates the descriptor size and keyboard pointer target before drawing the frame. Retail preserves existing dimensions that are large enough for the label.		500
 warlords1	demo-1.02	1000:5ad8	FUN_1000_5ad8			w1_initialize_world_state	324
-warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c	redraw_strategic_map	Restores the old marker, copies the 224 by 160 overview, optionally draws city marks, then redraws the marker. Original replay checks repeated, forced and bare redraws and the city-layer cache. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.		155
-warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8	present_strategic_map_buffer	Removes the strategic focus marker, copies the 224 by 160 scratch picture to (408,5), and redraws the marker. Reports and city vectoring use this after drawing their overlays. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 presents the strategic map and focus marker.		49
+warlords1	demo-1.02	1000:5c1c	FUN_1000_5c1c	redraw_strategic_map	Restores the old marker, copies the 224 by 160 overview, optionally draws city marks, then redraws the marker. Original replay checks repeated, forced and bare redraws and the city-layer cache. War3/strdisp.cpp:187 cStratDisplay::Redraw is the later overview redraw.	w1_redraw_strategic_map	155
+warlords1	demo-1.02	1000:5cb8	FUN_1000_5cb8	present_strategic_map_buffer	Removes the strategic focus marker, copies the 224 by 160 scratch picture to (408,5), and redraws the marker. Reports and city vectoring use this after drawing their overlays. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 presents the strategic map and focus marker.	w1_present_strategic_map_buffer	49
 warlords1	demo-1.02	1000:5cea	FUN_1000_5cea				316
-warlords1	demo-1.02	1000:5e28	FUN_1000_5e28				60
-warlords1	demo-1.02	1000:5e66	FUN_1000_5e66				57
-warlords1	demo-1.02	1000:5ea0	FUN_1000_5ea0				101
-warlords1	demo-1.02	1000:5f06	FUN_1000_5f06				71
-warlords1	demo-1.02	1000:5f4e	FUN_1000_5f4e				647
+warlords1	demo-1.02	1000:5e28	FUN_1000_5e28			w1_draw_vertical_cell_run	60
+warlords1	demo-1.02	1000:5e66	FUN_1000_5e66			w1_draw_horizontal_cell_run	57
+warlords1	demo-1.02	1000:5ea0	FUN_1000_5ea0			w1_draw_fixed_width_text	101
+warlords1	demo-1.02	1000:5f06	FUN_1000_5f06			w1_draw_text_at_character_position	71
+warlords1	demo-1.02	1000:5f4e	FUN_1000_5f4e			w1_edit_setup_text_field	647
 warlords1	demo-1.02	1000:61e0	FUN_1000_61e0			w1_edit_board_text	800
-warlords1	demo-1.02	1000:650a	FUN_1000_650a	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.		15
-warlords1	demo-1.02	1000:651a	FUN_1000_651a				25
-warlords1	demo-1.02	1000:6534	FUN_1000_6534	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.		64
-warlords1	demo-1.02	1000:6576	FUN_1000_6576	poll_setup_key_with_feedback	Polls for a setup key until input arrives, the elapsed clock limit is reached, or 20000 iterations pass. Extended scan codes carry bit 8. Escape sets the cancellation word, and Control+F updates the input flag and returns zero after feedback.		203
-warlords1	demo-1.02	1000:6642	FUN_1000_6642				77
-warlords1	demo-1.02	1000:6690	FUN_1000_6690				57
-warlords1	demo-1.02	1000:66d8	FUN_1000_66d8				701
-warlords1	demo-1.02	1000:699e	FUN_1000_699e				181
-warlords1	demo-1.02	1000:6a54	FUN_1000_6a54				407
-warlords1	demo-1.02	1000:6bec	FUN_1000_6bec				356
-warlords1	demo-1.02	1000:6d62	FUN_1000_6d62	get_board_mouse_available	Returns the stored mouse-availability word. The board checks it before reading button state and setting keyboard pointer fallback.		4
-warlords1	demo-1.02	1000:6d66	FUN_1000_6d66	set_cursor_picture_source	The interface picture loader stores the cursor source descriptor, its transparent color and the video-memory preference.		23
-warlords1	demo-1.02	1000:6d7e	FUN_1000_6d7e	initialize_campaign_pointer	Campaign launch allocates the saved background, shifted cursor picture and one-plane mask. Then it optionally resets the DOS mouse and shows the cursor, using the origin when a driver is unavailable or disabled.		263
-warlords1	demo-1.02	1000:6e88	FUN_1000_6e88	configure_board_pointer_motion	Sets DOS mouse motion ratios and bounds from the active display and cursor dimensions. The display aspect flag controls vertical coordinate scaling.		153
-warlords1	demo-1.02	1000:6f22	FUN_1000_6f22	set_keyboard_pointer_position	Records both fallback screen coordinates used when the board pointer is moved by keyboard focus.		17
-warlords1	demo-1.02	1000:6f34	FUN_1000_6f34	update_board_pointer_position	Samples the mouse or uses the keyboard fallback coordinates. On a visible position change, restores the old cursor background, saves the new one, draws the pointer and updates its current position.		176
-warlords1	demo-1.02	1000:6fe6	FUN_1000_6fe6	build_shifted_board_cursor	Copies the chosen source rectangle at eight horizontal pixel alignments, builds its transparency mask, and clamps the cursor position so the new shape fits within the display.		507
-warlords1	demo-1.02	1000:71e2	FUN_1000_71e2	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.		64
-warlords1	demo-1.02	1000:7222	FUN_1000_7222	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.		49
-warlords1	demo-1.02	1000:7254	FUN_1000_7254	hide_board_pointer_inside_redraw	Adds a pointer hide only within the redraw rectangle, with a redraw guard and an existing nonzero hide depth. Original replay checks all three conditions independently.		37
-warlords1	demo-1.02	1000:727a	FUN_1000_727a	board_pointer_in_rectangle	Tests the live board pointer against a supplied screen rectangle. The left and top edges are inclusive and the right and bottom edges exclusive. Original replay checks all edges. This predicate also serves tactical click dispatch.		53
-warlords1	demo-1.02	1000:72b0	FUN_1000_72b0	read_board_mouse_buttons	Returns the mouse driver button mask truncated to the low three bits, or zero if no mouse is available.		42
-warlords1	demo-1.02	1000:72da	FUN_1000_72da				45
-warlords1	demo-1.02	1000:7308	FUN_1000_7308	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.		78
-warlords1	demo-1.02	1000:7356	FUN_1000_7356				13
-warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.		41
-warlords1	demo-1.02	1000:738e	FUN_1000_738e	read_board_pointer_position	Writes the stored board cursor coordinates through two near output pointers.		21
-warlords1	demo-1.02	1000:73a4	FUN_1000_73a4	read_board_pointer_position	Copies the current on-screen pointer coordinates to the supplied record and returns its pointer. Event construction uses this to record where the event occurred.		21
-warlords1	demo-1.02	1000:73be	FUN_1000_73be	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.		421
-warlords1	demo-1.02	1000:7568	FUN_1000_7568	initialize_campaign_bitmap_fonts	Campaign launch builds seven font descriptors from 24-pixel picture bands and an eighth from the 54-pixel title-font picture. The display palette selects each descriptor color table.		233
-warlords1	demo-1.02	1000:7652	FUN_1000_7652				40
+warlords1	demo-1.02	1000:650a	FUN_1000_650a	wait_for_setup_key	Repeats the timed key poll until it returns a nonzero key. Introductory and setup screens use this waiter.	w1_wait_for_setup_key	15
+warlords1	demo-1.02	1000:651a	FUN_1000_651a			w1_wait_for_window_event_mask_aa	25
+warlords1	demo-1.02	1000:6534	FUN_1000_6534	poll_computer_turn_keys	Consumes queued keys between computer turns. Escape sets the cancellation request, and Control+F flips the low bit of the related input flag and requests a feedback tone.	w1_poll_computer_turn_keys	64
+warlords1	demo-1.02	1000:6576	FUN_1000_6576	poll_setup_key_with_feedback	Polls for a setup key until input arrives, the elapsed clock limit is reached, or 20000 iterations pass. Extended scan codes carry bit 8. Escape sets the cancellation word, and Control+F updates the input flag and returns zero after feedback.	w1_poll_computer_turn_keys	203
+warlords1	demo-1.02	1000:6642	FUN_1000_6642			w1_seed_random_and_mix_setup_state	77
+warlords1	demo-1.02	1000:6690	FUN_1000_6690			w1_mix_setup_poll_state	57
+warlords1	demo-1.02	1000:66d8	FUN_1000_66d8			w1_edit_setup_unsigned_field	701
+warlords1	demo-1.02	1000:699e	FUN_1000_699e			w1_draw_unsigned_decimal_field	181
+warlords1	demo-1.02	1000:6a54	FUN_1000_6a54			w1_fill_ega_rectangle_with_edge_masks	407
+warlords1	demo-1.02	1000:6bec	FUN_1000_6bec			w1_fill_character_cell_rectangle	356
+warlords1	demo-1.02	1000:6d62	FUN_1000_6d62	get_board_mouse_available	Returns the stored mouse-availability word. The board checks it before reading button state and setting keyboard pointer fallback.	w1_get_board_mouse_available	4
+warlords1	demo-1.02	1000:6d66	FUN_1000_6d66	set_cursor_picture_source	The interface picture loader stores the cursor source descriptor, its transparent color and the video-memory preference.	w1_set_cursor_picture_source	23
+warlords1	demo-1.02	1000:6d7e	FUN_1000_6d7e	initialize_campaign_pointer	Campaign launch allocates the saved background, shifted cursor picture and one-plane mask. Then it optionally resets the DOS mouse and shows the cursor, using the origin when a driver is unavailable or disabled.	w1_initialize_campaign_pointer	263
+warlords1	demo-1.02	1000:6e88	FUN_1000_6e88	configure_board_pointer_motion	Sets DOS mouse motion ratios and bounds from the active display and cursor dimensions. The display aspect flag controls vertical coordinate scaling.	w1_configure_board_pointer_motion	153
+warlords1	demo-1.02	1000:6f22	FUN_1000_6f22	set_keyboard_pointer_position	Records both fallback screen coordinates used when the board pointer is moved by keyboard focus.	w1_set_keyboard_pointer_position	17
+warlords1	demo-1.02	1000:6f34	FUN_1000_6f34	update_board_pointer_position	Samples the mouse or uses the keyboard fallback coordinates. On a visible position change, restores the old cursor background, saves the new one, draws the pointer and updates its current position.	w1_update_board_pointer_position	176
+warlords1	demo-1.02	1000:6fe6	FUN_1000_6fe6	build_shifted_board_cursor	Copies the chosen source rectangle at eight horizontal pixel alignments, builds its transparency mask, and clamps the cursor position so the new shape fits within the display.	w1_build_shifted_board_cursor	507
+warlords1	demo-1.02	1000:71e2	FUN_1000_71e2	restore_board_pointer_after_redraw	Decrements the pointer-hide nesting count. On the last restoration, saves the new background rectangle and draws the pointer.	w1_restore_board_pointer_after_redraw	64
+warlords1	demo-1.02	1000:7222	FUN_1000_7222	hide_board_pointer_for_redraw	Increments the pointer-hide nesting count. The outermost hide restores the saved background rectangle at the current pointer coordinates.	w1_hide_board_pointer_for_redraw	49
+warlords1	demo-1.02	1000:7254	FUN_1000_7254	hide_board_pointer_inside_redraw	Adds a pointer hide only within the redraw rectangle, with a redraw guard and an existing nonzero hide depth. Original replay checks all three conditions independently.	w1_hide_board_pointer_inside_redraw	37
+warlords1	demo-1.02	1000:727a	FUN_1000_727a	board_pointer_in_rectangle	Tests the live board pointer against a supplied screen rectangle. The left and top edges are inclusive and the right and bottom edges exclusive. Original replay checks all edges. This predicate also serves tactical click dispatch.	w1_board_pointer_in_rectangle	53
+warlords1	demo-1.02	1000:72b0	FUN_1000_72b0	read_board_mouse_buttons	Returns the mouse driver button mask truncated to the low three bits, or zero if no mouse is available.	w1_read_board_mouse_buttons	42
+warlords1	demo-1.02	1000:72da	FUN_1000_72da			w1_test_either_ram_word_nonzero	45
+warlords1	demo-1.02	1000:7308	FUN_1000_7308	draw_board_pointer	Uses the low three bits of screen X to select a horizontally shifted cursor image and mask. Aligns the destination down to eight pixels and rounds the draw width up to 16 pixels.	w1_draw_board_pointer	78
+warlords1	demo-1.02	1000:7356	FUN_1000_7356			w1_release_board_pointer_background	13
+warlords1	demo-1.02	1000:7364	FUN_1000_7364	move_pointer_into_rectangle	Tests whether the pointer is already inside a supplied rectangle. Otherwise updates the pointer position to the supplied target while screen updates are bracketed.	w1_move_pointer_into_rectangle	41
+warlords1	demo-1.02	1000:738e	FUN_1000_738e	read_board_pointer_position	Writes the stored board cursor coordinates through two near output pointers.	w1_read_board_pointer_xy	21
+warlords1	demo-1.02	1000:73a4	FUN_1000_73a4	read_board_pointer_position	Copies the current on-screen pointer coordinates to the supplied record and returns its pointer. Event construction uses this to record where the event occurred.	w1_read_board_pointer_position	21
+warlords1	demo-1.02	1000:73be	FUN_1000_73be	build_planar_picture_mask	Allocates the destination mask once and combines the source picture planes according to a four-bit color key. The resulting mask marks only pixels that equal that color.	w1_build_planar_picture_mask	421
+warlords1	demo-1.02	1000:7568	FUN_1000_7568	initialize_campaign_bitmap_fonts	Campaign launch builds seven font descriptors from 24-pixel picture bands and an eighth from the 54-pixel title-font picture. The display palette selects each descriptor color table.	w1_initialize_campaign_bitmap_fonts	233
+warlords1	demo-1.02	1000:7652	FUN_1000_7652			w1_process_campaign_bitmap_font_descriptors	40
 warlords1	demo-1.02	1000:767a	FUN_1000_767a	sweepSpeakerSquareWave	Alternates port 61h bit 1 high and low with a delay of twice the current sweep value after each edge. Verified by replay_speaker_sweeps.py.	w1_sweepSpeakerSquareWave	50
 warlords1	demo-1.02	1000:76ac	FUN_1000_76ac	sweepSpeakerDataBits	Sets port 61h bit 1 from successive DS bytes starting at zero, delaying twice the sweep value after each sample. Verified by replay_speaker_sweeps.py.	w1_sweepSpeakerDataBits	54
 warlords1	demo-1.02	1000:76e2	FUN_1000_76e2				238
-warlords1	demo-1.02	1000:77d0	FUN_1000_77d0				369
-warlords1	demo-1.02	1000:7942	FUN_1000_7942	open_altar_confirmation	Opens the prayer decision when a hero encounters an altar. Original replay checks the active modal window, enabled controls 13 and 14, and the two original label addresses and positions.		142
-warlords1	demo-1.02	1000:79d0	FUN_1000_79d0	open_throne_confirmation	Opens the decision to sit on the throne encountered by a hero. Original replay checks the active modal window, enabled controls 15 and 16, and three original label addresses and positions.		162
-warlords1	demo-1.02	1000:7a72	FUN_1000_7a72	open_quit_confirmation	Opens the 264 by 72 Exit to DOS confirmation at board position 56,49. Enables Exit and Cancel and draws the confirmation message. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.		122
-warlords1	demo-1.02	1000:7aec	FUN_1000_7aec	open_raze_confirmation	Opens the confirmation window and enables the two Raze controls. Original replay reaches it through actual retail gameplay and through direct demo dialog dispatch. The later openRazeConfirmation in src/modern/game/ui/world/raze_confirmation.cpp:51 opens the equivalent window.		122
-warlords1	demo-1.02	1000:7b66	FUN_1000_7b66	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.		335
-warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6	open_disband_confirmation	Opens the army disband confirmation. Original replay checks the active modal window, enabled controls 48 and 49 and the original single army and army group caption pointers and positions.		142
-warlords1	demo-1.02	1000:7d44	FUN_1000_7d44				354
-warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.		181
-warlords1	demo-1.02	1000:7f60	FUN_1000_7f60	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.		485
+warlords1	demo-1.02	1000:77d0	FUN_1000_77d0			w1_open_board_text_dialog	369
+warlords1	demo-1.02	1000:7942	FUN_1000_7942	open_altar_confirmation	Opens the prayer decision when a hero encounters an altar. Original replay checks the active modal window, enabled controls 13 and 14, and the two original label addresses and positions.	w1_open_altar_confirmation	142
+warlords1	demo-1.02	1000:79d0	FUN_1000_79d0	open_throne_confirmation	Opens the decision to sit on the throne encountered by a hero. Original replay checks the active modal window, enabled controls 15 and 16, and three original label addresses and positions.	w1_open_throne_confirmation	162
+warlords1	demo-1.02	1000:7a72	FUN_1000_7a72	open_quit_confirmation	Opens the 264 by 72 Exit to DOS confirmation at board position 56,49. Enables Exit and Cancel and draws the confirmation message. The later doQuit in src/modern/game/ui/setup/main_screen.cpp:2335 opens a quit confirmation.	w1_open_quit_confirmation	122
+warlords1	demo-1.02	1000:7aec	FUN_1000_7aec	open_raze_confirmation	Opens the confirmation window and enables the two Raze controls. Original replay reaches it through actual retail gameplay and through direct demo dialog dispatch. The later openRazeConfirmation in src/modern/game/ui/world/raze_confirmation.cpp:51 opens the equivalent window.	w1_open_raze_confirmation	122
+warlords1	demo-1.02	1000:7b66	FUN_1000_7b66	draw_paid_hero_offer	Creates the paid recruitment window with accept and decline controls. It formats and centers the city name, quoted price and current treasury on three rows.	w1_draw_paid_hero_offer	335
+warlords1	demo-1.02	1000:7cb6	FUN_1000_7cb6	open_disband_confirmation	Opens the army disband confirmation. Original replay checks the active modal window, enabled controls 48 and 49 and the original single army and army group caption pointers and positions.	w1_open_disband_confirmation	142
+warlords1	demo-1.02	1000:7d44	FUN_1000_7d44			w1_open_board_panel_with_count_dependent_buttons	354
+warlords1	demo-1.02	1000:7eaa	FUN_1000_7eaa	draw_city_production_notice	Clears the bottom panel and its old button state, enables controls 0x17 through 0x19 and centers the supplied production notice and the standard prompt on two separate rows.	w1_draw_city_production_notice	181
+warlords1	demo-1.02	1000:7f60	FUN_1000_7f60	draw_construction_confirmation	Creates the confirmation window with Yes and No controls. It draws the city-defense or tower quote, including the new defense level when appropriate, and displays the active player treasury.	w1_draw_construction_confirmation	485
 warlords1	demo-1.02	1000:8146	FUN_1000_8146			w1_draw_hatreds_report	521
 warlords1	demo-1.02	1000:8350	FUN_1000_8350	open_about_board_dialog	Opens the 320 by 140 About dialog at board position 28,15, draws the eleven version and credit lines, and enables Cancel. Verified by the original question-mark key and Alt+A menu command in both editions.		306
-warlords1	demo-1.02	1000:8482	FUN_1000_8482	open_surrender_offer_dialog	Opens the surrender offer with controls 55 and 56. Direct replay checks the window and seven original caption addresses and coordinates in both DOS executables. The retail eligibility check can reach this dialog during a normal human turn.		242
+warlords1	demo-1.02	1000:8482	FUN_1000_8482	open_surrender_offer_dialog	Opens the surrender offer with controls 55 and 56. Direct replay checks the window and seven original caption addresses and coordinates in both DOS executables. The retail eligibility check can reach this dialog during a normal human turn.	w1_open_surrender_offer_dialog	242
 warlords1	demo-1.02	1000:8574	FUN_1000_8574	open_city_unit_description	Creates the city roster description window, clears prior button state, calls its body renderer and enables button 0x39 (OK). Demo enables the button before drawing the body and retail enables it after.		79
-warlords1	demo-1.02	1000:85c4	FUN_1000_85c4	initialize_city_production_review_controls	Clears the control table and caption, disables controls 26 and 27, enables controls 28 and 29 and enables eight pointer areas. Area one remains available for overview recentering, and area two receives tactical selection. Passes the selected city record to the roster renderer and sets the active city production mode. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 opens the city production interface.		202
-warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.		23
+warlords1	demo-1.02	1000:85c4	FUN_1000_85c4	initialize_city_production_review_controls	Clears the control table and caption, disables controls 26 and 27, enables controls 28 and 29 and enables eight pointer areas. Area one remains available for overview recentering, and area two receives tactical selection. Passes the selected city record to the roster renderer and sets the active city production mode. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 opens the city production interface.	w1_initialize_city_production_review_controls	202
+warlords1	demo-1.02	1000:868e	FUN_1000_868e	close_active_dialog	Brackets removal of the saved dialog handle with the screen-update helpers. Battle animation and the war report dismiss their dialogs through this routine.	w1_close_active_dialog	23
 warlords1	demo-1.02	1000:86a6	FUN_1000_86a6			w1_suggest_hero_name	322
-warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 1fb6:f2ca expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.		492
-warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.		53
-warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Quit opener passes 264 by 72 in both editions.		47
-warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a	record_board_selection_marker	Stores the marker x and y, marker type and palette color while preserving the animation phase. The selected army cursor routine calls it before drawing.		29
-warlords1	demo-1.02	1000:8a68	FUN_1000_8a68	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.		30
-warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.		35
-warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa				69
-warlords1	demo-1.02	1000:8af0	FUN_1000_8af0				74
+warlords1	demo-1.02	1000:87e8	FUN_1000_87e8	open_save_slot_dialog	Opens the dialog and draws eight 125-by-11 frames at x=67/258 and y=26/46/66/86. compare_saves.py captures all 32 edges per open, their palette order and the mode passed to refresh. Drive A or B prompts and rescans before drawing; drive C skips both. The client is 402 by 100 at (119,33) on a 640-by-200 screen. The style callback at 1fb6:f2ca expands it to (105,26,430,114). w1_draw_dialog_border recovers its phase-2 drawing; compare_saves.py checks all four pixel planes across two sizes and both palettes.	w1_open_save_slot_dialog	492
+warlords1	demo-1.02	1000:89d4	FUN_1000_89d4	open_battle_window	Builds the battle dialog from its stored dimensions and descriptor, then saves the dialog handle for later dismissal. War3/Combat.cpp:106 openCombat opens the later transient combat dialog.	w1_open_battle_window	53
+warlords1	demo-1.02	1000:8a0a	FUN_1000_8a0a	center_board_panel_in_tactical_area	Centers the supplied client width and height within the 362 by 162 tactical panel placement area beginning at 7,4. The Quit opener passes 264 by 72 in both editions.	w1_center_board_panel_in_tactical_area	47
+warlords1	demo-1.02	1000:8a4a	FUN_1000_8a4a	record_board_selection_marker	Stores the marker x and y, marker type and palette color while preserving the animation phase. The selected army cursor routine calls it before drawing.	w1_record_board_selection_marker	29
+warlords1	demo-1.02	1000:8a68	FUN_1000_8a68	erase_tactical_selection_marker	Redraws the board tile at the saved selection-marker coordinates when the marker is present, then clears its visibility flag. The later redrawSquare in src/War3/mapdisp.cpp:3184 refreshes a board square.	w1_erase_tactical_selection_marker	30
+warlords1	demo-1.02	1000:8a86	FUN_1000_8a86	settle_board_marker_animation	Passes countdown values 3, 2, 1 and 0 to the marker frame routine. This path is used by army selection, computer order execution and site search to advance the active marker once without waiting for the board clock.	w1_settle_board_marker_animation	35
+warlords1	demo-1.02	1000:8aaa	FUN_1000_8aaa			w1_reset_board_table_entries	69
+warlords1	demo-1.02	1000:8af0	FUN_1000_8af0			w1_append_board_table_entry	74
 warlords1	demo-1.02	1000:8b3a	FUN_1000_8b3a	tick_board_marker_animation	On a qualifying clock change, stores the latest clock words and advances the marker tick modulo eight. Demo requires the clock to move forward. Retail accepts changed clock words outside its late-day guard.		75
-warlords1	demo-1.02	1000:8b86	FUN_1000_8b86	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.		73
+warlords1	demo-1.02	1000:8b86	FUN_1000_8b86	advance_board_marker_frame	On the fourth tick when a marker is active, looks up and draws its current sprite and advances the frame index modulo four.	w1_advance_board_marker_frame	73
 warlords1	demo-1.02	1000:8bd0	FUN_1000_8bd0			w1_draw_selection_cursor	317
 warlords1	demo-1.02	1000:8d0e	FUN_1000_8d0e			selection_cursor_in_view	44
 warlords1	demo-1.02	1000:8d3c	FUN_1000_8d3c			w1_refresh_side_movement	109
 warlords1	demo-1.02	1000:8daa	FUN_1000_8daa			w1_begin_side_turn	376
-warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	redraw_tactical_view	Draws terrain, ground items and armies, copies the 360 by 160 view to (8,5), then draws the keyboard focus or selected army marker. War3/mapdisp.cpp:464 cMapDisplay::Redraw is the later map redraw.		186
+warlords1	demo-1.02	1000:8f24	FUN_1000_8f24	redraw_tactical_view	Draws terrain, ground items and armies, copies the 360 by 160 view to (8,5), then draws the keyboard focus or selected army marker. War3/mapdisp.cpp:464 cMapDisplay::Redraw is the later map redraw.	w1_redraw_tactical_view_r9h	186
 warlords1	demo-1.02	1000:8fe0	FUN_1000_8fe0			w1_keyboard_focus_action	320
-warlords1	demo-1.02	1000:9122	FUN_1000_9122	redraw_visible_tile	Rejects coordinates outside the viewport. Replaces the 40 by 20 tile from the scenery sheet, redraws items and armies at that coordinate and copies only that rectangle to the board. War3/mapdisp.cpp:3184 redrawSquare similarly refreshes map coordinates, with additional centering and display rules.		291
+warlords1	demo-1.02	1000:9122	FUN_1000_9122	redraw_visible_tile	Rejects coordinates outside the viewport. Replaces the 40 by 20 tile from the scenery sheet, redraws items and armies at that coordinate and copies only that rectangle to the board. War3/mapdisp.cpp:3184 redrawSquare similarly refreshes map coordinates, with additional centering and display rules.	w1_redraw_visible_tile	291
 warlords1	demo-1.02	1000:9246	FUN_1000_9246			w1_draw_visible_armies	616
 warlords1	demo-1.02	1000:94b0	FUN_1000_94b0			w1_draw_army_stack	314
 warlords1	demo-1.02	1000:95ea	FUN_1000_95ea			w1_draw_ground_items	201
 warlords1	demo-1.02	1000:96b4	FUN_1000_96b4			w1_draw_viewport_terrain	158
 warlords1	demo-1.02	1000:9752	FUN_1000_9752			w1_focus_player_capital	66
-warlords1	demo-1.02	1000:9794	FUN_1000_9794	step_tactical_focus	Moves the tactical focus by one square in one of eight directions, leaving the coordinates within the board, and redraws. The original replay checks all directions at two corners and an interior position, plus the redraw on an unrecognized direction.		134
+warlords1	demo-1.02	1000:9794	FUN_1000_9794	step_tactical_focus	Moves the tactical focus by one square in one of eight directions, leaving the coordinates within the board, and redraws. The original replay checks all directions at two corners and an interior position, plus the redraw on an unrecognized direction.	w1_step_tactical_focus_r8c	134
 warlords1	demo-1.02	1000:982c	FUN_1000_982c			w1_page_map	123
 warlords1	demo-1.02	1000:98aa	FUN_1000_98aa			w1_center_selected_army	37
 warlords1	demo-1.02	1000:98d0	FUN_1000_98d0	show_battle_map_effect	Draws a 120 by 60 battle effect around an interior visible tile. Plays the battle sound when enabled and otherwise waits on the clock.		243
-warlords1	demo-1.02	1000:99c4	FUN_1000_99c4	dispatch_map_navigation_key	Maps keypad direction digits to a one-tile focus step followed by a viewport redraw, and the four extended navigation keys to viewport paging. With no army selected it also pages during City Orders destination selection. It returns zero when the key is outside those sets.		148
+warlords1	demo-1.02	1000:99c4	FUN_1000_99c4	dispatch_map_navigation_key	Maps keypad direction digits to a one-tile focus step followed by a viewport redraw, and the four extended navigation keys to viewport paging. With no army selected it also pages during City Orders destination selection. It returns zero when the key is outside those sets.	w1_dispatch_map_navigation_key_r8c	148
 warlords1	demo-1.02	1000:9a60	FUN_1000_9a60	flash_battle_casualty	Blits the 32 by 14 casualty effect at the supplied coordinates, waits up to five ticks and replaces that rectangle with the scenery patch. War3/Combat.cpp:1432 drawAnimation runs the later battle effects.	w1_flash_battle_casualty	131
 warlords1	demo-1.02	1000:9ae4	FUN_1000_9ae4	animate_battle_casualties	Walks the recorded losses in a regular battle and flashes each casualty at its formation coordinates. In a neutral encounter it flashes the defeated side in sequence. The waits and sound calls are part of the display path.	w1_animate_battle_casualties	405
 warlords1	demo-1.02	1000:9c7c	FUN_1000_9c7c	draw_battle_formations	Opens the battle dialog, assigns screen coordinates to both formations, then composites 32 by 14 icons at those positions. The neutral encounter path substitutes generic defending icons and can lay them out across several rows. War3/Combat.cpp:605 draw_combat draws the later dialog formations.	w1_draw_battle_formations	688
@@ -217,27 +217,27 @@ warlords1	demo-1.02	1000:9f32	FUN_1000_9f32	prepare_battle_backdrop	Runs before 
 warlords1	demo-1.02	1000:9f38	FUN_1000_9f38			w1_start_new_game	22
 warlords1	demo-1.02	1000:9f4e	FUN_1000_9f4e			w1_initialize_world_state	9
 warlords1	demo-1.02	1000:9f58	FUN_1000_9f58			w1_dice	111
-warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.		31
-warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8	find_city_footprint	Scans all 80 city records in descending order for a coordinate within a two-by-two footprint. Returns the city record pointer or zero. The player attack caller uses this lookup before opening captured-city production review. The later getCityAt in src/modern/game/rules/game_state_access.cpp:443 matches the same four coordinates, scans in ascending order and returns a city index.		95
+warlords1	demo-1.02	1000:9fc8	FUN_1000_9fc8	seed_turn_random_generator	The main turn controller calls this on entry. It reads the runtime time value, saves the low seed word and passes it to the original C random generator.	w1_seed_turn_random_generator	31
+warlords1	demo-1.02	1000:9fe8	FUN_1000_9fe8	find_city_footprint	Scans all 80 city records in descending order for a coordinate within a two-by-two footprint. Returns the city record pointer or zero. The player attack caller uses this lookup before opening captured-city production review. The later getCityAt in src/modern/game/rules/game_state_access.cpp:443 matches the same four coordinates, scans in ascending order and returns a city index.	w1_find_city_footprint	95
 warlords1	demo-1.02	1000:a048	FUN_1000_a048			w1_finish_war_round	716
 warlords1	demo-1.02	1000:a314	FUN_1000_a314			w1_count_owned_cities	66
 warlords1	demo-1.02	1000:a358	FUN_1000_a358			offer_surrender	233
-warlords1	demo-1.02	1000:a442	FUN_1000_a442	enter_demo_post_surrender_inspection	Sets the war-over flag and makes all eight factions human-controlled, redraws the board, and shows the three inspection captions. The corresponding retail entry is compiled-mapped as w1_answer_surrender at 1b90:0666.		201
+warlords1	demo-1.02	1000:a442	FUN_1000_a442	enter_demo_post_surrender_inspection	Sets the war-over flag and makes all eight factions human-controlled, redraws the board, and shows the three inspection captions. The corresponding retail entry is compiled-mapped as w1_answer_surrender at 1b90:0666.	w1_answer_surrender	201
 warlords1	demo-1.02	1000:a50c	FUN_1000_a50c	start_no_quarter_war	Displays the No Quarter interlude, then updates diplomacy for surviving factions. It randomizes hostility toward surviving human sides, clears hostility entries toward other surviving sides and assigns the current side as war target when processing a surviving human side.		584
 warlords1	demo-1.02	1000:a756	FUN_1000_a756	clear_attack_selection_marker	Clears the visible tactical selection marker and zeroes its animation phase. Human attack calls this before changing focus.		15
-warlords1	demo-1.02	1000:a786	FUN_1000_a786	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.		61
-warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.		61
-warlords1	demo-1.02	1000:a802	FUN_1000_a802	initialize_strategic_focus_marker	Allocates the marker background and initializes the strategic focus at map coordinate (56,137). Saves the background and draws the original 19 by 9 marker.		209
+warlords1	demo-1.02	1000:a786	FUN_1000_a786	draw_selected_army_marker	Selects the current faction color from the active palette table, installs selection marker type 1 at the army coordinates and advances the animation.	w1_draw_selected_army_marker	61
+warlords1	demo-1.02	1000:a7c4	FUN_1000_a7c4	draw_selected_group_marker	Selects the current faction color from the active palette table, installs selection marker type 2 at the army-group coordinates and advances the animation.	w1_draw_selected_group_marker	61
+warlords1	demo-1.02	1000:a802	FUN_1000_a802	initialize_strategic_focus_marker	Allocates the marker background and initializes the strategic focus at map coordinate (56,137). Saves the background and draws the original 19 by 9 marker.	w1_initialize_strategic_focus_marker	209
 warlords1	demo-1.02	1000:a8d4	FUN_1000_a8d4	center_board_focus	Moves the strategic focus marker toward the supplied coordinates in steps of up to two tiles on each axis, restoring its saved background between steps. Updates the clamped tactical viewport bounds around the same target. The original computer attack replay checks that observed battles recenter before the initial timed notice and resolution. War3/mapdisp.cpp:338 cMapDisplay::Centre and mapdisp.cpp:344 cMapDisplay::Slide separate the corresponding centering and sliding operations.	w1_center_board_focus	443
-warlords1	demo-1.02	1000:aa90	FUN_1000_aa90	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		49
-warlords1	demo-1.02	1000:aac2	FUN_1000_aac2	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.		127
-warlords1	demo-1.02	1000:ab42	FUN_1000_ab42				22
+warlords1	demo-1.02	1000:aa90	FUN_1000_aa90	erase_strategic_focus_marker	Restores the saved 32 by 9 background rectangle through the active blitter. The X coordinate is aligned down to eight pixels, and the location comes from the saved strategic focus. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.	w1_erase_strategic_focus_marker	49
+warlords1	demo-1.02	1000:aac2	FUN_1000_aac2	draw_strategic_focus_marker	Saves the aligned 32 by 9 strategic-map background rectangle, then draws the masked 19 by 9 focus marker at the unaligned pixel coordinate. The later cStratDisplay::Redraw in src/War3/strdisp.cpp:187 refreshes the strategic display and its focus square.	w1_draw_strategic_focus_marker	127
+warlords1	demo-1.02	1000:ab42	FUN_1000_ab42			w1_fun_1c65_000c	22
 warlords1	demo-1.02	1000:ab58	FUN_1000_ab58	draw_linked_board_captions	Selects the board font and walks the linked text records. Each record supplies a caption pointer and coordinates relative to the caller origin. The final record has a zero link.		104
-warlords1	demo-1.02	1000:abc0	FUN_1000_abc0				107
-warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.		66
-warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d				28
-warlords1	demo-1.02	1000:ac89	FUN_1000_ac89	set_report_palette_ink	Sets the report ink in the active drawing context. The original replay confirms the alternate palette table is applied only in display mode zero. Neighboring context words remain unchanged.		53
-warlords1	demo-1.02	1000:acbe	FUN_1000_acbe				50
+warlords1	demo-1.02	1000:abc0	FUN_1000_abc0			w1_draw_linked_board_label_fields	107
+warlords1	demo-1.02	1000:ac2b	FUN_1000_ac2b	fill_board_bounds	Converts the supplied rectangle endpoints to a left, top, width and height record. Fills it in the active board drawing context.	w1_fill_board_bounds	66
+warlords1	demo-1.02	1000:ac6d	FUN_1000_ac6d			w1_fun_1c65_013c	28
+warlords1	demo-1.02	1000:ac89	FUN_1000_ac89	set_report_palette_ink	Sets the report ink in the active drawing context. The original replay confirms the alternate palette table is applied only in display mode zero. Neighboring context words remain unchanged.	w1_set_report_palette_ink	53
+warlords1	demo-1.02	1000:acbe	FUN_1000_acbe			w1_measure_board_text	50
 warlords1	demo-1.02	1000:acf0	FUN_1000_acf0	waitForInputOrTimeout	Called by the battle message and animation paths. Polls for input until the clock reaches the deadline. An input event or a backwards clock step ends the wait early. Verified by compare_timed_message.py.	w1_wait_for_input_or_timeout	164
 warlords1	demo-1.02	1000:ad94	FUN_1000_ad94			w1_begin_group_cycle	114
 warlords1	demo-1.02	1000:ae06	FUN_1000_ae06			w1_next_group	81
@@ -261,26 +261,26 @@ warlords1	demo-1.02	1000:c6d7	FUN_1000_c6d7			w1_demo_pick_up_tile_items	227
 warlords1	demo-1.02	1000:c7ba	FUN_1000_c7ba			w1_demo_order_expired	234
 warlords1	demo-1.02	1000:c8a4	FUN_1000_c8a4			w1_search_ai_site	1114
 warlords1	demo-1.02	1000:cd01	FUN_1000_cd01			w1_demo_assign_hero_errand	930
-warlords1	demo-1.02	1000:d108	FUN_1000_d108				36
-warlords1	demo-1.02	1000:d12c	FUN_1000_d12c				34
-warlords1	demo-1.02	1000:d14e	FUN_1000_d14e	wait_for_bios_ticks	Adds the signed tick count to the initial BIOS clock sample and polls until the clock reaches or exceeds that deadline. Original replay verifies zero and negative intervals, exact and overshot deadlines, and carry across a clock word boundary with fixed clock samples.		76
-warlords1	demo-1.02	1000:d19c	FUN_1000_d19c	play_sampled_effect	Checks the sound setting, loads an uncached sample, installs the timer callback and calls the indexed playback entry with a far buffer pointer and length. Restores the timer and releases the sample unless the retain flag is set for effect zero.		147
-warlords1	demo-1.02	1000:d230	FUN_1000_d230	cache_effect_sample	Loads the effect file with a pointer to the length field, then stores the returned far buffer pointer in the indexed effect record.		51
-warlords1	demo-1.02	1000:d264	FUN_1000_d264				19
-warlords1	demo-1.02	1000:d2a2	FUN_1000_d2a2	release_effect_sample	Frees a cached sample by its segment and clears both words of the cached pointer.		61
-warlords1	demo-1.02	1000:d2e0	FUN_1000_d2e0	release_all_effect_samples	At game teardown, frees the present sample buffers and clears their pointers across all five effect records.		69
-warlords1	demo-1.02	1000:d326	FUN_1000_d326	read_effect_sample_file	Opens the sample file, reads and limits its byte count, allocates paragraphs, copies each sample byte incremented by one, and returns the far buffer pointer.		240
-warlords1	demo-1.02	1000:d41c	FUN_1000_d41c	set_effect_timer_divisor	Writes control byte 34h to PIT port 43h followed by both divisor bytes at port 40h. Playback sets the divisor to 48h, then writes zero to restore normal timer frequency.		18
-warlords1	demo-1.02	1000:d442	FUN_1000_d442	install_effect_timer_handler	Uses the original _setIntr library function to save and replace DOS interrupt vector 08h. A flag prevents repeated installation.		38
-warlords1	demo-1.02	1000:d468	FUN_1000_d468	restore_effect_timer_handler	Clears the installed flag and calls DOS service 2508h with the original timer vector. Repeated restoration calls leave the vector alone.		34
+warlords1	demo-1.02	1000:d108	FUN_1000_d108			w1_set_pc_speaker_enabled_1fac	36
+warlords1	demo-1.02	1000:d12c	FUN_1000_d12c			w1_program_pc_speaker_timer	34
+warlords1	demo-1.02	1000:d14e	FUN_1000_d14e	wait_for_bios_ticks	Adds the signed tick count to the initial BIOS clock sample and polls until the clock reaches or exceeds that deadline. Original replay verifies zero and negative intervals, exact and overshot deadlines, and carry across a clock word boundary with fixed clock samples.	w1_wait_for_bios_ticks	76
+warlords1	demo-1.02	1000:d19c	FUN_1000_d19c	play_sampled_effect	Checks the sound setting, loads an uncached sample, installs the timer callback and calls the indexed playback entry with a far buffer pointer and length. Restores the timer and releases the sample unless the retain flag is set for effect zero.	w1_play_sampled_effect	147
+warlords1	demo-1.02	1000:d230	FUN_1000_d230	cache_effect_sample	Loads the effect file with a pointer to the length field, then stores the returned far buffer pointer in the indexed effect record.	w1_cache_effect_sample	51
+warlords1	demo-1.02	1000:d264	FUN_1000_d264			w1_fun_1fac_01c0	19
+warlords1	demo-1.02	1000:d2a2	FUN_1000_d2a2	release_effect_sample	Frees a cached sample by its segment and clears both words of the cached pointer.	w1_release_effect_sample	61
+warlords1	demo-1.02	1000:d2e0	FUN_1000_d2e0	release_all_effect_samples	At game teardown, frees the present sample buffers and clears their pointers across all five effect records.	w1_release_all_effect_samples	69
+warlords1	demo-1.02	1000:d326	FUN_1000_d326	read_effect_sample_file	Opens the sample file, reads and limits its byte count, allocates paragraphs, copies each sample byte incremented by one, and returns the far buffer pointer.	w1_read_effect_sample_file	240
+warlords1	demo-1.02	1000:d41c	FUN_1000_d41c	set_effect_timer_divisor	Writes control byte 34h to PIT port 43h followed by both divisor bytes at port 40h. Playback sets the divisor to 48h, then writes zero to restore normal timer frequency.	w1_set_effect_timer_divisor	18
+warlords1	demo-1.02	1000:d442	FUN_1000_d442	install_effect_timer_handler	Uses the original _setIntr library function to save and replace DOS interrupt vector 08h. A flag prevents repeated installation.	w1_install_effect_timer_handler	38
+warlords1	demo-1.02	1000:d468	FUN_1000_d468	restore_effect_timer_handler	Clears the installed flag and calls DOS service 2508h with the original timer vector. Repeated restoration calls leave the vector alone.	w1_restore_effect_timer_handler	34
 warlords1	demo-1.02	1000:d4b0	FUN_1000_d4b0				13
-warlords1	demo-1.02	1000:d504	FUN_1000_d504				47
-warlords1	demo-1.02	1000:d54d	FUN_1000_d54d				48
-warlords1	demo-1.02	1000:d59a	FUN_1000_d59a				53
-warlords1	demo-1.02	1000:d611	FUN_1000_d611				16
+warlords1	demo-1.02	1000:d504	FUN_1000_d504			w1_play_effect_samples_r8c	47
+warlords1	demo-1.02	1000:d54d	FUN_1000_d54d			w1_play_effect_samples_slow_r8c	48
+warlords1	demo-1.02	1000:d59a	FUN_1000_d59a			w1_play_effect_samples_looped_r8c	53
+warlords1	demo-1.02	1000:d611	FUN_1000_d611			w1_wait_effect_ticks_r9h	16
 warlords1	demo-1.02	1000:d6b0	FUN_1000_d6b0			w1_attack_player_tile	1051
 warlords1	demo-1.02	1000:dacb	FUN_1000_dacb			w1_move_attacking_stack	493
-warlords1	demo-1.02	1000:dcb8	FUN_1000_dcb8	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.		39
+warlords1	demo-1.02	1000:dcb8	FUN_1000_dcb8	show_attack_prelude	Forwards the attack coordinates to the map effect before the human attack or neutral assault resolves, then returns 1.	w1_show_attack_prelude	39
 warlords1	demo-1.02	1000:dcdf	FUN_1000_dcdf			w1_resolve_battle	596
 warlords1	demo-1.02	1000:df39	FUN_1000_df39	show_ruin_encounter_overlay	Draws the 64 by 20 arrival or casualty image over the hero map tile using viewport-relative coordinates. The demo refreshes the tile first. Retail redraws the tactical viewport. The later drawExploreRuinElement in src/modern/game/ui/world/explore_ruin_dialog.cpp:199 handles presentation in the ruin exploration dialog.		186
 warlords1	demo-1.02	1000:dff3	FUN_1000_dff3			w1_apply_battle_result	1663
@@ -296,22 +296,22 @@ warlords1	demo-1.02	1fb6:0b26	FUN_1fb6_0b26			w1_demo_assess_city_threat	200
 warlords1	demo-1.02	1fb6:0bee	FUN_1fb6_0bee			w1_find_demo_frontier_assault	2583
 warlords1	demo-1.02	1fb6:160e	FUN_1fb6_160e	open_faction_setup_menu	Loads the palette-specific setup picture, draws the eight faction rows and waits for either a new game or a continue request when a saved game is available. The later openStartup in src/modern/game/ui/setup/startup_dialog.cpp:58 opens the startup menu.		692
 warlords1	demo-1.02	1fb6:18c4	FUN_1fb6_18c4	cycle_faction_setup_control	Cycles a faction from human to computer control, through the four computer levels and back to human. It redraws the affected row and updates the combined computer difficulty figure.		198
-warlords1	demo-1.02	1fb6:198c	FUN_1fb6_198c	draw_faction_setup_row	Draws the human or computer marker at the chosen faction row. The computer marker and label are indexed by difficulty. The demo shares the label painter through a tail jump at 1fb6:19cc.		130
+warlords1	demo-1.02	1fb6:198c	FUN_1fb6_198c	draw_faction_setup_row	Draws the human or computer marker at the chosen faction row. The computer marker and label are indexed by difficulty. The demo shares the label painter through a tail jump at 1fb6:19cc.	w1_draw_faction_setup_row	130
 warlords1	demo-1.02	1fb6:1a0e	FUN_1fb6_1a0e				20
-warlords1	demo-1.02	1fb6:1a22	FUN_1fb6_1a22	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.		159
-warlords1	demo-1.02	1fb6:1ac4	FUN_1fb6_1ac4	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.		212
-warlords1	demo-1.02	1fb6:1b9a	FUN_1fb6_1b9a	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.		165
-warlords1	demo-1.02	1fb6:1c48	FUN_1fb6_1c48	draw_new_game_setup_panel	Runs on the New Game branch of faction setup. Fills the right-hand strategic panel using the active display mode and draws four source rectangles from the setup picture.		222
+warlords1	demo-1.02	1fb6:1a22	FUN_1fb6_1a22	dispatch_faction_setup_input	Reads a setup event and dispatches it to the mouse hit test or keyboard decoder. Row selections cycle faction control. Start and continue return their corresponding action codes to the menu loop. The later startupEvent in src/modern/game/ui/setup/startup_dialog.cpp:149 dispatches startup screen events.	w1_dispatch_faction_setup_input	159
+warlords1	demo-1.02	1fb6:1ac4	FUN_1fb6_1ac4	hit_test_faction_setup_menu	Tests the Start rectangle, the Continue rectangle when enabled, and the eight faction rows. Returns the matched menu action or the no-hit sentinel.	w1_hit_test_faction_setup_menu	212
+warlords1	demo-1.02	1fb6:1b9a	FUN_1fb6_1b9a	decode_faction_setup_shortcut	Maps F1-F8 to faction rows 0-7, S to Start and L to Continue when a saved game is available. Returns the same action codes as the mouse decoder. This leaf has no outgoing calls.	w1_decode_faction_setup_shortcut	165
+warlords1	demo-1.02	1fb6:1c48	FUN_1fb6_1c48	draw_new_game_setup_panel	Runs on the New Game branch of faction setup. Fills the right-hand strategic panel using the active display mode and draws four source rectangles from the setup picture.	w1_draw_new_game_setup_panel	222
 warlords1	demo-1.02	1fb6:1d28	FUN_1fb6_1d28			w1_begin_computer_strategy	135
 warlords1	demo-1.02	1fb6:1db0	FUN_1fb6_1db0			w1_initialize_ai_hostility	251
-warlords1	demo-1.02	1fb6:1eac	FUN_1fb6_1eac				110
-warlords1	demo-1.02	1fb6:1f1c	FUN_1fb6_1f1c	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.		137
+warlords1	demo-1.02	1fb6:1eac	FUN_1fb6_1eac			w1_decrement_counters_for_factions_under_25_cities	110
+warlords1	demo-1.02	1fb6:1f1c	FUN_1fb6_1f1c	show_computer_turn_banner	Selects singular agreement for factions 4 and 7, formats a turn banner from the faction name and shows the turn number when the corresponding display flag is set.	w1_show_computer_turn_banner	137
 warlords1	demo-1.02	1fb6:1fa6	FUN_1fb6_1fa6			w1_rebuild_army_occupancy	163
-warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.		8
+warlords1	demo-1.02	1fb6:204a	FUN_1fb6_204a	run_computer_city_production	The computer strategy entry calls this eight-byte callback to run the shared city production pass. The callback returns 1 after the production routine returns. War3/turn.cpp:1103 invokes doSideProduction separately in the side turn.	w1_run_computer_city_production	8
 warlords1	demo-1.02	1fb6:2052	FUN_1fb6_2052			w1_advance_city_production	620
-warlords1	demo-1.02	1fb6:22c4	FUN_1fb6_22c4	retain_blocked_city_production	Four-byte no-op that returns one. The production caller takes this path at a hostile-occupied port or a full land city and leaves its order pending. The replay also verifies the distinct full friendly port branch clears the remaining production count.		4
+warlords1	demo-1.02	1fb6:22c4	FUN_1fb6_22c4	retain_blocked_city_production	Four-byte no-op that returns one. The production caller takes this path at a hostile-occupied port or a full land city and leaves its order pending. The replay also verifies the distinct full friendly port branch clears the remaining production count.	w1_retain_blocked_city_production	4
 warlords1	demo-1.02	1fb6:22c8	FUN_1fb6_22c8			w1_continue_vector_deliveries	734
-warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	poll_vector_arrival_notice	Consumes one original event while a vectored arrival notice is shown. It returns one to show the next arrival, zero to stop further notices, or minus one to poll again. The stop path refreshes the board command panel. Delivery continues for both answers.		165
+warlords1	demo-1.02	1fb6:25ac	FUN_1fb6_25ac	poll_vector_arrival_notice	Consumes one original event while a vectored arrival notice is shown. It returns one to show the next arrival, zero to stop further notices, or minus one to poll again. The stop path refreshes the board command panel. Delivery continues for both answers.	w1_poll_vector_arrival_notice	165
 warlords1	demo-1.02	1fb6:2652	FUN_1fb6_2652	hit_test_vector_arrival_buttons	Checks the pointer against the Stop and Continue arrival buttons, returning zero for the right button, one for the left, and minus one outside both rectangles.	w1_hit_test_vector_arrival_buttons	114
 warlords1	demo-1.02	1fb6:26c6	FUN_1fb6_26c6	decode_vector_arrival_key	Returns zero for Escape and lowercase e, and one for every other key. The original arrival caller uses zero to suppress further notices in this delivery pass.	w1_decode_vector_arrival_key	38
 warlords1	demo-1.02	1fb6:26ec	FUN_1fb6_26ec	draw_vector_arrival_button	Copies the selected arrival control from the army picture to the screen at row 183, using the second 13-pixel strip when pressed. The original display callback was recorded for both controls and both states.	w1_draw_vector_arrival_button	92
@@ -348,7 +348,7 @@ warlords1	demo-1.02	1fb6:5a5a	FUN_1fb6_5a5a			w1_disband_selected_armies	111
 warlords1	demo-1.02	1fb6:5aca	FUN_1fb6_5aca			w1_deselect_player_army	106
 warlords1	demo-1.02	1fb6:5b74	FUN_1fb6_5b74			w1_offer_construction	320
 warlords1	demo-1.02	1fb6:5cb6	FUN_1fb6_5cb6			w1_build_fortification	119
-warlords1	demo-1.02	1fb6:5d2e	FUN_1fb6_5d2e	dispatch_deferred_board_action	Consumes the deferred action word at offset BC12h through a 44-entry original jump table at demo 1fb6:5dee or retail 2c5c:00cc. Actions include Find, Army Info, the strategic reports, site orders and disbanding. Each path clears the word and returns one. Original calls through the table were verified directly because the exports provide a partial body. The later main-screen routine mainscrEvent in src/War3/Mainscr.cpp:365 dispatches gameplay actions.		39
+warlords1	demo-1.02	1fb6:5d2e	FUN_1fb6_5d2e	dispatch_deferred_board_action	Consumes the deferred action word at offset BC12h through a 44-entry original jump table at demo 1fb6:5dee or retail 2c5c:00cc. Actions include Find, Army Info, the strategic reports, site orders and disbanding. Each path clears the word and returns one. Original calls through the table were verified directly because the exports provide a partial body. The later main-screen routine mainscrEvent in src/War3/Mainscr.cpp:365 dispatches gameplay actions.	w1_dispatch_deferred_board_action_r9f	39
 warlords1	demo-1.02	1fb6:5e5a	FUN_1fb6_5e5a			w1_draw_army_info	516
 warlords1	demo-1.02	1fb6:6062	FUN_1fb6_6062			w1_draw_find_heroes	467
 warlords1	demo-1.02	1fb6:6238	FUN_1fb6_6238			w1_offer_hero	819
@@ -359,22 +359,22 @@ warlords1	demo-1.02	1fb6:698c	FUN_1fb6_698c			w1_pick_up_listed_item	138
 warlords1	demo-1.02	1fb6:6a18	FUN_1fb6_6a18			w1_open_hero_item_menu	113
 warlords1	demo-1.02	1fb6:6a8a	FUN_1fb6_6a8a			w1_drop_listed_item	75
 warlords1	demo-1.02	1fb6:6ad6	FUN_1fb6_6ad6			w1_open_hero_item_menu	113
-warlords1	demo-1.02	1fb6:6b48	FUN_1fb6_6b48	clear_board_caption_strip	Chooses background color seven or three from the display palette and fills the caption rectangle bounded by (8,167) and (632,199). Production and vector arrival use the same board strip.		56
-warlords1	demo-1.02	1fb6:6b80	FUN_1fb6_6b80				127
+warlords1	demo-1.02	1fb6:6b48	FUN_1fb6_6b48	clear_board_caption_strip	Chooses background color seven or three from the display palette and fills the caption rectangle bounded by (8,167) and (632,199). Production and vector arrival use the same board strip.	w1_clear_board_caption_strip	56
+warlords1	demo-1.02	1fb6:6b80	FUN_1fb6_6b80			w1_draw_active_faction_caption	127
 warlords1	demo-1.02	1fb6:6c00	FUN_1fb6_6c00	redraw_command_panel	Clears and redraws the board command panel for the active action. It chooses the selected-army summary, focused coordinates, or faction finances according to the panel mode.		269
-warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.		214
-warlords1	demo-1.02	1fb6:6de6	FUN_1fb6_6de6	draw_board_focus_status	Formats the focus coordinates and selects a region label from a four-column, two-row world lookup. Draws those fields in the bottom status area.		186
+warlords1	demo-1.02	1fb6:6d10	FUN_1fb6_6d10	draw_faction_finance_status	Formats the current faction income, treasury, upkeep, city count and round. Negative treasury is shown as zero in this panel.	w1_draw_faction_finance_status	214
+warlords1	demo-1.02	1fb6:6de6	FUN_1fb6_6de6	draw_board_focus_status	Formats the focus coordinates and selects a region label from a four-column, two-row world lookup. Draws those fields in the bottom status area.	w1_draw_board_focus_status	186
 warlords1	demo-1.02	1fb6:6ea0	FUN_1fb6_6ea0	draw_selected_army_status	Builds the status fields for the selected army and formats its name, movement, strength and movement class. Group selection shows its shared movement field and suppresses the individual stats. The later openArmyInformationDialog in src/modern/game/ui/armies/army_info_dialog.cpp:190 presents army information in a separate dialog.		436
 warlords1	demo-1.02	1fb6:7058	FUN_1fb6_7058			describe_city	254
 warlords1	demo-1.02	1fb6:7156	FUN_1fb6_7156			describe_site	384
 warlords1	demo-1.02	1fb6:72da	FUN_1fb6_72da			describe_terrain	241
-warlords1	demo-1.02	1fb6:73cc	FUN_1fb6_73cc	draw_board_status_line	For a non-null string, measures it in the selected font, clears the message strip and draws it centered at (320,178). The computer turn banner uses this non-blocking display path.		83
+warlords1	demo-1.02	1fb6:73cc	FUN_1fb6_73cc	draw_board_status_line	For a non-null string, measures it in the selected font, clears the message strip and draws it centered at (320,178). The computer turn banner uses this non-blocking display path.	w1_draw_board_status_line	83
 warlords1	demo-1.02	1fb6:7420	FUN_1fb6_7420			w1_inspect_tile	407
 warlords1	demo-1.02	1fb6:7680	FUN_1fb6_7680			w1_place_ruin_contents	409
 warlords1	demo-1.02	1fb6:781c	FUN_1fb6_781c			w1_build_object_list	450
-warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de				143
-warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e	browse_hero_object_list	Moves the highlighted hero object back or forward without wrapping, then formats and redraws its neighboring labels. Both editions use this for Previous and Next in the hero item menus.		311
-warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.		83
+warlords1	demo-1.02	1fb6:79de	FUN_1fb6_79de			w1_draw_initial_hero_object_list	143
+warlords1	demo-1.02	1fb6:7a6e	FUN_1fb6_7a6e	browse_hero_object_list	Moves the highlighted hero object back or forward without wrapping, then formats and redraws its neighboring labels. Both editions use this for Previous and Next in the hero item menus.	w1_browse_hero_object_list	311
+warlords1	demo-1.02	1fb6:7ba8	FUN_1fb6_7ba8	dispatch_list_item_action	Routes the selected item row to the active action. Locate, reveal, pickup and drop each dispatch to a separate routine. The fifth mode restores the board panel.	w1_dispatch_list_item_action	83
 warlords1	demo-1.02	1fb6:7bfe	FUN_1fb6_7bfe			w1_winning_scores	387
 warlords1	demo-1.02	1fb6:7d82	FUN_1fb6_7d82			w1_settle_turn_treasury	87
 warlords1	demo-1.02	1fb6:7dda	FUN_1fb6_7dda			w1_recalculate_side_finances	183
@@ -392,14 +392,14 @@ warlords1	demo-1.02	1fb6:88ce	FUN_1fb6_88ce			w1_send_selected_city_unit	653
 warlords1	demo-1.02	1fb6:8b5e	FUN_1fb6_8b5e			w1_build_selected_city_unit	212
 warlords1	demo-1.02	1fb6:8c34	FUN_1fb6_8c34			w1_stop_city_order	65
 warlords1	demo-1.02	1fb6:8c76	FUN_1fb6_8c76			w1_close_city_orders	38
-warlords1	demo-1.02	1fb6:8c9c	FUN_1fb6_8c9c	draw_city_production_review	Initializes the roster by scanning the ten producible unit types, clears the selected slot, formats each available unit price and build time, and draws the source city and route markers. The compare_city_vector_map.py replay checks the map output against the DOS executables. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 provides the corresponding city production review.		586
+warlords1	demo-1.02	1fb6:8c9c	FUN_1fb6_8c9c	draw_city_production_review	Initializes the roster by scanning the ten producible unit types, clears the selected slot, formats each available unit price and build time, and draws the source city and route markers. The compare_city_vector_map.py replay checks the map output against the DOS executables. The later openCityProductionDialog in src/modern/game/ui/world/city_production_dialog.cpp:58 provides the corresponding city production review.	w1_draw_city_production_review	586
 warlords1	demo-1.02	1fb6:8ee8	FUN_1fb6_8ee8			w1_choose_city_unit	359
 warlords1	demo-1.02	1fb6:9050	FUN_1fb6_9050			w1_draw_city_unit_details	342
 warlords1	demo-1.02	1fb6:91a8	FUN_1fb6_91a8			finish_human_setup	65
 warlords1	demo-1.02	1fb6:91ea	FUN_1fb6_91ea			process_human_city_reports	111
 warlords1	demo-1.02	1fb6:925a	FUN_1fb6_925a			process_human_city_reports	192
 warlords1	demo-1.02	1fb6:931c	FUN_1fb6_931c			w1_report_city_production	1097
-warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a	show_production_notice_for_city	Stores the index of the city whose production report caused the human turn to pause, then opens the report prompt with the supplied text.		25
+warlords1	demo-1.02	1fb6:976a	FUN_1fb6_976a	show_production_notice_for_city	Stores the index of the city whose production report caused the human turn to pause, then opens the report prompt with the supplied text.	w1_show_production_notice_for_city	25
 warlords1	demo-1.02	1fb6:9784	FUN_1fb6_9784			w1_repeat_city_production	139
 warlords1	demo-1.02	1fb6:9810	FUN_1fb6_9810			w1_cancel_city_vector	42
 warlords1	demo-1.02	1fb6:983a	FUN_1fb6_983a			w1_produce_city_unit	386
@@ -424,11 +424,11 @@ warlords1	demo-1.02	1fb6:b2d5	FUN_1fb6_b2d5			w1_spend_search_movement	238
 warlords1	demo-1.02	1fb6:b3ce	FUN_1fb6_b3ce			w1_player_pointer_tile	57
 warlords1	demo-1.02	1fb6:b408	FUN_1fb6_b408	get_board_cursor_shape	Reads the current board cursor shape. The demo board pointer dispatcher checks this copy before entering the pull-down menu, and original replay checks its returned value in both editions.		4
 warlords1	demo-1.02	1fb6:b40c	FUN_1fb6_b40c			attack_cursor_direction	1123
-warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a	get_attack_direction_from_cursor	Returns the fallback attack direction used by the tactical pointer order handler. Cursor shapes 0 through 10 index the original direction table, shape 12 uses the sector stored by the attack cursor updater in a separate relocated data segment, and other shapes return 8. Original replay checks every table entry and both getter copies.		47
-warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.		57
+warlords1	demo-1.02	1fb6:b87a	FUN_1fb6_b87a	get_attack_direction_from_cursor	Returns the fallback attack direction used by the tactical pointer order handler. Cursor shapes 0 through 10 index the original direction table, shape 12 uses the sector stored by the attack cursor updater in a separate relocated data segment, and other shapes return 8. Original replay checks every table entry and both getter copies.	w1_get_attack_direction_from_cursor	47
+warlords1	demo-1.02	1fb6:b8aa	FUN_1fb6_b8aa	set_board_cursor_action	Writes the current command-panel action on every call. Rebuilds the cursor picture only when the supplied role changes, using one 12-byte source record for each role.	w1_set_board_cursor_action	57
 warlords1	demo-1.02	1fb6:b8e4	FUN_1fb6_b8e4	get_board_notice_cursor_shape	Reads the current board cursor shape. The war notice uses this copy to save and restore the original cursor, and original replay checks its returned value in both editions.		4
 warlords1	demo-1.02	1fb6:b8e8	FUN_1fb6_b8e8			w1_order_player_pixel	345
-warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode. The keyboard dispatcher calls this for F9 and numeric plus in City Orders. A non-city tile leaves the pressed City or Loc button active. The original board replay selects a city, moves with keypad digits and page keys, sets the vector with either confirmation key, and compares the full save with Windows and DOS.		182
+warlords1	demo-1.02	1fb6:ba46	FUN_1fb6_ba46	dispatch_focused_tile_action	Uses the keyboard focus coordinates to confirm a production destination, open a friendly city review, select a friendly army, or inspect the tile according to the active input mode. The keyboard dispatcher calls this for F9 and numeric plus in City Orders. A non-city tile leaves the pressed City or Loc button active. The original board replay selects a city, moves with keypad digits and page keys, sets the vector with either confirmation key, and compares the full save with Windows and DOS.	w1_dispatch_focused_tile_action	182
 warlords1	demo-1.02	1fb6:bb00	FUN_1fb6_bb00			w1_move_ai_towards	1191
 warlords1	demo-1.02	1fb6:bfc2	FUN_1fb6_bfc2			w1_execute_observed_ai_order	879
 warlords1	demo-1.02	1fb6:c334	FUN_1fb6_c334			w1_approach_city_corner	61
@@ -448,154 +448,154 @@ warlords1	demo-1.02	1fb6:d800	FUN_1fb6_d800				21
 warlords1	demo-1.02	1fb6:d816	FUN_1fb6_d816	set_rectangle_bounds	Stores x, y, width and height as four consecutive words and returns the rectangle pointer. compare_saves.py executes it inside the original dialog and captures the resulting edge positions.	w1_set_rectangle_bounds	33
 warlords1	demo-1.02	1fb6:d838	FUN_1fb6_d838	translate_rectangle	Adds signed horizontal and vertical deltas to the first two words of the rectangle while preserving its dimensions. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_translate_rectangle	21
 warlords1	demo-1.02	1fb6:d84e	FUN_1fb6_d84e	inset_rectangle	Moves the origin inward by the two margins and subtracts twice each margin from width and height. Direct callers include 1fb6:f0f8 at 1fb6:f1c1. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_inset_rectangle	37
-warlords1	demo-1.02	1fb6:d874	FUN_1fb6_d874				23
-warlords1	demo-1.02	1fb6:d88c	FUN_1fb6_d88c				111
+warlords1	demo-1.02	1fb6:d874	FUN_1fb6_d874			w1_test_rectangle_contains_point	23
+warlords1	demo-1.02	1fb6:d88c	FUN_1fb6_d88c			w1_store_point_coordinate_extents	111
 warlords1	demo-1.02	1fb6:d8fc	FUN_1fb6_d8fc	rectangles_equal	Compares the x, y, width and height words and returns one only when all four agree. The direct-call index contains no caller for this entry. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_rectangles_equal	51
-warlords1	demo-1.02	1fb6:d930	FUN_1fb6_d930				27
-warlords1	demo-1.02	1fb6:d94c	FUN_1fb6_d94c				51
-warlords1	demo-1.02	1fb6:d980	FUN_1fb6_d980				92
-warlords1	demo-1.02	1fb6:d9dc	FUN_1fb6_d9dc	fill_context_rectangle	Draws one horizontal context span for each row of a rectangle. A zero-height rectangle leaves the destination unchanged. Vector review backgrounds and the caption strip share it.		71
-warlords1	demo-1.02	1fb6:da24	FUN_1fb6_da24	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.		25
-warlords1	demo-1.02	1fb6:da3e	FUN_1fb6_da3e	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.		24
-warlords1	demo-1.02	1fb6:da56	FUN_1fb6_da56	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.		42
-warlords1	demo-1.02	1fb6:da82	FUN_1fb6_da82	find_window_event	Collects input, then scans the event list using the supplied mask. Copies the first matching 16-byte record or builds an empty event on a miss. Consuming mode removes skipped entries and the match.		147
-warlords1	demo-1.02	1fb6:db16	FUN_1fb6_db16	collect_window_events	Compares stored and current mouse button states to enqueue press and release events. Reads one pending key and enqueues its character or extended scan code.		177
-warlords1	demo-1.02	1fb6:dbca	FUN_1fb6_dbca	post_window_event	Builds an input event and appends its 16-byte record. When more than 30 events are queued, rejects event values with any bit of mask 039Eh set.		78
-warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.		235
+warlords1	demo-1.02	1fb6:d930	FUN_1fb6_d930			w1_rectangle_is_empty	27
+warlords1	demo-1.02	1fb6:d94c	FUN_1fb6_d94c			w1_rectangle_contains_coordinates	51
+warlords1	demo-1.02	1fb6:d980	FUN_1fb6_d980			w1_outline_context_rectangle	92
+warlords1	demo-1.02	1fb6:d9dc	FUN_1fb6_d9dc	fill_context_rectangle	Draws one horizontal context span for each row of a rectangle. A zero-height rectangle leaves the destination unchanged. Vector review backgrounds and the caption strip share it.	w1_fill_context_rectangle	71
+warlords1	demo-1.02	1fb6:da24	FUN_1fb6_da24	poll_and_dequeue_window_event	Passes both filter words and the output record to the event reader in consuming mode.	w1_poll_and_dequeue_window_event	25
+warlords1	demo-1.02	1fb6:da3e	FUN_1fb6_da3e	peek_window_event	Passes both filter words and the output record to the event reader while leaving the queue intact.	w1_peek_window_event	24
+warlords1	demo-1.02	1fb6:da56	FUN_1fb6_da56	wait_for_window_event	Polls in consuming mode until a matching event arrives and refreshes the cursor between misses. Returns the supplied record pointer.	w1_wait_for_window_event_mask_aa	42
+warlords1	demo-1.02	1fb6:da82	FUN_1fb6_da82	find_window_event	Collects input, then scans the event list using the supplied mask. Copies the first matching 16-byte record or builds an empty event on a miss. Consuming mode removes skipped entries and the match.	w1_find_window_event	147
+warlords1	demo-1.02	1fb6:db16	FUN_1fb6_db16	collect_window_events	Compares stored and current mouse button states to enqueue press and release events. Reads one pending key and enqueues its character or extended scan code.	w1_collect_window_events	177
+warlords1	demo-1.02	1fb6:dbca	FUN_1fb6_dbca	post_window_event	Builds an input event and appends its 16-byte record. When more than 30 events are queued, rejects event values with any bit of mask 039Eh set.	w1_post_window_event	78
+warlords1	demo-1.02	1fb6:dc18	FUN_1fb6_dc18	build_window_event	Fills the supplied input record with the event values, a clock word, current cursor coordinates, mouse buttons and keyboard modifier flags.	w1_build_window_event	235
 warlords1	demo-1.02	1fb6:dd06	FUN_1fb6_dd06				251
-warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.		49
-warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.		49
+warlords1	demo-1.02	1fb6:de0e	FUN_1fb6_de0e	draw_context_horizontal_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the horizontal span writer and restores the cursor.	w1_draw_context_horizontal_span	49
+warlords1	demo-1.02	1fb6:de40	FUN_1fb6_de40	draw_context_vertical_span	Adds the drawing context origin to the supplied x and y, passes the current picture and ink to the vertical span writer and restores the cursor.	w1_draw_context_vertical_span	49
 warlords1	demo-1.02	1fb6:de72	FUN_1fb6_de72	swap_words	Exchanges the two referenced 16-bit values, including aliased references. Direct callers include 1fb6:dd06 at 1fb6:dd1f. Its complete indexed instruction bytes match the other edition. tests/compare_shared_leaf_routines.py executes both versions. Names describe observed behavior.	w1_swap_words	34
-warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.		61
-warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.		170
-warlords1	demo-1.02	1fb6:df7e	FUN_1fb6_df7e	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.		89
-warlords1	demo-1.02	1fb6:dfd8	FUN_1fb6_dfd8				74
-warlords1	demo-1.02	1fb6:e024	FUN_1fb6_e024				92
-warlords1	demo-1.02	1fb6:e080	FUN_1fb6_e080	initialize_drawing_context	Initializes a 64-byte frame or client drawing context with explicit or fallback picture, duplicate bounds and default ink 15. Both original replays verify every byte of caller-supplied storage. The body also supports owned storage and a save-under picture.		296
-warlords1	demo-1.02	1fb6:e1aa	FUN_1fb6_e1aa	release_drawing_context	Restores and releases the saved picture when the context flags request it, then releases an owned context. The original replay checks that a caller-owned context without a backup picture retains its contents.		102
-warlords1	demo-1.02	1fb6:e210	FUN_1fb6_e210	set_current_drawing_context	Returns the previous drawing context and writes the supplied context as current. Original replay checks the returned and subsequently observed pointer.		25
-warlords1	demo-1.02	1fb6:e22a	FUN_1fb6_e22a	get_current_drawing_context	Returns the current drawing context pointer. Original replay checks it through selection, stacking and restoration.		4
-warlords1	demo-1.02	1fb6:e22e	FUN_1fb6_e22e	push_drawing_context	Saves the current drawing context and activates the supplied context. The stack is independent of the active window stack. Original replay checks the saved pointer and position.		57
-warlords1	demo-1.02	1fb6:e268	FUN_1fb6_e268	pop_drawing_context	Pops the drawing context stack and restores the previous context. Original replay checks the restored pointer and stack position.		19
-warlords1	demo-1.02	1fb6:e2ce	FUN_1fb6_e2ce				78
-warlords1	demo-1.02	1fb6:e31e	FUN_1fb6_e31e	window_point_to_screen	Adds the active window origin to a point in place. The human board uses it to translate the focused button location into screen coordinates.		25
+warlords1	demo-1.02	1fb6:de94	FUN_1fb6_de94	append_list_payload	Appends a node with the requested payload length and copies all payload bytes into it. The event queue uses this for its fixed-size records.	w1_append_list_payload	61
+warlords1	demo-1.02	1fb6:ded2	FUN_1fb6_ded2	allocate_list_tail	Allocates a six-byte node, attaches it at the tail and allocates its payload. If the payload allocation fails, removes the new node.	w1_allocate_list_tail	170
+warlords1	demo-1.02	1fb6:df7e	FUN_1fb6_df7e	remove_list_node	Relinks neighboring nodes or the list endpoints, frees the payload and node, and decrements the count.	w1_remove_list_node	89
+warlords1	demo-1.02	1fb6:dfd8	FUN_1fb6_dfd8			w1_clear_list	74
+warlords1	demo-1.02	1fb6:e024	FUN_1fb6_e024			w1_initialize_default_drawing_context	92
+warlords1	demo-1.02	1fb6:e080	FUN_1fb6_e080	initialize_drawing_context	Initializes a 64-byte frame or client drawing context with explicit or fallback picture, duplicate bounds and default ink 15. Both original replays verify every byte of caller-supplied storage. The body also supports owned storage and a save-under picture.	w1_initialize_drawing_context	296
+warlords1	demo-1.02	1fb6:e1aa	FUN_1fb6_e1aa	release_drawing_context	Restores and releases the saved picture when the context flags request it, then releases an owned context. The original replay checks that a caller-owned context without a backup picture retains its contents.	w1_release_drawing_context	102
+warlords1	demo-1.02	1fb6:e210	FUN_1fb6_e210	set_current_drawing_context	Returns the previous drawing context and writes the supplied context as current. Original replay checks the returned and subsequently observed pointer.	w1_set_current_drawing_context	25
+warlords1	demo-1.02	1fb6:e22a	FUN_1fb6_e22a	get_current_drawing_context	Returns the current drawing context pointer. Original replay checks it through selection, stacking and restoration.	w1_get_current_drawing_context	4
+warlords1	demo-1.02	1fb6:e22e	FUN_1fb6_e22e	push_drawing_context	Saves the current drawing context and activates the supplied context. The stack is independent of the active window stack. Original replay checks the saved pointer and position.	w1_push_drawing_context	57
+warlords1	demo-1.02	1fb6:e268	FUN_1fb6_e268	pop_drawing_context	Pops the drawing context stack and restores the previous context. Original replay checks the restored pointer and stack position.	w1_pop_drawing_context	19
+warlords1	demo-1.02	1fb6:e2ce	FUN_1fb6_e2ce			w1_get_drawing_context_field_block	78
+warlords1	demo-1.02	1fb6:e31e	FUN_1fb6_e31e	window_point_to_screen	Adds the active window origin to a point in place. The human board uses it to translate the focused button location into screen coordinates.	w1_window_point_to_screen	25
 warlords1	demo-1.02	1fb6:e338	FUN_1fb6_e338	screen_point_to_window	Inverse entry paired with window_point_to_screen in the point and rectangle translation sequence. Original replay verifies that it subtracts the current context origin from two coordinates in place.		25
-warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.		25
+warlords1	demo-1.02	1fb6:e352	FUN_1fb6_e352	window_rectangle_to_screen	Adds the active window origin to the position of a rectangle while retaining its dimensions. The board uses it before pointer hit tests.	w1_window_rectangle_to_screen	25
 warlords1	demo-1.02	1fb6:e36c	FUN_1fb6_e36c	screen_rectangle_to_window	Inverse entry paired with window_rectangle_to_screen in the point and rectangle translation sequence. Original replay verifies that it translates the origin and leaves the dimensions intact.		25
-warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.		15
-warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.		29
-warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4	plot_context_point	Adds the drawing context origin to the supplied point and passes the active picture, adjusted coordinates and ink to the plot callback. The Army Info report uses it for its marker points.		45
-warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2	plot_current_context_ink	Adds the current context origin to x and y, then plots with the ink word at context offset 0x3a. Verified with compare_pixel_callbacks.py in both original games.		35
-warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.		59
-warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442	draw_aligned_masked_context_sprite	Offsets the sprite by the drawing context, aligns the destination x down to a 16-pixel boundary, and shifts the scratch copies by the remainder. The planar branch builds a matching temporary mask before the final composite. Both branches release their scratch pictures. War3/Combat.cpp:605 draw_combat renders the later battle formations.		397
+warlords1	demo-1.02	1fb6:e386	FUN_1fb6_e386	set_active_bitmap_font	Writes the supplied bitmap font pointer to the current drawing context at offset 3eh. The neighboring context words remain intact.	w1_set_active_bitmap_font	15
+warlords1	demo-1.02	1fb6:e396	FUN_1fb6_e396	set_active_drawing_ink	Stores the requested color in the current drawing context at offset 3ah and returns the previous color. The caption strip and vector review use this shared context color.	w1_set_active_drawing_ink	29
+warlords1	demo-1.02	1fb6:e3b4	FUN_1fb6_e3b4	plot_context_point	Adds the drawing context origin to the supplied point and passes the active picture, adjusted coordinates and ink to the plot callback. The Army Info report uses it for its marker points.	w1_plot_context_point	45
+warlords1	demo-1.02	1fb6:e3e2	FUN_1fb6_e3e2	plot_current_context_ink	Adds the current context origin to x and y, then plots with the ink word at context offset 0x3a. Verified with compare_pixel_callbacks.py in both original games.	w1_plot_current_context_ink	35
+warlords1	demo-1.02	1fb6:e406	FUN_1fb6_e406	copy_picture_to_window	Blits a source rectangle into the active window using its picture and origin. Hides the cursor during the copy and restores it afterward.	w1_copy_picture_to_window	59
+warlords1	demo-1.02	1fb6:e442	FUN_1fb6_e442	draw_aligned_masked_context_sprite	Offsets the sprite by the drawing context, aligns the destination x down to a 16-pixel boundary, and shifts the scratch copies by the remainder. The planar branch builds a matching temporary mask before the final composite. Both branches release their scratch pictures. War3/Combat.cpp:605 draw_combat renders the later battle formations.	w1_draw_masked_sprite_r9g	397
 warlords1	demo-1.02	1fb6:e5d0	FUN_1fb6_e5d0			w1_draw_beveled_frame	232
-warlords1	demo-1.02	1fb6:e6ba	FUN_1fb6_e6ba				78
-warlords1	demo-1.02	1fb6:e708	FUN_1fb6_e708	fill_picture_rectangle	Fills the supplied picture at the specified coordinates with an explicit color. Used by the retail battle backdrop at 1ae7:069f and 1ae7:0702 and by the demo board redraw at 1000:50a2. Original replay checks all four EGA planes, partial-byte edges and zero height with a nonzero active context origin.		77
-warlords1	demo-1.02	1fb6:e756	FUN_1fb6_e756				57
-warlords1	demo-1.02	1fb6:e790	FUN_1fb6_e790	refresh_window_input_cursor	Calls the pointer-position update from the human board, menu and event wait loops.		6
-warlords1	demo-1.02	1fb6:e796	FUN_1fb6_e796				52
+warlords1	demo-1.02	1fb6:e6ba	FUN_1fb6_e6ba			w1_forward_context_adjusted_rectangle	78
+warlords1	demo-1.02	1fb6:e708	FUN_1fb6_e708	fill_picture_rectangle	Fills the supplied picture at the specified coordinates with an explicit color. Used by the retail battle backdrop at 1ae7:069f and 1ae7:0702 and by the demo board redraw at 1000:50a2. Original replay checks all four EGA planes, partial-byte edges and zero height with a nonzero active context origin.	w1_fill_picture_rectangle	77
+warlords1	demo-1.02	1fb6:e756	FUN_1fb6_e756			w1_run_dos_launch_setup	57
+warlords1	demo-1.02	1fb6:e790	FUN_1fb6_e790	refresh_window_input_cursor	Calls the pointer-position update from the human board, menu and event wait loops.	w1_refresh_window_input_cursor	6
+warlords1	demo-1.02	1fb6:e796	FUN_1fb6_e796			w1_format_and_report_diagnostic	52
 warlords1	demo-1.02	1fb6:e7ca	FUN_1fb6_e7ca				69
-warlords1	demo-1.02	1fb6:e8c0	FUN_1fb6_e8c0				272
-warlords1	demo-1.02	1fb6:e9d2	FUN_1fb6_e9d2	create_board_window	Creates or initializes a board window with frame and client drawing contexts, invokes style phases 0, 4, 2 and 3, and pushes it as current. Original replay checks supplied storage, callback order and the unchanged client rectangle.		346
-warlords1	demo-1.02	1fb6:eb30	FUN_1fb6_eb30	destroy_board_window	Pops the previous window, runs style phase 1 and releases both drawing contexts. Original replay checks activation and callback during nested destruction. The body also releases an owned title and window allocation.		111
-warlords1	demo-1.02	1fb6:eba0	FUN_1fb6_eba0	set_current_board_window	Returns the previous active window and selects the incoming window and its client drawing context. A null window selects the fallback context. Original replay checks both paths.		45
-warlords1	demo-1.02	1fb6:ebce	FUN_1fb6_ebce	get_current_board_window	Returns the active window word. Original replay calls the getter during nested selection and restoration.		4
-warlords1	demo-1.02	1fb6:ebd2	FUN_1fb6_ebd2	push_board_window	Saves the current window and activates the supplied window and its client context. Original replay checks nested activation.		57
-warlords1	demo-1.02	1fb6:ec0c	FUN_1fb6_ec0c	pop_board_window	Restores the saved window and its client drawing context or the fallback context. Original replay checks both restorations.		19
-warlords1	demo-1.02	1fb6:ec20	FUN_1fb6_ec20				92
-warlords1	demo-1.02	1fb6:ec7c	FUN_1fb6_ec7c				16
+warlords1	demo-1.02	1fb6:e8c0	FUN_1fb6_e8c0			w1_handle_board_window_shadow_style	272
+warlords1	demo-1.02	1fb6:e9d2	FUN_1fb6_e9d2	create_board_window	Creates or initializes a board window with frame and client drawing contexts, invokes style phases 0, 4, 2 and 3, and pushes it as current. Original replay checks supplied storage, callback order and the unchanged client rectangle.	w1_create_board_window	346
+warlords1	demo-1.02	1fb6:eb30	FUN_1fb6_eb30	destroy_board_window	Pops the previous window, runs style phase 1 and releases both drawing contexts. Original replay checks activation and callback during nested destruction. The body also releases an owned title and window allocation.	w1_destroy_board_window	111
+warlords1	demo-1.02	1fb6:eba0	FUN_1fb6_eba0	set_current_board_window	Returns the previous active window and selects the incoming window and its client drawing context. A null window selects the fallback context. Original replay checks both paths.	w1_set_current_board_window	45
+warlords1	demo-1.02	1fb6:ebce	FUN_1fb6_ebce	get_current_board_window	Returns the active window word. Original replay calls the getter during nested selection and restoration.	w1_get_current_board_window	4
+warlords1	demo-1.02	1fb6:ebd2	FUN_1fb6_ebd2	push_board_window	Saves the current window and activates the supplied window and its client context. Original replay checks nested activation.	w1_push_board_window	57
+warlords1	demo-1.02	1fb6:ec0c	FUN_1fb6_ec0c	pop_board_window	Restores the saved window and its client drawing context or the fallback context. Original replay checks both restorations.	w1_pop_board_window	19
+warlords1	demo-1.02	1fb6:ec20	FUN_1fb6_ec20			w1_set_board_window_title	92
+warlords1	demo-1.02	1fb6:ec7c	FUN_1fb6_ec7c			w1_get_board_window_word_at_8c	16
 warlords1	demo-1.02	1fb6:ec8c	FUN_1fb6_ec8c			w1_set_board_window_words_at_8c_and_8e	22
 warlords1	demo-1.02	1fb6:eca8	FUN_1fb6_eca8			w1_position_dialog	117
-warlords1	demo-1.02	1fb6:ed1e	FUN_1fb6_ed1e				1
-warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.		151
-warlords1	demo-1.02	1fb6:edb8	FUN_1fb6_edb8				150
-warlords1	demo-1.02	1fb6:ee4e	FUN_1fb6_ee4e	draw_bitmap_text	Draws a NUL-terminated string glyph by glyph at a fixed y. It takes the next x from the glyph renderer and returns the final position.		48
-warlords1	demo-1.02	1fb6:ee80	FUN_1fb6_ee80				57
-warlords1	demo-1.02	1fb6:eeba	FUN_1fb6_eeba				104
+warlords1	demo-1.02	1fb6:ed1e	FUN_1fb6_ed1e			w1_noop_3552_0358	1
+warlords1	demo-1.02	1fb6:ed20	FUN_1fb6_ed20	initialize_bitmap_font_descriptor	Initializes a 24-byte rectangle, metrics and color record for a bitmap font. Allocates an owned record when no destination is supplied.	w1_initialize_bitmap_font_descriptor	151
+warlords1	demo-1.02	1fb6:edb8	FUN_1fb6_edb8			w1_draw_bitmap_glyph	150
+warlords1	demo-1.02	1fb6:ee4e	FUN_1fb6_ee4e	draw_bitmap_text	Draws a NUL-terminated string glyph by glyph at a fixed y. It takes the next x from the glyph renderer and returns the final position.	w1_draw_bitmap_text	48
+warlords1	demo-1.02	1fb6:ee80	FUN_1fb6_ee80			w1_draw_formatted_bitmap_text	57
+warlords1	demo-1.02	1fb6:eeba	FUN_1fb6_eeba			w1_draw_right_aligned_bitmap_number	104
 warlords1	demo-1.02	1fb6:ef24	FUN_1fb6_ef24			w1_draw_label_field	112
-warlords1	demo-1.02	1fb6:ef96	FUN_1fb6_ef96	get_bitmap_glyph_width	Maps the input character to the active font glyph index, then returns its width byte from the font table.		33
-warlords1	demo-1.02	1fb6:efb8	FUN_1fb6_efb8	get_bitmap_font_height	Reads the line height word at offset 12h of the active bitmap font descriptor.		13
-warlords1	demo-1.02	1fb6:efc6	FUN_1fb6_efc6	get_bitmap_text_width	Sums the font width table entries for each glyph in a NUL-terminated string.		46
-warlords1	demo-1.02	1fb6:eff6	FUN_1fb6_eff6	measure_bitmap_text	Writes the string pixel width and active line height through two output pointers. An empty string still receives the font line height.		39
-warlords1	demo-1.02	1fb6:f01e	FUN_1fb6_f01e				90
-warlords1	demo-1.02	1fb6:f078	FUN_1fb6_f078				97
-warlords1	demo-1.02	1fb6:f0da	FUN_1fb6_f0da				29
+warlords1	demo-1.02	1fb6:ef96	FUN_1fb6_ef96	get_bitmap_glyph_width	Maps the input character to the active font glyph index, then returns its width byte from the font table.	w1_get_bitmap_glyph_width	33
+warlords1	demo-1.02	1fb6:efb8	FUN_1fb6_efb8	get_bitmap_font_height	Reads the line height word at offset 12h of the active bitmap font descriptor.	w1_get_bitmap_font_height	13
+warlords1	demo-1.02	1fb6:efc6	FUN_1fb6_efc6	get_bitmap_text_width	Sums the font width table entries for each glyph in a NUL-terminated string.	w1_get_bitmap_text_width	46
+warlords1	demo-1.02	1fb6:eff6	FUN_1fb6_eff6	measure_bitmap_text	Writes the string pixel width and active line height through two output pointers. An empty string still receives the font line height.	w1_measure_bitmap_text	39
+warlords1	demo-1.02	1fb6:f01e	FUN_1fb6_f01e			w1_get_bitmap_glyph_index	90
+warlords1	demo-1.02	1fb6:f078	FUN_1fb6_f078			w1_fill_bitmap_text_background_span	97
+warlords1	demo-1.02	1fb6:f0da	FUN_1fb6_f0da			w1_free_flagged_near_block	29
 warlords1	demo-1.02	1fb6:f0f8	FUN_1fb6_f0f8				463
-warlords1	demo-1.02	1fb6:f7dc	FUN_1fb6_f7dc				14
+warlords1	demo-1.02	1fb6:f7dc	FUN_1fb6_f7dc			w1_wait_for_vertical_retrace	14
 warlords1	demo-1.02	1fb6:f7ea	FUN_1fb6_f7ea	select_ega_read_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Also selects the same plane through graphics controller register 4. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.	w1_select_ega_read_write_plane	34
-warlords1	demo-1.02	1fb6:f80c	FUN_1fb6_f80c				13
-warlords1	demo-1.02	1fb6:f819	FUN_1fb6_f819				18
-warlords1	demo-1.02	1fb6:f82b	FUN_1fb6_f82b	draw_masked_words_to_screen_plane	The screen branch of draw_masked_picture_planes calls this routine at 2fac:15b8 after selecting a plane. It looks up the destination offset for each scanline and combines destination bits under the mask with source bits under its complement. The replay compare_masked_picture.py reads back all four EGA planes, including inactive planes and pixels outside the rectangle.		149
+warlords1	demo-1.02	1fb6:f80c	FUN_1fb6_f80c			w1_enable_all_ega_write_planes	13
+warlords1	demo-1.02	1fb6:f819	FUN_1fb6_f819			w1_set_ega_graphics_mode_register	18
+warlords1	demo-1.02	1fb6:f82b	FUN_1fb6_f82b	draw_masked_words_to_screen_plane	The screen branch of draw_masked_picture_planes calls this routine at 2fac:15b8 after selecting a plane. It looks up the destination offset for each scanline and combines destination bits under the mask with source bits under its complement. The replay compare_masked_picture.py reads back all four EGA planes, including inactive planes and pixels outside the rectangle.	w1_draw_masked_words_to_screen_plane	149
 warlords1	demo-1.02	1fb6:f8c0	FUN_1fb6_f8c0	masked_copy_words_separate_segments	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Takes three independent segment words. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.	w1_masked_copy_words_separate_segments	129
 warlords1	demo-1.02	1fb6:f941	FUN_1fb6_f941	masked_copy_words_single_segment	Composites a rectangle of 16-bit words using independent source, destination and mask row strides. Each set mask bit preserves the destination bit. Uses one segment for all three buffers. Verified in both originals by compare_shared_leaf_routines.py with mixed masks and guard bytes.	w1_masked_copy_words_single_segment	116
-warlords1	demo-1.02	1fb6:f9c6	FUN_1fb6_f9c6	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		16
-warlords1	demo-1.02	1fb6:f9f9	FUN_1fb6_f9f9	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		37
-warlords1	demo-1.02	1fb6:fa1e	FUN_1fb6_fa1e	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
-warlords1	demo-1.02	1fb6:fa41	FUN_1fb6_fa41	_initBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		51
-warlords1	demo-1.02	1fb6:fa74	FUN_1fb6_fa74	_rmBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		47
-warlords1	demo-1.02	1fb6:faa6	FUN_1fb6_faa6	_initErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		38
-warlords1	demo-1.02	1fb6:facc	FUN_1fb6_facc	_rmErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)		34
+warlords1	demo-1.02	1fb6:f9c6	FUN_1fb6_f9c6	_setIntr	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_setIntr	16
+warlords1	demo-1.02	1fb6:f9f9	FUN_1fb6_f9f9	_initKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_initKybdInt	37
+warlords1	demo-1.02	1fb6:fa1e	FUN_1fb6_fa1e	_rmKybdInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_rmKybdInt	34
+warlords1	demo-1.02	1fb6:fa41	FUN_1fb6_fa41	_initBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_initBrkInt	51
+warlords1	demo-1.02	1fb6:fa74	FUN_1fb6_fa74	_rmBrkInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_rmBrkInt	47
+warlords1	demo-1.02	1fb6:faa6	FUN_1fb6_faa6	_initErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_initErrInt	38
+warlords1	demo-1.02	1fb6:facc	FUN_1fb6_facc	_rmErrInt	Shared library symbol from seven Warlords II TDINFO tables; whole interrupt module verified (dos-interrupt-symbols.tsv)	w1_rmErrInt	34
 warlords1	demo-1.02	1fb6:faee	FUN_1fb6_faee				83
 warlords1	demo-1.02	1fb6:fb5c	FUN_1fb6_fb5c				284
 warlords1	demo-1.02	1fb6:fc7c	FUN_1fb6_fc7c			w1_probe_video_controller_register	26
-warlords1	demo-1.02	1fb6:fcaf	FUN_1fb6_fcaf				29
-warlords1	demo-1.02	1fb6:fccc	FUN_1fb6_fccc				18
-warlords1	demo-1.02	1fb6:fcde	FUN_1fb6_fcde				18
-warlords1	demo-1.02	1fb6:fcf0	FUN_1fb6_fcf0				18
-warlords1	demo-1.02	1fb6:fd6e	FUN_1fb6_fd6e				35
-warlords1	demo-1.02	1fb6:fd9a	FUN_1fb6_fd9a				162
-warlords1	demo-1.02	1fb6:fe40	FUN_1fb6_fe40				183
-warlords1	demo-1.02	1fb6:fefa	FUN_1fb6_fefa				91
-warlords1	demo-1.02	1fb6:ff56	FUN_1fb6_ff56				17
-warlords1	demo-1.02	2fac:0008	FUN_2fac_0008				12
-warlords1	demo-1.02	2fac:0014	FUN_2fac_0014	read_dos_mouse_state	Invokes INT 33h with AX=3 and returns the mouse-button mask from BX. It stores shifted X from CX and Y from DX through the two supplied near pointers. The board reads the unshifted button mask for tactical input.		32
-warlords1	demo-1.02	2fac:0034	FUN_2fac_0034				16
-warlords1	demo-1.02	2fac:0044	FUN_2fac_0044	set_dos_mouse_position	Loads the two far-call arguments into CX and DX and issues INT 33h with AX=4. Board button focus reaches this DOS mouse position setter when the pointer is outside the focused button.		16
-warlords1	demo-1.02	2fac:0054	FUN_2fac_0054				27
-warlords1	demo-1.02	2fac:006f	FUN_2fac_006f				21
-warlords1	demo-1.02	2fac:0084	FUN_2fac_0084				21
+warlords1	demo-1.02	1fb6:fcaf	FUN_1fb6_fcaf			w1_read_bios_tick_count	29
+warlords1	demo-1.02	1fb6:fccc	FUN_1fb6_fccc			w1_set_video_palette_colour	18
+warlords1	demo-1.02	1fb6:fcde	FUN_1fb6_fcde			w1_set_video_overscan_colour	18
+warlords1	demo-1.02	1fb6:fcf0	FUN_1fb6_fcf0			w1_set_video_background_colour	18
+warlords1	demo-1.02	1fb6:fd6e	FUN_1fb6_fd6e			w1_initialize_picture_storage_allocator	35
+warlords1	demo-1.02	1fb6:fd9a	FUN_1fb6_fd9a			w1_allocate_picture_storage	162
+warlords1	demo-1.02	1fb6:fe40	FUN_1fb6_fe40			w1_free_picture_storage	183
+warlords1	demo-1.02	1fb6:fefa	FUN_1fb6_fefa			w1_acquire_picture_storage_descriptor	91
+warlords1	demo-1.02	1fb6:ff56	FUN_1fb6_ff56			w1_release_picture_storage_descriptor	17
+warlords1	demo-1.02	2fac:0008	FUN_2fac_0008			w1_initialize_dos_mouse	12
+warlords1	demo-1.02	2fac:0014	FUN_2fac_0014	read_dos_mouse_state	Invokes INT 33h with AX=3 and returns the mouse-button mask from BX. It stores shifted X from CX and Y from DX through the two supplied near pointers. The board reads the unshifted button mask for tactical input.	w1_read_dos_mouse_state	32
+warlords1	demo-1.02	2fac:0034	FUN_2fac_0034			w1_set_dos_mouse_mickey_ratio	16
+warlords1	demo-1.02	2fac:0044	FUN_2fac_0044	set_dos_mouse_position	Loads the two far-call arguments into CX and DX and issues INT 33h with AX=4. Board button focus reaches this DOS mouse position setter when the pointer is outside the focused button.	w1_set_dos_mouse_position	16
+warlords1	demo-1.02	2fac:0054	FUN_2fac_0054			w1_set_dos_mouse_range	27
+warlords1	demo-1.02	2fac:006f	FUN_2fac_006f			w1_show_dos_mouse_cursor	21
+warlords1	demo-1.02	2fac:0084	FUN_2fac_0084			w1_define_dos_mouse_cursor	21
 warlords1	demo-1.02	2fac:00ac	FUN_2fac_00ac				10
 warlords1	demo-1.02	2fac:00b6	FUN_2fac_00b6				28
 warlords1	demo-1.02	2fac:00d2	FUN_2fac_00d2				15
 warlords1	demo-1.02	2fac:00e1	FUN_2fac_00e1				25
 warlords1	demo-1.02	2fac:00fa	FUN_2fac_00fa				22
-warlords1	demo-1.02	2fac:0110	FUN_2fac_0110				94
-warlords1	demo-1.02	2fac:016e	FUN_2fac_016e				145
-warlords1	demo-1.02	2fac:0216	FUN_2fac_0216				146
-warlords1	demo-1.02	2fac:02a8	FUN_2fac_02a8				152
+warlords1	demo-1.02	2fac:0110	FUN_2fac_0110			w1_update_two_bit_mismatch_mask	94
+warlords1	demo-1.02	2fac:016e	FUN_2fac_016e			w1_write_packed_two_bit_pixel	145
+warlords1	demo-1.02	2fac:0216	FUN_2fac_0216			w1_read_packed_two_bit_pixel	146
+warlords1	demo-1.02	2fac:02a8	FUN_2fac_02a8			w1_write_packed_pixel_bit	152
 warlords1	demo-1.02	2fac:0342	FUN_2fac_0342				14
-warlords1	demo-1.02	2fac:0350	FUN_2fac_0350				146
-warlords1	demo-1.02	2fac:03e2	FUN_2fac_03e2				172
+warlords1	demo-1.02	2fac:0350	FUN_2fac_0350			w1_read_packed_picture_bit	146
+warlords1	demo-1.02	2fac:03e2	FUN_2fac_03e2			w1_copy_packed_picture_rectangle	172
 warlords1	demo-1.02	2fac:0490	FUN_2fac_0490				233
-warlords1	demo-1.02	2fac:0868	FUN_2fac_0868				640
-warlords1	demo-1.02	2fac:0aec	FUN_2fac_0aec				640
-warlords1	demo-1.02	2fac:0d70	FUN_2fac_0d70	copy_nonzero_picture_pixels	Reads the source rectangle pixel by pixel and writes only nonzero colors. Source color zero leaves the destination untouched. Verified with compare_pixel_callbacks.py in both original games.		100
+warlords1	demo-1.02	2fac:0868	FUN_2fac_0868			w1_copy_unaligned_packed_picture_rectangle_default	640
+warlords1	demo-1.02	2fac:0aec	FUN_2fac_0aec			w1_copy_unaligned_packed_picture_rectangle_display_type_8	640
+warlords1	demo-1.02	2fac:0d70	FUN_2fac_0d70	copy_nonzero_picture_pixels	Reads the source rectangle pixel by pixel and writes only nonzero colors. Source color zero leaves the destination untouched. Verified with compare_pixel_callbacks.py in both original games.	w1_copy_nonzero_picture_pixels	100
 warlords1	demo-1.02	2fac:0dd4	FUN_2fac_0dd4	write_picture_pixel	Sets the selected pixel in each active color plane according to the supplied ink, preserving its neighboring pixels. Verified with compare_pixel_callbacks.py in both original games.		217
 warlords1	demo-1.02	2fac:0eae	FUN_2fac_0eae	read_picture_pixel	Combines the addressed bit from each active picture plane to return the pixel color. Verified with compare_pixel_callbacks.py in both original games.	w1_read_picture_pixel	213
-warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84	copy_picture_rectangle	EGA setup installs this eight-argument callback. It checks source x, width and destination x for byte alignment and delegates misaligned rectangles. The memory-picture replay verifies four-plane output with different source and destination strides for six widths, including aligned whole-byte copies.		782
-warlords1	demo-1.02	2fac:1298	FUN_2fac_1298	copy_picture_rectangle_unaligned	Called when source x, width or destination x is not byte aligned. In memory pictures the source x rounds down to a byte; the destination x keeps its bit position. Partial destination bytes retain their surrounding pixels. Verified by compare_picture_copy.py against independent per-pixel expectations.		610
-warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks both memory-picture and EGA screen destinations with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. For the EGA destination the replay reads all 16,000 bytes of each screen plane. See compare_masked_picture.py.		341
-warlords1	demo-1.02	2fac:1652	FUN_2fac_1652	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.		91
+warlords1	demo-1.02	2fac:0f84	FUN_2fac_0f84	copy_picture_rectangle	EGA setup installs this eight-argument callback. It checks source x, width and destination x for byte alignment and delegates misaligned rectangles. The memory-picture replay verifies four-plane output with different source and destination strides for six widths, including aligned whole-byte copies.	w1_copy_picture_rectangle	782
+warlords1	demo-1.02	2fac:1298	FUN_2fac_1298	copy_picture_rectangle_unaligned	Called when source x, width or destination x is not byte aligned. In memory pictures the source x rounds down to a byte; the destination x keeps its bit position. Partial destination bytes retain their surrounding pixels. Verified by compare_picture_copy.py against independent per-pixel expectations.	w1_copy_picture_rectangle_unaligned	610
+warlords1	demo-1.02	2fac:14fc	FUN_2fac_14fc	draw_masked_picture_planes	Selects each source plane and applies a shared mask to a destination rectangle. The DOS replay checks both memory-picture and EGA screen destinations with separate source, mask and destination coordinates and strides, including inactive planes and untouched pixels. For the EGA destination the replay reads all 16,000 bytes of each screen plane. See compare_masked_picture.py.	w1_draw_masked_picture_planes	341
+warlords1	demo-1.02	2fac:1652	FUN_2fac_1652	build_display_row_offsets	Builds the display row lookup table. Each group starts two bytes per stride word after the previous one, and offsets within a group use the supplied increment.	w1_build_display_row_offsets	91
 warlords1	demo-1.02	2fac:16ae	FUN_2fac_16ae	initialize_campaign_display	Selects the requested display descriptor, sets the video mode, initializes the screen picture, and dispatches the corresponding graphics callbacks. The original EGA setup creates the 640 by 200 four-plane screen picture.		205
-warlords1	demo-1.02	2fac:1872	FUN_2fac_1872	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.		124
-warlords1	demo-1.02	2fac:18ee	FUN_2fac_18ee	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.		47
-warlords1	demo-1.02	2fac:191e	FUN_2fac_191e	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.		43
-warlords1	demo-1.02	2fac:194a	FUN_2fac_194a	copy_all_picture_pixels	Reads and writes every pixel in a rectangle, including source color zero, using the active pixel callbacks. Verified with compare_pixel_callbacks.py in both original games.		99
-warlords1	demo-1.02	2fac:19ae	FUN_2fac_19ae				17
-warlords1	demo-1.02	2fac:19c0	FUN_2fac_19c0				76
-warlords1	demo-1.02	2fac:1a0c	FUN_2fac_1a0c				18
-warlords1	demo-1.02	2fac:1a1e	FUN_2fac_1a1e				142
-warlords1	demo-1.02	2fac:1aae	FUN_2fac_1aae				139
-warlords1	demo-1.02	2fac:1b3a	FUN_2fac_1b3a				840
+warlords1	demo-1.02	2fac:1872	FUN_2fac_1872	initialize_display_pixel_packing	Derives pixel grouping, width alignment and packed color masks from the display plane count and supplied shift.	w1_initialize_display_pixel_packing	124
+warlords1	demo-1.02	2fac:18ee	FUN_2fac_18ee	allocate_planar_picture	Rounds the requested width to the display alignment and forwards the stride, height and active plane count to the picture storage initializer.	w1_allocate_planar_picture	47
+warlords1	demo-1.02	2fac:191e	FUN_2fac_191e	allocate_planar_picture_with_plane_count	Rounds the width up to the current pixel alignment and calls the picture storage allocator with the supplied height and plane count. Cursor transparency uses one plane.	w1_allocate_planar_picture_with_plane_count	43
+warlords1	demo-1.02	2fac:194a	FUN_2fac_194a	copy_all_picture_pixels	Reads and writes every pixel in a rectangle, including source color zero, using the active pixel callbacks. Verified with compare_pixel_callbacks.py in both original games.	w1_copy_all_picture_pixels	99
+warlords1	demo-1.02	2fac:19ae	FUN_2fac_19ae			w1_pack_span_color	17
+warlords1	demo-1.02	2fac:19c0	FUN_2fac_19c0			w1_replicate_color_in_packed_word	76
+warlords1	demo-1.02	2fac:1a0c	FUN_2fac_1a0c			w1_link_lower_picture_section	18
+warlords1	demo-1.02	2fac:1a1e	FUN_2fac_1a1e			w1_copy_rectangle_across_source_sections	142
+warlords1	demo-1.02	2fac:1aae	FUN_2fac_1aae			w1_copy_rectangle_across_destination_sections	139
+warlords1	demo-1.02	2fac:1b3a	FUN_2fac_1b3a			w1_xor_picture_rectangle	840
 warlords1	demo-1.02	2fac:1e88	FUN_2fac_1e88	fill_planar_picture	Fills each plane with zero or all ones according to its bit in the chosen color. The alternate graphics path writes the combined color word to one packed buffer.		245
-warlords1	demo-1.02	2fac:1f80	FUN_2fac_1f80	allocate_picture_plane_words	Converts a word count to DOS paragraphs by doubling it and rounding up to 16 bytes, then returns the allocated segment.		26
-warlords1	demo-1.02	2fac:1f9a	FUN_2fac_1f9a	release_picture_planes	Releases a shared video-memory block or frees each separately allocated DOS segment. Clears the stored plane count after successful release.		113
-warlords1	demo-1.02	2fac:200c	FUN_2fac_200c				19
-warlords1	demo-1.02	2fac:2020	FUN_2fac_2020				29
-warlords1	demo-1.02	2fac:203e	FUN_2fac_203e	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.		19
-warlords1	demo-1.02	2fac:2052	FUN_2fac_2052	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.		335
-warlords1	demo-1.02	2fac:21a2	FUN_2fac_21a2	draw_picture_horizontal_span	Writes a horizontal span in the supplied picture. The planar path masks partial first and last bytes per plane, fills the intervening bytes and preserves the remaining pixels. The replay checks all four EGA planes.		681
-warlords1	demo-1.02	2fac:2450	FUN_2fac_2450	draw_picture_vertical_span	Writes a vertical span by applying one horizontal bit mask at the picture row stride. The replay compares all four planar color planes and the neighboring pixels.		542
+warlords1	demo-1.02	2fac:1f80	FUN_2fac_1f80	allocate_picture_plane_words	Converts a word count to DOS paragraphs by doubling it and rounding up to 16 bytes, then returns the allocated segment.	w1_allocate_picture_plane_words	26
+warlords1	demo-1.02	2fac:1f9a	FUN_2fac_1f9a	release_picture_planes	Releases a shared video-memory block or frees each separately allocated DOS segment. Clears the stored plane count after successful release.	w1_release_picture_planes	113
+warlords1	demo-1.02	2fac:200c	FUN_2fac_200c			w1_allocate_picture_plane_from_dimensions	19
+warlords1	demo-1.02	2fac:2020	FUN_2fac_2020			w1_free_dos_segment_if_nonzero	29
+warlords1	demo-1.02	2fac:203e	FUN_2fac_203e	allow_picture_video_memory	Sets bit two of the picture flags when the video-memory allocator is available. Campaign startup uses it before allocating the board scratch pictures.	w1_allow_picture_video_memory	19
+warlords1	demo-1.02	2fac:2052	FUN_2fac_2052	prepare_planar_picture_storage	Retains storage when dimensions and plane count match. Otherwise releases the previous planes, attempts video or separately allocated DOS segment storage, and initializes the descriptor on success.	w1_prepare_planar_picture_storage	335
+warlords1	demo-1.02	2fac:21a2	FUN_2fac_21a2	draw_picture_horizontal_span	Writes a horizontal span in the supplied picture. The planar path masks partial first and last bytes per plane, fills the intervening bytes and preserves the remaining pixels. The replay checks all four EGA planes.	w1_draw_picture_horizontal_span	681
+warlords1	demo-1.02	2fac:2450	FUN_2fac_2450	draw_picture_vertical_span	Writes a vertical span by applying one horizontal bit mask at the picture row stride. The replay compares all four planar color planes and the neighboring pixels.	w1_draw_picture_vertical_span	542
 warlords1	demo-1.02	2fac:289e	FUN_2fac_289e	decode_demo_lbm_stream	Builds the callbacks for IFF picture decoding and passes the opened stream to the container reader.		107
 warlords1	demo-1.02	2fac:290a	FUN_2fac_290a	load_demo_lbm_picture	Opens the demo picture by filename, invokes the IFF loader, and returns zero on success or FFF7h on failure. Retail uses the separately mapped PCK loader.		84
 warlords1	demo-1.02	2fac:295e	FUN_2fac_295e				263
@@ -618,12 +618,12 @@ warlords1	demo-1.02	2fac:3456	FUN_2fac_3456				142
 warlords1	demo-1.02	2fac:34e6	FUN_2fac_34e6				104
 warlords1	demo-1.02	2fac:354e	FUN_2fac_354e				892
 warlords1	demo-1.02	2fac:38ce	FUN_2fac_38ce				209
-warlords1	demo-1.02	2fac:39a0	FUN_2fac_39a0				12
+warlords1	demo-1.02	2fac:39a0	FUN_2fac_39a0			w1_set_video_mode	12
 warlords1	demo-1.02	2fac:39ac	FUN_2fac_39ac	select_ega_write_plane	Writes sequencer map mask register 2 with the bit for the requested plane. Leaves graphics read map register 4 intact. Identical instructions in both editions; compare_shared_leaf_routines.py reads both registers after each call.	w1_select_ega_write_plane	22
 warlords1	demo-1.02	2fac:39c2	FUN_2fac_39c2				12
-warlords1	demo-1.02	2fac:39ce	FUN_2fac_39ce				18
-warlords1	demo-1.02	2fac:39e0	FUN_2fac_39e0				23
-warlords1	demo-1.02	2fac:39f7	FUN_2fac_39f7				66
+warlords1	demo-1.02	2fac:39ce	FUN_2fac_39ce			w1_dos_allocate_memory_segment	18
+warlords1	demo-1.02	2fac:39e0	FUN_2fac_39e0			w1_dos_free_memory_segment	23
+warlords1	demo-1.02	2fac:39f7	FUN_2fac_39f7			w1_copy_words_to_display_scanlines	66
 warlords1	demo-1.02	2fac:3a48	FUN_2fac_3a48				395
 warlords1	demo-1.02	2fac:3bd4	FUN_2fac_3bd4				52
 warlords1	demo-1.02	2fac:3c08	FUN_2fac_3c08				81
@@ -642,32 +642,32 @@ warlords1	demo-1.02	2fac:44d6	FUN_2fac_44d6				263
 warlords1	demo-1.02	2fac:45e0	FUN_2fac_45e0				89
 warlords1	demo-1.02	2fac:463a	FUN_2fac_463a				52
 warlords1	demo-1.02	2fac:466e	FUN_2fac_466e				395
-warlords1	demo-1.02	2fac:47fe	FUN_2fac_47fe				62
-warlords1	demo-1.02	2fac:483e	FUN_2fac_483e	queueSoundSequence	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2. Verified by replay_move_alert.py.		59
-warlords1	demo-1.02	2fac:487a	FUN_2fac_487a				163
-warlords1	demo-1.02	2fac:4956	FUN_2fac_4956				237
-warlords1	demo-1.02	2fac:4a46	FUN_2fac_4a46				133
-warlords1	demo-1.02	2fac:4acc	FUN_2fac_4acc				92
-warlords1	demo-1.02	2fac:4b2a	FUN_2fac_4b2a				57
-warlords1	demo-1.02	2fac:4b64	FUN_2fac_4b64				51
-warlords1	demo-1.02	2fac:4b98	FUN_2fac_4b98				46
-warlords1	demo-1.02	2fac:4bc6	FUN_2fac_4bc6				60
-warlords1	demo-1.02	2fac:4c02	FUN_2fac_4c02	tickSoundChannels	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick. Verified by replay_move_alert.py.		106
-warlords1	demo-1.02	2fac:4c6c	FUN_2fac_4c6c				216
-warlords1	demo-1.02	2fac:4d46	FUN_2fac_4d46				57
-warlords1	demo-1.02	2fac:4d80	FUN_2fac_4d80				300
-warlords1	demo-1.02	2fac:4eae	FUN_2fac_4eae				135
-warlords1	demo-1.02	2fac:4f36	FUN_2fac_4f36				64
-warlords1	demo-1.02	2fac:4f76	FUN_2fac_4f76				89
-warlords1	demo-1.02	2fac:4fd0	FUN_2fac_4fd0				59
-warlords1	demo-1.02	2fac:500c	FUN_2fac_500c				36
-warlords1	demo-1.02	2fac:5030	FUN_2fac_5030				34
-warlords1	demo-1.02	2fac:507e	FUN_2fac_507e				39
-warlords1	demo-1.02	2fac:50a5	FUN_2fac_50a5				33
-warlords1	demo-1.02	2fac:50c6	FUN_2fac_50c6				6
+warlords1	demo-1.02	2fac:47fe	FUN_2fac_47fe			w1_configure_sound_backend	62
+warlords1	demo-1.02	2fac:483e	FUN_2fac_483e	queueSoundSequence	Accepts a sound sequence, priority, instrument index and repeat policy. The feedback tone enters this routine with restart mode 2. Verified by replay_move_alert.py.	w1_queue_sound_sequence	59
+warlords1	demo-1.02	2fac:487a	FUN_2fac_487a			w1_start_three_sound_sequences	163
+warlords1	demo-1.02	2fac:4956	FUN_2fac_4956			w1_admit_sound_sequence	237
+warlords1	demo-1.02	2fac:4a46	FUN_2fac_4a46			w1_initialize_sound_sequence_slot	133
+warlords1	demo-1.02	2fac:4acc	FUN_2fac_4acc			w1_promote_higher_priority_sound_sequence	92
+warlords1	demo-1.02	2fac:4b2a	FUN_2fac_4b2a			w1_has_occupied_sound_sequence_slot	57
+warlords1	demo-1.02	2fac:4b64	FUN_2fac_4b64			w1_stop_sound_channel	51
+warlords1	demo-1.02	2fac:4b98	FUN_2fac_4b98			w1_stop_all_sound_channels	46
+warlords1	demo-1.02	2fac:4bc6	FUN_2fac_4bc6			w1_stop_sound_channel_by_key	60
+warlords1	demo-1.02	2fac:4c02	FUN_2fac_4c02	tickSoundChannels	The timer service visits four sound channels and advances each active unpaused sequence. The feedback tone gates off on the second tick. Verified by replay_move_alert.py.	w1_tick_sound_channels	106
+warlords1	demo-1.02	2fac:4c6c	FUN_2fac_4c6c			w1_tick_tone_sequence	216
+warlords1	demo-1.02	2fac:4d46	FUN_2fac_4d46			w1_advance_sound_sequence_to_next_note	57
+warlords1	demo-1.02	2fac:4d80	FUN_2fac_4d80			w1_load_sound_sequence_note	300
+warlords1	demo-1.02	2fac:4eae	FUN_2fac_4eae			w1_execute_sound_sequence_command	135
+warlords1	demo-1.02	2fac:4f36	FUN_2fac_4f36			w1_switch_sound_output_channel	64
+warlords1	demo-1.02	2fac:4f76	FUN_2fac_4f76			w1_start_sound_channel_tone	89
+warlords1	demo-1.02	2fac:4fd0	FUN_2fac_4fd0			w1_silence_sound_channel_output	59
+warlords1	demo-1.02	2fac:500c	FUN_2fac_500c			w1_set_pc_speaker_enabled	36
+warlords1	demo-1.02	2fac:5030	FUN_2fac_5030			w1_program_pc_speaker_pit_divisor	34
+warlords1	demo-1.02	2fac:507e	FUN_2fac_507e			w1_install_interrupt_handler_once	39
+warlords1	demo-1.02	2fac:50a5	FUN_2fac_50a5			w1_clear_interrupt_install_flag_and_call_dos	33
+warlords1	demo-1.02	2fac:50c6	FUN_2fac_50c6			w1_read_interrupt_module_byte	6
 warlords1	demo-1.02	2fac:50d8	FUN_2fac_50d8			w1_initialize_programmable_sound_generator	27
-warlords1	demo-1.02	2fac:50fd	FUN_2fac_50fd				33
-warlords1	demo-1.02	2fac:511e	FUN_2fac_511e				17
+warlords1	demo-1.02	2fac:50fd	FUN_2fac_50fd			w1_set_psg_tone_period	33
+warlords1	demo-1.02	2fac:511e	FUN_2fac_511e			w1_set_psg_channel_attenuation	17
 warlords1	demo-1.02	2fac:5140	entry				393
 warlords1	demo-1.02	2fac:52ca	FUN_2fac_52ca				91
 warlords1	demo-1.02	2fac:5328	FUN_2fac_5328				45
