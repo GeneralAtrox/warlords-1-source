@@ -239,15 +239,14 @@ def main():
             if "name_basis" in mapped[address] and names[address] != "w1_" + caller_labels[address][0]:
                 raise ValueError(f"Caller and implementation names differ at {version} {address}")
         labels.update(caller_labels)
-        # Retail entries nothing above names take their rebuilt-names.tsv evidence, then name-map.tsv's.
-        if version == "retail-2.10":
-            for address, row in mapped.items():
-                if all(labels.get(address, ("", ""))):
-                    continue
-                if (family, version, address) in described:
-                    labels[address] = described[family, version, address]
-                elif "name_basis" in row:
-                    labels[address] = row["name"].removeprefix("w1_"), f"{row['name_basis']}: {row['evidence']}"
+        # Preserve stronger caller and replay evidence in both editions.
+        for address, row in mapped.items():
+            if all(labels.get(address, ("", ""))):
+                continue
+            if (family, version, address) in described:
+                labels[address] = described[family, version, address]
+            elif "name_basis" in row:
+                labels[address] = row["name"].removeprefix("w1_"), f"{row['name_basis']}: {row['evidence']}"
         for address, item in index.items():
             label, basis = labels.get(address, ("", ""))
             inventory.append((family, version, address, item["name"], label, basis,

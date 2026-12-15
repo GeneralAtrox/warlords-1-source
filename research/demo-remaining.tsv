@@ -34,7 +34,6 @@ entry	status	direct_caller	bytes	evidence_label	retail_entry	notes
 1000:43d4	open	yes	73	open_paid_hero_offer	1312:236e	Shared evidence label only. No exact compiled Retail body match.
 1000:443e	skip artifact	yes	43			Conditional branch after CMP at 443a in 1000:441e, no independent call.
 1000:446a	open	yes	168	wait_for_second_board_press	1312:2404	Shared evidence label only. No exact compiled Retail body match.
-1000:4512	exact match	no	1		1312:24ac	RETF at the second call in end_human_turn, +0x0d in both editions.
 1000:4514	open	no	28	get_main_board_control_table	155c:000e	Shared evidence label only. No exact compiled Retail body match.
 1000:4530	open	no	28	get_city_production_control_table	155c:002a	Shared evidence label only. No exact compiled Retail body match.
 1000:454c	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
@@ -55,7 +54,6 @@ entry	status	direct_caller	bytes	evidence_label	retail_entry	notes
 1000:46f0	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
 1000:470c	open	no	77	bind_board_menu_state	1583:0006	Shared evidence label only. No exact compiled Retail body match.
 1000:4d3e	skip artifact	yes	708			Fall-through inside the loop of 1000:4c82 after MOV BX,[BP-14h], no independent call.
-1000:57d0	exact match	no	1	board_menu_idle_hook	1583:10ca	RETF after tick_board_marker_animation and before attack_cursor_direction in the board idle path.
 1000:58a0	open	no	65			No exact compiled Retail body match. Edition exclusivity undetermined.
 1000:58e2	open	yes	500	draw_board_button	169c:004c	Shared evidence label only. No exact compiled Retail body match.
 1000:5cea	open	no	316			No exact compiled Retail body match. Edition exclusivity undetermined.

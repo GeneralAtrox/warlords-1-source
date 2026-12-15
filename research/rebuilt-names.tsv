@@ -461,12 +461,12 @@ warlords1	demo-1.02	1fb6:d838	w1_translate_rectangle
 warlords1	demo-1.02	1fb6:d84e	w1_inset_rectangle		
 warlords1	demo-1.02	1fb6:d8fc	w1_rectangles_equal		
 warlords1	demo-1.02	1fb6:de72	w1_swap_words		
-warlords1	demo-1.02	1fb6:ec8c	w1_set_board_window_words_at_8c_and_8e		
+warlords1	demo-1.02	1fb6:ec8c	w1_set_board_window_words_at_8c_and_8e	set_board_window_words_at_8c_and_8e	descriptive: Byte-identical leaf at Retail 3552:02c6 (unique-leaf-matches.tsv). Demo spec w1_set_board_window_words_at_8c_and_8e checks the same C implementation.
 warlords1	demo-1.02	1fb6:f7ea	w1_select_ega_read_write_plane		
 warlords1	demo-1.02	1fb6:f8c0	w1_masked_copy_words_separate_segments		
 warlords1	demo-1.02	1fb6:f941	w1_masked_copy_words_single_segment		
-warlords1	demo-1.02	1fb6:fc7c	w1_probe_video_controller_register		
-warlords1	demo-1.02	2fac:50d8	w1_initialize_programmable_sound_generator		
+warlords1	demo-1.02	1fb6:fc7c	w1_probe_video_controller_register	probe_video_controller_register	descriptive: Byte-identical leaf at Retail 369d:01ab (unique-leaf-matches.tsv). Demo spec w1_probe_video_controller_register checks the same C implementation.
+warlords1	demo-1.02	2fac:50d8	w1_initialize_programmable_sound_generator	initialize_programmable_sound_generator	descriptive: Byte-identical leaf at Retail 39df:000a (unique-leaf-matches.tsv). Demo spec w1_initialize_programmable_sound_generator checks the same C implementation.
 warlords1	demo-1.02	1000:0000	w1_initialize_save_directory	initialize_save_directory	descriptive: retail 1000:0000: same instructions, only relocated operands differ; every call target and global maps one to one.
 warlords1	demo-1.02	1000:01aa	w1_format_current_drive_prefix	format_current_drive_prefix	descriptive: retail 1000:01e4: same instructions, only relocated operands differ; every call target and global maps one to one.
 warlords1	demo-1.02	1000:01da	w1_probe_resource_disk	probe_resource_disk	descriptive: retail 1000:0214: same instructions, only relocated operands differ; every call target and global maps one to one.
@@ -785,3 +785,5 @@ warlords1	demo-1.02	2fac:50a5	w1_clear_interrupt_install_flag_and_call_dos	clear
 warlords1	demo-1.02	2fac:50c6	w1_read_interrupt_module_byte	read_interrupt_module_byte	descriptive: retail 39d7:0078: same instructions, only relocated operands differ; every call target and global maps one to one.
 warlords1	demo-1.02	2fac:50fd	w1_set_psg_tone_period	set_psg_tone_period	descriptive: retail 39df:002f: same instructions, only relocated operands differ; every call target and global maps one to one.
 warlords1	demo-1.02	2fac:511e	w1_set_psg_channel_attenuation	set_psg_channel_attenuation	descriptive: retail 39df:0050: same instructions, only relocated operands differ; every call target and global maps one to one.
+warlords1	demo-1.02	1000:4512	w1_noop_1312_24ac	return_without_effect	descriptive: Single RETF like Retail 1312:24ac. The second call in end_human_turn is at +0x0d in each edition.
+warlords1	demo-1.02	1000:57d0	w1_board_menu_idle_hook	board_menu_idle_hook	descriptive: Single RETF like Retail 1583:10ca. The call at 1000:280b follows marker animation and precedes cursor selection.
