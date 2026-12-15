@@ -34,13 +34,14 @@ void w1_cache_effect_sample(int16_t effect, uint8_t *records)
 
 /* load_retail_dialog_picture (11a6:067c): the path is the save directory (b2e8h) and "picts\" (70ah) in aa64h;
    picture 0 RAZE, 1 WLC, 2 BEG, 3 HEAD (names at 711h, 71ah, 722h, 72ah) go into the dialog picture record 2eeh.
-   On EGA (8716h zero) 1-3 are remapped with tables 754h, 560h, 734h. Other IDs load nothing and return 1; a load
+   On EGA (8716h zero) RAZE jumps from 06f6h to BEG's 073ah test. Both use 560h. WLC and HEAD use 754h
+   and 734h respectively. Other IDs load nothing and return 1; a load
    failure returns 0. */
 int16_t w1_load_retail_dialog_picture(int16_t id, uint8_t *path, const uint8_t *directory, const uint8_t *picts,
                                       const uint8_t *vga)
 {
     static const uint16_t names[4] = {0x711u, 0x71au, 0x722u, 0x72au};
-    static const uint16_t tables[4] = {0u, 0x754u, 0x560u, 0x734u};
+    static const uint16_t tables[4] = {0x560u, 0x754u, 0x560u, 0x734u};
 
     strcpy((char *)path, (const char *)directory);
     strcat((char *)path, (const char *)picts);
@@ -50,7 +51,7 @@ int16_t w1_load_retail_dialog_picture(int16_t id, uint8_t *path, const uint8_t *
     if (!W1C_CALL(w1c_load_packed_picture_env)(0x2eeu, path, names[id])) {
         return 0;
     }
-    if (id != 0 && w1b_word(vga, 0, 0) == 0) {
+    if (w1b_word(vga, 0, 0) == 0) {
         W1C_CALL(w1c_remap_planar_picture_colors_env)(0x2eeu, tables[id]);
     }
     return 1;

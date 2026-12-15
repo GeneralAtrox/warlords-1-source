@@ -98,23 +98,31 @@ uint16_t w1b_keep_cheaper_route(int16_t waypoint, const uint8_t *route_cell, con
     return (uint16_t)accepted;
 }
 
+/* Tile IDs 126 and 127 give class -1 in the retail table. ES:[class * 2]
+   wraps to ES:fffe. Keep that word inside the array used by the live search. */
+static const int16_t *route_costs(int16_t words[17], const uint8_t *segment)
+{
+    words[0] = (int16_t)word_of(segment + 0xfffe);
+    load_words(words + 1, segment, 16);
+    return words + 1;
+}
+
 /* 3257:0ee5. Ranks the 37 fixed waypoints by detour for the route whose start and target words are behind the
    pointer ds:a43c: the eight best go to ds:a42a (255 when there are fewer) and their far flags to ds:a4ac. */
 uint16_t w1b_rank_route_waypoints(const uint8_t *points_cell, const uint8_t *points, const uint8_t *tiles,
                                   const uint8_t *costs, const uint8_t *classes, uint8_t *selected, uint8_t *distant)
 {
-    int16_t class_words[128], cost_words[16], rank[8], far_flag[8];
+    int16_t class_words[128], cost_words[17], rank[8], far_flag[8];
     W1PathMap map;
     int i;
 
     (void)points_cell;
     load_words(class_words, classes, 128);
-    load_words(cost_words, costs, 16);
     memset(&map, 0, sizeof map);
     map.edition = W1_RETAIL_210;
     map.tiles = (const uint16_t *)(const void *)(tiles + 0x42);
     map.terrain_classes = class_words;
-    map.movement_costs = cost_words;
+    map.movement_costs = route_costs(cost_words, costs);
     w1_route_rank_waypoints(&map, (int16_t)word_of(points), (int16_t)word_of(points + 2),
                             (int16_t)word_of(points + 4), (int16_t)word_of(points + 6), rank, far_flag);
     for (i = 0; i < 8; ++i) {
@@ -135,18 +143,17 @@ uint16_t w1b_trace_route_leg(int16_t sx, int16_t sy, int16_t tx, int16_t ty, uin
                              const uint8_t *tiles, const uint8_t *costs, const uint8_t *classes, const uint8_t *avoid,
                              const uint8_t *player, uint8_t *dice)
 {
-    int16_t class_words[128], cost_words[16], route[W1_ROUTE_WORDS], steps;
+    int16_t class_words[128], cost_words[17], route[W1_ROUTE_WORDS], steps;
     uint16_t cost;
     W1PathMap map;
     int16_t result;
 
     load_words(class_words, classes, 128);
-    load_words(cost_words, costs, 16);
     memset(&map, 0, sizeof map);
     map.edition = W1_RETAIL_210;
     map.tiles = (const uint16_t *)(const void *)(tiles + 0x42);
     map.terrain_classes = class_words;
-    map.movement_costs = cost_words;
+    map.movement_costs = route_costs(cost_words, costs);
     map.rng = (uint32_t *)(void *)dice;
     map.player = (int16_t)word_of(player);
     map.avoid_stacks = (int16_t)word_of(avoid);
@@ -174,18 +181,17 @@ uint16_t w1b_best_bidirectional_leg(int16_t x1, int16_t y1, int16_t x2, int16_t 
                                     const uint8_t *costs, const uint8_t *classes, const uint8_t *avoid,
                                     const uint8_t *player, uint8_t *dice)
 {
-    int16_t class_words[128], cost_words[16], route[W1_ROUTE_WORDS], last_route[W1_ROUTE_WORDS];
+    int16_t class_words[128], cost_words[17], route[W1_ROUTE_WORDS], last_route[W1_ROUTE_WORDS];
     int16_t steps, last_steps, found;
     uint16_t cost, last_cost;
     W1PathMap map;
 
     load_words(class_words, classes, 128);
-    load_words(cost_words, costs, 16);
     memset(&map, 0, sizeof map);
     map.edition = W1_RETAIL_210;
     map.tiles = (const uint16_t *)(const void *)(tiles + 0x42);
     map.terrain_classes = class_words;
-    map.movement_costs = cost_words;
+    map.movement_costs = route_costs(cost_words, costs);
     map.rng = (uint32_t *)(void *)dice;
     map.player = (int16_t)word_of(player);
     map.avoid_stacks = (int16_t)word_of(avoid);
