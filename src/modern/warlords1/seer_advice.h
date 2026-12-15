@@ -18,4 +18,8 @@ int w1_visit_seer(W1PlayerOrders *orders, W1SeerAdvice *advice, int16_t site);
 int w1_list_advice_items(W1PlayerOrders *orders, W1SeerAdvice *advice);
 int w1_list_advice_sites(W1PlayerOrders *orders, W1SeerAdvice *advice);
 int w1_choose_advice(W1PlayerOrders *orders, W1SeerAdvice *advice);
+/* The two answers w1_choose_advice gives (307e:0fa2, 307e:10c8): they fill advice from site or item `id` and
+ * expect its item, site, city and side fields at -1. */
+void w1_reveal_site(W1SavedGame *game, W1SeerAdvice *advice, int16_t id);
+void w1_locate_magic_item(W1SavedGame *game, W1SeerAdvice *advice, int16_t id);
 #endif

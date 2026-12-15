@@ -3,7 +3,7 @@
 #include "army_pick.h"
 #include <stdlib.h>
 
-static int16_t attack_cursor_direction(const W1PlayerOrders *o, int px, int py)
+int16_t attack_cursor_direction(const W1PlayerOrders *o, int px, int py)
 {
     const W1Viewport *v = &o->game->view;
     const W1Army *a = o->selection.leader;
@@ -58,9 +58,9 @@ int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
     return pointer_tile(o, px, py, shift, 0, x, y);
 }
 
-void w1_city_order_pointer_tile(const W1PlayerOrders *o, int px, int py, int16_t *x, int16_t *y)
+int w1_city_order_pointer_tile(const W1PlayerOrders *o, int px, int py, int16_t *x, int16_t *y)
 {
-    pointer_tile(o, px, py, 0, 1, x, y);
+    return pointer_tile(o, px, py, 0, 1, x, y);
 }
 
 static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px, int py, int group,

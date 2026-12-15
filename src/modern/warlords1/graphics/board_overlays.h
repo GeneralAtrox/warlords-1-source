@@ -36,4 +36,8 @@ void w1_draw_city_vector_route(const W1Production *world, const W1Picture *sprit
                                W1Picture *frame, int left, int top, int city);
 void w1_draw_city_vector_targets(const W1Production *world, const W1Picture *sprites,
                                  W1Picture *frame, int left, int top, int city);
+/* The same through a marker callback: the source city first (kind 1), then the others of the side from the last
+   (kind 0, or 3 once four routes end there). */
+typedef void (*W1CityMarker)(void *context, int city, int kind);
+void w1_draw_city_vector_targets_with(const W1Production *world, int city, W1CityMarker marker, void *context);
 #endif

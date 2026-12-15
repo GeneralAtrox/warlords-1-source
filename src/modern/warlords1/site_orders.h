@@ -23,6 +23,18 @@ int16_t w1_search_ai_site(const W1BattleState *war, const W1SiteSearch *search, 
 int16_t w1_execute_ai_order(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
                             const W1StrategyMap *strategy, W1Battlefield *battle,
                             const W1SiteSearch *search, uint32_t *rng);
+/* The heavy callees of the order (3257:04c6) can be replaced, as the block-form check does to run the original's. */
+typedef struct {
+    void *context;
+    int16_t (*nearest_city)(void *context, int16_t x, int16_t y);
+    void (*attack)(void *context, int16_t x, int16_t y);
+    void (*attack_neutral)(void *context, int16_t x, int16_t y);
+    int16_t (*reconsider_assault)(void *context);
+    void (*search_site)(void *context);
+} W1AIOrderCallees;
+int16_t w1_execute_ai_order_with(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
+                                 const W1StrategyMap *strategy, W1Battlefield *battle, const W1SiteSearch *search,
+                                 uint32_t *rng, W1ShowMove show, void *view, const W1AIOrderCallees *callees);
 int16_t w1_execute_observed_ai_order(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
                                      const W1StrategyMap *strategy, W1Battlefield *battle,
                                      const W1SiteSearch *search, uint32_t *rng, W1ShowMove show, void *view);

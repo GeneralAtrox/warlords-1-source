@@ -19,6 +19,19 @@ typedef struct {
     char name[24];
 } W1HeroOffer;
 
+/* Optional observer of the interface steps the retail routines take between their logic. The game leaves it
+   NULL; the block-form checks (blocks/legacy_p3c_b7b.c) install one to place the retail dialogs and redraws in
+   the original's order. `placed` runs when the recruit stands in its city (before settlement), `settling` as
+   settlement begins, `entourage` with the companions rolled, `errand` instead of the computer hero's errand. */
+typedef struct {
+    void *context;
+    void (*placed)(void *context, const W1HeroOffer *offer);
+    void (*settling)(void *context);
+    void (*entourage)(void *context, int16_t count);
+    void (*errand)(void *context, W1Army *hero);
+} W1HeroSeam;
+extern const W1HeroSeam *w1_hero_seam;
+
 int w1_read_hero_rules(FILE *file, W1HeroRules *rules);
 void w1_suggest_hero_name(W1Edition edition, W1SavedGame *game, const W1HeroRules *rules,
                           char name[24], uint32_t *rng);

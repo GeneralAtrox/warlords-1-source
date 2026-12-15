@@ -21,5 +21,8 @@ enum W1RuinOutcome w1_enter_hero_ruin(W1PlayerOrders *orders, int16_t site,
                                      const int16_t guardian_strengths[12],
                                      const W1Army ally_templates[6], W1RuinEncounter *encounter);
 enum W1RuinOutcome w1_answer_hero_ruin(W1PlayerOrders *orders,W1RuinEncounter *encounter,int accept);
+/* The altar and throne answers on orders->hero: the change in strength (0 when none). */
+int16_t w1_pray_at_altar(W1PlayerOrders *orders);
+int16_t w1_sit_on_throne(W1PlayerOrders *orders);
 
 #endif

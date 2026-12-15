@@ -39,17 +39,11 @@ int w1_load_city_unit_art(W1Picture *art, W1Edition edition, const char *path, u
     return w1_load_packed_picture_region(art, path, r[0], r[1], r[2], r[3]);
 }
 
-void w1_draw_city_unit_details(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
-                               const W1Picture *art, const W1WarReportText *text,
-                               const W1ProductionCity *city, unsigned unit, const char *name, int vga)
+void w1_draw_city_unit_details_with(const W1UnitDetailsPainter *painter, void *context,
+                                    const W1ProductionCity *city, unsigned unit, const char *name)
 {
     if (unit >= W1_CITY_UNIT_TYPES) return;
-    draw_report_dialog(screen, 40, 90, vga);
-    const uint16_t *r = art_rect[unit];
-    if (art && art->width == r[2] && art->height == r[3])
-        w1_draw_report_picture(screen, art, 0, 0, r[2], r[3], r[4], r[5]);
-    else if (art && art->width >= r[0]+r[2] && art->height >= r[1]+r[3])
-        w1_draw_report_picture(screen, art, r[0], r[1], r[2], r[3], r[4], r[5]);
+    painter->art(context, art_rect[unit]);
 
     char movement[20], strength[20];
     snprintf(movement, sizeof movement, "Move: %d", city->moves[unit]);
@@ -59,12 +53,43 @@ void w1_draw_city_unit_details(W1Picture *screen, const W1Picture *fantasy, cons
     labels[1] = city->name;
     labels[2] = movement;
     labels[3] = strength;
-    for (unsigned i = 0; i < 4; ++i) {
-        if (fantasy && fantasy->height)
-            w1_draw_fantasy_text(screen, fantasy, text->glyph_width, 188, 48+16*i, labels[i]);
-        else if (fallback && fallback->height)
-            w1_draw_board_text(screen, fallback, 0, 23, 48+16*i, labels[i], (unsigned)strlen(labels[i]));
-    }
+    for (unsigned i = 0; i < 4; ++i) painter->text(context, i, labels[i]);
+}
+
+typedef struct {
+    W1Picture *screen;
+    const W1Picture *fantasy, *fallback, *art;
+    const W1WarReportText *text;
+} ScreenUnitDetails;
+
+static void paint_unit_art(void *context, const uint16_t *r)
+{
+    ScreenUnitDetails *d = context;
+    if (d->art && d->art->width == r[2] && d->art->height == r[3])
+        w1_draw_report_picture(d->screen, d->art, 0, 0, r[2], r[3], r[4], r[5]);
+    else if (d->art && d->art->width >= r[0]+r[2] && d->art->height >= r[1]+r[3])
+        w1_draw_report_picture(d->screen, d->art, r[0], r[1], r[2], r[3], r[4], r[5]);
+}
+
+static void paint_unit_text(void *context, unsigned row, const char *label)
+{
+    ScreenUnitDetails *d = context;
+    if (d->fantasy && d->fantasy->height)
+        w1_draw_fantasy_text(d->screen, d->fantasy, d->text->glyph_width, 188, 48+16*row, label);
+    else if (d->fallback && d->fallback->height)
+        w1_draw_board_text(d->screen, d->fallback, 0, 23, 48+16*row, label, (unsigned)strlen(label));
+}
+
+void w1_draw_city_unit_details(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,
+                               const W1Picture *art, const W1WarReportText *text,
+                               const W1ProductionCity *city, unsigned unit, const char *name, int vga)
+{
+    static const W1UnitDetailsPainter painter = { paint_unit_art, paint_unit_text };
+    ScreenUnitDetails details = { screen, fantasy, fallback, art, text };
+
+    if (unit >= W1_CITY_UNIT_TYPES) return;
+    draw_report_dialog(screen, 40, 90, vga);
+    w1_draw_city_unit_details_with(&painter, &details, city, unit, name);
 }
 
 void w1_draw_hatreds_report(W1Picture *screen, const W1Picture *fantasy, const W1Picture *fallback,

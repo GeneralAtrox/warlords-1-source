@@ -68,13 +68,16 @@ void w1_build_fortification(W1ConstructionOrder *order, W1SavedGame *game)
     order->action = W1_NO_CONSTRUCTION;
 }
 
-void w1_raze_fortification(W1ConstructionOrder *order, W1Edition edition, W1SavedGame *game)
+/* Returns the city razed (-1 for a tower or no city), the index the retail UI names in its captions. */
+int16_t w1_raze_fortification(W1ConstructionOrder *order, W1Edition edition, W1SavedGame *game)
 {
+    int16_t city = -1;
     if (order->action == W1_RAZE_CITY)
-        w1_raze_city(edition, game, order->x, order->y);
+        city = w1_raze_city(edition, game, order->x, order->y);
     else if (order->action == W1_RAZE_TOWER) {
         uint16_t *tile = &game->production.tiles[order->y * W1_MAP_WIDTH + order->x];
         *tile = (uint16_t)((*tile & 0xff80) | 12);
     }
     order->action = W1_NO_CONSTRUCTION;
+    return city;
 }

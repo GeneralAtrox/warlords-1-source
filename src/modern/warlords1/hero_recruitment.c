@@ -5,6 +5,8 @@
 #include "site_orders.h"
 #include <string.h>
 
+const W1HeroSeam *w1_hero_seam;
+
 int w1_read_hero_rules(FILE *file, W1HeroRules *rules)
 {
     static const char magic[] = "W1HERO1";
@@ -56,7 +58,7 @@ int16_t w1_refresh_side_movement(W1Edition edition, W1SavedGame *game)
     for (int i = 0; i < world->high_water; ++i) {
         W1Army *army = &world->armies[i];
         if (army->owner != world->player || (edition == W1_RETAIL_210 && army->x == -1)) continue;
-        army->flags &= (uint8_t)~0x40u;
+        army->flags &= 0xbfu;
         int carried = army->moves > 2 ? 2 : army->moves;
         army->moves = (int8_t)(carried + army->max_moves);
     }
@@ -67,7 +69,9 @@ void w1_settle_hero_hire(W1Edition edition, W1SavedGame *game, const W1HeroRules
                              W1HeroOffer *offer, const W1DemoHeroAI *ai, uint32_t *rng)
 {
     W1Production *world = &game->production;
+    const W1HeroSeam *seam = w1_hero_seam;
     int side = world->player;
+    if (seam && seam->settling) seam->settling(seam->context);
     game->player_records[side].gold -= offer->price;
     ++game->inventory.hero_count;
     offer->price = 0;
@@ -75,10 +79,13 @@ void w1_settle_hero_hire(W1Edition edition, W1SavedGame *game, const W1HeroRules
     if (w1_dice(rng, 1, 100, 0) < 75) {
         int16_t type = w1_dice(rng, 1, 5, -1);
         int n = rules->entourage_counts[w1_dice(rng, 1, 7, -1)];
+        if (seam && seam->entourage) seam->entourage(seam->context, (int16_t)n);
         for (int i = 0; i < n; ++i)
             w1_place_site_ally(world, rules->templates, type, offer->x, offer->y, rng);
     }
-    if (game->diplomacy.human[side] == 0 && ai) {
+    if (game->diplomacy.human[side] == 0 && seam && seam->errand) {
+        seam->errand(seam->context, offer->recruit);
+    } else if (game->diplomacy.human[side] == 0 && ai) {
         W1StrategyMap map = *ai->map;
         map.army_count = world->high_water;
         W1DemoHeroAI orders = *ai;
@@ -128,6 +135,7 @@ void w1_create_named_hero(W1Edition edition, W1SavedGame *game, const W1HeroRule
         uint16_t *word = &world->tiles[y * W1_MAP_WIDTH + x];
         *word = (uint16_t)((*word & 0xf87fu) | (side << 7));
         w1_mark_army_tile_occupied(world->tiles, unit);
+        if (w1_hero_seam && w1_hero_seam->placed) w1_hero_seam->placed(w1_hero_seam->context, offer);
         if (game->turn > 1) w1_settle_hero_hire(edition, game, rules, offer, ai, rng);
         break;
     }
