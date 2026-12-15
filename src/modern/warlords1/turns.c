@@ -1,7 +1,7 @@
 #include "turns.h"
 #include <string.h>
 
-static int offer_surrender(W1TurnController *t)
+int w1_offer_surrender(W1TurnController *t)
 {
     W1SavedGame *g = t->game;
     if (g->surrender_offered) return 0;
@@ -12,10 +12,18 @@ static int offer_surrender(W1TurnController *t)
         if (g->diplomacy.human[i] == 1) {
             ++humans;
             cities = g->city_counts[i];
-        } else if (g->city_counts[i] > largest_opponent) largest_opponent = g->city_counts[i];
+        } else if (g->diplomacy.human[i] == 0 && g->city_counts[i] > largest_opponent)
+            largest_opponent = g->city_counts[i]; /* 1b90:0434 weighs computer sides (word 0) only. */
     }
-    if (t->edition == W1_RETAIL_210 && humans == 1 && cities > 40 && cities > largest_opponent+15) {
+    if (t->edition != W1_RETAIL_210) return 0;
+    /* The original also tests ds:2082, which no code or data writes (always 0). */
+    if (!humans) {
+        w1_present_turn_event(&t->ending, W1_EVENT_WAR_CONTINUES, -1);
+        return 0;
+    }
+    if (humans == 1 && cities > 40 && cities > largest_opponent+15) {
         g->surrender_offered = 1;
+        w1_present_turn_event(&t->ending, W1_EVENT_SURRENDER_OFFERED, g->production.player);
         return 1;
     }
     return 0;
@@ -111,6 +119,9 @@ static enum W1TurnPhase next_computer(W1TurnController *t, int start)
 static enum W1TurnPhase start_next_round(W1TurnController *t)
 {
     W1SavedGame *g = t->game;
+    /* 1312:000e leaves ds:d1c2 as the last computer pass set it: Observe (ds:2086) or side 7's observe flag. */
+    t->ending.timed_eliminations = (uint8_t)(t->edition==W1_RETAIL_210 &&
+                                             (t->ending.observe_computers || g->observe[7]));
     if (!w1_finish_war_round(t->edition, g, &t->ending)) return t->phase = W1_TURN_FINISHED;
     g->turn = g->turn == INT16_MAX ? INT16_MIN : (int16_t)(g->turn+1);
     for (int i = 0; i < 8; ++i) {
@@ -142,7 +153,7 @@ enum W1TurnPhase w1_end_human_turn(W1TurnController *t)
 {
     W1SavedGame *g = t->game;
     if (t->phase != W1_TURN_HUMAN) return t->phase;
-    if (offer_surrender(t)) return t->phase = W1_TURN_SURRENDER;
+    if (w1_offer_surrender(t)) return t->phase = W1_TURN_SURRENDER;
     if (next_human(t,g->production.player+1) != W1_TURN_FINISHED) return t->phase;
     return start_next_round(t);
 }
@@ -224,6 +235,7 @@ enum W1TurnPhase w1_answer_surrender(W1TurnController *t, int accept)
         t->ending.winner = t->game->production.player;
         t->game->war_over = 1;
         for (int i = 0; i < 8; ++i) t->game->diplomacy.human[i] = 1;
+        w1_present_turn_event(&t->ending, W1_EVENT_SURRENDER_ACCEPTED, t->game->production.player);
     } else if (t->edition == W1_RETAIL_210) {
         /* 1312:1864 calls 1b90:0730 when the scroll is refused. */
         w1_start_no_quarter_war(t->game, t->rng);

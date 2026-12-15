@@ -56,7 +56,8 @@ W1Army *w1_place_site_ally(W1Production *world, const W1Army *templates,
     return NULL;
 }
 
-int16_t w1_search_ai_site(const W1BattleState *war, const W1SiteSearch *search, uint32_t *rng)
+int16_t w1_search_observed_ai_site(const W1BattleState *war, const W1SiteSearch *search, uint32_t *rng,
+                                   W1ShowMove show, void *view)
 {
     W1Army *hero = search->hero;
     if (!war->selection->leader || !hero) return 0;
@@ -73,6 +74,8 @@ int16_t w1_search_ai_site(const W1BattleState *war, const W1SiteSearch *search, 
     if (kind != 2 && kind != 8 && w1_guardian_kills_hero(war, search, site, rng)) {
         w1_drop_fallen_hero_items(&game->inventory, world->armies, world->high_water, hero, hero->x, hero->y);
         w1_release_army_slot(hero, world->upkeep);
+        /* 1D88:1803 shows no message; a hero lost to the guardian only redraws the map. */
+        if (show) show(view);
         return 0;
     }
     if (kind == 2) {
@@ -120,6 +123,11 @@ int16_t w1_search_ai_site(const W1BattleState *war, const W1SiteSearch *search, 
     hero->moves = 0;
     hero->destination_x = -1;
     return 1;
+}
+
+int16_t w1_search_ai_site(const W1BattleState *war, const W1SiteSearch *search, uint32_t *rng)
+{
+    return w1_search_observed_ai_site(war, search, rng, NULL, NULL);
 }
 
 int16_t w1_execute_observed_ai_order(const W1BattleState *war, W1AIMovement *move, const W1PathMap *path,
@@ -180,9 +188,7 @@ int16_t w1_execute_ai_order_with(const W1BattleState *war, W1AIMovement *move, c
     int clear = status == W1_MOVE_AT_TARGET;
     if (kind == SITE && (status == W1_MOVE_AT_TARGET || status == W1_MOVE_ADJACENT)) {
         if (callees) callees->search_site(callees->context);
-        else w1_search_ai_site(war, search, rng);
-        /* 1D88:1803 shows no message; a hero lost to the guardian only redraws the map. */
-        if (show && search->hero && search->hero->owner == -1) show(view);
+        else w1_search_observed_ai_site(war, search, rng, show, view);
     }
     else if (status == W1_MOVE_ADJACENT && stack->group_moves > 1 &&
         move->terrain_classes[move->tiles[move->next_y * W1_MAP_WIDTH + move->next_x] & 127u] == 10) {

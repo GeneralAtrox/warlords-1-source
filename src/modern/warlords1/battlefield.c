@@ -192,6 +192,7 @@ int16_t w1_apply_battle_result(const W1BattleState *war, W1Battlefield *b, int w
     int gold = game->player_records[defender].gold;
     if (game->city_counts[defender] >= 2) gold /= game->city_counts[defender];
     int loot = gold > 0 ? gold/2 : 0;
+    if (game->diplomacy.human[attacker] == 1 && loot > 0 && war->present_loot) war->present_loot(war->display, loot);
     game->player_records[attacker].gold += (int16_t)loot;
     game->player_records[defender].gold -= (int16_t)(2*loot);
     W1ProductionCity *city = &world->cities[b->city];
@@ -199,7 +200,7 @@ int16_t w1_apply_battle_result(const W1BattleState *war, W1Battlefield *b, int w
         city->reserved82 = city->reserved82 == world->player ? 15 : city->owner;
     city->owner = (int8_t)attacker; city->remaining = 0;
     if (city->defense > 0) --city->defense;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 3; i >= 0; --i) { /* the original order: a tile listed twice keeps the lower index */
         tile = &world->tiles[b->tile_y[i]*W1_MAP_WIDTH+b->tile_x[i]];
         *tile = (uint16_t)((*tile & 0xf000u) | (attacker << 7) | (90 + attacker*4 + i));
     }
@@ -261,18 +262,22 @@ int16_t w1_attack_ai_target(const W1BattleState *war, W1Battlefield *b, uint32_t
     return w1_attack_observed_ai_target(war,b,rng,x,y,0);
 }
 
-int w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,
-                              int16_t x, int16_t y)
+/* The d100 both neutral assaults roll (2491:000a, 2491:0341) against 110 - 10 x the city's defense + the
+   attackers' strengths weighted by their place in the fight order. */
+static int roll_neutral_assault(const W1BattleState *war, const W1Battlefield *b, uint32_t *rng)
+{
+    int total = 0;
+    for (int i = 0; i < b->attack_count; ++i) total += (i+1)*b->attack[i].strength;
+    return w1_dice(rng, 1, 100, 0) <= 110 - 10*war->game->production.cities[b->city].defense + total;
+}
+
+/* A won assault takes the city, its four tiles, income and count; a lost one releases the stack and leader. */
+static void settle_neutral_assault(const W1BattleState *war, W1Battlefield *b, int won, int16_t x, int16_t y)
 {
     W1SavedGame *game = war->game;
     W1Production *world = &game->production;
-    if (!w1_prepare_battle(war, x, y, b)) return -1;
-    int total = 0;
-    for (int i = 0; i < b->attack_count; ++i) total += (i+1)*b->attack[i].strength;
     W1ProductionCity *city = &world->cities[b->city];
     int side = world->player;
-    int won = w1_dice(rng, 1, 100, 0) <= 110 - 10*city->defense + total;
-    if (war->present_combat) war->present_combat(war->display, b, won);
     if (!won) {
         for (int i = 0; i < b->attack_count; ++i) {
             W1Army *unit = b->attackers[i];
@@ -281,25 +286,58 @@ int w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint3
             w1_release_army_slot(unit, world->upkeep);
         }
         war->selection->leader = NULL;
-    } else {
-        world->tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
-        city->owner = (int8_t)side;
-        for (int i = 0; i < 4; ++i) {
-            uint16_t *tile = &world->tiles[b->tile_y[i]*W1_MAP_WIDTH+b->tile_x[i]];
-            *tile = (uint16_t)((*tile & 0xf800u) | (side << 7) | (90 + side*4 + i));
-        }
-        game->income[side] += city->income; ++game->city_counts[side];
+        return;
     }
-    w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
-    return won;
+    city->owner = (int8_t)side;
+    for (int i = 3; i >= 0; --i) { /* the original order: a tile listed twice keeps the lower index */
+        uint16_t *tile = &world->tiles[b->tile_y[i]*W1_MAP_WIDTH+b->tile_x[i]];
+        *tile = (uint16_t)((*tile & 0xf800u) | (side << 7) | (90 + side*4 + i));
+    }
+    game->income[side] += city->income; ++game->city_counts[side];
 }
 
+int16_t w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,
+                                   int16_t x, int16_t y)
+{
+    const W1AssaultPresenter *show = war->assault_presenter;
+    W1SavedGame *game = war->game;
+    W1Production *world = &game->production;
+    W1Army *leader = war->selection->leader;
+    if (!leader) return 0;
+    if (show && show->prelude) show->prelude(war->display, x, y);
+    w1_move_attacking_stack(war->selection, &game->view, x, y, leader->x, leader->y);
+    game->group_moves = war->selection->group_moves;
+    if (!w1_prepare_battle(war, x, y, b)) return 0;
+    int won = roll_neutral_assault(war, b, rng);
+    if (war->present_combat) war->present_combat(war->display, b, won); /* the board draws the stack before it falls */
+    settle_neutral_assault(war, b, won, x, y);
+    if (show && show->battle) show->battle(war->display, b, won);
+    w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
+    if (won) world->tiles[y*W1_MAP_WIDTH+x] |= 0x0800u; /* after the rebuild, as the original */
+    if (show && show->notice) show->notice(war->display, b, won);
+    if (show && show->redraw) show->redraw(war->display);
+    else w1_center_viewport(&game->view);
+    game->selected_army_offset = 0;
+    if (!won) return 1;
+    war->selection->leader = NULL; /* 2b32:0918 */
+    if (show && show->review) show->review(war->display, b->city);
+    return 33;
+}
+
+/* 2491:0341: the computer's stack enters the city with no view anchor. */
 int16_t w1_attack_neutral_city(const W1BattleState *war, W1Battlefield *b, uint32_t *rng,
                                int16_t x, int16_t y)
 {
+    W1Production *world = &war->game->production;
     w1_move_attacking_stack(war->selection, &war->game->view, x, y, -1, -1);
     war->game->group_moves = war->selection->group_moves;
-    return w1_resolve_neutral_assault(war, b, rng, x, y) >= 0;
+    if (!w1_prepare_battle(war, x, y, b)) return 0;
+    int won = roll_neutral_assault(war, b, rng);
+    settle_neutral_assault(war, b, won, x, y);
+    if (won) world->tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
+    if (war->present_assault) war->present_assault(war->display, b, won);
+    w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
+    return 1;
 }
 
 int16_t w1_approach_city_corner(int16_t x, int16_t y, int16_t *target_x, int16_t *target_y)

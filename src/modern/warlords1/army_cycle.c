@@ -17,8 +17,8 @@ void w1_begin_group_cycle(W1Production *world)
     for (int i = 0; i < world->high_water; ++i) {
         W1Army *unit = &world->armies[i];
         if (unit->owner == world->player) {
-            unit->flags &= (uint8_t)~0x40u;
-            unit->secondary_flags &= (uint8_t)~2u;
+            unit->flags = (uint8_t)(unit->flags & ~0x40u);
+            unit->secondary_flags = (uint8_t)(unit->secondary_flags & ~2u);
         }
     }
 }
@@ -46,14 +46,14 @@ W1Army *find_next_group(W1Production *world, W1ArmyCycle *cycle)
         if (!unit) return NULL;
         for (int i = 0; i < world->high_water; ++i)
             if (world->armies[i].owner == world->player)
-                world->armies[i].secondary_flags &= (uint8_t)~2u;
+                world->armies[i].secondary_flags = (uint8_t)(world->armies[i].secondary_flags & ~2u);
     }
     cycle->x = unit->x;
     cycle->y = unit->y;
     return unit;
 }
 
-static int select_cycle_group(W1PlayerOrders *orders, const W1Army *unit)
+int w1_select_cycle_group(W1PlayerOrders *orders, const W1Army *unit)
 {
     if (!w1_select_player_tile(orders, unit->x, unit->y, 1)) return 0;
     for (int i = 0; i < 8; ++i)
@@ -64,7 +64,7 @@ static int select_cycle_group(W1PlayerOrders *orders, const W1Army *unit)
 int w1_next_group(W1PlayerOrders *orders, W1ArmyCycle *cycle)
 {
     W1Army *unit = find_next_group(&orders->game->production, cycle);
-    if (unit) return select_cycle_group(orders, unit);
+    if (unit) return w1_select_cycle_group(orders, unit);
     w1_deselect_player_army(orders);
     orders->game->selected_army_offset = 0;
     return 1;
@@ -82,7 +82,7 @@ int w1_defend_group(W1PlayerOrders *orders, W1ArmyCycle *cycle)
     if (!s->leader) return 0;
     for (int i = s->group_active ? 7 : 0; i >= 0; --i) {
         W1Army *unit = s->group_active ? s->slot[i] : s->leader;
-        if (unit) unit->flags &= (uint8_t)~1u;
+        if (unit) unit->flags = (uint8_t)(unit->flags & ~1u);
     }
     return w1_next_group(orders, cycle);
 }

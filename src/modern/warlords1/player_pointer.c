@@ -47,9 +47,25 @@ static int pointer_tile(const W1PlayerOrders *o, int px, int py, int shift, int 
                 cursor = 13;
         } else cursor = cursor_on_tile(o, column, row, px, py, shift);
     }
-    *x = (int16_t)(view->left + (px + o->rules->cursor_hotspots[cursor][0] - 8) / 40);
-    *y = (int16_t)(view->top + (py + o->rules->cursor_hotspots[cursor][1] - 5) / 20);
+    w1_board_pointer_tile(view, px + o->rules->cursor_hotspots[cursor][0], py + o->rules->cursor_hotspots[cursor][1],
+                          x, y);
     return cursor;
+}
+
+void w1_board_pointer_tile(const W1Viewport *view, int px, int py, int16_t *x, int16_t *y)
+{
+    *x = (int16_t)(view->left + (px - 8) / 40);
+    *y = (int16_t)(view->top + (py - 5) / 20);
+}
+
+int w1_attack_target(const W1PlayerOrders *o, int16_t direction, int16_t *x, int16_t *y)
+{
+    const W1Army *leader = o->selection.leader;
+    if (o->presenter && o->presenter->clear_marker) o->presenter->clear_marker(o->display);
+    if (abs(leader->x-*x) <= 1 && abs(leader->y-*y) <= 1) return 1;
+    *x = leader->x;
+    *y = leader->y;
+    return w1_step_route_position(x, y, direction);
 }
 
 int w1_player_pointer_tile(const W1PlayerOrders *o, int px, int py, int shift,
@@ -82,11 +98,7 @@ static int16_t issue_board_order(W1PlayerOrders *o, int16_t x, int16_t y, int px
     if (select && timing) return w1_pick_player_army(o, timing, x, y, 0, group);
     if (select) return w1_select_player_tile(o, x, y, group);
     if (attack) {
-        if (abs(leader->x-x) > 1 || abs(leader->y-y) > 1) {
-            x = leader->x;
-            y = leader->y;
-            if (!w1_step_route_position(&x, &y, attack_cursor_direction(o, px, py))) return 0;
-        }
+        if (!w1_attack_target(o, attack_cursor_direction(o, px, py), &x, &y)) return 0;
         return w1_attack_player_tile(o, x, y);
     }
     return w1_move_player_to(o, x, y);

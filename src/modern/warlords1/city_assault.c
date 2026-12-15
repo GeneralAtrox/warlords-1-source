@@ -177,3 +177,82 @@ void w1_form_city_assault(W1Edition edition, W1Garrison *g, int has_hero, uint32
         if (!required || (attack >= 8 && attack + required <= g->count)) g->mode = 6;
     }
 }
+
+static int16_t choose_neutral_target(W1Edition edition, const W1Production *w,
+                                     const W1CityStrategyRules *rules, const int16_t neutral[6],
+                                     int16_t count, uint32_t *rng)
+{
+    for (int p = 0; p < (edition == W1_DEMO_102 ? 7 : 6); ++p)
+        for (int j = 0; j < count; ++j)
+            if (neutral[j] == rules->priority_city[p] - 1) return neutral[j];
+    int16_t assigned[6] = {0}, best = 100, target = -1;
+    for (int i = 0; i < w->high_water; ++i) {
+        const W1Army *u = &w->armies[i];
+        if (u->owner != w->player || u->destination_x < 0) continue;
+        for (int j = 0; j < count; ++j)
+            if (neutral[j] == u->destination_x) ++assigned[j];
+    }
+    for (int j = count - 1; j >= 0; --j) {
+        if (assigned[j] >= 2) continue;
+        int16_t score = 4 * assigned[j] + w1_dice(rng, 1, 3, 0);
+        if (score < best) { best = score; target = neutral[j]; }
+    }
+    return target;
+}
+
+int16_t w1_plan_city_expansion(W1Edition edition, W1SavedGame *g, W1ComputerContext *ai,
+                               const W1CityStrategyRules *rules, int16_t number, int16_t *scratch_order,
+                               uint32_t *rng)
+{
+    W1Garrison formation = {0};
+    formation.game = g;
+    formation.ai = ai;
+    formation.rules = rules;
+    formation.number = number;
+    return w1_expand_from_city(edition, &formation, scratch_order, rng);
+}
+
+int16_t w1_expand_from_city(W1Edition edition, W1Garrison *formation, int16_t *scratch_order, uint32_t *rng)
+{
+    W1SavedGame *g = formation->game;
+    W1ComputerContext *ai = formation->ai;
+    const W1CityStrategyRules *rules = formation->rules;
+    int16_t number = formation->number;
+    W1Production *w = &g->production;
+    W1ProductionCity *city = &w->cities[number];
+    int16_t neutral[6], count;
+    int demo = edition == W1_DEMO_102;
+    int flying = demo ? ai->movement[city->preferred_units[2]] == 5 : city->preferred_units[0] != 0;
+    int enemy = w1_find_city_expansion_targets(ai->cities, ai->ai.city_links[number], (uint8_t)w->player,
+                                              w->tiles, ai->ai.terrain_classes, neutral, &count);
+    if (enemy != -1) {
+        int skip = 2;
+        for (int i = w->high_water - 1; i >= 0; --i) {
+            W1Army *u = &w->armies[i];
+            if (u->owner != w->player || (u->flags & 0x40) || u->destination_x != -1 || u->type == 15 ||
+                (flying && ai->movement[u->type] != 5) || u->x < city->x || u->x > city->x + 1 ||
+                u->y < city->y || u->y > city->y + 1) continue;
+            if (skip--) continue;
+            u->flags |= 0x80;
+            u->destination_x = (int16_t)enemy;
+            break;
+        }
+    }
+    if (city->ai_target_city != -1 || !count) return 0;
+    *scratch_order = 0;
+    int16_t mode = 0;
+    int arranged = w1_arrange_city_garrison(edition, formation, &mode, rng);
+    if (!arranged) *scratch_order = -1;
+    if (arranged <= 0) return (int16_t)arranged;
+    int16_t target = choose_neutral_target(edition, w, rules, neutral, count, rng);
+    if (target < 0) return 0;
+    for (int i = w->high_water - 1; i >= 0; --i) {
+        W1Army *u = &w->armies[i];
+        if (u->owner != w->player || (u->flags & 0x40) || u->destination_x != -1 ||
+            u->x != city->x || u->y != city->y || (flying && ai->movement[u->type] != 5) ||
+            (!demo && u->type == 15 && g->difficulty[w->player] && !(u->flags & 0x80))) continue;
+        u->destination_x = target;
+        if (g->difficulty[w->player]) u->flags |= 0x80;
+    }
+    return 1;
+}

@@ -47,27 +47,30 @@ int w1_create_picture(W1Picture *picture, uint16_t width, uint16_t height)
     return 1;
 }
 
-static int decode_picture_plane(FILE *stream, uint8_t *pixels, size_t size)
+static int read_file_bytes(void *context, uint8_t *bytes, size_t count)
+{
+    return fread(bytes, 1, count, (FILE *)context) == count;
+}
+
+static int decode_picture_plane(const W1PackedSource *source, uint8_t *pixels, size_t size)
 {
     size_t used = 0;
     while (used < size) {
-        int command = fgetc(stream);
+        uint8_t command;
         size_t count;
-        if (command == EOF)
+        if (!source->read(source->context, &command, 1))
             return 0;
         if (command < 128) {
             count = (size_t)command + 1;
-            if (count > size - used || fread(pixels + used, 1, count, stream) != count)
+            if (count > size - used || !source->read(source->context, pixels + used, count))
                 return 0;
-            used += count;
         } else {
-            int low = fgetc(stream);
-            int length = fgetc(stream);
+            uint8_t tail[2];
             size_t distance;
-            if (low == EOF || length == EOF)
+            if (!source->read(source->context, tail, 2))
                 return 0;
-            distance = (size_t)(65536UL - ((uint32_t)command * 256 + (unsigned)low));
-            count = (size_t)length + 1;
+            distance = (size_t)(65536UL - ((uint32_t)command * 256 + tail[0]));
+            count = (size_t)tail[1] + 1;
             if (distance > used || count > size - used)
                 return 0;
             uint8_t *out = pixels + used;
@@ -86,9 +89,19 @@ static int decode_picture_plane(FILE *stream, uint8_t *pixels, size_t size)
                     filled += chunk;
                 }
             }
-            used += count;
         }
+        used += count;
+        if (source->command_done)
+            source->command_done(source->context);
     }
+    return 1;
+}
+
+int w1_decode_packed_planes(const W1PackedSource *source, uint8_t *const planes[4], size_t size)
+{
+    for (unsigned plane = 0; plane < 4; ++plane)
+        if (!decode_picture_plane(source, planes[plane], size))
+            return 0;
     return 1;
 }
 
@@ -96,11 +109,9 @@ int w1_decode_picture_planes(FILE *stream, W1Picture *picture)
 {
     /* The file reader counts unpadded bytes even when the drawing surface
      * has an extra byte per row. WLC.PCK exercises this in retail 2.10. */
-    size_t size = (size_t)(picture->width / 8) * picture->height;
-    for (unsigned plane = 0; plane < 4; ++plane)
-        if (!decode_picture_plane(stream, picture->planes[plane], size))
-            return 0;
-    return 1;
+    W1PackedSource source = {read_file_bytes, NULL, NULL};
+    source.context = stream;
+    return w1_decode_packed_planes(&source, picture->planes, (size_t)(picture->width / 8) * picture->height);
 }
 
 static int decode_picture_region(FILE *stream, W1Picture *result, uint16_t width, uint16_t height,
@@ -120,8 +131,10 @@ static int decode_picture_region(FILE *stream, W1Picture *result, uint16_t width
     size_t start = (size_t)(stride * y) + x / 8;
     size_t bytes = ((uint32_t)result->width + 7) / 8;
     int decoded = 1;
+    W1PackedSource source = {read_file_bytes, NULL, NULL};
+    source.context = stream;
     for (unsigned plane = 0; plane < 4; ++plane) {
-        if (!decode_picture_plane(stream, pixels, used)) {
+        if (!decode_picture_plane(&source, pixels, used)) {
             decoded = 0;
             break;
         }
@@ -191,14 +204,14 @@ void w1_position_dialog(W1Rectangle *rect, int screen_width, int screen_height,
     int horizontal = screen_width - width;
     int vertical = screen_height - height;
     /* DOS uses an arithmetic shift for horizontal centering, signed division vertically. */
-    rect->x = horizontal >= 0 ? horizontal / 2 : -1 - (-(horizontal + 1) / 2);
-    rect->y = vertical / 3;
-    if (placement & 2) rect->y = vertical - 5;
+    rect->x = (int16_t)(horizontal >= 0 ? horizontal / 2 : -1 - (-(horizontal + 1) / 2));
+    rect->y = (int16_t)(vertical / 3);
+    if (placement & 2) rect->y = (int16_t)(vertical - 5);
     if (placement & 1) rect->y = 5;
     if (placement & 4) rect->x = 5;
-    if (placement & 8) rect->x = horizontal - 5;
-    rect->width = width;
-    rect->height = height;
+    if (placement & 8) rect->x = (int16_t)(horizontal - 5);
+    rect->width = (int16_t)width;
+    rect->height = (int16_t)height;
 }
 
 void w1_fill_rectangle(W1Picture *screen, unsigned x, unsigned y, unsigned width, unsigned height, unsigned color)

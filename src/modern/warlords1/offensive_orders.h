@@ -7,6 +7,10 @@ typedef struct {
     /* For side seven, hostility[side][15] reads a word in runtime scratch.
      * The retail program initializes this word to zero with the other BSS. */
     int16_t last_side_neutral_hostility;
+    /* Retail 24ef:0004 ends a change of war target with a timed map message (format 39e5:24c2, shown by
+     * 29b2:0a6a); the frontier search reports the new target here when a presenter is set. */
+    void (*announce_war)(void *context, int side, int rival);
+    void *announce_context;
 } W1OffensiveSearch;
 
 int w1_measure_city_lead(const W1SavedGame *g, int16_t *leader);

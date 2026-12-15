@@ -47,10 +47,23 @@ enum { W1_SAVE_ERROR, W1_SAVE_OK, W1_SAVE_WRONG_VERSION };
 
 /* Provide the 2,000 army slots, the 109 x 156 tile map and the scenario city records
  * in production. Loading preserves scenario fields and applies the saved changes. */
+/* One record of the save stream at a time (the retail game's fread/fwrite of one item each):
+ * nonzero when all size bytes moved. */
+typedef struct {
+    int (*read)(void *context, void *item, size_t size);
+    void *context;
+} W1SaveReader;
+typedef struct {
+    int (*write)(void *context, const void *item, size_t size);
+    void *context;
+} W1SaveWriter;
+
 int16_t w1_load_saved_game(const char *path, W1Edition edition, W1SavedGame *state);
 int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state);
+int16_t w1_read_saved_game_from(const W1SaveReader *reader, W1Edition edition, W1SavedGame *state);
 int16_t w1_load_campaign_slot(unsigned slot, W1Edition edition, W1SavedGame *state);
 int16_t w1_write_saved_game(FILE *file, W1Edition edition, const W1SavedGame *state);
+int16_t w1_write_saved_game_to(const W1SaveWriter *writer, W1Edition edition, const W1SavedGame *state);
 int w1_write_save_slot(unsigned index, W1Edition edition, const W1SavedGame *state);
 int w1_write_new_save(const char *path, W1Edition edition, const W1SavedGame *state);
 

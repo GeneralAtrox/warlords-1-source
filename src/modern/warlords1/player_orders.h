@@ -10,6 +10,23 @@ typedef struct {
     int16_t cursor_hotspots[14][2];
 } W1PlayerRules;
 
+/* The presentation the original's movement orders make between their state changes, for a caller that shows
+   it. The board leaves it unset: a step then recentres the view, the state part of the redraw 1a12:0214. */
+typedef struct {
+    void (*refresh_cursor)(void *display); /* 352b:003a as a step starts */
+    void (*spend)(void *display);          /* 2b32:0918(0, 1, 1) after a spent selection is marked done */
+    void (*redraw)(void *display);         /* 1a12:0214: recentre on the view's x and y, and draw */
+    void (*army_status)(void *display);    /* 2d3c:0348 after a step's redraw */
+    void (*route_step)(void *display, int done); /* a routed move's pacing: before a step (0), after it (1) */
+    /* 2289:0004's attack: the marker cleared (1b90:0970) as its target is chosen, its battle presented in the
+       places 2491:000a presents the neutral one, the panel redrawn (2d3c:00b8) unless a city was taken, and
+       2289:09c0's pillage notice. */
+    void (*clear_marker)(void *display);
+    const W1AssaultPresenter *attack, *neutral_assault;
+    void (*panel)(void *display);
+    void (*loot)(void *display, int gold);
+} W1OrderPresenter;
+
 typedef struct {
     W1Edition edition;
     W1SavedGame *game;
@@ -20,6 +37,8 @@ typedef struct {
     uint8_t blocked_move_alert;
     W1PresentCombat present_combat;
     void *display;
+    const W1OrderPresenter *presenter;
+    W1Battlefield *battle; /* where an attack keeps its battle, or NULL for its own */
 } W1PlayerOrders;
 
 int w1_read_player_rules(FILE *file, W1PlayerRules *rules);
@@ -49,6 +68,11 @@ int w1_player_pointer_tile(const W1PlayerOrders *orders, int px, int py, int shi
                            int16_t *x, int16_t *y);
 /* The attack sector 0..7 of the pointer around the selected army (31e1:0042 stores it plus one). */
 int16_t attack_cursor_direction(const W1PlayerOrders *orders, int px, int py);
+/* The tile under a pointer whose cursor hotspot is already added. */
+void w1_board_pointer_tile(const W1Viewport *view, int px, int py, int16_t *x, int16_t *y);
+/* An attack's target: x, y when it is next to the leader, else the leader's neighbour in the attack cursor's
+ * direction. Returns 0 when that neighbour is off the map. */
+int w1_attack_target(const W1PlayerOrders *orders, int16_t direction, int16_t *x, int16_t *y);
 int16_t w1_order_player_pixel(W1PlayerOrders *orders, int16_t pixel_x, int16_t pixel_y, int group);
 
 #endif

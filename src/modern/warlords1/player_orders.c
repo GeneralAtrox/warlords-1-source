@@ -144,7 +144,14 @@ int w1_mark_group_done(W1PlayerOrders *o)
 static void spend_selection(W1PlayerOrders *o)
 {
     w1_mark_group_done(o);
+    if (o->presenter && o->presenter->spend) o->presenter->spend(o->display);
     w1_deselect_player_army(o);
+}
+
+static void redraw_view(W1PlayerOrders *o, W1Viewport *v)
+{
+    if (o->presenter && o->presenter->redraw) o->presenter->redraw(o->display);
+    else w1_center_viewport(v);
 }
 
 void w1_center_viewport(W1Viewport *v)
@@ -201,6 +208,7 @@ int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
     W1SavedGame *g = o->game;
     W1Production *w = &g->production;
     W1Selection *s = &o->selection;
+    if (o->presenter && o->presenter->refresh_cursor) o->presenter->refresh_cursor(o->display);
     if (!s->leader || (unsigned)direction >= 8) return 0;
     int16_t old_x = s->leader->x, old_y = s->leader->y, x = old_x, y = old_y;
     if (!w1_step_route_position(&x, &y, direction)) return 0;
@@ -237,11 +245,13 @@ int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
     w1_mark_army_tile_occupied(w->tiles, s->leader);
     w1_refresh_tile_occupancy(w->tiles, w->armies, w->high_water, old_x, old_y);
     W1Viewport *v = &g->view;
-    if (old_x < x && v->x + 1 < x && v->right < W1_MAP_WIDTH-1) ++v->x;
-    if (x < old_x && x < v->x && v->left > 0) --v->x;
-    if (old_y < y && v->y + 1 < y && v->bottom < W1_MAP_HEIGHT-1) ++v->y;
-    if (y < old_y && y < v->y && v->top > 0) --v->y;
-    w1_center_viewport(v);
+    /* DOS scrolls the whole view one tile; the redraw then recentres it. */
+    if (old_x < x && v->x + 1 < x && v->right < W1_MAP_WIDTH-1) { ++v->x; ++v->left; ++v->right; }
+    if (x < old_x && x < v->x && v->left > 0) { --v->x; --v->left; --v->right; }
+    if (old_y < y && v->y + 1 < y && v->bottom < W1_MAP_HEIGHT-1) { ++v->y; ++v->top; ++v->bottom; }
+    if (y < old_y && y < v->y && v->top > 0) { --v->y; --v->top; --v->bottom; }
+    redraw_view(o, v);
+    if (o->presenter && o->presenter->army_status) o->presenter->army_status(o->display);
     if (selected_moves(o) < 1) spend_selection(o);
     return 1;
 }
@@ -281,10 +291,14 @@ int16_t w1_move_player_to(W1PlayerOrders *o, int16_t x, int16_t y)
     if (leader->x < v->left || leader->x > v->right || leader->y < v->top || leader->y > v->bottom) {
         v->x = leader->x;
         v->y = leader->y;
-        w1_center_viewport(v);
+        redraw_view(o, v);
     }
-    for (int i = 0; i < W1_ROUTE_WORDS && route[i] != W1_ROUTE_END; ++i)
+    void (*pace)(void *, int) = o->presenter ? o->presenter->route_step : NULL;
+    for (int i = 0; i < W1_ROUTE_WORDS && route[i] != W1_ROUTE_END; ++i) {
+        if (pace) pace(o->display, 0);
         if (!w1_step_player_army(o, route[i])) return 0;
+        if (pace) pace(o->display, 1);
+    }
     return 1;
 }
 
@@ -312,6 +326,7 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     rules.city_links = r->city_links;
     int16_t priorities[W1_CITY_COUNT];
     W1BattleState war = {0};
+    const W1OrderPresenter *p = o->presenter;
     war.edition = o->edition;
     war.game = g;
     war.selection = &o->selection;
@@ -319,27 +334,34 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     war.retail_city_priorities = priorities;
     war.present_combat = o->present_combat;
     war.display = o->display;
-    W1Battlefield battle;
-    w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
-    g->group_moves = o->selection.group_moves;
-    if (enemy == 15) {
-        w1_resolve_neutral_assault(&war, &battle, o->rng, x, y);
-        w1_deselect_player_army(o);
-        g->selected_army_offset = 0;
-        w1_center_viewport(&g->view);
+    war.assault_presenter = p ? p->neutral_assault : NULL;
+    war.present_loot = p ? p->loot : NULL;
+    W1Battlefield own, *battle = o->battle ? o->battle : &own;
+    if (enemy == 15) { /* 2491:000a moves the stack in, settles the city and deselects */
+        if (w1_resolve_neutral_assault(&war, battle, o->rng, x, y) != 33 && p && p->panel) p->panel(o->display);
         return 0;
     }
-    if (!w1_prepare_battle(&war, x, y, &battle)) return 0;
-    int won = w1_fight_prepared_battle(&war, &battle, o->rng);
-    if (war.present_combat) war.present_combat(war.display, &battle, won);
+    const W1AssaultPresenter *show = p ? p->attack : NULL;
+    if (show && show->prelude) show->prelude(o->display, x, y);
+    w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
+    g->group_moves = o->selection.group_moves;
+    if (!w1_prepare_battle(&war, x, y, battle)) return 0;
+    int won = w1_fight_prepared_battle(&war, battle, o->rng);
+    if (war.present_combat) war.present_combat(war.display, battle, won);
+    if (show && show->battle) show->battle(o->display, battle, won);
     /* Human combat redraws occupancy before removing casualties. This matters
      * when defenders were stationed on multiple squares of the same city. */
     w1_rebuild_army_occupancy(w->tiles, w->armies, w->high_water);
-    int result = w1_apply_battle_result(&war, &battle, won, x, y);
+    if (show && show->notice) show->notice(o->display, battle, won);
+    int result = w1_apply_battle_result(&war, battle, won, x, y);
     if (won) *tile |= 0x0800u;
-    if (result == 33) w1_deselect_player_army(o);
+    if (show && show->redraw) show->redraw(o->display);
+    else w1_center_viewport(&g->view);
+    if (result == 33) {
+        w1_deselect_player_army(o);
+        if (show && show->review) show->review(o->display, battle->city);
+    } else if (p && p->panel) p->panel(o->display);
     leader = o->selection.leader;
     g->selected_army_offset = leader ? (uint16_t)((leader - w->armies) * sizeof(W1Army)) : 0;
-    w1_center_viewport(&g->view);
     return 1;
 }

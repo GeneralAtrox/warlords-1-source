@@ -176,45 +176,69 @@ static size_t tile_bytes(void)
     return (size_t)W1_MAP_WIDTH * W1_MAP_HEIGHT * sizeof(uint16_t);
 }
 
-static int read_payload(FILE *file, W1Edition edition, W1SavedGame *state)
+static int file_read(void *context, void *item, size_t size)
+{
+    return fread(item, size, 1, (FILE *)context) == 1;
+}
+
+static int file_write(void *context, const void *item, size_t size)
+{
+    return fwrite(item, size, 1, (FILE *)context) == 1;
+}
+
+static int read_item(const W1SaveReader *reader, void *item, size_t size)
+{
+    return !size || reader->read(reader->context, item, size);
+}
+
+/* The retail game reads and writes one record at a time: an army, a map word, a city's
+ * saved fields gathered in one record (2, 6, 16 and, in retail, 2 bytes), then each field. */
+static int read_payload(const W1SaveReader *reader, W1Edition edition, W1SavedGame *state)
 {
     W1Production *world = &state->production;
-    if (fread(world->armies, sizeof(W1Army), world->high_water, file) != (size_t)world->high_water ||
-        fread(world->tiles, 1, tile_bytes(), file) != tile_bytes())
-        return 0;
+    size_t record_bytes = edition == W1_RETAIL_210 ? 26 : 24;
+    for (int i = 0; i < world->high_water; ++i)
+        if (!read_item(reader, &world->armies[i], sizeof(W1Army)))
+            return 0;
+    for (size_t i = 0; i < tile_bytes() / sizeof(uint16_t); ++i)
+        if (!read_item(reader, &world->tiles[i], sizeof(uint16_t)))
+            return 0;
     for (int i = world->high_water; i < W1_ARMY_SLOTS; ++i) {
         world->armies[i].x = world->armies[i].y = -1;
         world->armies[i].owner = -1;
     }
     for (int i = 0; i < W1_CITY_COUNT; ++i) {
-        unsigned char *city = (unsigned char *)&world->cities[i];
-        if (fread(city + 24, 1, 2, file) != 2 || fread(city + 76, 1, 6, file) != 6 ||
-            fread(city + 84, 1, 16, file) != 16 ||
-            (edition == W1_RETAIL_210 && fread(city + 82, 1, 2, file) != 2))
+        unsigned char *city = (unsigned char *)&world->cities[i], record[26];
+        if (!read_item(reader, record, record_bytes))
             return 0;
+        memcpy(city + 24, record, 2);
+        memcpy(city + 76, record + 2, 6);
+        memcpy(city + 84, record + 8, 16);
+        if (edition == W1_RETAIL_210)
+            memcpy(city + 82, record + 24, 2);
     }
     for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
         size_t bytes = edition == W1_RETAIL_210 ? fields[i].retail_bytes : fields[i].demo_bytes;
-        if (fread((unsigned char *)state + fields[i].offset, 1, bytes, file) != bytes)
+        if (!read_item(reader, (unsigned char *)state + fields[i].offset, bytes))
             return 0;
     }
     return 1;
 }
 
-static int16_t read_save(FILE *file, W1Edition edition, W1SavedGame *state, int require_player)
+static int16_t read_save(const W1SaveReader *reader, W1Edition edition, W1SavedGame *state, int require_player)
 {
     char name[16];
     uint16_t version, count;
-    if (!file || !state || !state->production.armies || !state->production.tiles ||
-        fread(name, 1, sizeof(name), file) != sizeof(name))
+    if (!state || !state->production.armies || !state->production.tiles ||
+        !read_item(reader, name, sizeof(name)))
         return W1_SAVE_ERROR;
     if (edition == W1_RETAIL_210) {
-        if (fread(&version, sizeof(version), 1, file) != 1)
+        if (!read_item(reader, &version, sizeof(version)))
             return W1_SAVE_ERROR;
         if (version != 2000)
             return W1_SAVE_WRONG_VERSION;
     }
-    if (fread(&count, sizeof(count), 1, file) != 1 || count > W1_ARMY_SLOTS)
+    if (!read_item(reader, &count, sizeof(count)) || count > W1_ARMY_SLOTS)
         return W1_SAVE_ERROR;
 
     /* The whole save can exceed a 16-bit segment. Stage each large array
@@ -232,7 +256,7 @@ static int16_t read_save(FILE *file, W1Edition edition, W1SavedGame *state, int 
         loaded->production.armies = armies;
         loaded->production.tiles = tiles;
         loaded->production.high_water = (int16_t)count;
-        if (read_payload(file, edition, loaded) && (!require_player || (unsigned)loaded->production.player < 8)) {
+        if (read_payload(reader, edition, loaded) && (!require_player || (unsigned)loaded->production.player < 8)) {
             memcpy(state->production.armies, armies, army_bytes);
             memcpy(state->production.tiles, tiles, tile_bytes());
             loaded->production.armies = state->production.armies;
@@ -254,7 +278,7 @@ static int16_t read_save(FILE *file, W1Edition edition, W1SavedGame *state, int 
             fwrite(state->production.tiles, 1, tile_bytes(), backup) == tile_bytes() &&
             !fseek(backup, 0L, SEEK_SET)) {
             state->production.high_water = (int16_t)count;
-            if (read_payload(file, edition, state) && (!require_player || (unsigned)state->production.player < 8)) {
+            if (read_payload(reader, edition, state) && (!require_player || (unsigned)state->production.player < 8)) {
                 memcpy(state->name, name, sizeof(name));
                 result = W1_SAVE_OK;
             } else {
@@ -270,46 +294,75 @@ static int16_t read_save(FILE *file, W1Edition edition, W1SavedGame *state, int 
     return result;
 }
 
+int16_t w1_read_saved_game_from(const W1SaveReader *reader, W1Edition edition, W1SavedGame *state)
+{
+    return read_save(reader, edition, state, 0);
+}
+
 int16_t w1_read_saved_game(FILE *file, W1Edition edition, W1SavedGame *state)
 {
-    return read_save(file, edition, state, 0);
+    W1SaveReader reader = {file_read, NULL};
+    reader.context = file;
+    return file ? read_save(&reader, edition, state, 0) : W1_SAVE_ERROR;
 }
 
 int16_t w1_load_campaign_slot(unsigned slot, W1Edition edition, W1SavedGame *state)
 {
     const char *path = w1_save_slot_filename(slot);
     FILE *file = path ? fopen(path, "rb") : NULL;
+    W1SaveReader reader = {file_read, NULL};
     if (!file) return W1_SAVE_ERROR;
-    int16_t result = read_save(file, edition, state, 1);
+    reader.context = file;
+    int16_t result = read_save(&reader, edition, state, 1);
     fclose(file);
     return result;
 }
 
-int16_t w1_write_saved_game(FILE *file, W1Edition edition, const W1SavedGame *state)
+/* Like the retail game, a failed write does not stop the rest: every record is offered. */
+static int write_item(const W1SaveWriter *writer, const void *item, size_t size, int ok)
+{
+    return (!size || writer->write(writer->context, item, size)) && ok;
+}
+
+int16_t w1_write_saved_game_to(const W1SaveWriter *writer, W1Edition edition, const W1SavedGame *state)
 {
     uint16_t version = 2000;
-    if (!file || !state)
+    size_t record_bytes = edition == W1_RETAIL_210 ? 26 : 24;
+    int ok = 1;
+    if (!state)
         return W1_SAVE_ERROR;
     const W1Production *world = &state->production;
     if (world->high_water < 0 || world->high_water > W1_ARMY_SLOTS || !world->armies || !world->tiles)
         return W1_SAVE_ERROR;
-    if (fwrite(state->name, 1, sizeof(state->name), file) != sizeof(state->name) ||
-        (edition == W1_RETAIL_210 && fwrite(&version, sizeof(version), 1, file) != 1) ||
-        fwrite(&world->high_water, sizeof(world->high_water), 1, file) != 1 ||
-        fwrite(world->armies, sizeof(W1Army), world->high_water, file) != (size_t)world->high_water ||
-        fwrite(world->tiles, 1, tile_bytes(), file) != tile_bytes())
-        return W1_SAVE_ERROR;
+    ok = write_item(writer, state->name, sizeof(state->name), ok);
+    if (edition == W1_RETAIL_210)
+        ok = write_item(writer, &version, sizeof(version), ok);
+    ok = write_item(writer, &world->high_water, sizeof(world->high_water), ok);
+    for (int i = 0; i < world->high_water; ++i)
+        ok = write_item(writer, &world->armies[i], sizeof(W1Army), ok);
+    for (size_t i = 0; i < tile_bytes() / sizeof(uint16_t); ++i)
+        ok = write_item(writer, &world->tiles[i], sizeof(uint16_t), ok);
     for (int i = 0; i < W1_CITY_COUNT; ++i) {
         const unsigned char *city = (const unsigned char *)&world->cities[i];
-        if (fwrite(city + 24, 1, 2, file) != 2 || fwrite(city + 76, 1, 6, file) != 6 ||
-            fwrite(city + 84, 1, 16, file) != 16 ||
-            (edition == W1_RETAIL_210 && fwrite(city + 82, 1, 2, file) != 2))
-            return W1_SAVE_ERROR;
+        unsigned char record[26];
+        memcpy(record, city + 24, 2);
+        memcpy(record + 2, city + 76, 6);
+        memcpy(record + 8, city + 84, 16);
+        memcpy(record + 24, city + 82, 2);
+        ok = write_item(writer, record, record_bytes, ok);
     }
     for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
         size_t bytes = edition == W1_RETAIL_210 ? fields[i].retail_bytes : fields[i].demo_bytes;
-        if (fwrite((const unsigned char *)state + fields[i].offset, 1, bytes, file) != bytes)
-            return W1_SAVE_ERROR;
+        ok = write_item(writer, (const unsigned char *)state + fields[i].offset, bytes, ok);
     }
+    return ok ? W1_SAVE_OK : W1_SAVE_ERROR;
+}
+
+int16_t w1_write_saved_game(FILE *file, W1Edition edition, const W1SavedGame *state)
+{
+    W1SaveWriter writer = {file_write, NULL};
+    writer.context = file;
+    if (!file || w1_write_saved_game_to(&writer, edition, state) != W1_SAVE_OK)
+        return W1_SAVE_ERROR;
     return fflush(file) == 0 ? W1_SAVE_OK : W1_SAVE_ERROR;
 }
