@@ -10,6 +10,15 @@ typedef struct {
     int16_t cursor_hotspots[14][2];
 } W1PlayerRules;
 
+/* The presentation the original's movement orders make between their state changes, for a caller that shows
+   it. The board leaves it unset: a step then recentres the view, the state part of the redraw 1a12:0214. */
+typedef struct {
+    void (*refresh_cursor)(void *display); /* 352b:003a as a step starts */
+    void (*spend)(void *display);          /* 2b32:0918(0, 1, 1) after a spent selection is marked done */
+    void (*redraw)(void *display);         /* 1a12:0214: recentre on the view's x and y, and draw */
+    void (*army_status)(void *display);    /* 2d3c:0348 after a step's redraw */
+} W1OrderPresenter;
+
 typedef struct {
     W1Edition edition;
     W1SavedGame *game;
@@ -20,6 +29,7 @@ typedef struct {
     uint8_t blocked_move_alert;
     W1PresentCombat present_combat;
     void *display;
+    const W1OrderPresenter *presenter;
 } W1PlayerOrders;
 
 int w1_read_player_rules(FILE *file, W1PlayerRules *rules);

@@ -144,7 +144,14 @@ int w1_mark_group_done(W1PlayerOrders *o)
 static void spend_selection(W1PlayerOrders *o)
 {
     w1_mark_group_done(o);
+    if (o->presenter && o->presenter->spend) o->presenter->spend(o->display);
     w1_deselect_player_army(o);
+}
+
+static void redraw_view(W1PlayerOrders *o, W1Viewport *v)
+{
+    if (o->presenter && o->presenter->redraw) o->presenter->redraw(o->display);
+    else w1_center_viewport(v);
 }
 
 void w1_center_viewport(W1Viewport *v)
@@ -201,6 +208,7 @@ int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
     W1SavedGame *g = o->game;
     W1Production *w = &g->production;
     W1Selection *s = &o->selection;
+    if (o->presenter && o->presenter->refresh_cursor) o->presenter->refresh_cursor(o->display);
     if (!s->leader || (unsigned)direction >= 8) return 0;
     int16_t old_x = s->leader->x, old_y = s->leader->y, x = old_x, y = old_y;
     if (!w1_step_route_position(&x, &y, direction)) return 0;
@@ -237,11 +245,13 @@ int16_t w1_step_player_army(W1PlayerOrders *o, int16_t direction)
     w1_mark_army_tile_occupied(w->tiles, s->leader);
     w1_refresh_tile_occupancy(w->tiles, w->armies, w->high_water, old_x, old_y);
     W1Viewport *v = &g->view;
-    if (old_x < x && v->x + 1 < x && v->right < W1_MAP_WIDTH-1) ++v->x;
-    if (x < old_x && x < v->x && v->left > 0) --v->x;
-    if (old_y < y && v->y + 1 < y && v->bottom < W1_MAP_HEIGHT-1) ++v->y;
-    if (y < old_y && y < v->y && v->top > 0) --v->y;
-    w1_center_viewport(v);
+    /* DOS scrolls the whole view one tile; the redraw then recentres it. */
+    if (old_x < x && v->x + 1 < x && v->right < W1_MAP_WIDTH-1) { ++v->x; ++v->left; ++v->right; }
+    if (x < old_x && x < v->x && v->left > 0) { --v->x; --v->left; --v->right; }
+    if (old_y < y && v->y + 1 < y && v->bottom < W1_MAP_HEIGHT-1) { ++v->y; ++v->top; ++v->bottom; }
+    if (y < old_y && y < v->y && v->top > 0) { --v->y; --v->top; --v->bottom; }
+    redraw_view(o, v);
+    if (o->presenter && o->presenter->army_status) o->presenter->army_status(o->display);
     if (selected_moves(o) < 1) spend_selection(o);
     return 1;
 }
