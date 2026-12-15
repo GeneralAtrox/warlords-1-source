@@ -35,4 +35,7 @@ int16_t w1_route_best_leg(const W1PathMap *map, int16_t start_x, int16_t start_y
                           int16_t best_empty, int16_t ax, int16_t ay, int16_t bx, int16_t by,
                           int16_t route[W1_ROUTE_WORDS], uint16_t *cost, int16_t *steps,
                           int16_t last_route[W1_ROUTE_WORDS], uint16_t *last_cost, int16_t *last_steps);
+int16_t w1_route_choose_direction(const W1PathMap *map, int16_t start_x, int16_t start_y, int16_t target_x,
+                                  int16_t target_y, uint16_t distance, int16_t city_target, int16_t cheapest, int16_t x,
+                                  int16_t y, int16_t direct, int16_t previous, int16_t remaining);
 #endif
