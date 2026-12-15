@@ -17,6 +17,7 @@ typedef struct {
     void (*spend)(void *display);          /* 2b32:0918(0, 1, 1) after a spent selection is marked done */
     void (*redraw)(void *display);         /* 1a12:0214: recentre on the view's x and y, and draw */
     void (*army_status)(void *display);    /* 2d3c:0348 after a step's redraw */
+    void (*route_step)(void *display, int done); /* a routed move's pacing: before a step (0), after it (1) */
 } W1OrderPresenter;
 
 typedef struct {

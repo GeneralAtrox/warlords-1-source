@@ -291,10 +291,14 @@ int16_t w1_move_player_to(W1PlayerOrders *o, int16_t x, int16_t y)
     if (leader->x < v->left || leader->x > v->right || leader->y < v->top || leader->y > v->bottom) {
         v->x = leader->x;
         v->y = leader->y;
-        w1_center_viewport(v);
+        redraw_view(o, v);
     }
-    for (int i = 0; i < W1_ROUTE_WORDS && route[i] != W1_ROUTE_END; ++i)
+    void (*pace)(void *, int) = o->presenter ? o->presenter->route_step : NULL;
+    for (int i = 0; i < W1_ROUTE_WORDS && route[i] != W1_ROUTE_END; ++i) {
+        if (pace) pace(o->display, 0);
         if (!w1_step_player_army(o, route[i])) return 0;
+        if (pace) pace(o->display, 1);
+    }
     return 1;
 }
 
