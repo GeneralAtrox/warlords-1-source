@@ -8,7 +8,20 @@ original sound and music, saving and loading on the way, without a crash.
 Work goes in this order. Nothing in a later group starts until the group before it passes, except
 splitting an oversized file that the current work touches.
 
-## What a person can do today
+## Retail 2.10 completion, 2026-12-15
+
+Carbon signed off with **APPROVE**. Run `play game.bat` to build and start the Windows game.
+F11 cycles through Original 4:3, Modern 4:3 and Modern Widescreen. New players start in
+Modern Widescreen.
+
+The [Retail audit](../research/integration.tsv) records 157 complete and 531 block-proven
+entries, with 0 ungated, 0 differing and 0 low-coverage entries. Three timing checks remain
+weak, four entries are named and 144 are skipped. Seed 71 at difficulty 2 with one human
+matched the original byte for byte, including RNG state, through victory at 312 side-turns.
+
+## Historical baseline, 2026-12-04
+
+The original gap tables below describe the baseline and subsequent work in date order.
 
 - Run `warlords.exe` from a command line with a prepared `SCENARIO.DAT`, a picture folder and a save
   made by the separate `w1new` tool. With no save it opens the eight-slot Load Game picker.
@@ -85,7 +98,7 @@ Warlords 3". Warlords III is judged by: every indexed function named with eviden
 each name sits at its address, and behaviour proven against the retail program. Warlords I has no
 original source to rebuild byte for byte, so its bar is:
 
-| Measure | Retail 2.10 today | Bar |
+| Measure | Retail 2.10 on 2026-12-05 | Bar |
 | --- | --- | --- |
 | Functions indexed | 839 | all |
 | Named with written evidence | 342 | 839 |
