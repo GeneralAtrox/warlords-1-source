@@ -24,8 +24,26 @@ The optional `--research` directory is the collection's Warlords 1 or Warlords 2
 
 The original spec syntax is documented in the [MSC](dos_check/msc/check_function.py)
 and [Borland](dos_check/borland/check_function.py) adapters. Unqualified W1 addresses in the existing
-table refer to retail. Demo selection resolves the compiled name against the demo index.
-Edition-specific global offsets, setup steps and callee addresses must be supplied for that edition.
+table refer to retail. W1 Demo uses `research/demo-spec-addresses.tsv` for explicit entry,
+callee, code pointer, segment and DS operand pairs. Other entries resolve by name against
+the Demo index. The evidence column gives the shared symbol or paired instructions with a
+common byte offset from the two entries. Only mapped addresses change. A harness buffer
+passed by offset can stay at its chosen address even when the executable's own table moves.
+Retail coverage waivers do not apply to Demo. `research/check-specs-demo.tsv` adds rows
+already in Demo coordinates, using the same columns as `check-specs.tsv`.
+
+This translation does not port Retail setup environments, arbitrary literal pointers in
+fixtures or addresses embedded in C. A resolved entry can still fail for any of those
+reasons. Use the Demo integration audit separately from the Retail report, e.g.
+
+```powershell
+python tools/audit_integration.py --edition demo-1.02 --research "$collection"
+```
+
+Use the same research root and install directory as the checker. The default audit still
+writes `research/integration.tsv`. The Demo audit writes `research/integration-demo.tsv`.
+The verdict column reports the gates even where missing naming evidence keeps the state
+at indexed. Entries lacking a compiled name cannot be promoted by a matching spec alone.
 
 Pass names or `--all`. Each row defaults to 200 cases and seed 1. Variants named NAME~suffix run
 with NAME at the same entry and ABI. The runner reports actual block hits separately from justified

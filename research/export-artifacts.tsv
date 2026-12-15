@@ -2,3 +2,10 @@ edition	entry	inside_entry	inside_name	real_target	reason
 retail-2.10	1fe3:0296	1fe3:0293		2f0e:0fe6	Not a function: linear 200C6h starts inside MOV CS:[0216h],ES at 1fe3:0293 (the speaker routine's tail before RETF at 1fe3:029b). Ghidra resolved the near CALL at 2f0e:0ea3 64 KiB low; its real target is 2f0e:0fe6 (w1_cancel_city_vector).
 retail-2.10	200c:0030	200c:000c	w1_collect_vector_review_routes	2f0e:1010	Not a function: starts inside the MOV [SI-5F80h],AX at 200c:002f of collect_vector_review_routes. Ghidra resolved the near CALLs at 2f0e:0c7d, 0d5d and 0eb8 64 KiB low; their real target is 2f0e:1010 (w1_produce_city_unit).
 retail-2.10	200c:01b6	200c:000c	w1_collect_vector_review_routes	2f0e:1196	Not a function: starts inside the MOV [BP-8],AL at 200c:01b5 of collect_vector_review_routes. Ghidra resolved the near CALLs at 2f0e:05ec and 065a 64 KiB low; their real target is 2f0e:1196 (draw_city_production_unit_icon).
+demo-1.02	1000:443e	1000:441e	w1_dismiss_board_dialog		Conditional branch after CMP at 443a in 1000:441e, no independent call.
+demo-1.02	1000:4d3e	1000:4c82	w1_layout_and_draw_board_pull_down		Fall-through inside the loop of 1000:4c82 after MOV BX,[BP-14h], no independent call.
+demo-1.02	1fb6:1a0e	1fb6:198c	w1_draw_faction_setup_row		Shared tail of 1fb6:198c. Site 19cc jumps to 1a0e in the existing frame.
+demo-1.02	2fac:00ac	2fac:0099			Immediate of MOV AX,9 at 00ab inside the INT 33h cursor routine starting at 0099.
+demo-1.02	2fac:0342	2fac:02a8	w1_write_packed_pixel_bit		Displacement of LES BX,[BP-6] at 0340 inside 2fac:02a8.
+demo-1.02	2fac:0490	2fac:03e2	w1_copy_packed_picture_rectangle	1fb6:03f0	PUSH CS of the call at 048f inside 2fac:03e2. All four apparent callers jump to 1fb6:03f0 in their own CS.
+demo-1.02	43c3:4e6e				Zero-filled data. CRT site 2fac:5253 calls indirectly through SS:876e, no direct target.

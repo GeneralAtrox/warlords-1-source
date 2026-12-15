@@ -1,0 +1,638 @@
+retail	demo	evidence
+1000:0000	1000:0000	w1_initialize_save_directory
+1000:0214	1000:01da	w1_probe_resource_disk
+105f:03ea	1000:098a	w1_reset_ega_write_state
+109f:0f9c	1000:173d	w1_load_illuria_map
+11a6:0008	1000:181a	w1_abort_on_resource_error
+11a6:0032	1000:1844	w1_release_flagged_picture_planes
+1224:0004	1000:1ddc	w1_playFeedbackTone
+1224:0128	1000:1f00	w1_initialize_sound_services
+1224:01b5	1000:1f8d	w1_shut_down_sound_services
+1260:03d0	1000:23e4	w1_apply_game_palette
+1260:0442	1000:2456	w1_set_vga_dac_color
+1312:0a36	1000:2de6	w1_is_reserved_control_w_key
+1312:0f36	1000:32e2	w1_activate_board_button
+1312:10c0	1000:346a	w1_hide_board_button
+1312:19aa	1000:3b2a	w1_set_board_button_variant
+1312:1a0c	1000:3b8c	w1_get_board_button_variant
+1312:1ab4	1000:3c34	w1_get_board_button_state
+1312:1b0e	1000:3c8e	w1_set_board_button_state
+1312:226a	1000:42d0	w1_open_city_production_review
+1312:22bc	1000:4322	w1_restore_main_board_after_city_review
+1312:2322	1000:4388	w1_open_construction_confirmation
+1312:23b8	1000:441e	w1_dismiss_board_dialog
+1312:24ac	1000:4512	RETF in end_human_turn at +0x0d
+1583:0054	1000:475a	w1_dispatch_board_menu_key
+1583:012a	1000:4830	w1_run_board_pull_down_menu
+1583:0308	1000:4a0e	w1_dispatch_open_board_menu_key
+1583:04e2	1000:4be8	w1_refresh_board_menu_pointer_selection
+1583:0526	1000:4c2c	w1_switch_board_menu_heading
+1583:057c	1000:4c82	w1_layout_and_draw_board_pull_down
+1583:0a54	1000:515a	w1_restore_board_pull_down_background
+1583:0ad0	1000:51d6	w1_find_board_menu_row
+1583:0b40	1000:5246	w1_update_board_menu_row_highlight~clear_old
+1583:0c32	1000:5338	w1_find_board_menu_heading
+1583:0cb2	1000:53b8	w1_find_first_available_menu_item
+1583:0d04	1000:540a	w1_resolve_keyboard_menu_row
+1583:0ea4	1000:55aa	w1_update_board_menu_heading_highlight~clear_old
+1583:0f6c	1000:5672	w1_noop_1583_0f6c
+1583:10ca	1000:57d0	RETF before attack_cursor_direction at 1312:0373 / 1000:280b
+1583:10cc	1000:57d2	w1_initialize_board_menu
+1698:0002	1000:5858	w1_toggle_observe
+1698:0026	1000:587c	w1_toggle_sound
+16c7:000c	1000:5ad8	w1_initialize_world_state
+16c7:0150	1000:5c1c	w1_redraw_strategic_map
+16c7:01ec	1000:5cb8	w1_present_strategic_map_buffer
+16e8:022a	1000:5f06	w1_draw_text_at_character_position
+16e8:0504	1000:61e0	w1_edit_board_text
+16e8:082e	1000:650a	w1_wait_for_setup_key
+16e8:083e	1000:651a	w1_wait_for_window_event_mask_aa
+16e8:0858	1000:6534	w1_poll_computer_turn_keys
+16e8:089a	1000:6576	w1_poll_computer_turn_keys
+16e8:09b4	1000:6690	w1_mix_setup_poll_state
+16e8:0cc2	1000:699e	w1_draw_unsigned_decimal_field
+16e8:1086	1000:6d62	w1_get_board_mouse_available
+17f0:000a	1000:6d66	w1_set_cursor_picture_source
+17f0:0022	1000:6d7e	w1_initialize_campaign_pointer
+17f0:012c	1000:6e88	w1_configure_board_pointer_motion
+17f0:01c6	1000:6f22	w1_set_keyboard_pointer_position
+17f0:01d8	1000:6f34	w1_update_board_pointer_position~mouse
+17f0:028a	1000:6fe6	w1_build_shifted_board_cursor
+17f0:0486	1000:71e2	w1_restore_board_pointer_after_redraw~wrap
+17f0:04c6	1000:7222	w1_hide_board_pointer_for_redraw
+17f0:051e	1000:727a	w1_board_pointer_in_rectangle
+17f0:0554	1000:72b0	w1_read_board_mouse_buttons
+17f0:05ac	1000:7308	w1_draw_board_pointer
+17f0:05fa	1000:7356	w1_release_board_pointer_background
+17f0:0608	1000:7364	w1_move_pointer_into_rectangle
+17f0:0632	1000:738e	w1_read_board_pointer_xy
+17f0:0648	1000:73a4	w1_read_board_pointer_position
+17f0:0662	1000:73be	w1_build_planar_picture_mask
+1870:000c	1000:7568	w1_initialize_campaign_bitmap_fonts
+1888:00e8	1000:77d0	w1_open_board_text_dialog
+1888:025a	1000:7942	w1_open_altar_confirmation
+1888:02e8	1000:79d0	w1_open_throne_confirmation
+1888:038a	1000:7a72	w1_open_quit_confirmation
+1888:0404	1000:7aec	w1_open_raze_confirmation
+1888:047e	1000:7b66	w1_draw_paid_hero_offer
+1888:05ce	1000:7cb6	w1_open_disband_confirmation
+1888:065c	1000:7d44	w1_open_board_panel_with_count_dependent_buttons
+1888:07c2	1000:7eaa	w1_draw_city_production_notice
+1888:0878	1000:7f60	w1_draw_construction_confirmation
+1888:0dbe	1000:8482	w1_open_surrender_offer_dialog
+1888:0f00	1000:85c4	w1_initialize_city_production_review_controls
+1888:0fca	1000:868e	w1_close_active_dialog
+1888:11a8	1000:87e8	w1_open_save_slot_dialog
+1888:1394	1000:89d4	w1_open_battle_window
+1888:14da	1000:8a0a	w1_center_board_panel_in_tactical_area
+19d8:001a	1000:8a4a	w1_record_board_selection_marker
+19d8:0038	1000:8a68	w1_erase_tactical_selection_marker
+19d8:0056	1000:8a86	w1_settle_board_marker_animation
+19d8:0172	1000:8b86	w1_advance_board_marker_frame
+19d8:0372	1000:8d0e	selection_cursor_in_view
+1a12:0214	1000:8f24	w1_redraw_tactical_view_r9h
+1a12:02d0	1000:8fe0	w1_keyboard_focus_action
+1a12:0412	1000:9122	w1_redraw_visible_tile
+1a12:0536	1000:9246	w1_draw_visible_armies
+1a12:07a0	1000:94b0	w1_draw_army_stack
+1a12:08da	1000:95ea	w1_draw_ground_items
+1a12:09a4	1000:96b4	w1_draw_viewport_terrain
+1a12:0a42	1000:9752	w1_focus_player_capital
+1a12:0a84	1000:9794	w1_step_tactical_focus_r8c
+1a12:0b1c	1000:982c	w1_page_map
+1a12:0b9a	1000:98aa	w1_center_selected_army
+1a12:0cb4	1000:99c4	w1_dispatch_map_navigation_key_r8c
+1ae7:0000	1000:9a60	w1_flash_battle_casualty
+1ae7:0084	1000:9ae4	w1_animate_battle_casualties
+1ae7:021c	1000:9c7c	w1_draw_battle_formations
+1b90:001c	1000:9f4e	w1_initialize_world_state
+1b90:0026	1000:9f58	w1_dice
+1b90:00b6	1000:9fe8	w1_find_city_footprint
+1b90:09a0	1000:a786	w1_draw_selected_army_marker
+1b90:09de	1000:a7c4	w1_draw_selected_group_marker
+1b90:0aee	1000:a8d4	w1_center_board_focus
+1b90:0caa	1000:aa90	w1_erase_strategic_focus_marker
+1c65:000c	1000:ab42	w1_fun_1c65_000c
+1c65:008f	1000:abc0	w1_draw_linked_board_label_fields
+1c65:00fa	1000:ac2b	w1_fill_board_bounds
+1c65:0158	1000:ac89	w1_set_report_palette_ink
+1c65:01bf	1000:acf0	w1_wait_for_input_or_timeout
+1c8b:0004	1000:ad94	w1_begin_group_cycle
+1c8b:0076	1000:ae06	w1_next_group
+1c8b:013e	1000:aece	find_next_group
+1c8b:02c0	1000:b050	select_cycle_group
+1c8b:043a	1000:b1ca	w1_mark_group_done
+1cdf:07b2	1000:ba5c	w1_calculate_group_travel
+1fac:0064	1000:d108	w1_set_pc_speaker_enabled_1fac
+1fac:0088	1000:d12c	w1_program_pc_speaker_timer
+1fac:00f8	1000:d19c	w1_play_sampled_effect
+1fac:018c	1000:d230	w1_cache_effect_sample
+1fac:01fe	1000:d2a2	w1_release_effect_sample
+1fac:023c	1000:d2e0	w1_release_all_effect_samples
+1fac:0282	1000:d326	w1_read_effect_sample_file
+1fe3:0008	1000:d41c	w1_set_effect_timer_divisor
+1fe3:002e	1000:d442	w1_install_effect_timer_handler
+1fe3:0054	1000:d468	w1_restore_effect_timer_handler
+2289:0653	1000:dcb8	w1_show_attack_prelude
+2289:1075	1000:e672	w1_relocate_captured_capital
+2491:0341	1000:f8c8	w1_attack_neutral_city
+26d5:03d4	1fb6:198c	w1_draw_faction_setup_row
+26d5:046a	1fb6:1a22	w1_dispatch_faction_setup_input
+26d5:050c	1fb6:1ac4	w1_hit_test_faction_setup_menu
+26d5:05e2	1fb6:1b9a	w1_decode_faction_setup_shortcut
+26d5:0690	1fb6:1c48	w1_draw_new_game_setup_panel
+274c:0274	1fb6:1fa6	w1_rebuild_army_occupancy
+277d:0010	1fb6:2052	w1_advance_city_production
+277d:0286	1fb6:22c8	w1_continue_vector_deliveries
+277d:056a	1fb6:25ac	w1_poll_vector_arrival_notice
+277d:0610	1fb6:2652	w1_hit_test_vector_arrival_buttons
+277d:0684	1fb6:26c6	w1_decode_vector_arrival_key
+277d:06aa	1fb6:26ec	w1_draw_vector_arrival_button
+29b2:0a6a	1fb6:51de	w1_show_timed_map_message
+2b32:0632	1fb6:57e4	w1_format_army_name
+2b32:0812	1fb6:59c4	w1_request_disband
+2b32:0918	1fb6:5aca	w1_deselect_player_army
+2c41:0002	1fb6:5b74	w1_offer_construction
+2c6f:0008	1fb6:5e5a	w1_draw_army_info
+2c6f:0210	1fb6:6062	w1_draw_find_heroes
+2cad:06bc	1fb6:6914	w1_open_hero_item_menu
+2cad:0734	1fb6:698c	w1_pick_up_listed_item
+2cad:07c0	1fb6:6a18	Drop message strings and action 4
+2cad:0832	1fb6:6a8a	w1_drop_listed_item
+2cad:087e	1fb6:6ad6	Inventory message strings and action 5
+2d3c:0000	1fb6:6b48	w1_clear_board_caption_strip
+2d3c:0038	1fb6:6b80	w1_draw_active_faction_caption
+2d3c:01b8	1fb6:6d10	w1_draw_faction_finance_status
+2d3c:028e	1fb6:6de6	w1_draw_board_focus_status
+2d3c:083a	1fb6:73cc	w1_draw_board_status_line
+2de9:0004	1fb6:7680	w1_place_ruin_contents
+2e03:0000	1fb6:781c	w1_build_object_list
+2e03:01c2	1fb6:79de	w1_draw_initial_hero_object_list
+2e41:0002	1fb6:7bfe	w1_winning_scores
+2e41:0186	1fb6:7d82	w1_settle_turn_treasury
+2e41:0296	1fb6:7e92	w1_draw_strategic_cities
+2e41:032c	1fb6:7f28	w1_draw_strategic_marker
+2e41:0372	1fb6:7f6e	w1_draw_cities_report
+2e41:0418	1fb6:8014	w1_draw_armies_report
+2e41:04e8	1fb6:80e4	w1_draw_gold_report
+2e41:0594	1fb6:8190	w1_draw_production_report
+2e41:069c	1fb6:8298	w1_draw_report_armies
+2e41:0856	1fb6:8452	w1_draw_production_indicators
+2e41:0b48	1fb6:8744	w1_draw_war_report_heading
+2e41:0bf6	1fb6:87f2	w1_draw_war_bar
+2f0e:041e	1fb6:8c9c	w1_draw_city_production_review
+2f0e:066a	1fb6:8ee8	w1_choose_city_unit
+2f0e:095c	1fb6:91ea	process_human_city_reports
+2f0e:0f0c	1fb6:976a	w1_show_production_notice_for_city
+2f0e:1196	1fb6:99c0	w1_draw_city_production_unit_icon
+307e:000c	1fb6:9dc0	w1_search_selected_tile
+307e:0fa2	1fb6:ad3c	w1_reveal_site
+307e:10c8	1fb6:ae62	w1_locate_magic_item
+31e1:0004	1fb6:b3ce	w1_player_pointer_tile
+31e1:0042	1fb6:b40c	attack_cursor_direction
+31e1:04b0	1fb6:b87a	w1_get_attack_direction_from_cursor
+31e1:04e0	1fb6:b8aa	w1_set_board_cursor_action
+3232:019a	1fb6:ba46	w1_dispatch_focused_tile_action
+3435:0020	1fb6:d816	w1_set_rectangle_bounds
+3435:0156	1fb6:d94c	w1_rectangle_contains_coordinates
+3435:01e6	1fb6:d9dc	w1_fill_context_rectangle
+3457:000e	1fb6:da24	w1_poll_and_dequeue_window_event
+3457:0040	1fb6:da56	w1_wait_for_window_event_mask_aa
+3457:006c	1fb6:da82	w1_find_window_event
+3457:0100	1fb6:db16	w1_collect_window_events
+3457:01b4	1fb6:dbca	w1_post_window_event
+3457:0202	1fb6:dc18	w1_build_window_event
+3486:0108	1fb6:de0e	w1_draw_context_horizontal_span
+3486:013a	1fb6:de40	w1_draw_context_vertical_span
+349e:000e	1fb6:de94	w1_append_list_payload
+349e:004c	1fb6:ded2	w1_allocate_list_tail
+349e:00f8	1fb6:df7e	w1_remove_list_node
+34b7:000e	1fb6:e024	w1_initialize_default_drawing_context
+34b7:006a	1fb6:e080	w1_initialize_drawing_context
+34b7:0194	1fb6:e1aa	w1_release_drawing_context
+34b7:01fa	1fb6:e210	w1_set_current_drawing_context
+34b7:0214	1fb6:e22a	w1_get_current_drawing_context
+34b7:0218	1fb6:e22e	w1_push_drawing_context
+34b7:0252	1fb6:e268	w1_pop_drawing_context
+34b7:0308	1fb6:e31e	w1_window_point_to_screen
+34b7:033c	1fb6:e352	w1_window_rectangle_to_screen
+34b7:0370	1fb6:e386	w1_set_active_bitmap_font
+34ef:0000	1fb6:e396	w1_set_active_drawing_ink
+34ef:001e	1fb6:e3b4	w1_plot_context_point
+34ef:0070	1fb6:e406	w1_copy_picture_to_window
+34ef:00ac	1fb6:e442	w1_draw_masked_sprite_r9g
+34ef:023a	1fb6:e5d0	w1_draw_beveled_frame
+34ef:0372	1fb6:e708	w1_fill_picture_rectangle
+352b:0000	1fb6:e756	w1_run_dos_launch_setup
+352b:003a	1fb6:e790	w1_refresh_window_input_cursor
+352b:0040	1fb6:e796	w1_format_and_report_diagnostic
+3552:000c	1fb6:e9d2	w1_create_board_window
+3552:016a	1fb6:eb30	w1_destroy_board_window
+3552:01da	1fb6:eba0	w1_set_current_board_window
+3552:0208	1fb6:ebce	w1_get_current_board_window
+3552:020c	1fb6:ebd2	w1_push_board_window
+3552:0246	1fb6:ec0c	w1_pop_board_window
+3552:0358	1fb6:ed1e	w1_noop_3552_0358
+3587:000a	1fb6:ed20	w1_initialize_bitmap_font_descriptor
+3587:00a2	1fb6:edb8	w1_draw_bitmap_glyph
+3587:0138	1fb6:ee4e	w1_draw_bitmap_text
+3587:01a4	1fb6:eeba	w1_draw_right_aligned_bitmap_number
+3587:020e	1fb6:ef24	w1_draw_label_field
+3587:0280	1fb6:ef96	w1_get_bitmap_glyph_width
+3587:02e0	1fb6:eff6	w1_measure_bitmap_text
+3587:0362	1fb6:f078	w1_fill_bitmap_text_background_span
+3587:03c4	1fb6:f0da	w1_free_flagged_near_block
+366c:0006	1fb6:f7dc	w1_wait_for_vertical_retrace
+366c:0014	1fb6:f7ea	w1_select_ega_read_write_plane
+366c:0036	1fb6:f80c	w1_enable_all_ega_write_planes
+366c:0043	1fb6:f819	w1_set_ega_graphics_mode_register
+366c:0055	1fb6:f82b	w1_draw_masked_words_to_screen_plane
+368a:0010	1fb6:f9c6	w1_setIntr
+368a:0043	1fb6:f9f9	w1_initKybdInt
+368a:0068	1fb6:fa1e	w1_rmKybdInt
+368a:008b	1fb6:fa41	w1_initBrkInt
+368a:00be	1fb6:fa74	w1_rmBrkInt
+368a:00f0	1fb6:faa6	w1_initErrInt
+368a:0116	1fb6:facc	w1_rmErrInt
+369d:01ab	1fb6:fc7c	w1_probe_video_controller_register
+36b9:001f	1fb6:fcaf	w1_read_bios_tick_count
+36c6:000e	1fb6:fd6e	w1_initialize_picture_storage_allocator
+36c6:003a	1fb6:fd9a	w1_allocate_picture_storage
+36c6:00e0	1fb6:fe40	w1_free_picture_storage
+36c6:019a	1fb6:fefa	w1_acquire_picture_storage_descriptor
+36c6:01f6	1fb6:ff56	w1_release_picture_storage_descriptor
+36e6:0008	2fac:0008	w1_initialize_dos_mouse
+36e6:0014	2fac:0014	w1_read_dos_mouse_state
+36e6:0034	2fac:0034	w1_set_dos_mouse_mickey_ratio
+36e6:0044	2fac:0044	w1_set_dos_mouse_position
+36e6:0054	2fac:0054	w1_set_dos_mouse_range
+36f1:0006	2fac:0110	w1_update_two_bit_mismatch_mask
+36f1:019e	2fac:02a8	w1_write_packed_pixel_bit
+36f1:0246	2fac:0350	w1_read_packed_picture_bit
+36f1:075e	2fac:0868	w1_copy_unaligned_packed_picture_rectangle_default
+36f1:09e2	2fac:0aec	w1_copy_unaligned_packed_picture_rectangle_display_type_8
+37bd:01ba	2fac:0f84	w1_copy_picture_rectangle
+37bd:04ce	2fac:1298	w1_copy_picture_rectangle_unaligned
+3845:0008	2fac:1652	w1_build_display_row_offsets
+3845:0222	2fac:1872	w1_initialize_display_pixel_packing
+3845:029e	2fac:18ee	w1_allocate_planar_picture
+3845:02ce	2fac:191e	w1_allocate_planar_picture_with_plane_count
+3845:02fa	2fac:194a	w1_copy_all_picture_pixels
+3845:035e	2fac:19ae	w1_pack_span_color
+3845:0370	2fac:19c0	w1_replicate_color_in_packed_word
+3845:03ce	2fac:1a1e	w1_copy_rectangle_across_source_sections
+3845:045e	2fac:1aae	w1_copy_rectangle_across_destination_sections
+3845:04ea	2fac:1b3a	w1_xor_picture_rectangle
+3845:0934	2fac:1f80	w1_allocate_picture_plane_words
+3845:094e	2fac:1f9a	w1_release_picture_planes
+3845:09f2	2fac:203e	w1_allow_picture_video_memory
+3845:0a06	2fac:2052	w1_prepare_planar_picture_storage
+3845:0b56	2fac:21a2	w1_draw_picture_horizontal_span
+3845:0e04	2fac:2450	w1_draw_picture_vertical_span
+3947:0008	2fac:39a0	w1_set_video_mode
+3947:0036	2fac:39ce	w1_dos_allocate_memory_segment
+3947:0048	2fac:39e0	w1_dos_free_memory_segment
+3952:0000	2fac:47fe	w1_configure_sound_backend
+3952:0040	2fac:483e	w1_queue_sound_sequence
+3952:007c	2fac:487a	w1_start_three_sound_sequences
+3952:0158	2fac:4956	w1_admit_sound_sequence
+3952:0248	2fac:4a46	w1_initialize_sound_sequence_slot
+3952:02ce	2fac:4acc	w1_promote_higher_priority_sound_sequence
+3952:0366	2fac:4b64	w1_stop_sound_channel
+3952:039a	2fac:4b98	w1_stop_all_sound_channels
+3952:0548	2fac:4d46	w1_advance_sound_sequence_to_next_note
+3952:0582	2fac:4d80	w1_load_sound_sequence_note
+3952:06b0	2fac:4eae	w1_execute_sound_sequence_command
+3952:0738	2fac:4f36	w1_switch_sound_output_channel
+3952:0778	2fac:4f76	w1_start_sound_channel_tone
+3952:07d2	2fac:4fd0	w1_silence_sound_channel_output
+3952:080e	2fac:500c	w1_set_pc_speaker_enabled
+3952:0832	2fac:5030	w1_program_pc_speaker_pit_divisor
+39d7:0030	2fac:507e	w1_install_interrupt_handler_once
+39d7:0057	2fac:50a5	w1_clear_interrupt_install_flag_and_call_dos
+39d7:0078	2fac:50c6	w1_read_interrupt_module_byte
+39df:000a	2fac:50d8	w1_initialize_programmable_sound_generator
+39df:002f	2fac:50fd	w1_set_psg_tone_period
+39df:0050	2fac:511e	w1_set_psg_channel_attenuation
+39e5:059a	2fac:56c8	1000:0214 / 1000:01da +0x6f
+39e5:0696	2fac:57c4	1000:0214 / 1000:01da +0x5b
+39e5:06c2	2fac:57f0	109f:0f9c / 1000:173d +0x58
+39e5:09fa	2fac:5b28	1583:10cc / 1000:57d2 +0x3d
+39e5:0a3c	2fac:5b6a	1fac:0282 / 1000:d326 +0xb3
+39e5:1d0a	2fac:6e38	349e:00f8 / 1fb6:df7e +0x40
+39e5:1d1c	2fac:6e4a	349e:004c / 1fb6:ded2 +0x14
+39e5:1ec6	2fac:6ff4	34b7:006a / 1fb6:e080 +0x13
+39e5:216c	2fac:729a	3587:01a4 / 1fb6:eeba +0x11
+39e5:22aa	2fac:73d8	1fac:0282 / 1000:d326 +0x94
+39e5:23a2	2fac:74d0	16e8:0858 / 1000:6534 +0x30
+39e5:23b6	2fac:74e4	16e8:0858 / 1000:6534 +0x1e
+39e5:23ce	2fac:74fc	1260:0442 / 1000:2456 +0x2f
+39e5:244e	2fac:757c	352b:0040 / 1fb6:e796 +0x2b
+39e5:24c2	2fac:75f0	1888:047e / 1000:7b66 +0x78
+39e5:251c	2fac:764a	352b:0040 / 1fb6:e796 +0x19
+39e5:27d4	2fac:7810	16e8:0966 / 1000:6642 +0x9
+39e5:2ade	2fac:7b1a	16e8:089a / 1000:6576 +0x13
+39e5:2b3e	2fac:7b7a	3552:000c / 1fb6:e9d2 +0x73
+39e5:2c80	2fac:7cbc	w1_ms_srand
+39e5:2c92	2fac:7cce	w1_ms_rand
+39e5:2cca	2fac:7d06	1fac:0282 / 1000:d326 +0x34
+39e5:2e06	2fac:7e42	1000:0000 / 1000:0000 +0x10
+39e5:2ede	2fac:7f1a	3457:0202 / 1fb6:dc18 +0x44
+39e5:2ef2	2fac:7f2e	16e8:0504 / 1000:61e0 +0x6e
+abs:4073	abs:3b42	2f0e:041e / 1fb6:8c9c +0x199
+abs:409d	abs:3b6c	1ae7:021c / 1000:9c7c +0x1c5
+abs:48f4	abs:43c3	16c7:000c / 1000:5ad8 +0x8a
+ds:0x02e8	ds:0x02c6	11a6:0032 / 1000:1844 +0x13
+ds:0x032a	ds:0x02ea	16c7:0150 / 1000:5c1c +0x38
+ds:0x03fc	ds:0x03bc	1583:057c / 1000:4c82 +0x73
+ds:0x041a	ds:0x03da	1a12:02d0 / 1000:8fe0 +0x57
+ds:0x050a	ds:0x04ca	16c7:0150 / 1000:5c1c +0x28
+ds:0x08c6	ds:0x0794	16e8:089a / 1000:6576 +0x8e
+ds:0x08c8	ds:0x0796	16e8:089a / 1000:6576 +0xb4
+ds:0x0940	ds:0x07b8	1260:03d0 / 1000:23e4 +0x5d
+ds:0x0b8a	ds:0x0956	1312:100e / 1000:33ba +0x35
+ds:0x0b8c	ds:0x0958	1312:100e / 1000:33ba +0x32
+ds:0x0b94	ds:0x0960	1312:23b8 / 1000:441e +0x16
+ds:0x0b96	ds:0x0962	1312:0f36 / 1000:32e2 +0x5f
+ds:0x1a94	ds:0x128c	1583:0a54 / 1000:515a +0x4f
+ds:0x1a96	ds:0x128e	1583:057c / 1000:4c82 +0x3b
+ds:0x1ab4	ds:0x12ac	1583:0308 / 1000:4a0e +0x41
+ds:0x1aba	ds:0x12b2	1583:101e / 1000:5724 +0x6d
+ds:0x1cc0	ds:0x1468	1698:0002 / 1000:5858 +0x1c
+ds:0x1cc6	ds:0x146e	1698:0026 / 1000:587c +0x1c
+ds:0x2080	ds:0x17a0	274c:01ea / 1fb6:1f1c +0x54
+ds:0x208c	ds:0x17a8	1fac:00f8 / 1000:d19c +0x19
+ds:0x20ae	ds:0x17aa	2f0e:066a / 1fb6:8ee8 +0x133
+ds:0x20be	ds:0x17ba	307e:1320 / 1fb6:b0ba +0x1bb
+ds:0x20ce	ds:0x17ca	2e41:01de / 1fb6:7dda +0x16
+ds:0x20e0	ds:0x17dc	307e:000c / 1fb6:9dc0 +0x335
+ds:0x20e2	ds:0x17de	16c7:000c / 1000:5ad8 +0x11b
+ds:0x217e	ds:0x187a	2e03:0000 / 1fb6:781c +0xac
+ds:0x2194	ds:0x1890	307e:10c8 / 1fb6:ae62 +0x3b
+ds:0x2322	ds:0x1a1e	2e41:0856 / 1fb6:8452 +0x12
+ds:0x242e	ds:0x1b2a	307e:0fa2 / 1fb6:ad3c +0x86
+ds:0x2442	ds:0x1b3e	307e:07d6 / 1fb6:a585 +0xfe
+ds:0x246e	ds:0x1b6a	1fac:00f8 / 1000:d19c +0x78
+ds:0x2474	ds:0x1b6e	16c7:000c / 1000:5ad8 +0x8
+ds:0x2476	ds:0x1b70	1b90:0666 / 1000:a442 +0x7
+ds:0x2478	ds:0x1b72	307e:000c / 1fb6:9dc0 +0x2cc
+ds:0x247a	ds:0x1b74	307e:000c / 1fb6:9dc0 +0x2d5
+ds:0x247c	ds:0x1b76	2e41:032c / 1fb6:7f28 +0x35
+ds:0x247e	ds:0x1b78	2e41:032c / 1fb6:7f28 +0x31
+ds:0x248e	ds:0x1b88	2e41:0296 / 1fb6:7e92 +0x5f
+ds:0x2490	ds:0x1b8a	16c7:0150 / 1000:5c1c +0x64
+ds:0x2492	ds:0x1b8c	16e8:09b4 / 1000:6690 +0x15
+ds:0x2494	ds:0x1b8e	16e8:09b4 / 1000:6690 +0x24
+ds:0x24a8	ds:0x1ba2	17f0:0648 / 1000:73a4 +0x6
+ds:0x24ac	ds:0x1ba6	17f0:01c6 / 1000:6f22 +0x6
+ds:0x24b0	ds:0x1baa	17f0:04f8 / 1000:7254 +0x18
+ds:0x24b4	ds:0x1bae	17f0:0554 / 1000:72b0 +0x6
+ds:0x24b6	ds:0x1bb0	17f0:0022 / 1000:6d7e +0xa
+ds:0x24d4	ds:0x1bce	17f0:05ac / 1000:7308 +0xc
+ds:0x2534	ds:0x1c2e	17f0:05ac / 1000:7308 +0x33
+ds:0x2538	ds:0x1c32	17f0:028a / 1000:6fe6 +0x148
+ds:0x2540	ds:0x1c3a	17f0:028a / 1000:6fe6 +0xf4
+ds:0x2544	ds:0x1c3e	17f0:0022 / 1000:6d7e +0x44
+ds:0x25d8	ds:0x1cd2	1583:057c / 1000:4c82 +0xa3
+ds:0x25da	ds:0x1cd4	1000:03bc / 1000:0382 +0x60
+ds:0x25e6	ds:0x1ce0	2e41:0b48 / 1fb6:8744 +0x60
+ds:0x25e8	ds:0x1ce2	1870:000c / 1000:7568 +0xa8
+ds:0x2a04	ds:0x20c8	3232:019a / 1fb6:ba46 +0xa0
+ds:0x2fe8	ds:0x267e	19d8:0172 / 1000:8b86 +0x14
+ds:0x2ff4	ds:0x268a	19d8:00c0 / 1000:8af0 +0x43
+ds:0x303c	ds:0x26ce	1a12:09a4 / 1000:96b4 +0x69
+ds:0x306e	ds:0x2700	1a12:08da / 1000:95ea +0x8a
+ds:0x3080	ds:0x2712	1a12:08da / 1000:95ea +0x82
+ds:0x32ea	ds:0x297c	2b32:0008 / 1fb6:5238 +0xd5
+ds:0x3394	ds:0x2a98	1ae7:021c / 1000:9c7c +0x50
+ds:0x340c	ds:0x2b10	1b90:0a1c / 1000:a802 +0x10
+ds:0x342c	ds:0x2b4e	1b90:09de / 1000:a7c4 +0x1c
+ds:0x375c	ds:0x2dee	1c65:0158 / 1000:ac89 +0x22
+ds:0x377c	ds:0x2e0e	307e:153b / 1fb6:b2d5 +0x5e
+ds:0x377e	ds:0x2e10	1c8b:0004 / 1000:ad94 +0x54
+ds:0x37ae	ds:0x2e40	1c8b:013e / 1000:aece +0x124
+ds:0x37b4	ds:0x2e46	1cdf:07b2 / 1000:ba5c +0x12d
+ds:0x3934	ds:0x2fc6	3257:1d43 / 1fb6:d759 +0x8b
+ds:0x3b94	ds:0x31a6	1fac:00f8 / 1000:d19c +0x61
+ds:0x3ba0	ds:0x31b2	1fac:00f8 / 1000:d19c +0x13
+ds:0x3bea	ds:0x31fc	1fe3:0054 / 1000:d468 +0xa
+ds:0x3ecc	ds:0x3396	26d5:03d4 / 1fb6:198c +0x86
+ds:0x3ece	ds:0x3398	26d5:03d4 / 1fb6:198c +0x82
+ds:0x3ee0	ds:0x33aa	26d5:03d4 / 1fb6:198c +0x4d
+ds:0x3f8a	ds:0x3456	compare_cities.py links
+ds:0x434a	ds:0x3816	277d:056a / 1fb6:25ac +0x74
+ds:0x4366	ds:0x3832	277d:06aa / 1fb6:26ec +0x43
+ds:0x44f2	ds:0x398a	2b32:0632 / 1fb6:57e4 +0x140
+ds:0x4632	ds:0x3a90	307e:10c8 / 1fb6:ae62 +0xee
+ds:0x464b	ds:0x3aa9	307e:10c8 / 1fb6:ae62 +0x125
+ds:0x65be	ds:0x5a28	2289:139e / 1000:e982 +0x14
+ds:0x68a4	ds:0x5d0e	307e:0ce0 / 1fb6:aa7a +0xde
+ds:0x6c2c	ds:0x6096	2e41:0bf6 / 1fb6:87f2 +0x23
+ds:0x6cc0	ds:0x612a	2f0e:1010 / 1fb6:983a +0xe6
+ds:0x7300	ds:0x676a	2f0e:041e / 1fb6:8c9c +0x7c
+ds:0x737c	ds:0x67e6	2f0e:095c / 1fb6:91ea +0x5e
+ds:0x737e	ds:0x67e8	3232:019a / 1fb6:ba46 +0x61
+ds:0x781a	ds:0x6cec	307e:0ce0 / 1fb6:aa7a +0x5e
+ds:0x7c82	ds:0x7154	307e:0fa2 / 1fb6:ad3c +0xb1
+ds:0x7e86	ds:0x7358	2e41:0186 / 1fb6:7d82 +0x3a
+ds:0x7e96	ds:0x7368	26d5:03d4 / 1fb6:198c +0x78
+ds:0x7ea6	ds:0x7378	3232:019a / 1fb6:ba46 +0x57
+ds:0x7eac	ds:0x737e	307e:10c8 / 1fb6:ae62 +0x189
+ds:0x7ec6	ds:0x7398	307e:000c / 1fb6:9dc0 +0x9f
+ds:0x7eca	ds:0x739c	2e03:0000 / 1fb6:781c +0x16a
+ds:0x8326	ds:0x77f8	31e1:04e0 / 1fb6:b8aa +0x1f
+ds:0x8330	ds:0x7802	31e1:0004 / 1fb6:b3ce +0x24
+ds:0x8400	ds:0x78d2	31e1:04b0 / 1fb6:b87a +0x12
+ds:0x85a0	ds:0x7a6e	3257:1ccd / 1fb6:d6e3 +0x23
+ds:0x85c4	ds:0x7a92	3257:1d43 / 1fb6:d759 +0x3f
+ds:0x85e8	ds:0x7ab6	3457:0100 / 1fb6:db16 +0x74
+ds:0x85ea	ds:0x7ab8	3457:0100 / 1fb6:db16 +0x7a
+ds:0x85ec	ds:0x7aba	34b7:0252 / 1fb6:e268 +0x5
+ds:0x862e	ds:0x7afc	34ef:00ac / 1fb6:e442 +0x31
+ds:0x864c	ds:0x7b1a	34ef:00ac / 1fb6:e442 +0x82
+ds:0x8698	ds:0x7b66	3552:0246 / 1fb6:ec0c +0x5
+ds:0x86ec	ds:0x7bba	1888:1394 / 1000:89d4 +0x9
+ds:0x86fe	ds:0x7bc4	368a:0068 / 1fb6:fa1e +0xa
+ds:0x86ff	ds:0x7bc5	368a:00be / 1fb6:fa74 +0x9
+ds:0x8700	ds:0x7bc6	368a:0116 / 1fb6:facc +0xa
+ds:0x870a	ds:0x7bd0	3952:07d2 / 2fac:4fd0 +0x3
+ds:0x8712	ds:0x7bd8	3845:0e04 / 2fac:2450 +0x8
+ds:0x8716	ds:0x7bdc	2f0e:066a / 1fb6:8ee8 +0x2c
+ds:0x871a	ds:0x7be0	17f0:0662 / 1000:73be +0x8
+ds:0x8744	ds:0x7c0a	36c6:01f6 / 1fb6:ff56 +0xc
+ds:0x8746	ds:0x7c0c	36e6:0008 / 2fac:0008 +0x3
+ds:0x878a	ds:0x7c50	36f1:010c / 2fac:0216 +0x84
+ds:0x8792	ds:0x7c58	36f1:0246 / 2fac:0350 +0x84
+ds:0x87a2	ds:0x7c68	36f1:075e / 2fac:0868 +0x1c3
+ds:0x87de	ds:0x7ca4	37bd:04ce / 2fac:1298 +0x16f
+ds:0x8916	ds:0x7ddc	3845:0e04 / 2fac:2450 +0x17c
+ds:0x8918	ds:0x7dde	3845:0b56 / 2fac:21a2 +0x5f
+ds:0x8930	ds:0x7df6	3845:0e04 / 2fac:2450 +0x11b
+ds:0x8934	ds:0x7dfa	36f1:019e / 2fac:02a8 +0x92
+ds:0x893c	ds:0x7e12	3952:007c / 2fac:487a +0x5
+ds:0x893e	ds:0x7e14	3952:0738 / 2fac:4f36 +0x23
+ds:0x8940	ds:0x7e16	3952:0738 / 2fac:4f36 +0x29
+ds:0x8946	ds:0x7e1c	3952:0582 / 2fac:4d80 +0xf4
+ds:0x89de	ds:0x7eb4	3952:0404 / 2fac:4c02 +0x1e
+ds:0x89ee	ds:0x7ec4	3952:046e / 2fac:4c6c +0x8a
+ds:0x89f2	ds:0x7ec8	39d7:0057 / 2fac:50a5 +0x9
+ds:0x89f3	ds:0x7ec9	39d7:0078 / 2fac:50c6 +0x2
+ds:0x8bcc	ds:0x80a2	3952:06b0 / 2fac:4eae +0x24
+ds:0x8fa2	ds:0x8478	39e5:2c92 / 2fac:7cce +0x1b
+ds:0x92b6	ds:0x878c	109f:0f9c / 1000:173d +0xb5
+ds:0x92ba	ds:0x8790	1312:22bc / 1000:4322 +0x2d
+ds:0x92be	ds:0x8794	16c7:000c / 1000:5ad8 +0x37
+ds:0x92c0	ds:0x8796	16c7:000c / 1000:5ad8 +0xaf
+ds:0x92c2	ds:0x8798	1a12:0536 / 1000:9246 +0xad
+ds:0x92c8	ds:0x879e	1a12:02d0 / 1000:8fe0 +0x131
+ds:0x92ca	ds:0x87a0	1a12:09a4 / 1000:96b4 +0x30
+ds:0x92d2	ds:0x87a8	1ae7:021c / 1000:9c7c +0x3f
+ds:0x92e0	ds:0x87ae	1b90:0026 / 1000:9f58 +0x48
+ds:0x92f2	ds:0x87c0	1c8b:02c0 / 1000:b050 +0x77
+ds:0x92f4	ds:0x87c2	1c8b:02c0 / 1000:b050 +0x133
+ds:0x92f6	ds:0x87c4	1cdf:06c2 / 1000:b96c +0x64
+ds:0x92fa	ds:0x87c8	1d88:152d / 1000:c596 +0x5a
+ds:0x9350	ds:0x881a	compare_cities.py army_seg
+ds:0x9356	ds:0x8820	274c:0274 / 1fb6:1fa6 +0x86
+ds:0x9358	ds:0x8822	274c:0274 / 1fb6:1fa6 +0x51
+ds:0x935a	ds:0x8824	277d:0010 / 1fb6:2052 +0x127
+ds:0x935c	ds:0x8826	277d:0010 / 1fb6:2052 +0x136
+ds:0x935e	ds:0x8828	277d:0010 / 1fb6:2052 +0x166
+ds:0x9360	ds:0x882a	277d:0286 / 1fb6:22c8 +0x1c5
+ds:0x9362	ds:0x882c	27ed:1770 / 1fb6:40c4 +0x166
+ds:0x9364	ds:0x882e	27ed:1720 / 1fb6:3d04 +0x2c
+ds:0x936a	ds:0x8832	29b2:0068 / 1fb6:459c +0xfe
+ds:0x9370	ds:0x8838	2b32:0008 / 1fb6:5238 +0x6a
+ds:0x9372	ds:0x883a	2b32:0252 / 1fb6:5482 +0x1a
+ds:0x9374	ds:0x883c	2b32:0918 / 1fb6:5aca +0x53
+ds:0x9378	ds:0x883e	2c41:0002 / 1fb6:5b74 +0x3b
+ds:0x937a	ds:0x8840	2c41:0002 / 1fb6:5b74 +0xe4
+ds:0x937c	ds:0x8842	2c5c:000c / 1fb6:5d2e +0x118
+ds:0x937e	ds:0x8844	2c6f:0210 / 1fb6:6062 +0x128
+ds:0x9386	ds:0x884c	2de9:0004 / 1fb6:7680 +0x23
+ds:0x9388	ds:0x884e	2de9:0004 / 1fb6:7680 +0xe5
+ds:0x938a	ds:0x8850	2e41:069c / 1fb6:8298 +0x12f
+ds:0x938c	ds:0x8852	2e41:0296 / 1fb6:7e92 +0x3e
+ds:0x938e	ds:0x8854	2e41:0bf6 / 1fb6:87f2 +0xba
+ds:0x9392	ds:0x8858	2f0e:1010 / 1fb6:983a +0x34
+ds:0x9394	ds:0x885a	2f0e:03f8 / 1fb6:8c76 +0x6
+ds:0x939a	ds:0x8860	307e:1320 / 1fb6:b0ba +0x203
+ds:0x939c	ds:0x8862	307e:10c8 / 1fb6:ae62 +0x14b
+ds:0x939e	ds:0x8864	307e:1320 / 1fb6:b0ba +0x19d
+ds:0x93a2	ds:0x8868	31e1:0042 / 1fb6:b40c +0x196
+ds:0x93a4	ds:0x886a	31e1:04b0 / 1fb6:b87a +0x7
+ds:0x93a8	ds:0x886e	3232:019a / 1fb6:ba46 +0x72
+ds:0x93aa	ds:0x8870	3257:1d43 / 1fb6:d759 +0x7d
+ds:0x93ac	ds:0x8872	3257:12ad / 1fb6:cd67 +0x23b
+ds:0x9596	ds:0x8a5c	1000:0214 / 1000:01da +0x10
+ds:0x95e6	ds:0x8aac	1000:03bc / 1000:0382 +0x23
+ds:0x95fa	ds:0x8ac0	1000:03bc / 1000:0382 +0xc2
+ds:0x9e70	ds:0x932c	1312:23b8 / 1000:441e +0x33
+ds:0x9e72	ds:0x932e	1312:0fc0 / 1000:336c +0x1a
+ds:0x9e74	ds:0x9330	1312:23b8 / 1000:441e +0x3b
+ds:0x9e78	ds:0x9334	1583:10cc / 1000:57d2 +0x45
+ds:0x9e7a	ds:0x9336	1583:0d04 / 1000:540a +0xc
+ds:0x9efa	ds:0x93b6	16e8:09b4 / 1000:6690 +0x2e
+ds:0x9efc	ds:0x93b8	17f0:028a / 1000:6fe6 +0xdb
+ds:0x9f02	ds:0x93be	1888:047e / 1000:7b66 +0x87
+ds:0x9f5c	ds:0x9418	1888:0878 / 1000:7f60 +0xa8
+ds:0x9f84	ds:0x9440	19d8:00c0 / 1000:8af0 +0x32
+ds:0x9fae	ds:0x946a	19d8:00c0 / 1000:8af0 +0x22
+ds:0x9fd8	ds:0x9494	19d8:00c0 / 1000:8af0 +0x14
+ds:0xa002	ds:0x94be	19d8:00c0 / 1000:8af0 +0x1b
+ds:0xa02c	ds:0x94e8	19d8:00c0 / 1000:8af0 +0x3f
+ds:0xa338	ds:0x9530	2c41:0144 / 1fb6:5cb6 +0x68
+ds:0xa352	ds:0x954a	2f0e:0fe6 / 1fb6:9810 +0x6
+ds:0xa354	ds:0x956a	3257:12ad / 1fb6:cd67 +0x2c8
+ds:0xa356	ds:0x956c	3257:12ad / 1fb6:cd67 +0x71
+ds:0xa358	ds:0x956e	3257:12ad / 1fb6:cd67 +0xaa
+ds:0xa35a	ds:0x9570	3257:12ad / 1fb6:cd67 +0x2cb
+ds:0xa3c0	ds:0x95d6	3257:1160 / 1fb6:cc1a +0x12e
+ds:0xa424	ds:0x963a	3257:1160 / 1fb6:cc1a +0x138
+ds:0xa43c	ds:0x9652	3257:08b7 / 1fb6:c371 +0x7e
+ds:0xa43e	ds:0x9654	3257:12ad / 1fb6:cd67 +0xb7
+ds:0xa440	ds:0x9656	3257:12ad / 1fb6:cd67 +0x1fa
+ds:0xa442	ds:0x9658	3257:12ad / 1fb6:cd67 +0x275
+ds:0xa4a8	ds:0x96be	3257:12ad / 1fb6:cd67 +0xfc
+ds:0xa4bc	ds:0x96d2	3257:12ad / 1fb6:cd67 +0x244
+ds:0xa4be	ds:0x96d4	3257:0e49 / 1fb6:c903 +0x6c
+ds:0xa4c0	ds:0x96d6	3257:12ad / 1fb6:cd67 +0x10d
+ds:0xa4c2	ds:0x96d8	3257:0e49 / 1fb6:c903 +0x67
+ds:0xa4c4	ds:0x96da	3257:1160 / 1fb6:cc1a +0x13e
+ds:0xa4ca	ds:0x96e0	3257:12ad / 1fb6:cd67 +0x1f7
+ds:0xa4cc	ds:0x96e2	3257:12ad / 1fb6:cd67 +0x7d
+ds:0xa4ce	ds:0x96e4	3457:01b4 / 1fb6:dbca +0x6
+ds:0xa4fc	ds:0x9712	3552:01da / 1fb6:eba0 +0x24
+ds:0xa506	ds:0x971c	36c6:00e0 / 1fb6:fe40 +0xa2
+ds:0xa508	ds:0x971e	36c6:019a / 1fb6:fefa +0x11
+ds:0xa670	ds:0x998a	3952:046e / 2fac:4c6c +0x6b
+ds:0xa6b0	ds:0x99c0	3845:045e / 2fac:1aae +0x63
+ds:0xa6b4	ds:0x99c4	3952:0582 / 2fac:4d80 +0xd3
+ds:0xa6b8	ds:0x99c8	109f:000e / 1000:09ae +0xd
+ds:0xa6ba	ds:0x99ca	1000:03bc / 1000:0382 +0xb5
+ds:0xa86a	ds:0x9b5a	307e:07d6 / 1fb6:a585 +0x39
+ds:0xa86c	ds:0x9b5c	2d3c:01b8 / 1fb6:6d10 +0xe
+ds:0xa876	ds:0x9b68	2d3c:01b8 / 1fb6:6d10 +0x32
+ds:0xa91e	ds:0x9c10	3845:0a06 / 2fac:2052 +0x117
+ds:0xa92a	ds:0x9c1c	3845:0222 / 2fac:1872 +0x73
+ds:0xa97a	ds:0x9c6c	307e:07d6 / 1fb6:a585 +0x64
+ds:0xaa42	ds:0x9d34	1b90:0096 / 1000:9fc8 +0x12
+ds:0xaa60	ds:0x9d52	16c7:000c / 1000:5ad8 +0x84
+ds:0xacc8	ds:0x9f6a	307e:07d6 / 1fb6:a585 +0x7a
+ds:0xacce	ds:0x9f6c	34b7:006a / 1fb6:e080 +0x82
+ds:0xacd4	ds:0x9f72	3552:02e2 / 1fb6:eca8 +0x4c
+ds:0xad0e	ds:0x9fac	307e:000c / 1fb6:9dc0 +0x197
+ds:0xad5e	ds:0x9ffc	1cdf:07b2 / 1000:ba5c +0x3a
+ds:0xad60	ds:0x9ffe	31e1:0042 / 1fb6:b40c +0x361
+ds:0xad76	ds:0xa014	2f0e:041e / 1fb6:8c9c +0x211
+ds:0xad7c	ds:0xa016	1ae7:021c / 1000:9c7c +0x13b
+ds:0xadcc	ds:0xa066	2491:0341 / 1000:f8c8 +0x1fa
+ds:0xadce	ds:0xa068	1ae7:021c / 1000:9c7c +0x13f
+ds:0xae1e	ds:0xa0b8	16e8:0cc2 / 1000:699e +0xa0
+ds:0xae22	ds:0xa0bc	3845:0e04 / 2fac:2450 +0x117
+ds:0xae26	ds:0xa0be	1b90:0cdc / 1000:aac2 +0x62
+ds:0xae2e	ds:0xa0c6	3587:0362 / 1fb6:f078 +0x6
+ds:0xae32	ds:0xa0ca	3845:0370 / 2fac:19c0 +0x20
+ds:0xae34	ds:0xa0cc	307e:000c / 1fb6:9dc0 +0x23f
+ds:0xaf00	ds:0xa194	3232:019a / 1fb6:ba46 +0x6
+ds:0xaf02	ds:0xa196	3845:02ce / 2fac:191e +0x10
+ds:0xaf04	ds:0xa198	3232:019a / 1fb6:ba46 +0xc
+ds:0xaf36	ds:0xa1ca	2b32:0008 / 1fb6:5238 +0x2a
+ds:0xb05e	ds:0xa2f0	3845:0222 / 2fac:1872 +0x33
+ds:0xb260	ds:0xa4f2	16e8:09b4 / 1000:6690 +0x20
+ds:0xb28a	ds:0xa51c	3845:0370 / 2fac:19c0 +0x33
+ds:0xb28c	ds:0x33ce	26d5:05e2 / 1fb6:1b9a +0x72
+ds:0xb2b6	ds:0xa546	307e:153b / 1fb6:b2d5 +0x3f
+ds:0xb2ba	ds:0xa54a	307e:153b / 1fb6:b2d5 +0xd7
+ds:0xb2be	ds:0xa54e	1c8b:049c / 1000:b22c +0x7
+ds:0xb2e2	ds:0xa56a	3257:08b7 / 1fb6:c371 +0x75
+ds:0xb2e7	ds:0xa56d	1000:0000 / 1000:0000 +0x46
+ds:0xb2e8	ds:0xa56e	1888:11a8 / 1000:87e8 +0x31
+ds:0xb32c	ds:0xa5b2	307e:0f6b / 1fb6:ad05 +0x25
+ds:0xb392	ds:0xa5b4	3845:0b56 / 2fac:21a2 +0x1f4
+ds:0xb6b2	ds:0xa8d6	2f0e:066a / 1fb6:8ee8 +0x126
+ds:0xb6c2	ds:0xa8e2	3257:1d43 / 1fb6:d759 +0x94
+ds:0xb6d4	ds:0xa8f6	2d3c:01b8 / 1fb6:6d10 +0x72
+ds:0xb6d6	ds:0xa900	2491:0341 / 1000:f8c8 +0x27a
+ds:0xb6f6	ds:0xa920	277d:0286 / 1fb6:22c8 +0x11c
+ds:0xb6f8	ds:0xa922	1888:1394 / 1000:89d4 +0x2c
+ds:0xb712	ds:0xa940	31e1:0042 / 1fb6:b40c +0x34b
+ds:0xb714	ds:0xa942	3845:0222 / 2fac:1872 +0x55
+ds:0xb716	ds:0xa944	307e:153b / 1fb6:b2d5 +0x9b
+ds:0xb718	ds:0xa946	1870:000c / 1000:7568 +0xd
+ds:0xb7d8	ds:0xaa06	34ef:00ac / 1fb6:e442 +0x177
+ds:0xb7e0	ds:0xaa0c	3845:02fa / 2fac:194a +0x16
+ds:0xb7e8	ds:0xaa12	3845:0222 / 2fac:1872 +0x4e
+ds:0xb8a2	ds:0xaacc	3845:0e04 / 2fac:2450 +0x1f2
+ds:0xb8b8	ds:0xaae4	2f0e:041e / 1fb6:8c9c +0xc
+ds:0xb8c4	ds:0xaaf0	2289:139e / 1000:e982 +0x19
+ds:0xb8e4	ds:0xab10	274c:0000 / 1fb6:1d28 +0x31
+ds:0xb8e6	ds:0xab12	16c7:000c / 1000:5ad8 +0x72
+ds:0xcc66	ds:0xbe92	3845:0370 / 2fac:19c0 +0x8
+ds:0xcc74	ds:0xbea0	27ed:1770 / 1fb6:40c4 +0x67
+ds:0xcc84	ds:0xbeb0	3845:02fa / 2fac:194a +0x28
+ds:0xcc88	ds:0xbeb4	307e:0911 / 1fb6:a6c0 +0x58
+ds:0xcfa8	ds:0xc184	1cdf:07b2 / 1000:ba5c +0x131
+ds:0xcfc0	ds:0xc19c	3845:0222 / 2fac:1872 +0x3a
+ds:0xd1c4	ds:0xc3a0	3845:0222 / 2fac:1872 +0x5f
+ds:0xd1ca	ds:0xc3a8	277d:0286 / 1fb6:22c8 +0x12c

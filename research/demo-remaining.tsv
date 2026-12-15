@@ -1,0 +1,295 @@
+entry	status	direct_caller	bytes	evidence_label	retail_entry	notes
+1000:0454	open	yes	255	refresh_save_slot_controls	1000:048e	Shared evidence label only. No exact compiled Retail body match.
+1000:0558	open	yes	82	wait_for_resource_disk	1000:059c	Shared evidence label only. No exact compiled Retail body match.
+1000:05aa	open	no	138	build_packed_font_expansion_table		No exact compiled Retail body match. Edition exclusivity undetermined.
+1000:0636	open	no	599			Same instruction shape as a compiled Retail glyph routine. Operand or callee equivalence unverified.
+1000:0890	skip driver	yes	249			EGA glyph writes through 3ce/3cf and 3c4/3c5 to A000, replaced by graphics/board_text.c
+1000:09cc	open	yes	125	load_selected_save_slot	109f:004a	Shared evidence label only. No exact compiled Retail body match.
+1000:0a49	open	yes	157	save_selected_game_slot	109f:0108	Shared evidence label only. No exact compiled Retail body match.
+1000:186c	open	yes	174	load_interface_pictures	11a6:005a	Shared evidence label only. No exact compiled Retail body match.
+1000:191a	open	yes	551	load_world_resources	11a6:01e2	Shared evidence label only. No exact compiled Retail body match.
+1000:1b46	open	yes	660			No exact compiled Retail body match. Edition exclusivity undetermined.
+1000:1e11	open	no	92			Same instruction shape as a compiled Retail speaker sweep. Operand or callee equivalence unverified.
+1000:1e6d	open	no	49			Same instruction shape as a compiled Retail speaker sweep. Operand or callee equivalence unverified.
+1000:1e9e	open	no	49			Same instruction shape as a compiled Retail speaker sweep. Operand or callee equivalence unverified.
+1000:1ecf	open	no	49			Same instruction shape as a compiled Retail speaker sweep. Operand or callee equivalence unverified.
+1000:1faa	open	yes	56			Same instruction shape as a compiled Retail speaker sweep. Operand or callee equivalence unverified.
+1000:1fe2	open	yes	60			Same instruction shape as a compiled Retail speaker sweep. Operand or callee equivalence unverified.
+1000:201e	open	yes	168			No exact compiled Retail body match. Edition exclusivity undetermined.
+1000:20c6	open	yes	612	launch_dos_game	1260:0004	Shared evidence label only. No exact compiled Retail body match.
+1000:2360	open	yes	83	exit_game_to_dos	1260:033c	Shared evidence label only. No exact compiled Retail body match.
+1000:23b4	skip driver	no	47			BIOS palette AX=1000h via int86(10h) at 2fac:74fc, replaced by graphics/palette.c and board_win32.c
+1000:29c6	open	yes	972	dispatch_board_shortcut	1312:0540	Shared evidence label only. No exact compiled Retail body match.
+1000:2dc0	open	yes	37	filter_modal_board_key	1312:09f6	Shared evidence label only. No exact compiled Retail body match.
+1000:2e06	open	yes	1147	dispatch_board_key	1312:0a56	Shared evidence label only. No exact compiled Retail body match.
+1000:3286	open	yes	91	focus_pointer_on_board_button	1312:0ed8	Shared evidence label only. No exact compiled Retail body match.
+1000:33fa	open	no	111	clear_board_controls	1312:104e	Shared evidence label only. No exact compiled Retail body match.
+1000:3d78	open	yes	166	find_board_button_under_pointer	1312:1bf8	Shared evidence label only. No exact compiled Retail body match.
+1000:3e20	open	yes	146	find_board_area_under_pointer	1312:1ca0	Shared evidence label only. No exact compiled Retail body match.
+1000:3eb4	open	no	72	enable_board_pointer_area	1312:1d36	Shared evidence label only. No exact compiled Retail body match.
+1000:3efc	open	no	72	disable_board_pointer_area	1312:1d80	Shared evidence label only. No exact compiled Retail body match.
+1000:3f44	open	yes	295	dispatch_pointer_board_area	1312:1dca	Shared evidence label only. No exact compiled Retail body match.
+1000:413e	open	yes	297	dispatch_board_dialog	1312:20d8	Shared evidence label only. No exact compiled Retail body match.
+1000:428a	open	yes	70	open_city_production_notice	1312:2224	Shared evidence label only. No exact compiled Retail body match.
+1000:43d4	open	yes	73	open_paid_hero_offer	1312:236e	Shared evidence label only. No exact compiled Retail body match.
+1000:443e	skip artifact	yes	43			Conditional branch after CMP at 443a in 1000:441e, no independent call.
+1000:446a	open	yes	168	wait_for_second_board_press	1312:2404	Shared evidence label only. No exact compiled Retail body match.
+1000:4512	exact match	no	1		1312:24ac	RETF at the second call in end_human_turn, +0x0d in both editions.
+1000:4514	open	no	28	get_main_board_control_table	155c:000e	Shared evidence label only. No exact compiled Retail body match.
+1000:4530	open	no	28	get_city_production_control_table	155c:002a	Shared evidence label only. No exact compiled Retail body match.
+1000:454c	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:4568	open	no	28	get_construction_confirmation_control_table	155c:0062	Shared evidence label only. No exact compiled Retail body match.
+1000:4584	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:45a0	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:45bc	open	no	28	get_raze_confirmation_control_table	155c:00b6	Shared evidence label only. No exact compiled Retail body match.
+1000:45d8	open	no	28	get_disband_confirmation_control_table	155c:00d2	Shared evidence label only. No exact compiled Retail body match.
+1000:45f4	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:4610	open	no	28	get_quit_confirmation_controls	155c:010a	Shared evidence label only. No exact compiled Retail body match.
+1000:462c	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:4648	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:4664	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:4680	open	no	28	get_about_board_control_table	155c:017a	Shared evidence label only. No exact compiled Retail body match.
+1000:469c	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:46b8	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:46d4	open	no	28	get_save_load_control_table	155c:0222	Shared evidence label only. No exact compiled Retail body match.
+1000:46f0	open	no	28			Same instruction shape as a compiled Retail control-table getter. Operand or callee equivalence unverified.
+1000:470c	open	no	77	bind_board_menu_state	1583:0006	Shared evidence label only. No exact compiled Retail body match.
+1000:4d3e	skip artifact	yes	708			Fall-through inside the loop of 1000:4c82 after MOV BX,[BP-14h], no independent call.
+1000:57d0	exact match	no	1	board_menu_idle_hook	1583:10ca	RETF after tick_board_marker_animation and before attack_cursor_direction in the board idle path.
+1000:58a0	open	no	65			No exact compiled Retail body match. Edition exclusivity undetermined.
+1000:58e2	open	yes	500	draw_board_button	169c:004c	Shared evidence label only. No exact compiled Retail body match.
+1000:5cea	open	no	316			No exact compiled Retail body match. Edition exclusivity undetermined.
+1000:76e2	open	yes	238			No exact compiled Retail body match. Edition exclusivity undetermined.
+1000:8350	open	yes	306	open_about_board_dialog	1888:0c8c	Shared evidence label only. No exact compiled Retail body match.
+1000:8574	open	yes	79	open_city_unit_description	1888:0eb0	Shared evidence label only. No exact compiled Retail body match.
+1000:8b3a	open	yes	75	tick_board_marker_animation	19d8:010a	Shared evidence label only. No exact compiled Retail body match.
+1000:98d0	open	yes	243	show_battle_map_effect	1a12:0bc0	Shared evidence label only. No exact compiled Retail body match.
+1000:9f32	open	no	6	prepare_battle_backdrop	1ae7:04d2	Shared evidence label only. No exact compiled Retail body match.
+1000:a50c	open	yes	584	start_no_quarter_war	1b90:0730	Shared evidence label only. No exact compiled Retail body match.
+1000:a756	open	yes	15	clear_attack_selection_marker	1b90:0970	Shared evidence label only. No exact compiled Retail body match.
+1000:ab58	open	yes	104	draw_linked_board_captions	1c65:0022	Shared evidence label only. No exact compiled Retail body match.
+1000:bba6	open	yes	354	dispatch_keypad_army_order	1cdf:08fc	Shared evidence label only. No exact compiled Retail body match.
+1000:d4b0	skip driver	no	13			PIT channel 2 programming via ports 43h and 42h, replaced by sound_mixer.c and sound_win32.c
+1000:df39	open	yes	186	show_ruin_encounter_overlay	2289:090f	Shared evidence label only. No exact compiled Retail body match.
+1fb6:160e	open	yes	692	open_faction_setup_menu	26d5:0008	Shared evidence label only. No exact compiled Retail body match.
+1fb6:18c4	open	yes	198	cycle_faction_setup_control	26d5:030c	Shared evidence label only. No exact compiled Retail body match.
+1fb6:1a0e	skip artifact	yes	20			Shared tail of 1fb6:198c. Site 19cc jumps to 1a0e in the existing frame.
+1fb6:6c00	open	yes	269	redraw_command_panel	2d3c:00b8	Shared evidence label only. No exact compiled Retail body match.
+1fb6:6ea0	open	yes	436	draw_selected_army_status	2d3c:0348	Shared evidence label only. No exact compiled Retail body match.
+1fb6:9b2a	open	yes	332	apply_confirmed_raze		No exact compiled Retail body match. Edition exclusivity undetermined.
+1fb6:b408	open	no	4	get_board_cursor_shape	31e1:003e	Shared evidence label only. No exact compiled Retail body match.
+1fb6:b8e4	open	no	4	get_board_notice_cursor_shape	31e1:051a	Shared evidence label only. No exact compiled Retail body match.
+1fb6:d800	open	no	21			No exact compiled Retail body match. Edition exclusivity undetermined.
+1fb6:dd06	open	yes	251			No exact compiled Retail body match. Edition exclusivity undetermined.
+1fb6:e338	open	no	25	screen_point_to_window	34b7:0322	Shared evidence label only. No exact compiled Retail body match.
+1fb6:e36c	open	no	25	screen_rectangle_to_window	34b7:0356	Shared evidence label only. No exact compiled Retail body match.
+1fb6:e7ca	open	yes	69			No exact compiled Retail body match. Edition exclusivity undetermined.
+1fb6:f0f8	open	yes	463			No exact compiled Retail body match. Edition exclusivity undetermined.
+1fb6:faee	skip driver	no	83			BIOS memory tier via INT 12h, replaced by native process memory
+1fb6:fb5c	skip driver	yes	284			BIOS video adapter probe via INT 10h, replaced by board_win32.c
+2fac:00ac	skip artifact	no	10			Immediate of MOV AX,9 at 00ab inside the INT 33h cursor routine starting at 0099.
+2fac:00b6	skip driver	no	28			BIOS palette service INT 10h, replaced by graphics/palette.c and board_win32.c
+2fac:00d2	skip driver	no	15			BIOS palette service INT 10h, replaced by graphics/palette.c and board_win32.c
+2fac:00e1	skip driver	no	25			BIOS palette service INT 10h, replaced by graphics/palette.c and board_win32.c
+2fac:00fa	skip driver	no	22			BIOS palette service INT 10h, replaced by graphics/palette.c and board_win32.c
+2fac:0342	skip artifact	no	14			Displacement of LES BX,[BP-6] at 0340 inside 2fac:02a8.
+2fac:0490	skip artifact	yes	233			PUSH CS of the call at 048f inside 2fac:03e2. All four apparent callers jump to 1fb6:03f0 in their own CS.
+2fac:0dd4	open	yes	217	write_picture_pixel		No exact compiled Retail body match. Edition exclusivity undetermined.
+2fac:16ae	open	yes	205	initialize_campaign_display	3845:0064	Shared evidence label only. No exact compiled Retail body match.
+2fac:1e88	open	yes	245	fill_planar_picture	3845:0838	Shared evidence label only. No exact compiled Retail body match.
+2fac:289e	open	no	107	decode_demo_lbm_stream		Demo IFF/LBM picture loading. Retail uses packed pictures.
+2fac:290a	open	no	84	load_demo_lbm_picture		Demo IFF/LBM picture loading. Retail uses packed pictures.
+2fac:295e	open	yes	263			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2a68	open	yes	35			Releases picture planes and a DOS segment after picture loading.
+2fac:2a8c	open	no	545			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2cae	open	no	23			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2cc6	open	no	98			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2d28	open	no	124			Normalizes a far pointer after adding a 32-bit offset. Outside the CRT region, no direct caller.
+2fac:2da4	open	no	182			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2e5c	open	no	146			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2eee	open	no	63			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2f2e	open	no	97			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:2f90	open	no	451			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:315a	open	no	153			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:31fc	open	no	185	read_iff_picture_container		Demo IFF/LBM picture loading. Retail uses packed pictures.
+2fac:32b6	open	no	331			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3406	open	no	18			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3418	open	no	62			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3456	open	no	142			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:34e6	open	no	104			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:354e	open	yes	892			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:38ce	open	no	209			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:39c2	open	no	12			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3a48	open	yes	395			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3bd4	open	no	52			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3c08	open	no	81			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3c5a	open	no	151			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3cf2	open	no	213			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:3dc8	open	yes	628			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4042	open	no	135			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:40ca	open	no	101			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4130	open	no	216			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4208	open	no	72			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4250	open	no	55			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4288	open	no	140			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4314	open	no	274			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:4428	open	no	172			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:44d6	open	no	263			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:45e0	open	no	89			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:463a	open	no	52			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:466e	open	no	395			Connected by calls to the Demo IFF/LBM picture routines. No compiled Retail instruction shape match.
+2fac:5140	skip runtime	no	393			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:52ca	skip runtime	no	91			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5328	skip runtime	no	45			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5355	skip runtime	no	19			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5368	skip runtime	no	36			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:538c	skip runtime	no	6			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5392	skip runtime	no	36	allocate_checked_stack_frame		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:53b6	skip runtime	no	38			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:53dc	skip runtime	no	401			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:556e	skip runtime	no	110			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:55dc	skip runtime	no	43			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5607	skip runtime	no	43			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5632	skip runtime	no	66			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5674	skip runtime	no	8			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5687	skip runtime	no	13			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5694	skip runtime	no	6			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:569a	skip runtime	no	45			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:56c8	skip runtime	no	200	fclose		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5790	skip runtime	no	51			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:57c4	skip runtime	no	42	fopen		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:57f0	skip runtime	no	491	fread		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:59e2	skip runtime	no	321			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5b28	skip runtime	no	66			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5b6a	skip runtime	no	191			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5c2c	skip runtime	no	344			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5d8a	skip runtime	no	47			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5dba	skip runtime	no	109			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5e28	skip runtime	no	245			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5f22	skip runtime	no	131			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:5fa6	skip runtime	no	157			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6044	skip runtime	no	112			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:60b4	skip runtime	no	460			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:63e0	skip runtime	no	312			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:651a	skip runtime	no	232			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6606	skip runtime	no	189			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:66c4	skip runtime	no	61			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6704	skip runtime	no	96			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6764	skip runtime	no	106			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:67ce	skip runtime	no	236			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:68ba	skip runtime	no	24			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:68d2	skip runtime	no	42			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:68fc	skip runtime	no	126			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:697c	skip runtime	no	37			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:69a4	skip runtime	no	57			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:69de	skip runtime	no	32			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:69fe	skip runtime	no	122			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6a78	skip runtime	no	401			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6c0b	skip runtime	no	17			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6c1c	skip runtime	no	221			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6cfa	skip runtime	no	168			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6da2	skip runtime	no	64			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6de2	skip runtime	no	14			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6df0	skip runtime	no	52			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6e24	skip runtime	no	20			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6e38	skip runtime	no	18			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6e4a	skip runtime	no	70			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6e93	skip runtime	no	230			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6f76	skip runtime	no	58			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6fb0	skip runtime	no	34			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6fd2	skip runtime	no	33			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:6ff4	skip runtime	no	80			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7046	skip runtime	no	110			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:70b4	skip runtime	no	86			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:710a	skip runtime	no	63	runtime_strcat		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:714a	skip runtime	no	50	runtime_strcpy		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:717c	skip runtime	no	27	runtime_strlen		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7198	skip runtime	no	40	runtime_strncpy		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:71c0	skip runtime	no	58	runtime_strncmp		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:71fa	skip runtime	no	3			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:71fe	skip runtime	no	3			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7202	skip runtime	no	67			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7246	skip runtime	no	84	parse_decimal_int16		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:729a	skip runtime	no	27			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:72b6	skip runtime	no	115			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:732e	skip runtime	no	10			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7338	skip runtime	no	24	lowercase_board_shortcut_ascii		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7350	skip runtime	no	98			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:73b4	skip runtime	no	35			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:73d8	skip runtime	no	137			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7462	skip runtime	no	23			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7479	skip runtime	no	21			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:748e	skip runtime	no	9			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7497	skip runtime	no	22			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:74ad	skip runtime	no	9			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:74b6	skip runtime	no	26			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:74d0	skip runtime	no	16			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:74e4	skip runtime	no	23			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:74fc	skip runtime	no	128			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:757c	skip runtime	no	114			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:75f0	skip runtime	no	89	sprintf		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:764a	skip runtime	no	82			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:769c	skip runtime	no	18			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:76ae	skip runtime	no	73			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:76f8	skip runtime	no	30			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7716	skip runtime	no	248			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7810	skip runtime	no	83			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7864	skip runtime	no	16			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7874	skip runtime	no	186			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:792e	skip runtime	no	200			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:79f8	skip runtime	no	290			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7b1a	skip runtime	no	81	read_elapsed_pacing_milliseconds		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7b7a	skip runtime	no	42			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7ba4	skip runtime	no	72	runtime_memmove		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7bec	skip runtime	no	44	runtime_memcpy		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7c18	skip runtime	no	45	runtime_memset		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7c46	skip runtime	no	12			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7c52	skip runtime	no	83			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7d06	skip runtime	no	315			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7e42	skip runtime	no	21			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7e58	skip runtime	no	178			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7f0c	skip runtime	no	13			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7f1a	skip runtime	no	20	read_or_poll_bios_key		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7f2e	skip runtime	no	46	read_or_set_bios_tick_count		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7f5c	skip runtime	no	19	read_current_drive_number		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:7f70	skip runtime	no	156	divide_signed_long		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:800c	skip runtime	no	52	multiply_long		Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8040	skip runtime	no	11			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:804c	skip runtime	no	33			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:806e	skip runtime	no	33			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8090	skip runtime	no	97			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:80f2	skip runtime	no	11			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8155	skip runtime	no	140			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:81e9	skip runtime	no	47			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8218	skip runtime	no	68			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8256	skip runtime	no	59			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8291	skip runtime	no	183			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8383	skip runtime	no	100			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:83e7	skip runtime	no	22			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:83fd	skip runtime	no	9			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8441	skip runtime	no	117			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:84a0	skip runtime	no	32			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:84bd	skip runtime	no	17			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:84d1	skip runtime	no	31			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:850a	skip runtime	no	73			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8536	skip runtime	no	44			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:85a9	skip runtime	no	376			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:886a	skip runtime	no	62			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:88a8	skip runtime	no	39			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:88cf	skip runtime	no	19			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:88e2	skip runtime	no	48			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8912	skip runtime	no	70			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8958	skip runtime	no	51			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:89e2	skip runtime	no	84			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8a38	skip runtime	no	70			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8a66	skip runtime	no	88			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8abe	skip runtime	no	301			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8bee	skip runtime	no	39			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8c16	skip runtime	no	256			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8d18	skip runtime	no	36			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8d3c	skip runtime	no	182			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8df6	skip runtime	no	78			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8e46	skip runtime	no	42			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:8e70	skip runtime	no	173			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+2fac:9015	skip runtime	no	66			Microsoft C startup, library and x87 region from MZ entry 2fac:5140 through 2fac:9015. Native CRT and math library.
+43c3:4e6e	skip artifact	no	34			Zero-filled data. CRT site 2fac:5253 calls indirectly through SS:876e, no direct target.
