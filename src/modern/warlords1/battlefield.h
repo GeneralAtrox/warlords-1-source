@@ -30,7 +30,7 @@ typedef void (*W1PresentCombat)(void *context, const W1Battlefield *battle, int 
 typedef struct {
     void (*prelude)(void *display, int16_t x, int16_t y);            /* 2289:0653 before the stack moves */
     void (*battle)(void *display, const W1Battlefield *battle, int won); /* 1b90:0caa, 1ae7:04d2/021c/0084, 1888:0fca */
-    void (*notice)(void *display, int won);                          /* 1312:2016 once occupancy is rebuilt */
+    void (*notice)(void *display, const W1Battlefield *battle, int won); /* 1312:2016 once occupancy is rebuilt */
     void (*redraw)(void *display);                                   /* 16c7:0150(1, 1), 1a12:0214 */
     void (*review)(void *display, int16_t city);                     /* a capture: 2b32:0918(1, 1, 0), 1312:226a */
 } W1AssaultPresenter;

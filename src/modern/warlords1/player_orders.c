@@ -326,6 +326,7 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     rules.city_links = r->city_links;
     int16_t priorities[W1_CITY_COUNT];
     W1BattleState war = {0};
+    const W1OrderPresenter *p = o->presenter;
     war.edition = o->edition;
     war.game = g;
     war.selection = &o->selection;
@@ -333,24 +334,34 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     war.retail_city_priorities = priorities;
     war.present_combat = o->present_combat;
     war.display = o->display;
-    W1Battlefield battle;
+    war.assault_presenter = p ? p->neutral_assault : NULL;
+    war.present_loot = p ? p->loot : NULL;
+    W1Battlefield own, *battle = o->battle ? o->battle : &own;
     if (enemy == 15) { /* 2491:000a moves the stack in, settles the city and deselects */
-        w1_resolve_neutral_assault(&war, &battle, o->rng, x, y);
+        if (w1_resolve_neutral_assault(&war, battle, o->rng, x, y) != 33 && p && p->panel) p->panel(o->display);
         return 0;
     }
+    const W1AssaultPresenter *show = p ? p->attack : NULL;
+    if (show && show->prelude) show->prelude(o->display, x, y);
     w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
     g->group_moves = o->selection.group_moves;
-    if (!w1_prepare_battle(&war, x, y, &battle)) return 0;
-    int won = w1_fight_prepared_battle(&war, &battle, o->rng);
-    if (war.present_combat) war.present_combat(war.display, &battle, won);
+    if (!w1_prepare_battle(&war, x, y, battle)) return 0;
+    int won = w1_fight_prepared_battle(&war, battle, o->rng);
+    if (war.present_combat) war.present_combat(war.display, battle, won);
+    if (show && show->battle) show->battle(o->display, battle, won);
     /* Human combat redraws occupancy before removing casualties. This matters
      * when defenders were stationed on multiple squares of the same city. */
     w1_rebuild_army_occupancy(w->tiles, w->armies, w->high_water);
-    int result = w1_apply_battle_result(&war, &battle, won, x, y);
+    if (show && show->notice) show->notice(o->display, battle, won);
+    int result = w1_apply_battle_result(&war, battle, won, x, y);
     if (won) *tile |= 0x0800u;
-    if (result == 33) w1_deselect_player_army(o);
+    if (show && show->redraw) show->redraw(o->display);
+    else w1_center_viewport(&g->view);
+    if (result == 33) {
+        w1_deselect_player_army(o);
+        if (show && show->review) show->review(o->display, battle->city);
+    } else if (p && p->panel) p->panel(o->display);
     leader = o->selection.leader;
     g->selected_army_offset = leader ? (uint16_t)((leader - w->armies) * sizeof(W1Army)) : 0;
-    w1_center_viewport(&g->view);
     return 1;
 }

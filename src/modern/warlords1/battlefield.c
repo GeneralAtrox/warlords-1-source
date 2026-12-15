@@ -314,7 +314,7 @@ int16_t w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, u
     if (show && show->battle) show->battle(war->display, b, won);
     w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
     if (won) world->tiles[y*W1_MAP_WIDTH+x] |= 0x0800u; /* after the rebuild, as the original */
-    if (show && show->notice) show->notice(war->display, won);
+    if (show && show->notice) show->notice(war->display, b, won);
     if (show && show->redraw) show->redraw(war->display);
     else w1_center_viewport(&game->view);
     game->selected_army_offset = 0;

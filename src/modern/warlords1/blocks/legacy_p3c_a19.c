@@ -55,9 +55,10 @@ static void battle_p3c19(void *display, const W1Battlefield *battle, int won)
 }
 
 /* 1312:2016 with the capture text (3ddeh) or the defeat text (3df2h). */
-static void notice_p3c19(void *display, int won)
+static void notice_p3c19(void *display, const W1Battlefield *battle, int won)
 {
     (void)display;
+    (void)battle;
     W1C_CALL(w1c_war_notice_r10a)(won ? 0x3dde : 0x3df2);
 }
 
@@ -81,8 +82,8 @@ static void review_p3c19(void *display, int16_t city)
     W1C_CALL(w1c_open_review_g8)(record);
 }
 
-static const W1AssaultPresenter presenter_p3c19 = {prelude_p3c19, battle_p3c19, notice_p3c19, redraw_p3c19,
-                                                    review_p3c19};
+const W1AssaultPresenter w1b_neutral_presenter_p3c19 = {prelude_p3c19, battle_p3c19, notice_p3c19, redraw_p3c19,
+                                                         review_p3c19};
 
 /* 2491:000a. The selected stack (the leader ds:b2e2h, or the group's slots) enters the neutral city's tile with the
    view anchored on the leader (2289:0466), the battle is prepared (23cd:000c) and a d100 (1b90:0026) against
@@ -98,7 +99,7 @@ int16_t w1b_resolve_neutral_assault(int16_t x, int16_t y)
     int16_t result;
 
     memcpy(&state, ds_p3c19(0x8fa2), sizeof state);
-    war->assault_presenter = &presenter_p3c19;
+    war->assault_presenter = &w1b_neutral_presenter_p3c19;
     result = w1_resolve_neutral_assault(war, b, &state, x, y);
     memcpy(ds_p3c19(0x8fa2), &state, sizeof state);
     w1b_store_field_p3c9(b, 0);
