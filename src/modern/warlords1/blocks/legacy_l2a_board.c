@@ -151,13 +151,14 @@ void w1b_disband_selected_armies(uint8_t *leader, const uint8_t *slots, uint8_t 
     for (i = 0; i < 16; ++i) {
         ((int16_t *)(void *)game.production.upkeep)[i] = (int16_t)word_of(upkeep + 2 * i);
     }
+    game.selected_army_offset = word_of(leader);
     w1_disband_selected_armies(&orders);
     for (i = 0; i < 16; ++i) {
         put_word_of(upkeep + 2 * i, (uint16_t)((int16_t *)(void *)game.production.upkeep)[i]);
     }
-    put_word_of(leader, 0);
-    put_word_of(leader + 2, 0);
-    put_word_of(group, 0);
+    put_word_of(leader, game.selected_army_offset);
+    if (!orders.selection.leader) put_word_of(leader + 2, 0);
+    put_word_of(group, (uint16_t)orders.selection.group_active);
     W1C_CALL(w1c_clear_attack_marker_l2a)();
     (void)W1C_CALL(w1c_redraw_tactical_view_g5)();
     W1C_CALL(w1c_redraw_command_panel_g3)();
