@@ -128,7 +128,10 @@ def edits(fn):
         op, prev = token[0], ts[i - 1][0]
         if op in FLIP:
             chosen.setdefault("compare", (token.start(), token.end(), FLIP[op]))
-        if op in SWAP and prev not in ("return", "case") and (
+        # In (const T *)&object the closing parenthesis ends a pointer
+        # cast, not a left operand. Replacing address-of with | is invalid C.
+        address_of = op == "&" and prev == ")" and ts[i - 2][0] == "*"
+        if op in SWAP and not address_of and prev not in ("return", "case") and (
                 re.fullmatch(r"\w+", prev) or prev in (")", "]")):
             kind = "arithmetic" if op in "+-" else "bitwise"
             chosen.setdefault(kind, (token.start(), token.end(), SWAP[op]))
