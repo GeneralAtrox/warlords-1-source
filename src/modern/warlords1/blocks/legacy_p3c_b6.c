@@ -286,7 +286,6 @@ int16_t w1b_open_stack_report(uint8_t *rows, uint8_t *pool, const uint8_t *pool_
     s.segment = w1b_word(pool_segment, 0, 0);
     for (row = 7; row >= 0; --row) {
         W1C_CALL(w1c_button_variant_g2)((int16_t)(row + 0x3b), 0x10);
-        w1b_put(rows, 0, (uint16_t)(2 * row), 0xffff);
     }
     open_orders_p3c6(&orders, &s, water, side, NULL, NULL);
     memcpy(game_p3c6.inventory.items, items, sizeof game_p3c6.inventory.items);
@@ -295,7 +294,7 @@ int16_t w1b_open_stack_report(uint8_t *rows, uint8_t *pool, const uint8_t *pool_
         rules_p3c6.hero_bonus[i] = (int16_t)w1b_word(heroes, 0, (uint16_t)(0x16 + 2 * i));
     }
     (void)w1_open_stack_report(&orders, &report);
-    for (row = 0; row < report.count; ++row) {
+    for (row = 0; row < 8; ++row) {
         w1b_put(rows, 0, (uint16_t)(2 * row), (uint16_t)report.slots[row]);
     }
     for (i = 0; i < (orders.selection.group_active ? 8 : 1); ++i) {
