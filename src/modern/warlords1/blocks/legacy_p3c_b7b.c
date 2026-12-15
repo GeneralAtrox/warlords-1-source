@@ -8,6 +8,7 @@
 #include "hooks_r10c.h"
 #include "hooks_r7_g5.h"
 #include "hooks_r7_g8.h"
+#include "hooks_r8b.h"
 
 /* Block-form wrappers (lane 4B, retail 2.10) over the live hero recruitment (segment 2cad). The offer is the
    word block from ds:a344h (existing-hero flag, city, far pointer to the recruit, x, y); the army records (24
@@ -187,7 +188,82 @@ static void placed_p3c7(void *context, const W1HeroOffer *offer)
     }
 }
 
-static const W1HeroSeam seam_p3c7 = {0, placed_p3c7, settling_p3c7, entourage_p3c7, errand_p3c7};
+static const W1HeroSeam seam_p3c7 = {0, placed_p3c7, settling_p3c7, entourage_p3c7, errand_p3c7, NULL, NULL};
+
+W1C_CALLEE_HOOK(void, w1c_paid_offer_p3c7, (int16_t city, int16_t price))
+W1C_CALLEE_HOOK(void, w1c_register_hero_p3c7, (uint16_t name))
+
+static void present_offer_p3c7(void *context, const W1HeroOffer *offer)
+{
+    uint16_t record = (uint16_t)(0x4632 + 100 * offer->city);
+    uint8_t text[50] = {0};
+    (void)context;
+    W1C_CALL(w1c_prepare_review_g8)(0, 0);
+    W1C_CALL(w1c_draw_strategic_map_g8)(record, 0);
+    W1C_CALL(w1c_finish_review_g8)();
+    if (offer->decision == W1_HERO_NAME) {
+        W1C_CALL(w1c_sprintf_r10c)(text, 0x65a6, (uint16_t)(record + 4));
+        W1C_CALL(w1c_notice_r10c)(text);
+        W1C_CALL(w1c_prepare_review_g8)(1, 1);
+        W1C_CALL(w1c_redraw_panel_r10a)();
+    } else {
+        W1C_CALL(w1c_paid_offer_p3c7)(offer->city, offer->price);
+    }
+}
+
+/* The human dialog is pinned to CALL FAR 1888:0fe2 / RETF. Both paths
+   therefore consume the original name roll after the live city's roll. */
+static void name_recruit_p3c7(void *context, int human, uint32_t *state)
+{
+    uint8_t *rng = context;
+    store_rng_p3c7(rng, *state);
+    if (human) W1C_CALL(w1c_open_dialog_r10a)(7);
+    else {
+        W1C_CALL(w1c_generate_hero_name_r8b)();
+        W1C_CALL(w1c_register_hero_p3c7)(0xa880);
+    }
+    *state = load_rng_p3c7(rng);
+}
+
+/* 2cad:0006. Live offer through the decision to open a prompt or register a hero.
+   Registration itself is a separate comparison at 2cad:0438. */
+int16_t w1b_offer_hero(const uint8_t *side, const uint8_t *human, const uint8_t *difficulty,
+                       const uint8_t *turn, const uint8_t *surrender, const uint8_t *counts,
+                       const uint8_t *cities, const uint8_t *players, const uint8_t *classes,
+                       const uint8_t *water, uint8_t *armies, uint8_t *offer, uint8_t *price,
+                       uint8_t *count, uint8_t *rng)
+{
+    W1SavedGame *game = &hero_game_p3c7;
+    W1HeroOffer live = {0};
+    W1HeroSeam seam = {rng, NULL, NULL, NULL, NULL, present_offer_p3c7, name_recruit_p3c7};
+    uint32_t state = load_rng_p3c7(rng);
+    int16_t result;
+
+    game->production.player = (int16_t)w1b_word(side, 0, 0);
+    game->turn = (int16_t)w1b_word(turn, 0, 0);
+    game->surrender_offered = (int16_t)w1b_word(surrender, 0, 0);
+    game->production.high_water = (int16_t)w1b_word(water, 0, 0);
+    game->production.armies = (W1Army *)(void *)armies;
+    game->inventory.hero_count = (int16_t)w1b_word(count, 0, 0);
+    memcpy(game->diplomacy.human, human, sizeof game->diplomacy.human);
+    memcpy(game->difficulty, difficulty, sizeof game->difficulty);
+    memcpy(game->city_counts, counts, sizeof game->city_counts);
+    memcpy(game->production.cities, cities, sizeof game->production.cities);
+    memcpy(game->player_records, players, sizeof game->player_records);
+    memcpy(hero_rules_p3c7.movement_classes, classes, sizeof hero_rules_p3c7.movement_classes);
+    live.existing_hero = (int16_t)w1b_word(offer, 0, 0);
+    live.city = (int16_t)w1b_word(offer, 0, 2);
+    live.price = (int16_t)w1b_word(price, 0, 0);
+    w1_hero_seam = &seam;
+    result = w1_offer_hero(W1_RETAIL_210, game, &hero_rules_p3c7, &live, NULL, &state);
+    w1_hero_seam = NULL;
+    w1b_put(offer, 0, 0, (uint16_t)live.existing_hero);
+    w1b_put(offer, 0, 2, (uint16_t)live.city);
+    w1b_put(price, 0, 0, (uint16_t)live.price);
+    w1b_put(count, 0, 0, (uint16_t)game->inventory.hero_count);
+    store_rng_p3c7(rng, state);
+    return result;
+}
 
 /* 2cad:030e. Settles a paid hire for the recruit the offer names: the price leaves the side's gold, the hero
    count grows, and an existing hero may bring companions. The live answer, with the review preparation first,
