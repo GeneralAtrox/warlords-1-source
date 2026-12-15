@@ -59,7 +59,7 @@ def compare(windows, dos, dosbox, scenario, pictures, save):
                     boards = []
                     def find_board(handle, _):
                         if (win32process.GetWindowThreadProcessId(handle)[1] == process.pid
-                                and win32gui.GetWindowText(handle) == "Warlords - Illuria"):
+                                and win32gui.GetWindowText(handle).startswith("Warlords - Illuria")):
                             boards.append(handle)
                         return True
                     for _ in range(100):

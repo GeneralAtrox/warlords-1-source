@@ -4,6 +4,7 @@ import ctypes as ct
 from contextlib import contextmanager
 from ctypes import wintypes
 from pathlib import Path
+import os
 import subprocess
 import time
 
@@ -40,7 +41,9 @@ def game_window(args, *, cwd=None, stdin=None):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = win32con.SW_HIDE
+    # These checks compare the 640x200 screen, so the window shows it unchanged.
     proc = subprocess.Popen(args, cwd=cwd, stdin=stdin, startupinfo=startup,
+                            env=dict(os.environ, W1_UI_MODE="original"),
                             creationflags=subprocess.CREATE_NO_WINDOW, stderr=subprocess.PIPE)
     windows = []
 

@@ -3,11 +3,6 @@
 #include "sound_win32.h"
 #include "war_report.h"
 
-typedef struct {
-    BITMAPINFOHEADER header;
-    RGBQUAD colors[256];
-} BoardBitmap;
-
 static unsigned board_alt_shortcut(WPARAM key)
 {
     static const char letters[] = "AGCRHVTMOLS";
@@ -16,26 +11,13 @@ static unsigned board_alt_shortcut(WPARAM key)
     return at ? codes[at - letters] : 0;
 }
 
-static BoardBitmap bitmap;
-static uint8_t pixels[640 * 200];
 static int alt_held;
-
-static void update_bitmap(const W1GameBoard *board)
-{
-    w1_play_board_sounds();
-    for (int i = 0; i < 16; ++i) {
-        W1VgaColor color = board->palette[i < 8 ? i : i + 8];
-        bitmap.colors[i].rgbRed = (BYTE)((color.red << 2) | (color.red >> 4));
-        bitmap.colors[i].rgbGreen = (BYTE)((color.green << 2) | (color.green >> 4));
-        bitmap.colors[i].rgbBlue = (BYTE)((color.blue << 2) | (color.blue >> 4));
-    }
-    w1_win32_convert_frame(&board->frame, pixels);
-}
 
 static void present_observed_frame(const W1GameBoard *board, void *context)
 {
+    (void)board; /* WM_PAINT reads it from the window. */
     HWND window = (HWND)context;
-    update_bitmap(board);
+    w1_play_board_sounds();
     InvalidateRect(window, NULL, FALSE);
     UpdateWindow(window);
 }
@@ -58,14 +40,10 @@ static void sync_pointer(HWND window)
         SendMessage(window, WM_SETCURSOR, (WPARAM)window, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
 }
 
-static void paint_board(HWND window, HDC dc)
+static void paint_board(const W1GameBoard *board, HWND window, HDC dc)
 {
-    RECT client, area = w1_win32_board_area(window);
     sync_pointer(window);
-    GetClientRect(window, &client);
-    FillRect(dc, &client, (HBRUSH)GetStockObject(BLACK_BRUSH));
-    StretchDIBits(dc, area.left, area.top, area.right - area.left, area.bottom - area.top,
-                  0, 0, 640, 200, pixels, (const BITMAPINFO *)&bitmap, DIB_RGB_COLORS, SRCCOPY);
+    if (board) w1_ui_paint(board, window, dc);
 }
 
 static int waiting_for_battle_input;
@@ -103,6 +81,18 @@ static void sample_pick(W1GameBoard *board, int alt)
     board->pick.alt_down = alt || GetKeyState(VK_MENU) < 0;
 }
 
+static int pointer_message(UINT message)
+{
+    return message == WM_MOUSEMOVE || message == WM_LBUTTONUP || message == WM_RBUTTONUP || message == WM_LBUTTONDOWN ||
+           message == WM_LBUTTONDBLCLK || message == WM_MBUTTONDOWN || message == WM_RBUTTONDOWN;
+}
+
+static void finish_input(W1GameBoard *board, HWND window)
+{
+    if (board->finished) DestroyWindow(window);
+    else present_observed_frame(board, window);
+}
+
 static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM data)
 {
     W1GameBoard *board = (W1GameBoard *)GetWindowLongPtr(window, GWLP_USERDATA);
@@ -114,20 +104,34 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         battle_dismissed = 1;
         return 0;
     }
+    if (board && w1_ui_key(window, message, key, data)) return 0;
+    enum W1MenuPointerEvent event = message == WM_MOUSEMOVE ? W1_MENU_MOVE :
+        message == WM_LBUTTONUP || message == WM_RBUTTONUP ? W1_MENU_RELEASE : W1_MENU_PRESS;
+    unsigned buttons = ((key & MK_LBUTTON) ? 1 : 0) | ((key & MK_RBUTTON) ? 2 : 0) | ((key & MK_MBUTTON) ? 4 : 0);
+    if (board && w1_ui_mode() != W1_UI_ORIGINAL && pointer_message(message)) {
+        if (event == W1_MENU_PRESS) sample_pick(board, alt_held);
+        if (w1_ui_pointer(board, window, (short)LOWORD(data), (short)HIWORD(data), event, buttons, (key & MK_SHIFT) != 0))
+            finish_input(board, window);
+        return 0;
+    }
     if (message == WM_NCCREATE) {
         board = (W1GameBoard *)((CREATESTRUCT *)data)->lpCreateParams;
         SetWindowLongPtr(window, GWLP_USERDATA, (LONG_PTR)board);
         board->present = present_observed_frame;
         board->wait_message = wait_battle_message;
         board->display = window;
+    } else if (message == WM_DPICHANGED) {
+        const RECT *at = (const RECT *)data;
+        SetWindowPos(window, NULL, at->left, at->top, at->right - at->left, at->bottom - at->top, SWP_NOZORDER | SWP_NOACTIVATE);
+        return 0;
     } else if (message == WM_PAINT) {
         PAINTSTRUCT paint;
         HDC dc = BeginPaint(window, &paint);
-        paint_board(window, dc);
+        paint_board(board, window, dc);
         EndPaint(window, &paint);
         return 0;
     } else if (message == WM_PRINTCLIENT || (message == WM_PRINT && (data & PRF_CLIENT))) {
-        paint_board(window, (HDC)key);
+        paint_board(board, window, (HDC)key);
         return 0;
     } else if (board && w1_picker_is_saving(board) && message == WM_CHAR) {
         w1_picker_key(board, (unsigned)key);
@@ -153,8 +157,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
                 w1_picker_click(board, ((short)LOWORD(data) - area.left) * 640 / (area.right - area.left),
                                 ((short)HIWORD(data) - area.top) * 200 / (area.bottom - area.top));
         }
-        if (board->finished) DestroyWindow(window);
-        else present_observed_frame(board, window);
+        finish_input(board, window);
         return 0;
     } else if (board && board->picker && (message == WM_CHAR || message == WM_TIMER ||
                message == WM_SYSCHAR || message == WM_RBUTTONDOWN || message == WM_SYSKEYDOWN)) {
@@ -172,8 +175,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         if (w1_board_menu_pointer(board, 0, 0, W1_MENU_CANCEL))
             present_observed_frame(board, window);
         return 0;
-    } else if (board && (message == WM_MOUSEMOVE || message == WM_LBUTTONUP || message == WM_RBUTTONUP ||
-               message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK || message == WM_MBUTTONDOWN || message == WM_RBUTTONDOWN)) {
+    } else if (board && pointer_message(message)) {
         RECT area = w1_win32_board_area(window);
         int w = area.right - area.left, h = area.bottom - area.top;
         if (w <= 0 || h <= 0) return 0;
@@ -183,35 +185,27 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         board->pointer_x = x;
         board->pointer_y = y;
         board->mouse_present = x >= 0 && x < 640 && y >= 0 && y < 200;
-        enum W1MenuPointerEvent event = message == WM_MOUSEMOVE ? W1_MENU_MOVE :
-            message == WM_LBUTTONUP || message == WM_RBUTTONUP ? W1_MENU_RELEASE : W1_MENU_PRESS;
         if (!board->picker && w1_board_menu_pointer(board, x, y, event)) {
             if (event == W1_MENU_PRESS) SetCapture(window);
             if (event == W1_MENU_RELEASE && GetCapture() == window) ReleaseCapture();
-            if (board->finished) DestroyWindow(window);
-            else present_observed_frame(board, window);
+            finish_input(board, window);
         } else if (event == W1_MENU_PRESS) {
-            unsigned buttons = ((key & MK_LBUTTON) ? 1 : 0) |
-                               ((key & MK_RBUTTON) ? 2 : 0) |
-                               ((key & MK_MBUTTON) ? 4 : 0);
             sample_pick(board, alt_held);
-            if (w1_board_click(board, x, y, buttons, board->pick.alt_down, (key & MK_SHIFT) != 0)) {
-                if (board->finished) DestroyWindow(window);
-                else present_observed_frame(board, window);
-            }
+            if (w1_board_click(board, x, y, buttons, board->pick.alt_down, (key & MK_SHIFT) != 0))
+                finish_input(board, window);
         }
         return 0;
     } else if (message == WM_SYSKEYDOWN && board_alt_shortcut(key) &&
                (data & (1L << 29)) && board) {
         unsigned command = board_alt_shortcut(key);
         if (!(data & (1L << 30)) && !w1_board_prompt_active() && w1_board_answer(board, command)) {
-            update_bitmap(board);
+            w1_play_board_sounds();
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
     } else if (message == WM_SYSKEYDOWN && key == 'E' && (data & (1L << 29)) && board) {
         if (!(data & (1L << 30)) && w1_board_end_turn(board)) {
-            update_bitmap(board);
+            w1_play_board_sounds();
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
@@ -224,7 +218,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             key = 0x10f;
         if (w1_board_answer(board, (unsigned)key)) {
             if (board->finished) { DestroyWindow(window); return 0; }
-            update_bitmap(board);
+            w1_play_board_sounds();
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
@@ -247,7 +241,7 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
         static const unsigned keypad[9] = {5,4,3,6,8,2,7,0,1};
         if (key >= VK_F1 && key <= VK_F8) {
             if (!(data & (1L << 30)) && w1_board_answer(board, (unsigned)(0x13b + key-VK_F1))) {
-                update_bitmap(board);
+                w1_play_board_sounds();
                 InvalidateRect(window, NULL, FALSE);
             }
             return 0;
@@ -276,13 +270,13 @@ static LRESULT CALLBACK board_proc(HWND window, UINT message, WPARAM key, LPARAM
             return 0;
         } else
             return DefWindowProc(window, message, key, data);
-        update_bitmap(board);
+        w1_play_board_sounds();
         InvalidateRect(window, NULL, FALSE);
         return 0;
     } else if (message == WM_TIMER && key == 1 && board) {
         if (w1_board_observe_turn(board) || w1_board_animate_selection(board)) {
             SetTimer(window, 1, 220, NULL); /* A full tick before the next computer side. */
-            update_bitmap(board);
+            w1_play_board_sounds();
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
@@ -302,32 +296,26 @@ int w1_slot_input_redirected(void)
 int w1_run_board_window(W1GameBoard *board)
 {
     WNDCLASSA wc = {0};
-    RECT size = {0, 0, 800, 600};
+    RECT size = {0, 0, 1280, 960};
     DWORD style = WS_OVERLAPPEDWINDOW;
     MSG message;
     HWND window;
     int received;
+    w1_enable_dpi_awareness();
     w1_calibrate_board_pick(board, w1_win32_bios_ticks);
     wc.lpfnWndProc = board_proc;
-    wc.style = CS_DBLCLKS;
+    wc.style = CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
     wc.hInstance = GetModuleHandle(NULL);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.lpszClassName = "Warlords1Board";
     if (!RegisterClassA(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
         return 0;
-    bitmap.header.biSize = sizeof(bitmap.header);
-    bitmap.header.biWidth = 640;
-    bitmap.header.biHeight = -200;
-    bitmap.header.biPlanes = 1;
-    bitmap.header.biBitCount = 8;
-    bitmap.header.biCompression = BI_RGB;
-    bitmap.header.biClrUsed = 16;
-    update_bitmap(board);
     AdjustWindowRect(&size, style, FALSE);
-    window = CreateWindowA(wc.lpszClassName, board->picker ? "Warlords - Load Game" : "Warlords - Illuria", style, CW_USEDEFAULT, CW_USEDEFAULT,
+    window = CreateWindowA(wc.lpszClassName, board->picker ? "Warlords - Load Game" : "Warlords - Illuria (F11 changes the display)", style, CW_USEDEFAULT, CW_USEDEFAULT,
                            size.right - size.left, size.bottom - size.top, NULL, NULL, wc.hInstance, board);
     if (!window)
         return 0;
+    w1_size_board_window(window);
     SetTimer(window, 1, 220, NULL);
     ShowWindow(window, SW_SHOWNORMAL);
     while ((received = GetMessage(&message, NULL, 0, 0)) > 0) {
