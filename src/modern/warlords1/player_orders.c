@@ -334,15 +334,12 @@ int16_t w1_attack_player_tile(W1PlayerOrders *o, int16_t x, int16_t y)
     war.present_combat = o->present_combat;
     war.display = o->display;
     W1Battlefield battle;
-    w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
-    g->group_moves = o->selection.group_moves;
-    if (enemy == 15) {
+    if (enemy == 15) { /* 2491:000a moves the stack in, settles the city and deselects */
         w1_resolve_neutral_assault(&war, &battle, o->rng, x, y);
-        w1_deselect_player_army(o);
-        g->selected_army_offset = 0;
-        w1_center_viewport(&g->view);
         return 0;
     }
+    w1_move_attacking_stack(&o->selection, &g->view, x, y, leader->x, leader->y);
+    g->group_moves = o->selection.group_moves;
     if (!w1_prepare_battle(&war, x, y, &battle)) return 0;
     int won = w1_fight_prepared_battle(&war, &battle, o->rng);
     if (war.present_combat) war.present_combat(war.display, &battle, won);
