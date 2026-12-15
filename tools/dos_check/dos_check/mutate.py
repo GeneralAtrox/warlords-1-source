@@ -75,7 +75,14 @@ def definition(build, paths, name, *, allow_static_path=None):
         if name not in code:
             continue
         candidates.append(path)
-        matches.extend(_scan_defs(path, code, name, allow_static_path == path))
+        definitions = _scan_defs(path, code, name, allow_static_path == path)
+        # Clones follow #include of the entire translation unit. Macros
+        # undefined by then must be expanded in their original scope.
+        expired = set(re.findall(r"^\s*#\s*undef\s+(\w+)", code, re.M))
+        if build is not None and expired and any(
+                token[0] in expired for fn in definitions for token in tokens(fn.text)):
+            definitions = _scan_defs(path, build.preprocessed_text(path), name, allow_static_path == path)
+        matches.extend(definitions)
     if not matches and build is not None:
         for path in candidates:
             code = build.preprocessed_text(path)
