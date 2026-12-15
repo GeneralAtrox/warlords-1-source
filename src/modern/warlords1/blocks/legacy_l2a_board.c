@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "army_commands.h"
 #include "block_io.h"
 #include "city_orders.h"
 #include "economy.h"
@@ -111,9 +112,10 @@ uint16_t w1b_deselect_player_army(int16_t redraw_tile, int16_t erase_marker, int
     }
     x = orders.selection.leader->x;
     y = orders.selection.leader->y;
+    game.selected_army_offset = word_of(leader);
     w1_deselect_player_army(&orders);
-    put_word_of(leader, 0);
-    put_word_of(leader + 2, 0);
+    put_word_of(leader, game.selected_army_offset);
+    if (!orders.selection.leader) put_word_of(leader + 2, 0);
     if (erase_marker) {
         W1C_CALL(w1c_clear_attack_marker_l2a)();
     }
