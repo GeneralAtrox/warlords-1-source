@@ -125,11 +125,38 @@ def resolve(build, symbol, entry):
     return wrapper, wrapper
 
 
+def reverse_loops(ts):
+    """Recognize simple signed countdowns. Never make the first index larger."""
+    starts, strides = set(), {}
+    for i, t in enumerate(ts):
+        if t[0] != "for" or ts[i + 1][0] != "(":
+            continue
+        end = close(ts, i + 1, "(", ")")
+        parts = [j for j in range(i + 2, end) if ts[j][0] == ";"]
+        if len(parts) != 2:
+            continue
+        first, second = parts
+        var = ts[first + 1][0]
+        if not var.isidentifier() or [v[0] for v in ts[first + 2:first + 4]] != [">=", "0"]:
+            continue
+        step = [v[0] for v in ts[second + 1:end]]
+        if step not in (["--", var], [var, "--"]):
+            continue
+        if [v[0] for v in ts[first - 3:first - 1]] == [var, "="]:
+            starts.add(first - 1)
+        elif ts[first - 2][0] == "-" and ts[first - 1][0] == "1":
+            # count + 1 reads beyond the buffer. Perturb the subtraction
+            # in the step instead, visiting alternate elements in bounds.
+            strides[first - 2] = (ts[second + 1].start(), ts[end - 1].end(), var + " -= 2")
+    return starts, strides
+
+
 def edits(fn):
     """Return deterministic (kind, start, end, replacement) tuples."""
     ts = tokens(fn.text)
     body = next(i for i, t in enumerate(ts) if t.start() == fn.brace)
     chosen = {}
+    starts, strides = reverse_loops(ts)
     for i in range(body + 1, len(ts) - 1):
         token = ts[i]
         op, prev = token[0], ts[i - 1][0]
@@ -141,7 +168,7 @@ def edits(fn):
         if op in SWAP and not address_of and prev not in ("return", "case") and (
                 re.fullmatch(r"\w+", prev) or prev in (")", "]")):
             kind = "arithmetic" if op in "+-" else "bitwise"
-            chosen.setdefault(kind, (token.start(), token.end(), SWAP[op]))
+            chosen.setdefault(kind, strides.get(i, (token.start(), token.end(), SWAP[op])))
         if op in ("+=", "-=", "&=", "|="):
             kind = "arithmetic" if op[0] in "+-" else "bitwise"
             chosen.setdefault(kind, (token.start(), token.end(), SWAP[op[0]] + "="))
@@ -149,7 +176,8 @@ def edits(fn):
         if n and prev != "[" and ts[i + 1][0] != ":" and not (op == "0" and prev == "{" and ts[i + 1][0] == "}"):
             num = n[1]
             val = int(num, 8 if re.fullmatch("0[0-7]+", num) else 0)
-            chosen.setdefault("constant", (token.start(), token.end(), str(val + 1) + n[2]))
+            change = val - 1 if i in starts and val else val + 1
+            chosen.setdefault("constant", (token.start(), token.end(), str(change) + n[2]))
         if op in ("++", "--") and prev in (";", "{", "}", ")", "else"):
             end = next((t for t in ts[i:] if t[0] in (";", "{", "}", ")")), None)
             if end and end[0] == ";":
