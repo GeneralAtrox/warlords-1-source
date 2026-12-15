@@ -122,13 +122,13 @@ static int menu_pointer(W1GameBoard *board, const W1ModernLayout *layout, int x,
     if (w1_display_menu_open) {
         int changed = row != w1_display_menu_row;
         w1_display_menu_row = row;
-        if (event != W1_MENU_PRESS) return changed;
+        if (event == W1_MENU_MOVE || (event == W1_MENU_RELEASE && row < 0)) return changed;
         w1_display_menu_open = 0;
         if (row >= 0) w1_set_ui_mode((enum W1UiMode)row);
         return 1;
     }
     if (event == W1_MENU_PRESS && row < 0) return close_board_menu(board, 0, 0);
-    if (event == W1_MENU_RELEASE && row < 0) return 0;
+    if (event == W1_MENU_RELEASE && row < 0) { dragging_menu = 0; return 0; }
     if (event == W1_MENU_MOVE && heading == W1_DISPLAY_HEADING) return 0;
     if (heading >= 0) return w1_board_menu_pointer(board, heading_point(heading), 0, event);
     if (row < 0) return w1_board_menu_pointer(board, NOWHERE_X, NOWHERE_Y, event);
@@ -169,6 +169,7 @@ static int click_frame(W1GameBoard *board, int width, int height, int x, int y, 
     int px = scale_to(x - at.left, at.right - at.left, 640), py = scale_to(y - at.top, at.bottom - at.top, 200);
     point_at(board, px, py, 1);
     if (!board->picker) return w1_board_click(board, px, py, buttons, board->pick.alt_down, inspect);
+    if (!(buttons & 1)) return 0;
     w1_picker_click(board, px, py);
     return 1;
 }
@@ -186,7 +187,7 @@ int w1_modern_pointer(W1GameBoard *board, int width, int height, int x, int y,
     if (board->picker) {
         const W1Rectangle *client = &board->picker->client;
         RECT at = w1_modern_picker_pane(&layout, client);
-        if (event != W1_MENU_PRESS || !inside(&at, x, y)) return 0;
+        if (event != W1_MENU_PRESS || !(buttons & 1) || !inside(&at, x, y)) return 0;
         w1_picker_click(board, client->x + scale_to(x - at.left, at.right - at.left, client->width),
                         client->y + scale_to(y - at.top, at.bottom - at.top, client->height));
         return 1;

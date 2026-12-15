@@ -351,6 +351,11 @@ void w1_ui_paint(const W1GameBoard *board, HWND window, HDC dc)
 
 int w1_ui_key(HWND window, UINT message, WPARAM key, LPARAM data)
 {
+    if (w1_display_menu_open && message == WM_SYSKEYDOWN && (data & (1L << 29))) {
+        w1_display_menu_open = 0;
+        InvalidateRect(window, NULL, FALSE);
+        return 0;
+    }
     if (message != WM_KEYDOWN || (key != VK_F11 && !(key == VK_ESCAPE && w1_display_menu_open))) return 0;
     if (key == VK_ESCAPE) {
         w1_display_menu_open = 0;
