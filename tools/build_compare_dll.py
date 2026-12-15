@@ -23,7 +23,8 @@ def sources():
     names = re.search(r"add_library\(warlords1_core STATIC ([^)]*)\)", text).group(1).split()
     for listed in re.findall(r"target_sources\(warlords1_core PRIVATE ([^)]*)\)", text):
         names += listed.split()
-    return [SOURCE / n for n in names] + sorted((SOURCE / "blocks").glob("*.c")) + [ROOT / "tools/check_stack.c"]
+    stack = ROOT / "tools/dos_check/dos_check/check_stack.c"
+    return [SOURCE / n for n in names] + sorted((SOURCE / "blocks").glob("*.c")) + [stack]
 
 
 def find_vcvars():
@@ -34,10 +35,12 @@ def find_vcvars():
 
 def msvc(command, out, vcvars):
     """Run one command inside the vcvars environment, bounded, and fail loudly."""
+    env = dict(os.environ, TEMP=str(out), TMP=str(out))
+    env["PATH"] = str(Path(VSWHERE).parent) + os.pathsep + os.environ["PATH"]
     result = subprocess.run(f'call "{vcvars}" >nul && {command}', shell=True, cwd=out, timeout=600,
-                            capture_output=True, text=True, env=dict(os.environ, TEMP=str(out), TMP=str(out)))
+                            capture_output=True, text=True, env=env)
     if result.returncode:
-        sys.exit(result.stdout[-3000:] + result.stderr[-2000:])
+        sys.exit(result.stdout + result.stderr)
     return result.stdout
 
 
@@ -53,7 +56,7 @@ def main():
     includes = " ".join(f'/I"{SOURCE / d}"' for d in ("", "graphics", "computer", "blocks"))
     # A response file: the source list outgrows cmd's 8191-character line in a deep clone.
     (out / "sources.rsp").write_text(f"{includes} {files}\n", encoding="utf-8")
-    msvc("cl /nologo /c /O2 /MD /W3 /std:c11 /D_CRT_SECURE_NO_WARNINGS /DW1C_COMPARE @sources.rsp", out, vcvars)
+    msvc("cl /nologo /c /O2 /MD /W4 /WX /MP4 /std:c11 /D_CRT_SECURE_NO_WARNINGS /DW1C_COMPARE @sources.rsp", out, vcvars)
     objects = sorted(out.glob("*.obj"))
     # Response files for every tool: the object list too outgrows the command line as blocks/ grows.
     (out / "objects.rsp").write_text(" ".join(f'"{o.name}"' for o in objects) + "\n", encoding="utf-8")

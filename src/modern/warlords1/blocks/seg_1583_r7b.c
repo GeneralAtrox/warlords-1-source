@@ -181,6 +181,7 @@ void w1_dispatch_board_menu_key(const uint8_t *bar, uint8_t *key, MENU_BLOCKS, u
 {
     MENU_OF(m);
     uint16_t code = w1b_word(key, 0, 0);
+    (void)cancel;
 
     if (code != 0x13b && code != 0x152) {
         uint16_t found = 0xff;

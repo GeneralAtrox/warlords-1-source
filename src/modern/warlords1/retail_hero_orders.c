@@ -194,7 +194,7 @@ int w1_plan_retail_hero_order(W1SavedGame *g, W1ComputerContext *ai, int16_t slo
     if (city != -1) share_city_items(g,ai,slot,city);
     if (hero->destination_x != -1) return 0;
     if (hero->secondary_flags & 8u) {
-        hero->secondary_flags &= (uint8_t)~8u;
+        hero->secondary_flags &= 0xf7u;
         w1_assign_hero_errand(&ai->map,&ai->targets,hero,(uint8_t)side,g->difficulty[side],
                               g->diplomacy.war_target[side],g->diplomacy.human,rng);
         return 0;

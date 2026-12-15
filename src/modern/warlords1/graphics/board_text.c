@@ -4,7 +4,7 @@
 void w1_draw_board_text(W1Picture *screen, const W1Picture *font, unsigned style,
                         unsigned column, unsigned y, const char *text, unsigned cells)
 {
-    if (style >= 5 || screen->height < 8 || y > (unsigned)screen->height - 8 || column >= screen->width / 8)
+    if (style >= 5 || screen->height < 8 || y > (unsigned)screen->height - 8 || column >= (unsigned)(screen->width / 8))
         return;
     if (cells > screen->width / 8 - column)
         cells = screen->width / 8 - column;
@@ -130,8 +130,8 @@ void w1_draw_save_button(W1Picture *screen, const W1Picture *font, const uint8_t
 {
     W1Rectangle button = w1_save_button_bounds(id, widths);
     if (!button.width) return;
-    button.x += left;
-    button.y += top;
+    button.x = (int16_t)(button.x + left);
+    button.y = (int16_t)(button.y + top);
     w1_draw_text_button(screen, font, widths, &button, save_button_label(id), enabled, vga);
 }
 

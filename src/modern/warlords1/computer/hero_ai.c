@@ -148,7 +148,7 @@ int16_t w1_demo_plan_hero_turn(const W1DemoHeroAI *ai, int16_t slot, int16_t cit
     }
     if (hero->destination_x != -1) return 0;
     if (hero->secondary_flags & 8u) {
-        hero->secondary_flags &= (uint8_t)~8u;
+        hero->secondary_flags &= 0xf7u;
         w1_demo_assign_hero_errand(ai, hero, rng);
         return 0;
     }

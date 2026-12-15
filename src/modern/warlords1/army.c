@@ -35,7 +35,7 @@ uint32_t w1_refresh_tile_occupancy(uint16_t *tiles, const W1Army *armies, int16_
             return (offset << 16) | offset;
         }
     }
-    tiles[y * W1_MAP_WIDTH + x] &= (uint16_t)~0x0800u;
+    tiles[y * W1_MAP_WIDTH + x] &= 0xf7ffu;
     return 0;
 }
 
@@ -81,7 +81,7 @@ int16_t w1_rebuild_army_occupancy(uint16_t *tiles, const W1Army *armies, int16_t
     /* Each AND only clears its own tile's occupancy flag. No army is examined
      * until the entire map has been cleared, so row order is immaterial. */
     for (int i = 0; i < W1_MAP_WIDTH * W1_MAP_HEIGHT; ++i)
-        tiles[i] &= (uint16_t)~0x0800u;
+        tiles[i] &= 0xf7ffu;
     while (high_water > 0) {
         const W1Army *army = &armies[--high_water];
         if (army->owner != -1 && army->x != -1)

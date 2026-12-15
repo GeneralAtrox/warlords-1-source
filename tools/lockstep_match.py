@@ -20,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/dos_check"))
+from dos_check import config  # noqa: E402
 from prepare_scenario import extract  # noqa: E402
 
 HUMAN, COMPUTER, FINISHED = 0, 3, 4  # enum W1TurnPhase
@@ -62,12 +64,12 @@ def linear(seg, ip):
 
 class Retail:
     """Pause 1312:000E, preserving its actual frame, round scan and endgame."""
-    def __init__(self, args, exe, world):
-        from check_dos import DS, Original, STACK_TOP
+    def __init__(self, args, world):
+        from dos_check.msc.check_dos import DS, Original, STACK_TOP
         from unicorn import UC_HOOK_CODE
         from unicorn.x86_const import (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
                                        UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS)
-        self.dos = Original(exe)
+        self.dos = Original()
         self.cpu = cpu = self.dos.cpu
         self.cs, self.ip = UC_X86_REG_CS, UC_X86_REG_IP
         self.base = 16 * DS
@@ -270,18 +272,23 @@ def run(native, dos, args, timer):
 
 
 def match(args):
-    from check_function import INSTALLS, RESEARCH
-    from check_limits import watch
+    config.configure(ROOT, args.edition, None, args.install)
+    local = ROOT / ".work/checker/research"
+    if args.research:
+        config.RESEARCH = args.research.resolve()
+    elif (local / "WARLORDS.mz.exe").is_file():
+        config.RESEARCH = local
+    from dos_check.msc.check_limits import watch
     timer = watch(args.budget)
     timer.name = "setup"
     print(f"{args.edition} seed={args.seed} difficulty={args.difficulty} humans={args.humans}", flush=True)
-    local = ROOT / ".work/checker/research"
-    exe = (args.research or (local if (local / "WARLORDS.mz.exe").exists() else RESEARCH)) / "WARLORDS.mz.exe"
-    places = [args.install] if args.install else INSTALLS
-    world = next((p / "ILLURIA.MAP" for p in places if (p / "ILLURIA.MAP").is_file()), None)
-    if not world:
+    exe = config.RESEARCH / "WARLORDS.mz.exe"
+    world = config.INSTALL / "ILLURIA.MAP"
+    if not args.install and not world.is_file():
+        world = Path(r"C:\Games\GOG Galaxy\Games\Warlords\ILLURIA.MAP")
+    if not world.is_file():
         raise FileNotFoundError("pass --install DIR containing ILLURIA.MAP")
-    dos = Retail(args, exe, world)
+    dos = Retail(args, world)
     native = Native(args, exe, world)
     try:
         return run(native, dos, args, timer)

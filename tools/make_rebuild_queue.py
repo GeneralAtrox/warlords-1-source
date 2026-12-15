@@ -14,10 +14,10 @@ status   open: rebuild it. skip runtime: Microsoft C run-time (segment 39e5) and
 ready    yes when tools/check_function.py can run it: everything in the original's whole call tree (as original
          code) is modelled: no interrupt but the x87's and the modelled services, and no indirect call outside
          the run-time except through a far pointer global. blocked_by names what stops it.
-models   what the spec must declare (tools/check_io.py): port I/O (`ports`), interrupt services (INT 21h.19;
+models   what the spec must declare (dos_check/msc/check_io.py): port I/O (`ports`), interrupt services (INT 21h.19;
          AH read from the MOV AH/AX before the INT; `INT 21h.?` when the AH is chosen at run time: declare the
-         ones the cases reach), DOS memory (`dosmem`: INT 21h 48h-4Ah, tools/check_memory.py), DOS files (`files`: INT 21h
-         0Eh 19h 3Bh-44h 47h 57h, tools/check_files.py; a write to the screen is 40h too), far pointer
+         ones the cases reach), DOS memory (`dosmem`: INT 21h 48h-4Ah, dos_check/msc/check_memory.py), DOS files (`files`: INT 21h
+         0Eh 19h 3Bh-44h 47h 57h, dos_check/msc/check_files.py; a write to the screen is 40h too), far pointer
          globals to pin (`pin ds:0xb2de`, code()) and far calls through a pointer register (`pin [bx+0x2]`: seed
          the table or struct it reads with code() overlays). Modelled: every port; INT 10h, 16h, 1Ah and 33h
          (register services); INT 21h AH in DOS_SERVICES or not constant. Not: other interrupts, near calls

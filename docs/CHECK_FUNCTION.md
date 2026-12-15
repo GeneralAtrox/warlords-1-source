@@ -1,8 +1,8 @@
 # Rebuilding one retail 2.10 function
 
-The judge is `tools/check_function.py`: it runs the original function from `WARLORDS.mz.exe` in Unicorn and
-your C from `warlords1_compare.dll` on the same generated inputs, and compares the return value and every byte
-of every buffer and global. No per-function test programs: one spec row per function is all.
+`tools/check_function.py` runs [dos_check](../tools/dos_check/README.md). It compares the original
+function from `WARLORDS.mz.exe` in Unicorn with the kit's C baseline DLL on the same generated inputs,
+then tests planted faults. The comparisons cover return values, buffers, globals and event logs.
 
 ## Pick and read
 1. Take the first open row of `research/rebuild-queue.tsv` assigned to you. `leaf=yes` rows need no callee
@@ -22,7 +22,7 @@ of every buffer and global. No per-function test programs: one spec row per func
 
 ## Add the spec row
 One tab-separated row in `research/check-specs.tsv`; the column syntax is the docstring of
-`tools/check_function.py`. Typical shapes (all in the table already):
+[the MSC adapter](../tools/dos_check/dos_check/msc/check_function.py). Typical shapes (all in the table already):
 - pure leaf: `key=pick(27,101,0,65535)`; blank `dos_args`/`c_args`
 - near buffers: `tx=words(1,-5..120)` passed as `near(tx)` (the default) and `ptr(tx)`
 - DS global: `state@ds:0x8fa2=bytes(4)`, C gets `ptr(state)`
@@ -56,7 +56,7 @@ the services the cases reach.
   `style@ds:0x9a00=bytes(8) +0x2:code(draw_frame)`, and name the callee `@ *style+2`.
 - Examples: `blocks/io_checked.c` and its four spec rows.
 
-## Call logs, register conventions and fragments (`tools/check_calls.py`)
+## Call logs, register conventions and fragments (`dos_check/msc/check_calls.py`)
 - Every call to an `originals` callee, on either side and at any depth, goes into the I/O log in order with all
   its arguments by the callee's prototype (pointers as their pointee bytes at call time; a parameter named
   `unused*` is not compared). A callee called several times is compared call by call; a callback pinned with
@@ -101,7 +101,7 @@ ES; the arena's bytes are a block, compared like a global.
 - Examples: `blocks/mem_checked.c` and its six spec rows (`w1_allocate_list_tail` runs malloc and the original
   remove_list_node).
 
-## Ready environments and DOS files (`tools/check_env.py`, `tools/check_files.py`)
+## Ready environments and DOS files (`dos_check/msc/check_env.py`, `dos_check/msc/check_files.py`)
 A function that draws in a window, opens a dialog or loads a picture needs the state start-up leaves. Name an
 environment in `setup`: `env=interface`. Its row in `research/check-envs.tsv` lists ORIGINAL steps run once in the
 emulator, in order, before the cases; memory, the DOS arena and the open files are then kept and every case of
@@ -119,12 +119,12 @@ etail`, else the
 - Nothing the steps do is compared. A step that needs an undeclared interrupt or port, or does not return, makes
   the row uncheckable and names the step. Examples: `blocks/env_checked.c` and its rows.
 
-## Input, limits and fragments (`tools/check_input.py`, `tools/check_limits.py`)
+## Input, limits and fragments (`dos_check/msc/check_input.py`, `dos_check/msc/check_limits.py`)
 - Every case is bounded: `limit=N` instructions and `seconds=S` (default 60) of wall clock, both sides; `--budget S`
   (default 840) bounds the run, which then exits by itself. An original that keeps polling the keyboard or mouse ends
   with `cannot be checked: waits for input at SSSS:OOOO (INT 16h AH=01h poll, ...)` (exit code 2); the rebuilt C still
   waiting after the original returned is a difference. `--all` and name lists run in a supervised worker process, so
-  a stuck row costs one case's time. A wrapper (an ssh job) passes `--pidfile F` and kills that PID's tree, never a name.
+  a stuck row costs one case's time. Stop only the PID you started and its tree.
 - `input=key(0x1c0d),idle(3),mouse(120,40,1),mouse(120,40,0),key(0x011b)` scripts INT 16h, INT 33h and the DOS console
   reads (21h 01h, 06h-08h, 0Bh, 0Ch) alike for both sides, so a function that waits for a key or a click is checked
   when the script ends its loop; `polls=N` (default 2000) is how long it may poll after the script. The spec's own
@@ -137,13 +137,12 @@ etail`, else the
 - Environment steps run with the environment's own `int:`/`port:` declarations only (a spec's INT 21h override applies
   to its cases). Each environment's start is built once and kept in `.work/envcache` for later rows and runs.
 
-## Run it (laptop2)
+## Run from the repository root
 ```
-cd /d D:\Projects\warlords-1-source
-.work\checker\venv\Scripts\python -I tools\build_compare_dll.py
 .work\checker\venv\Scripts\python -I tools\check_function.py w1_your_function [--cases 500]
 ```
-`--all` instead of names checks every row and prints only those that do not match, then `M/N rows match`.
+`--all` checks every group. Use `--json` for one record per result. The kit builds its own DLL.
+For whole matches, run `tools/build_compare_dll.py` first, then `tools/lockstep_match.py`.
 `matches (N cases)` passes. `differs: case K input ...: what` is a real difference (or a spec seeding a global
 the function never reads the same way); fix the C, never the comparison. `original wrote undeclared memory at
 ds:0xNNNN` means add that global to `globals` and to your C. `cannot be checked` means the spec or the

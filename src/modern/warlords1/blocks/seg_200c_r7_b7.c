@@ -39,7 +39,7 @@ void w1_toggle_retail_side_player_control(int16_t selected_side, uint8_t *type, 
         uint16_t y;
 
         W1C_CALL(w1c_button_variant_g2)((int16_t)(side + 0x4au), (enabled && w1b_word(type, 0, offset) == 1u) ? 0x0e : 0x10);
-        W1C_CALL(w1c_button_state_g2)((int16_t)(side + 0x4au), enabled);
+        W1C_CALL(w1c_button_state_g2)((int16_t)(side + 0x4au), (int16_t)enabled);
         if (!enabled) {
             (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0x230, 0x78, 0x20, 0x10);
             picture = 0x528;

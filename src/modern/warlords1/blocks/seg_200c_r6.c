@@ -25,7 +25,7 @@ void w1_toggle_retail_side_observe(int16_t selected_side, uint8_t *flags, const 
         const int on = enabled && word_of(flags + offset) != 0;
 
         W1C_CALL(w1c_button_variant_g2)((int16_t)(side + 0x42u), on ? 0x0e : 0x10);
-        W1C_CALL(w1c_button_state_g2)((int16_t)(side + 0x42u), enabled);
+        W1C_CALL(w1c_button_state_g2)((int16_t)(side + 0x42u), (int16_t)enabled);
     }
 }
 
@@ -43,7 +43,7 @@ void w1_toggle_retail_side_enhancement(int16_t selected_side, uint8_t *flags, co
         const int on = enabled && word_of(flags + offset) != 0;
 
         W1C_CALL(w1c_button_variant_g2)((int16_t)(side + 0x53u), on ? 0x0e : 0x10);
-        W1C_CALL(w1c_button_state_g2)((int16_t)(side + 0x53u), enabled);
+        W1C_CALL(w1c_button_state_g2)((int16_t)(side + 0x53u), (int16_t)enabled);
     }
 }
 
