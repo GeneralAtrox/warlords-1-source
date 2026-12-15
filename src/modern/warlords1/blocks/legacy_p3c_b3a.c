@@ -141,12 +141,16 @@ uint16_t w1b_build_selected_route(int16_t tx, int16_t ty, uint8_t *route, int16_
 {
     const W1Army *leader = leader_cell ? (const W1Army *)(const void *)*leader_cell : NULL;
     RouteMapP3c3 map;
-    int16_t words[W1_ROUTE_WORDS];
+    int16_t words[W1_ROUTE_WORDS], result;
 
-    if (!leader) {
-        load_map_p3c3(&map, tiles, costs, classes, dice, 0, 0, water);
-        return (uint16_t)w1_build_selected_route(&map.map, NULL, tx, ty, words);
-    }
-    pick_costs_p3c3(costs, group, group_costs, types, (uint16_t)(int16_t)leader->type);
-    return (uint16_t)route_p3c3(leader, 0, 0, tx, ty, water, route, tiles, costs, classes, avoid, player, dice);
+    /* Keep the live call in this adapter for both cases so the checker redirects both. */
+    if (leader)
+        pick_costs_p3c3(costs, group, group_costs, types, (uint16_t)(int16_t)leader->type);
+    load_words_p3c3(words, route, W1_ROUTE_WORDS);
+    load_map_p3c3(&map, tiles, costs, classes, dice, (int16_t)w1b_word(player, 0, 0), (int16_t)w1b_word(avoid, 0, 0),
+                  water);
+    result = w1_build_selected_route(&map.map, leader, tx, ty, words);
+    store_words_p3c3(route, words, W1_ROUTE_WORDS);
+    store_dice_p3c3(dice, map.rng);
+    return (uint16_t)result;
 }
