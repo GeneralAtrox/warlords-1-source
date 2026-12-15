@@ -58,7 +58,7 @@ int16_t w1_refresh_side_movement(W1Edition edition, W1SavedGame *game)
     for (int i = 0; i < world->high_water; ++i) {
         W1Army *army = &world->armies[i];
         if (army->owner != world->player || (edition == W1_RETAIL_210 && army->x == -1)) continue;
-        army->flags &= (uint8_t)~0x40u;
+        army->flags &= 0xbfu;
         int carried = army->moves > 2 ? 2 : army->moves;
         army->moves = (int8_t)(carried + army->max_moves);
     }
