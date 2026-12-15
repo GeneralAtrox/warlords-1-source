@@ -35,6 +35,8 @@ typedef struct {
     const W1Army *attacking_hero;
     W1PresentCombat present_combat;
     W1PresentCombat present_ai_combat; /* 2289:119E's window when the battle is shown */
+    W1PresentCombat present_assault;   /* a neutral assault's outcome, once the city or the stack is settled */
+    void (*present_loot)(void *context, int gold); /* 2289:09C0's pillage notice to a human conqueror */
 } W1BattleState;
 
 int16_t w1_prepare_battle(const W1BattleState *war, int16_t x, int16_t y, W1Battlefield *battle);

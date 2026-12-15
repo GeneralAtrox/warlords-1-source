@@ -192,6 +192,7 @@ int16_t w1_apply_battle_result(const W1BattleState *war, W1Battlefield *b, int w
     int gold = game->player_records[defender].gold;
     if (game->city_counts[defender] >= 2) gold /= game->city_counts[defender];
     int loot = gold > 0 ? gold/2 : 0;
+    if (game->diplomacy.human[attacker] == 1 && loot > 0 && war->present_loot) war->present_loot(war->display, loot);
     game->player_records[attacker].gold += (int16_t)loot;
     game->player_records[defender].gold -= (int16_t)(2*loot);
     W1ProductionCity *city = &world->cities[b->city];
@@ -199,7 +200,7 @@ int16_t w1_apply_battle_result(const W1BattleState *war, W1Battlefield *b, int w
         city->reserved82 = city->reserved82 == world->player ? 15 : city->owner;
     city->owner = (int8_t)attacker; city->remaining = 0;
     if (city->defense > 0) --city->defense;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 3; i >= 0; --i) { /* the original order: a tile listed twice keeps the lower index */
         tile = &world->tiles[b->tile_y[i]*W1_MAP_WIDTH+b->tile_x[i]];
         *tile = (uint16_t)((*tile & 0xf000u) | (attacker << 7) | (90 + attacker*4 + i));
     }
@@ -284,12 +285,13 @@ int w1_resolve_neutral_assault(const W1BattleState *war, W1Battlefield *b, uint3
     } else {
         world->tiles[y*W1_MAP_WIDTH+x] |= 0x0800u;
         city->owner = (int8_t)side;
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 3; i >= 0; --i) { /* the original order: a tile listed twice keeps the lower index */
             uint16_t *tile = &world->tiles[b->tile_y[i]*W1_MAP_WIDTH+b->tile_x[i]];
             *tile = (uint16_t)((*tile & 0xf800u) | (side << 7) | (90 + side*4 + i));
         }
         game->income[side] += city->income; ++game->city_counts[side];
     }
+    if (war->present_assault) war->present_assault(war->display, b, won);
     w1_rebuild_army_occupancy(world->tiles, world->armies, world->high_water);
     return won;
 }
