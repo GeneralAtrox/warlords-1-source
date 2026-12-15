@@ -117,8 +117,9 @@ int w1_assign_flying_assault(W1SavedGame *g,W1ComputerContext *ai,W1CityPlanning
     for (int i = W1_CITY_COUNT - 1; i >= 0; --i) {
         const W1ProductionCity *c = &w->cities[i];
         if (c->owner != w->player) continue;
-        if (c->ai_target_city >= 0 && ai->movement[c->preferred_units[1]] == 5) return 0;
-        if (c->ai_target_city >= 0 || c->preferred_units[2] <= 2 || (!c->available[8] && !c->available[9])) continue;
+        /* Retail 24ef:181e tests the target word against -1, not its sign. */
+        if (c->ai_target_city != -1 && ai->movement[c->preferred_units[1]] == 5) return 0;
+        if (c->ai_target_city != -1 || c->preferred_units[2] <= 2 || (!c->available[8] && !c->available[9])) continue;
         int16_t neighbors[W1_CITY_LINKS], n;
         w1_list_city_neighbors(ai->ai.city_links[i],neighbors,&n);
         int friendly = 1;
@@ -179,7 +180,8 @@ int w1_find_frontier_assault(W1SavedGame *g,W1ComputerContext *ai,W1CityPlanning
 {
     W1Production *w = &g->production;
     int side = w->player;
-    w1_choose_war_opponent(W1_RETAIL_210,g,(int16_t)side,rng);
+    if (w1_choose_war_opponent(W1_RETAIL_210,g,(int16_t)side,rng) && search->announce_war)
+        search->announce_war(search->announce_context,side,g->diplomacy.war_target[side]);
     int rival = g->diplomacy.war_target[side];
     if (rival == -1) return 0;
     w1_assign_flying_assault(g,ai,plan,rng);
