@@ -37,6 +37,7 @@ int16_t w1b_resolve_battle(uint8_t *rng, const uint8_t *intense, uint8_t *low, c
     memset(attack, 0, sizeof attack);
     memset(defend, 0, sizeof defend);
     memset(&report, 0, sizeof report);
+    report.casualty_count = (int16_t)w1b_word(low, 0, 0x20);
     memcpy(&state, rng, sizeof state);
     for (int i = 0; i < na && i < 8; ++i) {
         attack_army[i] = far_army_p3c7(attackers, (uint16_t)(4 * i), pool);
