@@ -150,3 +150,132 @@ int16_t w1_demo_load_world_resources(const uint8_t *ega, uint8_t *control, uint8
     W1C_CALL(w1c_d3c_restore_pointer)();
     return 1;
 }
+
+W1C_CALLEE_HOOK(int16_t, w1c_d3c_probe_memory, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_print_fatal, (uint16_t text))
+W1C_CALLEE_HOOK(int16_t, w1c_d3c_tolower, (int16_t c))
+W1C_CALLEE_HOOK(void, w1c_d3c_puts, (uint16_t text))
+W1C_CALLEE_HOOK(uint16_t, w1c_d3c_configure_video_adapter, (uint16_t display))
+W1C_CALLEE_HOOK(void, w1c_d3c_initialize_display, (uint16_t index))
+W1C_CALLEE_HOOK(void, w1c_d3c_run_launch_setup, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_init_keyboard_vector, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_init_break_vector, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_init_error_vector, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_initialize_save_directory, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_initialize_sound, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_show_title_picture, (uint16_t picture))
+W1C_CALLEE_HOOK(void, w1c_d3c_release_title_picture, (uint16_t picture))
+W1C_CALLEE_HOOK(void, w1c_d3c_play_effect, (int16_t effect))
+W1C_CALLEE_HOOK(void, w1c_d3c_load_interface_pictures, (void))
+W1C_CALLEE_HOOK(void, w1c_d3c_initialize_fonts, (void))
+W1C_CALLEE_HOOK(uint16_t, w1c_d3c_set_rectangle_bounds,
+                (uint16_t rectangle, uint16_t x, uint16_t y, uint16_t width, uint16_t height))
+W1C_CALLEE_HOOK(void, w1c_d3c_initialize_pointer, (uint16_t rectangle, uint16_t mouse))
+W1C_CALLEE_HOOK(void, w1c_d3c_set_palette_entry, (int16_t entry, int16_t colour))
+W1C_CALLEE_HOOK(void, w1c_d3c_run_game_session, (void))
+
+/* argv[1..argc-1]: leading '-' and '/' skipped, then the first letter through the run-time tolower (2fac:7338):
+   e (display byte ds:932a 1 and EGA off), s (ds:1b6a 1), t (ds:1b6c 1), v (ds:932a 1), x (mouse flag). Returns
+   whether any letter was known. */
+static int parse_switches(int16_t argc, const uint8_t *argv, uint8_t *display, uint8_t *switches,
+                          int16_t *ega_off, int16_t *mouse)
+{
+    int any = 0;
+    int16_t i;
+
+    for (i = 1; i < argc; ++i) {
+        const uint8_t *s = (const uint8_t *)w1_near_pointer(word_at(argv + 2 * i));
+
+        while (*s == '-' || *s == '/') {
+            ++s;
+        }
+        switch (W1C_CALL(w1c_d3c_tolower)((int16_t)(int8_t)*s)) {
+        case 0x65:
+            any = 1;
+            display[0] = 1;
+            *ega_off = 1;
+            break;
+        case 0x73:
+            any = 1;
+            put_word(switches, 1);
+            break;
+        case 0x74:
+            any = 1;
+            put_word(switches + 2, 1);
+            break;
+        case 0x76:
+            any = 1;
+            display[0] = 1;
+            break;
+        case 0x78:
+            any = 1;
+            *mouse = 1;
+            break;
+        default:
+            break;
+        }
+    }
+    return any;
+}
+
+/* Demo 1000:20c6 (612 bytes) launch_dos_game (argc, argv). Too little memory (2fac:5b28 with ds:06ae, exit 1);
+   display byte ds:932a 1, switches ds:1b6a/1b6c 0; the switches (four usage lines 6d6h..723h and exit 1 when
+   none is known); ds:1b6a 1; the display set-up (1fb6:fb5c with ds:932a, 2fac:16ae with its result) and launch
+   set-up; EGA off clears ds:7bdc; the keyboard handler ds:a0b8 is 1000:0890 with VGA (ds:7bd8) else 1000:0636;
+   ds:932b 1; vectors, save directory and sound; the title picture ds:079a by the EGA flag (749h/752h) shown and
+   released with palette 0 and effect 3; interface pictures, fonts and the pointer in a 9 by 11 rectangle of the
+   frame (ds:dfce on the checker's stack) with the mouse flag; palette entries 1 and 2 from ds:7cc7/7cc8 when
+   ds:7bd2 is set; the EGA3 notice when ds:932a is 2; then the game session. `video` is ds:7bd2..7bdd. */
+void w1_demo_launch_dos_game(int16_t argc, const uint8_t *argv, uint8_t *display, uint8_t *switches, uint8_t *video,
+                             uint8_t *handler, const uint8_t *colours)
+{
+    int16_t ega_off = 0;
+    int16_t mouse = 0;
+
+    if (W1C_CALL(w1c_d3c_probe_memory)() == -1) {
+        W1C_CALL(w1c_d3c_print_fatal)(0x06ae);
+        W1C_CALL(w1c_d3c_exit)(1);
+    }
+    display[0] = 1;
+    put_word(switches, 0);
+    put_word(switches + 2, 0);
+    if (argc > 1 && !parse_switches(argc, argv, display, switches, &ega_off, &mouse)) {
+        W1C_CALL(w1c_d3c_puts)(0x06d6);
+        W1C_CALL(w1c_d3c_puts)(0x06ef);
+        W1C_CALL(w1c_d3c_puts)(0x0708);
+        W1C_CALL(w1c_d3c_puts)(0x0723);
+        W1C_CALL(w1c_d3c_exit)(1);
+    }
+    put_word(switches, 1);
+    W1C_CALL(w1c_d3c_initialize_display)(W1C_CALL(w1c_d3c_configure_video_adapter)(display[0]));
+    W1C_CALL(w1c_d3c_run_launch_setup)();
+    if (ega_off != 0) {
+        put_word(video + 0xa, 0);
+    }
+    put_word(handler, word_at(video + 6) != 0 ? 0x0890 : 0x0636);
+    put_word(handler + 2, 0); /* the load image's segment word for 1000h */
+    display[1] = 1;
+    W1C_CALL(w1c_d3c_init_keyboard_vector)();
+    W1C_CALL(w1c_d3c_init_break_vector)();
+    W1C_CALL(w1c_d3c_init_error_vector)();
+    W1C_CALL(w1c_d3c_initialize_save_directory)();
+    W1C_CALL(w1c_d3c_initialize_sound)();
+    (void)W1C_CALL(w1c_d3c_load_lbm_picture)(0x079a, pick_name(video + 0xa, 0x0749, 0x0752));
+    W1C_CALL(w1c_d3c_apply_palette)(0);
+    W1C_CALL(w1c_d3c_show_title_picture)(0x079a);
+    W1C_CALL(w1c_d3c_release_title_picture)(0x079a);
+    W1C_CALL(w1c_d3c_play_effect)(3);
+    W1C_CALL(w1c_d3c_load_interface_pictures)();
+    W1C_CALL(w1c_d3c_initialize_fonts)();
+    W1C_CALL(w1c_d3c_initialize_pointer)(W1C_CALL(w1c_d3c_set_rectangle_bounds)(0xdfce, 0, 0, 9, 0x0b),
+                                         (uint16_t)mouse);
+    if (word_at(video) != 0) {
+        W1C_CALL(w1c_d3c_set_palette_entry)(1, (int8_t)colours[0]);
+        W1C_CALL(w1c_d3c_set_palette_entry)(2, (int8_t)colours[1]);
+    }
+    if (display[0] == 2) {
+        W1C_CALL(w1c_d3c_draw_text_at)(0, 0, 0x0782, 0x0f, 0);
+        W1C_CALL(w1c_d3c_wait_for_setup_key)();
+    }
+    W1C_CALL(w1c_d3c_run_game_session)();
+}
