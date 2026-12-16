@@ -13,11 +13,52 @@ $exeDir = Join-Path $build 'src\modern\warlords1\Release'
 $exe = Join-Path $exeDir 'play-warlords.exe'
 $iniPath = Join-Path $exeDir 'warlords.ini'
 
-function Find-BuildTool($name, $bundledPath) {
-    $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($command) { return $command.Source }
-    if ($bundledPath -and (Test-Path -LiteralPath $bundledPath -PathType Leaf)) { return $bundledPath }
-    throw "Cannot find $name. Install Visual Studio 2022+ C++ CMake tools for Windows or add $name to PATH."
+function Refresh-ProcessPath {
+    $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $user = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $env:Path = (@($machine, $user) | Where-Object { $_ }) -join ';'
+}
+
+function Install-WingetPackage($id, $label, $extraArgs = @()) {
+    $winget = Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $winget) {
+        throw "$label is missing and winget is not available. Install $label manually and re-run play game.bat."
+    }
+    Write-Host "Installing missing dependency: $label ($id)..." -ForegroundColor Cyan
+    & $winget.Source install --id $id -e --accept-package-agreements --accept-source-agreements @extraArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install $label via winget (exit code $LASTEXITCODE)."
+    }
+    Refresh-ProcessPath
+}
+
+function Ensure-VsCppAndCmake {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    $vsPath = $null
+    if (Test-Path -LiteralPath $vswhere -PathType Leaf) {
+        $vsPath = & $vswhere -latest -products '*' -version '[17.0,)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
+    }
+    if (-not $vsPath) {
+        Install-WingetPackage 'Microsoft.VisualStudio.2022.BuildTools' 'Visual Studio 2022 C++ Build Tools' @(
+            '--override', '--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.CMake.Project --includeRecommended'
+        )
+        if (Test-Path -LiteralPath $vswhere -PathType Leaf) {
+            $vsPath = & $vswhere -latest -products '*' -version '[17.0,)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
+        }
+        if (-not $vsPath) {
+            throw 'Visual Studio C++ Build Tools installation did not finish. Re-run play game.bat after installation completes.'
+        }
+    }
+    $vsCmake = Join-Path $vsPath 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+    $cmd = Get-Command cmake.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    if (Test-Path -LiteralPath $vsCmake -PathType Leaf) { return $vsCmake }
+    Install-WingetPackage 'Kitware.CMake' 'CMake'
+    $cmd = Get-Command cmake.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    $defaultCmake = Join-Path $env:ProgramFiles 'CMake\bin\cmake.exe'
+    if (Test-Path -LiteralPath $defaultCmake -PathType Leaf) { return $defaultCmake }
+    throw 'Cannot find cmake.exe after installation. Restart your terminal and re-run play game.bat.'
 }
 
 function Test-DosExecutable($path) {
@@ -154,15 +195,7 @@ function Resolve-OriginalGameFolder {
 
 Push-Location -LiteralPath $root
 try {
-    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-    $vsCmake = $null
-    if (Test-Path -LiteralPath $vswhere -PathType Leaf) {
-        $installation = & $vswhere -latest -products '*' -version '[17.0,)' -property installationPath | Select-Object -First 1
-        if ($installation) {
-            $vsCmake = "$installation\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
-        }
-    }
-    $cmake = Find-BuildTool 'cmake.exe' $vsCmake
+    $cmake = Ensure-VsCppAndCmake
 
     $cache = Join-Path $build 'CMakeCache.txt'
     if (-not (Test-Path -LiteralPath $cache -PathType Leaf)) {
