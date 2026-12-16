@@ -77,25 +77,25 @@ demo-1.02	1000:43d4	w1_demo_open_paid_hero_offer	block-proven			0	matches	block-
 demo-1.02	1000:441e	w1_dismiss_board_dialog	block-proven			0	matches	block-proven
 demo-1.02	1000:443e		skipped			0		skipped
 demo-1.02	1000:446a	w1_demo_wait_for_second_board_press	block-proven			0	matches	block-proven
-demo-1.02	1000:4512	w1_noop_1312_24ac	block-proven			0	matches	block-proven
+demo-1.02	1000:4512	w1_initialize_board_control_tables	block-proven			0	matches	block-proven
 demo-1.02	1000:4514	w1_demo_get_main_board_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:4530	w1_demo_get_city_production_control_table	block-proven			0	matches	block-proven
-demo-1.02	1000:454c	w1_demo_get_board_control_table_0d7c	block-proven			0	matches	block-proven
+demo-1.02	1000:454c	w1_demo_get_sage_advice_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:4568	w1_demo_get_construction_confirmation_control_table	block-proven			0	matches	block-proven
-demo-1.02	1000:4584	w1_demo_get_board_control_table_0e9a	block-proven			0	matches	block-proven
-demo-1.02	1000:45a0	w1_demo_get_board_control_table_0f1e	block-proven			0	matches	block-proven
+demo-1.02	1000:4584	w1_demo_get_altar_confirmation_control_table	block-proven			0	matches	block-proven
+demo-1.02	1000:45a0	w1_demo_get_throne_confirmation_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:45bc	w1_demo_get_raze_confirmation_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:45d8	w1_demo_get_disband_confirmation_control_table	block-proven			0	matches	block-proven
-demo-1.02	1000:45f4	w1_demo_get_board_control_table_0e58	block-proven			0	matches	block-proven
+demo-1.02	1000:45f4	w1_demo_get_paid_hero_offer_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:4610	w1_demo_get_quit_confirmation_controls	block-proven			0	matches	block-proven
-demo-1.02	1000:462c	w1_demo_get_board_control_table_0fa2	block-proven			0	matches	block-proven
-demo-1.02	1000:4648	w1_demo_get_board_control_table_1010	block-proven			0	matches	block-proven
-demo-1.02	1000:4664	w1_demo_get_board_control_table_107e	block-proven			0	matches	block-proven
+demo-1.02	1000:462c	w1_demo_get_hatreds_report_control_table	block-proven			0	matches	block-proven
+demo-1.02	1000:4648	w1_demo_get_object_list_control_table	block-proven			0	matches	block-proven
+demo-1.02	1000:4664	w1_demo_get_city_production_notice_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:4680	w1_demo_get_about_board_control_table	block-proven			0	matches	block-proven
-demo-1.02	1000:469c	w1_demo_get_board_control_table_0fce	block-proven			0	matches	block-proven
-demo-1.02	1000:46b8	w1_demo_get_board_control_table_1118	block-proven			0	matches	block-proven
+demo-1.02	1000:469c	w1_demo_get_surrender_offer_control_table	block-proven			0	matches	block-proven
+demo-1.02	1000:46b8	w1_demo_get_city_unit_description_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:46d4	w1_demo_get_save_load_control_table	block-proven			0	matches	block-proven
-demo-1.02	1000:46f0	w1_demo_get_board_control_table_0c16	block-proven			0	matches	block-proven
+demo-1.02	1000:46f0	w1_demo_get_hero_name_control_table	block-proven			0	matches	block-proven
 demo-1.02	1000:470c	w1_demo_bind_board_menu_state	block-proven			0	matches	block-proven
 demo-1.02	1000:475a	w1_dispatch_board_menu_key	block-proven			0	matches	block-proven
 demo-1.02	1000:4830	w1_run_board_pull_down_menu	block-proven			0	matches	block-proven
@@ -114,7 +114,7 @@ demo-1.02	1000:540a	w1_resolve_keyboard_menu_row	block-proven			0	matches	block-
 demo-1.02	1000:5462	w1_set_board_menu_tick	block-proven			0	matches	block-proven
 demo-1.02	1000:5506	w1_set_board_menu_row_availability	block-proven			0	matches	block-proven
 demo-1.02	1000:55aa	w1_update_board_menu_heading_highlight	block-proven			0	matches	block-proven
-demo-1.02	1000:5672	w1_noop_1583_0f6c	block-proven			0	matches	block-proven
+demo-1.02	1000:5672	w1_board_menu_unmatched_key_hook	block-proven			0	matches	block-proven
 demo-1.02	1000:5724	w1_sync_board_menu_heading_availability	block-proven			0	matches	block-proven
 demo-1.02	1000:57d0	w1_board_menu_idle_hook	block-proven			0	matches	block-proven
 demo-1.02	1000:57d2	w1_initialize_board_menu	block-proven			0	matches	block-proven
@@ -166,14 +166,14 @@ demo-1.02	1000:7652	w1_process_campaign_bitmap_font_descriptors	block-proven			0
 demo-1.02	1000:767a	w1_sweepSpeakerSquareWave	block-proven			0	matches	block-proven
 demo-1.02	1000:76ac	w1_sweepSpeakerDataBits	block-proven			0	matches	block-proven
 demo-1.02	1000:76e2	w1_demo_show_button_test_dialog	block-proven			0	matches	block-proven
-demo-1.02	1000:77d0	w1_open_board_text_dialog	block-proven			0	matches	block-proven
+demo-1.02	1000:77d0	w1_open_sage_advice_dialog	block-proven			0	matches	block-proven
 demo-1.02	1000:7942	w1_open_altar_confirmation	block-proven			0	matches	block-proven
 demo-1.02	1000:79d0	w1_open_throne_confirmation	block-proven			0	matches	block-proven
 demo-1.02	1000:7a72	w1_open_quit_confirmation	block-proven			0	matches	block-proven
 demo-1.02	1000:7aec	w1_open_raze_confirmation	block-proven			0	matches	block-proven
 demo-1.02	1000:7b66	w1_draw_paid_hero_offer	block-proven			0	matches	block-proven
 demo-1.02	1000:7cb6	w1_open_disband_confirmation	block-proven			0	matches	block-proven
-demo-1.02	1000:7d44	w1_open_board_panel_with_count_dependent_buttons	block-proven			0	matches	block-proven
+demo-1.02	1000:7d44	w1_open_object_list_dialog	block-proven			0	matches	block-proven
 demo-1.02	1000:7eaa	w1_draw_city_production_notice	block-proven			0	matches	block-proven
 demo-1.02	1000:7f60	w1_draw_construction_confirmation	block-proven			0	matches	block-proven
 demo-1.02	1000:8146	w1_draw_hatreds_report	block-proven	w1_draw_hatreds_report	src/modern/warlords1/report_dialogs.c	0	matches	block-proven
@@ -231,11 +231,11 @@ demo-1.02	1000:a802	w1_initialize_strategic_focus_marker	block-proven			0	matche
 demo-1.02	1000:a8d4	w1_center_board_focus	complete	w1_center_board_focus	src/modern/warlords1/player_orders.c	0	matches	complete
 demo-1.02	1000:aa90	w1_erase_strategic_focus_marker	block-proven			0	matches	block-proven
 demo-1.02	1000:aac2	w1_draw_strategic_focus_marker	block-proven			0	matches	block-proven
-demo-1.02	1000:ab42	w1_fun_1c65_000c	block-proven			0	matches	block-proven
+demo-1.02	1000:ab42	w1_sync_report_drawing	block-proven			0	matches	block-proven
 demo-1.02	1000:ab58	w1_demo_draw_linked_board_captions	block-proven			0	matches	block-proven
 demo-1.02	1000:abc0	w1_draw_linked_board_label_fields	block-proven			0	matches	block-proven
 demo-1.02	1000:ac2b	w1_fill_board_bounds	block-proven			0	matches	block-proven
-demo-1.02	1000:ac6d	w1_fun_1c65_013c	block-proven			0	matches	block-proven
+demo-1.02	1000:ac6d	w1_set_report_drawing_mode	block-proven			0	matches	block-proven
 demo-1.02	1000:ac89	w1_set_report_palette_ink	block-proven			0	matches	block-proven
 demo-1.02	1000:acbe	w1_measure_board_text	block-proven			0	matches	block-proven
 demo-1.02	1000:acf0	w1_wait_for_input_or_timeout	complete	w1_wait_for_input_or_timeout	src/modern/warlords1/war_report.c	0	matches	complete
@@ -261,12 +261,12 @@ demo-1.02	1000:c6d7	w1_demo_pick_up_tile_items	named	w1_demo_pick_up_tile_items	
 demo-1.02	1000:c7ba	w1_demo_order_expired	named	w1_demo_order_expired	src/modern/warlords1/computer/hero_ai.c	0		named
 demo-1.02	1000:c8a4	w1_search_ai_site	block-proven			0	matches	block-proven
 demo-1.02	1000:cd01	w1_demo_assign_hero_errand	named	w1_demo_assign_hero_errand	src/modern/warlords1/computer/hero_ai.c	0		named
-demo-1.02	1000:d108	w1_set_pc_speaker_enabled_1fac	block-proven			0	matches	block-proven
+demo-1.02	1000:d108	w1_set_sample_speaker_gate	block-proven			0	matches	block-proven
 demo-1.02	1000:d12c	w1_program_pc_speaker_timer	block-proven			0	matches	block-proven
 demo-1.02	1000:d14e	w1_wait_for_bios_ticks	block-proven			0	matches	block-proven
 demo-1.02	1000:d19c	w1_play_sampled_effect	block-proven			1	matches	block-proven
 demo-1.02	1000:d230	w1_cache_effect_sample	block-proven			0	matches	block-proven
-demo-1.02	1000:d264	w1_fun_1fac_01c0	block-proven			0	matches	block-proven
+demo-1.02	1000:d264	w1_preload_all_effect_samples	block-proven			0	matches	block-proven
 demo-1.02	1000:d2a2	w1_release_effect_sample	block-proven			0	matches	block-proven
 demo-1.02	1000:d2e0	w1_release_all_effect_samples	block-proven			0	matches	block-proven
 demo-1.02	1000:d326	w1_read_effect_sample_file	block-proven			0	matches	block-proven
@@ -506,7 +506,7 @@ demo-1.02	1fb6:ec20	w1_set_board_window_title	block-proven			1	matches	block-pro
 demo-1.02	1fb6:ec7c	w1_get_board_window_word_at_8c	block-proven			0	matches	block-proven
 demo-1.02	1fb6:ec8c	w1_set_board_window_words_at_8c_and_8e	block-proven			0	matches	block-proven
 demo-1.02	1fb6:eca8	w1_position_dialog	complete	w1_position_dialog	src/modern/warlords1/graphics/picture.c	0	matches	complete
-demo-1.02	1fb6:ed1e	w1_noop_3552_0358	block-proven			0	matches	block-proven
+demo-1.02	1fb6:ed1e	w1_initialize_board_windows	block-proven			0	matches	block-proven
 demo-1.02	1fb6:ed20	w1_initialize_bitmap_font_descriptor	block-proven			0	matches	block-proven
 demo-1.02	1fb6:edb8	w1_draw_bitmap_glyph	block-proven			0	matches	block-proven
 demo-1.02	1fb6:ee4e	w1_draw_bitmap_text	block-proven			0	matches	block-proven
