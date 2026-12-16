@@ -23,6 +23,25 @@ int16_t w1_demo_offer_razing(void)
     return 0;
 }
 
+uint16_t w1b_count_owned_cities(const uint8_t *cities, uint8_t *counts);
+
+/* 1000:a358. The Demo counts cities but never opens a surrender dialog.
+   Its final largest-opponent scan writes no results. */
+uint16_t w1_demo_offer_surrender(const uint8_t *offered, uint8_t *counts, const uint8_t *alive,
+                                 const uint8_t *human, const uint8_t *cities, const uint8_t *flag)
+{
+    if (w1b_word(offered, 0, 0)) return 0;
+    w1b_count_owned_cities(cities, counts);
+    for (uint16_t at = 0; at < 16; at += 2) {
+        if (w1b_word(alive, 0, at) && w1b_word(human, 0, at) == 1) return 0;
+    }
+    if (w1b_word(flag, 0, 0)) return 0;
+    W1C_CALL(w1c_war_notice_r10a)(0x2cfc);
+    W1C_CALL(w1c_war_notice_r10a)(0x2d18);
+    W1C_CALL(w1c_war_notice_r10a)(0x2d28);
+    return 1;
+}
+
 /* 1000:8daa. The first turn introduces the demo. On turn 40 the
    second flag latches and all eight factions become human. */
 void w1_demo_turn_notices(uint8_t *flags, uint8_t *messages)
