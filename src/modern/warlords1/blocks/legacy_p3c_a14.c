@@ -93,6 +93,11 @@ void w1b_garrison_p3c14(W1Garrison *formation, W1ComputerContext *ai, int16_t ci
     formation->ai = ai;
     formation->rules = &rules_p3c14;
     formation->number = city;
+#ifdef W1C_DEMO_102
+    /* The Demo's defense decision (1fb6:48de) checks a separate gold
+       threshold before charging the price of the next fortification. */
+    words_in_p3c14(rules_p3c14.fortify_threshold, 0x38ac, 11);
+#endif
     words_in_p3c14(formation->corners, W1C_ADDR(0x3e38, 0x3318), 4);
 }
 
