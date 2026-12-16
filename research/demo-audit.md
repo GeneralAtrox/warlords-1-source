@@ -5,6 +5,92 @@ The [integration audit](integration-demo.tsv) has one row per DOS entry. A passi
 can cover the same entry as another group. Gate results are separate from the evidence
 required to name a routine or mark it reachable from the Windows game.
 
+## Step D2b
+
+| Measure | After D2 | After D2b |
+| --- | ---: | ---: |
+| Gated matches, groups | 283 | 521 |
+| Differs, groups | 234 | 0 |
+| Error, resolved groups | 0 | 0 |
+| Weak spec, groups | 1 | 0 |
+| Low coverage, groups | 3 | 0 |
+| Passing DOS entries in the sweep | 280 | 517 |
+| Matches in the integration audit | 280 | 517 |
+| Complete | 50 | 108 |
+| Block-proven | 230 | 409 |
+| Ungated entries | 234 | 0 |
+| Weak spec, entries | 1 | 0 |
+| Low coverage, entries | 2 | 0 |
+
+The full run used seed 1, 200 cases per spec row, the default mutant
+timeout and a 2,100-second worker budget. The commands in Step D2 still
+apply. All 283 prior passes held. The 234 previous differences, one weak
+spec and three low-coverage groups passed on the same comparison build.
+There are 663 resolved rows in 521 groups. Four entries each have two
+groups, at 1000:727a, 1fb6:d5a5, 1fb6:e8c0 and 1fb6:fcaf. The 235
+unresolved diagnostics still collapse to 178 families without a unique
+entry. They are outside the resolved totals and the separate D3 inventory
+is unchanged.
+
+The audit accepted the same 517 addresses. The 238 newly passing groups
+add 237 passing entries because 1fb6:e8c0 already had a passing draw
+variant. All 50 previous Complete entries remain Complete. Two addresses
+now have explicit Demo blocks in place of a proposed link to a narrower
+live routine. The hero-name dialog at 1000:86a6 includes the picker and
+its surrounding calls. The surrender path at 1000:a358 issues three
+notices when no human remains and the flag is clear. The Windows
+surrender function still returns early for the Demo. Both entries are
+Block-proven.
+
+### What the comparisons exercise
+
+* The checker builds the baseline and mutants for the same edition and
+  selects the corresponding linker operands. The [translation table](demo-spec-addresses.tsv)
+  and [Demo specs](check-specs-demo.tsv) relocate nested calls, immediate
+  arguments, record fields and pointers stored inside test data. Both
+  previous native faults, in hero ruin entry and battle result processing,
+  now pass the gated comparison.
+* The Demo uses six menu headings, omits the army-status argument, and
+  calls the hero offer directly. Its hero dialog uses the live 62-name
+  picker. Separate cases check button dispatch, the army leader at a56a,
+  the sixth production slot, and the three fixed battle outcomes.
+* The pathfinder skips Retail waypoint 28. The wrapper reports the remaining
+  indices in Demo order. The move caller uses a separate temporary cost
+  buffer so it cannot overwrite the compared heap. The route builder
+  checks the pathfinding results independently.
+* The city fixtures supply four valid roster indices and a city income
+  between 0 and 30. Both garrison callers load the Demo fortification
+  thresholds. The march sweep tests both sides of the six-move threshold,
+  destination loss, and reassignment after arrival. Redirects go through
+  the same city-selection hook as follow-up orders. With no hook, the
+  game still calls the same Demo selector.
+
+### Coverage and limits
+
+The tick countdown remains observable to the compiler. Removing its
+decrement now times out. The immediate-resume model checks port writes
+and the final active flag. It does not measure elapsed hardware time. The plane-release
+fixtures use live DOS allocations at 4f90 and 5091. The picture-storage
+wrap case covers valid allocation starts and documents the non-returning
+invalid-ring diagnostic. The typed shadow-style check excludes paths with
+an undefined return word. The separate void check covers all 20 blocks.
+
+The specs identify coverage waivers and explain equivalent mutants.
+Logged calls check arguments and order at the selected boundary. A match
+does not certify the internals of a substituted painter, dialog or order
+executor.
+
+### Regression checks
+
+The map verifier checked 2 executables, 1,666 entries, 1,230 compiled
+entries and 6,444 original calls. Release built without warnings. Both
+comparison DLLs built with `/W4 /WX` and exported 1,784 Retail and 1,785 Demo functions.
+All 34 CTests passed. Across the implementation, 251 distinct targeted
+Retail groups passed 200-case checks, including the 11 rerun after the
+last code changes. This was a targeted Retail regression run. The longest
+of the 500 tracked C files and headers is 400 lines. The checker subtree
+matches the kit tree at `d8c188c`.
+
 ## Step D2
 
 | Measure | Before D2 | After D2 |
