@@ -11,14 +11,14 @@ demo-1.02	1000:05aa		named			0		named
 demo-1.02	1000:0636		indexed			0		indexed
 demo-1.02	1000:0890		skipped			0		skipped
 demo-1.02	1000:098a	w1_reset_ega_write_state	block-proven			0	matches	block-proven
-demo-1.02	1000:09ae	w1_load_default_save_slot	ungated			0	ungated	block-proven
+demo-1.02	1000:09ae	w1_load_default_save_slot	block-proven			0	matches	block-proven
 demo-1.02	1000:09cc		named			0		named
 demo-1.02	1000:0a49		named			0		named
 demo-1.02	1000:0ae6	w1_read_saved_game	ungated	w1_read_saved_game	src/modern/warlords1/savegame.c	0	ungated	block-proven
 demo-1.02	1000:1041	w1_write_saved_game	ungated	w1_write_saved_game_to	src/modern/warlords1/savegame.c	0	ungated	complete
 demo-1.02	1000:173d	w1_load_illuria_map	ungated	w1_load_illuria_map	src/modern/warlords1/scenario.c	0	ungated	complete
-demo-1.02	1000:181a	w1_abort_on_resource_error	ungated			0	ungated	block-proven
-demo-1.02	1000:1844	w1_release_flagged_picture_planes	ungated			0	ungated	block-proven
+demo-1.02	1000:181a	w1_abort_on_resource_error	block-proven			0	matches	block-proven
+demo-1.02	1000:1844	w1_release_flagged_picture_planes	block-proven			0	matches	block-proven
 demo-1.02	1000:186c		named			0		named
 demo-1.02	1000:191a		named			0		named
 demo-1.02	1000:1b46		indexed			0		indexed
@@ -35,11 +35,11 @@ demo-1.02	1000:1faa		indexed			0		indexed
 demo-1.02	1000:1fe2		indexed			0		indexed
 demo-1.02	1000:201e		indexed			0		indexed
 demo-1.02	1000:20c6		named			0		named
-demo-1.02	1000:2356	w1_run_game_session	ungated			0	ungated	block-proven
+demo-1.02	1000:2356	w1_run_game_session	block-proven			0	matches	block-proven
 demo-1.02	1000:2360		named			0		named
 demo-1.02	1000:23b4		skipped			0		skipped
-demo-1.02	1000:23e4	w1_apply_game_palette	ungated	w1_apply_game_palette	src/modern/warlords1/graphics/palette.c	0	ungated	complete
-demo-1.02	1000:2456	w1_set_vga_dac_color	ungated			0	ungated	block-proven
+demo-1.02	1000:23e4	w1_apply_game_palette	complete	w1_apply_game_palette	src/modern/warlords1/graphics/palette.c	0	matches	complete
+demo-1.02	1000:2456	w1_set_vga_dac_color	block-proven			0	matches	block-proven
 demo-1.02	1000:248e	w1_read_bios_dac_palette_entry	block-proven			0	matches	block-proven
 demo-1.02	1000:24ce	w1_end_human_turn	named	w1_end_human_turn	src/modern/warlords1/turns.c	0		named
 demo-1.02	1000:29c6		named			0		named
@@ -47,21 +47,21 @@ demo-1.02	1000:2dc0		named			0		named
 demo-1.02	1000:2de6	w1_is_reserved_control_w_key	block-proven			0	matches	block-proven
 demo-1.02	1000:2e06		named			0		named
 demo-1.02	1000:3286		named			0		named
-demo-1.02	1000:32e2	w1_activate_board_button	ungated			0	ungated	block-proven
-demo-1.02	1000:336c	w1_update_pressed_board_button	ungated			0	ungated	block-proven
+demo-1.02	1000:32e2	w1_activate_board_button	block-proven			0	matches	block-proven
+demo-1.02	1000:336c	w1_update_pressed_board_button	block-proven			0	matches	block-proven
 demo-1.02	1000:33ba	w1_switch_board_control_mode	ungated			0	ungated	block-proven
 demo-1.02	1000:33fa		named			0		named
-demo-1.02	1000:346a	w1_hide_board_button	ungated			0	ungated	block-proven
-demo-1.02	1000:34b8	w1_draw_visible_board_buttons	ungated			0	ungated	block-proven
+demo-1.02	1000:346a	w1_hide_board_button	block-proven			0	matches	block-proven
+demo-1.02	1000:34b8	w1_draw_visible_board_buttons	block-proven			0	matches	block-proven
 demo-1.02	1000:34fe	w1_reset_tactical_board_controls	ungated			0	ungated	block-proven
 demo-1.02	1000:358a	w1_handle_hero_input	named	w1_handle_hero_input	src/modern/warlords1/hero_recruitment.c	0		named
-demo-1.02	1000:3ad2	w1_find_board_button_index	ungated			0	ungated	block-proven
-demo-1.02	1000:3b2a	w1_set_board_button_variant	ungated			0	ungated	block-proven
-demo-1.02	1000:3b8c	w1_get_board_button_variant	ungated			0	ungated	block-proven
-demo-1.02	1000:3bdc	w1_set_board_button_state_without_redraw	ungated			0	ungated	block-proven
-demo-1.02	1000:3c34	w1_get_board_button_state	ungated			0	ungated	block-proven
-demo-1.02	1000:3c8e	w1_set_board_button_state	ungated			0	ungated	block-proven
-demo-1.02	1000:3d1c	w1_redraw_board_button_by_id	ungated			0	ungated	block-proven
+demo-1.02	1000:3ad2	w1_find_board_button_index	block-proven			0	matches	block-proven
+demo-1.02	1000:3b2a	w1_set_board_button_variant	block-proven			0	matches	block-proven
+demo-1.02	1000:3b8c	w1_get_board_button_variant	block-proven			0	matches	block-proven
+demo-1.02	1000:3bdc	w1_set_board_button_state_without_redraw	block-proven			0	matches	block-proven
+demo-1.02	1000:3c34	w1_get_board_button_state	block-proven			0	matches	block-proven
+demo-1.02	1000:3c8e	w1_set_board_button_state	block-proven			0	matches	block-proven
+demo-1.02	1000:3d1c	w1_redraw_board_button_by_id	block-proven			0	matches	block-proven
 demo-1.02	1000:3d78		named			0		named
 demo-1.02	1000:3e20		named			0		named
 demo-1.02	1000:3eb4		named			0		named
@@ -106,11 +106,11 @@ demo-1.02	1000:4c82	w1_layout_and_draw_board_pull_down	ungated			0	ungated	block
 demo-1.02	1000:4d3e		skipped			0		skipped
 demo-1.02	1000:5008	w1_save_and_draw_board_pull_down_background	ungated			0	ungated	block-proven
 demo-1.02	1000:515a	w1_restore_board_pull_down_background	ungated			0	ungated	block-proven
-demo-1.02	1000:51d6	w1_find_board_menu_row	ungated			0	ungated	block-proven
+demo-1.02	1000:51d6	w1_find_board_menu_row	block-proven			0	matches	block-proven
 demo-1.02	1000:5246	w1_update_board_menu_row_highlight	ungated			0	ungated	block-proven
-demo-1.02	1000:5338	w1_find_board_menu_heading	ungated			0	ungated	block-proven
-demo-1.02	1000:53b8	w1_find_first_available_menu_item	ungated			0	ungated	block-proven
-demo-1.02	1000:540a	w1_resolve_keyboard_menu_row	ungated			0	ungated	block-proven
+demo-1.02	1000:5338	w1_find_board_menu_heading	block-proven			0	matches	block-proven
+demo-1.02	1000:53b8	w1_find_first_available_menu_item	block-proven			0	matches	block-proven
+demo-1.02	1000:540a	w1_resolve_keyboard_menu_row	block-proven			0	matches	block-proven
 demo-1.02	1000:5462	w1_set_board_menu_tick	block-proven			0	matches	block-proven
 demo-1.02	1000:5506	w1_set_board_menu_row_availability	block-proven			0	matches	block-proven
 demo-1.02	1000:55aa	w1_update_board_menu_heading_highlight	ungated			0	ungated	block-proven
@@ -133,7 +133,7 @@ demo-1.02	1000:5f06	w1_draw_text_at_character_position	block-proven			1	matches	
 demo-1.02	1000:5f4e	w1_edit_setup_text_field	block-proven			6	matches	block-proven
 demo-1.02	1000:61e0	w1_edit_board_text	ungated	w1_edit_board_text	src/modern/warlords1/text_editor.c	0	ungated	block-proven
 demo-1.02	1000:650a	w1_wait_for_setup_key	block-proven			0	matches	block-proven
-demo-1.02	1000:651a	w1_wait_for_window_event_mask_aa	ungated			0	ungated	block-proven
+demo-1.02	1000:651a	w1_wait_for_window_event_mask_aa	block-proven			0	matches	block-proven
 demo-1.02	1000:6534	w1_poll_computer_turn_keys	block-proven			0	matches	block-proven
 demo-1.02	1000:6576	w1_poll_computer_turn_keys	block-proven			0	matches	block-proven
 demo-1.02	1000:6642	w1_seed_random_and_mix_setup_state	block-proven			0	matches	block-proven
@@ -181,18 +181,18 @@ demo-1.02	1000:8350		named			0		named
 demo-1.02	1000:8482	w1_open_surrender_offer_dialog	ungated			0	ungated	block-proven
 demo-1.02	1000:8574		named			0		named
 demo-1.02	1000:85c4	w1_initialize_city_production_review_controls	ungated			0	ungated	block-proven
-demo-1.02	1000:868e	w1_close_active_dialog	ungated			0	ungated	block-proven
+demo-1.02	1000:868e	w1_close_active_dialog	block-proven			0	matches	block-proven
 demo-1.02	1000:86a6	w1_suggest_hero_name	ungated	w1_suggest_hero_name	src/modern/warlords1/hero_recruitment.c	0	ungated	complete
 demo-1.02	1000:87e8	w1_open_save_slot_dialog	ungated			0	ungated	block-proven
 demo-1.02	1000:89d4	w1_open_battle_window	ungated			0	ungated	block-proven
-demo-1.02	1000:8a0a	w1_center_board_panel_in_tactical_area	ungated			0	ungated	block-proven
+demo-1.02	1000:8a0a	w1_center_board_panel_in_tactical_area	block-proven			0	matches	block-proven
 demo-1.02	1000:8a4a	w1_record_board_selection_marker	block-proven			0	matches	block-proven
 demo-1.02	1000:8a68	w1_erase_tactical_selection_marker	block-proven			0	matches	block-proven
 demo-1.02	1000:8a86	w1_settle_board_marker_animation	block-proven			0	matches	block-proven
 demo-1.02	1000:8aaa	w1_reset_board_table_entries	block-proven			0	matches	block-proven
 demo-1.02	1000:8af0	w1_append_board_table_entry	block-proven			0	matches	block-proven
 demo-1.02	1000:8b3a		named			0		named
-demo-1.02	1000:8b86	w1_advance_board_marker_frame	ungated			0	ungated	block-proven
+demo-1.02	1000:8b86	w1_advance_board_marker_frame	block-proven			0	matches	block-proven
 demo-1.02	1000:8bd0	w1_draw_selection_cursor	ungated	w1_draw_selection_cursor	src/modern/warlords1/graphics/board_overlays.c	0	ungated	block-proven
 demo-1.02	1000:8d0e	selection_cursor_in_view	complete	selection_cursor_in_view	src/modern/warlords1/graphics/board_overlays.c	0	matches	complete
 demo-1.02	1000:8d3c	w1_refresh_side_movement	ungated	w1_refresh_side_movement	src/modern/warlords1/hero_recruitment.c	0	ungated	complete
@@ -204,17 +204,17 @@ demo-1.02	1000:9246	w1_draw_visible_armies	ungated	w1_draw_visible_armies	src/mo
 demo-1.02	1000:94b0	w1_draw_army_stack	ungated	w1_draw_army_stack	src/modern/warlords1/graphics/board_overlays.c	0	ungated	block-proven
 demo-1.02	1000:95ea	w1_draw_ground_items	ungated	w1_draw_ground_items	src/modern/warlords1/graphics/board_overlays.c	0	ungated	block-proven
 demo-1.02	1000:96b4	w1_draw_viewport_terrain	ungated	w1_draw_viewport_terrain	src/modern/warlords1/graphics/terrain_view.c	0	ungated	block-proven
-demo-1.02	1000:9752	w1_focus_player_capital	ungated	w1_focus_player_capital	src/modern/warlords1/army_commands.c	0	ungated	complete
-demo-1.02	1000:9794	w1_step_tactical_focus_r8c	ungated			0	ungated	block-proven
-demo-1.02	1000:982c	w1_page_map	ungated	w1_page_map	src/modern/warlords1/army_commands.c	0	ungated	complete
-demo-1.02	1000:98aa	w1_center_selected_army	ungated	w1_center_selected_army	src/modern/warlords1/army_commands.c	0	ungated	complete
+demo-1.02	1000:9752	w1_focus_player_capital	complete	w1_focus_player_capital	src/modern/warlords1/army_commands.c	0	matches	complete
+demo-1.02	1000:9794	w1_step_tactical_focus_r8c	block-proven			0	matches	block-proven
+demo-1.02	1000:982c	w1_page_map	complete	w1_page_map	src/modern/warlords1/army_commands.c	0	matches	complete
+demo-1.02	1000:98aa	w1_center_selected_army	complete	w1_center_selected_army	src/modern/warlords1/army_commands.c	0	matches	complete
 demo-1.02	1000:98d0		named			0		named
-demo-1.02	1000:99c4	w1_dispatch_map_navigation_key_r8c	ungated			0	ungated	block-proven
+demo-1.02	1000:99c4	w1_dispatch_map_navigation_key_r8c	block-proven			0	matches	block-proven
 demo-1.02	1000:9a60	w1_flash_battle_casualty	ungated	w1_flash_battle_casualty	src/modern/warlords1/board_war.c	0	ungated	block-proven
-demo-1.02	1000:9ae4	w1_animate_battle_casualties	ungated	w1_animate_battle_casualties	src/modern/warlords1/battle_animation.c	0	ungated	complete
+demo-1.02	1000:9ae4	w1_animate_battle_casualties	complete	w1_animate_battle_casualties	src/modern/warlords1/battle_animation.c	0	matches	complete
 demo-1.02	1000:9c7c	w1_draw_battle_formations	ungated	w1_draw_battle_formations	src/modern/warlords1/battle_animation.c	0	ungated	complete
 demo-1.02	1000:9f32		named			0		named
-demo-1.02	1000:9f38	w1_start_new_game	ungated	w1_start_new_game	src/modern/warlords1/scenario.c	0	ungated	block-proven
+demo-1.02	1000:9f38	w1_start_new_game	block-proven	w1_start_new_game	src/modern/warlords1/scenario.c	0	matches	block-proven
 demo-1.02	1000:9f4e	w1_initialize_world_state	block-proven	w1_initialize_world_state	src/modern/warlords1/scenario.c	0	matches	block-proven
 demo-1.02	1000:9f58	w1_dice	complete	w1_dice	src/modern/warlords1/gameplay.c	0	matches	complete
 demo-1.02	1000:9fc8	w1_seed_turn_random_generator	block-proven			0	matches	block-proven
@@ -238,11 +238,11 @@ demo-1.02	1000:ac2b	w1_fill_board_bounds	ungated			0	ungated	block-proven
 demo-1.02	1000:ac6d	w1_fun_1c65_013c	block-proven			0	matches	block-proven
 demo-1.02	1000:ac89	w1_set_report_palette_ink	block-proven			0	matches	block-proven
 demo-1.02	1000:acbe	w1_measure_board_text	block-proven			0	matches	block-proven
-demo-1.02	1000:acf0	w1_wait_for_input_or_timeout	ungated	w1_wait_for_input_or_timeout	src/modern/warlords1/war_report.c	0	ungated	complete
+demo-1.02	1000:acf0	w1_wait_for_input_or_timeout	complete	w1_wait_for_input_or_timeout	src/modern/warlords1/war_report.c	0	matches	complete
 demo-1.02	1000:ad94	w1_begin_group_cycle	complete	w1_begin_group_cycle	src/modern/warlords1/army_cycle.c	0	matches	complete
-demo-1.02	1000:ae06	w1_next_group	ungated	w1_next_group	src/modern/warlords1/army_cycle.c	0	ungated	block-proven
-demo-1.02	1000:ae58	w1_quit_group	ungated	w1_quit_group	src/modern/warlords1/army_cycle.c	0	ungated	block-proven
-demo-1.02	1000:ae66	w1_defend_group	ungated	w1_defend_group	src/modern/warlords1/army_cycle.c	0	ungated	block-proven
+demo-1.02	1000:ae06	w1_next_group	block-proven	w1_next_group	src/modern/warlords1/army_cycle.c	0	matches	block-proven
+demo-1.02	1000:ae58	w1_quit_group	block-proven	w1_quit_group	src/modern/warlords1/army_cycle.c	0	matches	block-proven
+demo-1.02	1000:ae66	w1_defend_group	block-proven	w1_defend_group	src/modern/warlords1/army_cycle.c	0	matches	block-proven
 demo-1.02	1000:aece	find_next_group	complete	find_next_group	src/modern/warlords1/army_cycle.c	0	matches	complete
 demo-1.02	1000:b050	w1_select_cycle_group	ungated	w1_select_cycle_group	src/modern/warlords1/army_cycle.c	0	ungated	complete
 demo-1.02	1000:b1ca	w1_mark_group_done	complete	w1_mark_group_done	src/modern/warlords1/player_orders.c	0	matches	complete
@@ -255,7 +255,7 @@ demo-1.02	1000:bba6		named			0		named
 demo-1.02	1000:bd20	w1_demo_plan_special_and_hero_orders	named	w1_demo_plan_special_and_hero_orders	src/modern/warlords1/computer/hero_ai.c	0		named
 demo-1.02	1000:bf96	w1_demo_plan_hero_turn	named	w1_demo_plan_hero_turn	src/modern/warlords1/computer/hero_ai.c	0		named
 demo-1.02	1000:c238	w1_demo_plan_special_army	named	w1_demo_plan_special_army	src/modern/warlords1/computer/hero_ai.c	0		named
-demo-1.02	1000:c3a9	w1_select_ai_ruin	ungated	w1_select_ai_ruin	src/modern/warlords1/exploration.c	0	ungated	complete
+demo-1.02	1000:c3a9	w1_select_ai_ruin	complete	w1_select_ai_ruin	src/modern/warlords1/exploration.c	0	matches	complete
 demo-1.02	1000:c596	w1_select_ai_item	complete	w1_select_ai_item	src/modern/warlords1/exploration.c	0	matches	complete
 demo-1.02	1000:c6d7	w1_demo_pick_up_tile_items	named	w1_demo_pick_up_tile_items	src/modern/warlords1/computer/hero_ai.c	0		named
 demo-1.02	1000:c7ba	w1_demo_order_expired	named	w1_demo_order_expired	src/modern/warlords1/computer/hero_ai.c	0		named
@@ -272,19 +272,19 @@ demo-1.02	1000:d2e0	w1_release_all_effect_samples	ungated			0	ungated	block-prov
 demo-1.02	1000:d326	w1_read_effect_sample_file	ungated			0	ungated	block-proven
 demo-1.02	1000:d41c	w1_set_effect_timer_divisor	block-proven			0	matches	block-proven
 demo-1.02	1000:d442	w1_install_effect_timer_handler	ungated			0	ungated	block-proven
-demo-1.02	1000:d468	w1_restore_effect_timer_handler	ungated			1	ungated	block-proven
+demo-1.02	1000:d468	w1_restore_effect_timer_handler	block-proven			1	matches	block-proven
 demo-1.02	1000:d4b0		skipped			0		skipped
-demo-1.02	1000:d504	w1_play_effect_samples_r8c	ungated			0	ungated	block-proven
-demo-1.02	1000:d54d	w1_play_effect_samples_slow_r8c	ungated			0	ungated	block-proven
-demo-1.02	1000:d59a	w1_play_effect_samples_looped_r8c	ungated			0	ungated	block-proven
-demo-1.02	1000:d611	w1_wait_effect_ticks_r9h	ungated			0	ungated	block-proven
+demo-1.02	1000:d504	w1_play_effect_samples_r8c	block-proven			0	matches	block-proven
+demo-1.02	1000:d54d	w1_play_effect_samples_slow_r8c	block-proven			0	matches	block-proven
+demo-1.02	1000:d59a	w1_play_effect_samples_looped_r8c	block-proven			0	matches	block-proven
+demo-1.02	1000:d611	w1_wait_effect_ticks_r9h	weak_spec			0	weak_spec	block-proven
 demo-1.02	1000:d6b0	w1_attack_player_tile	ungated	w1_attack_player_tile	src/modern/warlords1/player_orders.c	0	ungated	complete
 demo-1.02	1000:dacb	w1_move_attacking_stack	ungated	w1_move_attacking_stack	src/modern/warlords1/army.c	0	ungated	complete
-demo-1.02	1000:dcb8	w1_show_attack_prelude	ungated			0	ungated	block-proven
+demo-1.02	1000:dcb8	w1_show_attack_prelude	block-proven			0	matches	block-proven
 demo-1.02	1000:dcdf	w1_resolve_battle	ungated	w1_resolve_battle	src/modern/warlords1/gameplay.c	0	ungated	complete
 demo-1.02	1000:df39		named			0		named
 demo-1.02	1000:dff3	w1_apply_battle_result	ungated	w1_apply_battle_result	src/modern/warlords1/battlefield.c	0	ungated	complete
-demo-1.02	1000:e672	w1_relocate_captured_capital	ungated	w1_relocate_captured_capital	src/modern/warlords1/battlefield.c	0	ungated	complete
+demo-1.02	1000:e672	w1_relocate_captured_capital	complete	w1_relocate_captured_capital	src/modern/warlords1/battlefield.c	0	matches	complete
 demo-1.02	1000:e79b	w1_attack_ai_target	ungated			0	ungated	block-proven
 demo-1.02	1000:e982	w1_drop_fallen_hero_items	ungated	w1_drop_fallen_hero_items	src/modern/warlords1/inventory.c	0	ungated	complete
 demo-1.02	1000:ea30	w1_prepare_battle	ungated	w1_prepare_battle	src/modern/warlords1/battlefield.c	0	ungated	complete
@@ -298,7 +298,7 @@ demo-1.02	1fb6:160e		named			0		named
 demo-1.02	1fb6:18c4		named			0		named
 demo-1.02	1fb6:198c	w1_draw_faction_setup_row	ungated			0	ungated	block-proven
 demo-1.02	1fb6:1a0e		skipped			0		skipped
-demo-1.02	1fb6:1a22	w1_dispatch_faction_setup_input	ungated			0	ungated	block-proven
+demo-1.02	1fb6:1a22	w1_dispatch_faction_setup_input	block-proven			0	matches	block-proven
 demo-1.02	1fb6:1ac4	w1_hit_test_faction_setup_menu	block-proven			0	matches	block-proven
 demo-1.02	1fb6:1b9a	w1_decode_faction_setup_shortcut	block-proven			0	matches	block-proven
 demo-1.02	1fb6:1c48	w1_draw_new_game_setup_panel	ungated			0	ungated	block-proven
@@ -311,7 +311,7 @@ demo-1.02	1fb6:204a	w1_run_computer_city_production	block-proven			0	matches	blo
 demo-1.02	1fb6:2052	w1_advance_city_production	ungated	w1_advance_city_production	src/modern/warlords1/production.c	0	ungated	complete
 demo-1.02	1fb6:22c4	w1_retain_blocked_city_production	block-proven			0	matches	block-proven
 demo-1.02	1fb6:22c8	w1_continue_vector_deliveries	ungated	w1_continue_vector_deliveries	src/modern/warlords1/production.c	0	ungated	complete
-demo-1.02	1fb6:25ac	w1_poll_vector_arrival_notice	ungated			0	ungated	block-proven
+demo-1.02	1fb6:25ac	w1_poll_vector_arrival_notice	block-proven			0	matches	block-proven
 demo-1.02	1fb6:2652	w1_hit_test_vector_arrival_buttons	complete	w1_hit_test_vector_arrival_buttons	src/modern/warlords1/production.c	0	matches	complete
 demo-1.02	1fb6:26c6	w1_decode_vector_arrival_key	complete	w1_decode_vector_arrival_key	src/modern/warlords1/production.c	0	matches	complete
 demo-1.02	1fb6:26ec	w1_draw_vector_arrival_button	ungated	w1_draw_vector_arrival_button	src/modern/warlords1/report_maps.c	0	ungated	block-proven
@@ -334,7 +334,7 @@ demo-1.02	1fb6:47ac	w1_set_ai_production_order	ungated	w1_set_ai_production_orde
 demo-1.02	1fb6:48de	w1_plan_city_defense	ungated	w1_plan_city_defense	src/modern/warlords1/computer/city_strategy.c	0	ungated	complete
 demo-1.02	1fb6:4be8	w1_nearest_ai_target_city	ungated	w1_nearest_ai_target_city	src/modern/warlords1/gameplay.c	0	ungated	complete
 demo-1.02	1fb6:4ca4	w1_consider_ai_truce	ungated	w1_consider_ai_truce	src/modern/warlords1/computer/computer_strategy.c	0	ungated	complete
-demo-1.02	1fb6:51de	w1_show_timed_map_message	ungated	w1_show_timed_map_message	src/modern/warlords1/board_war.c	0	ungated	block-proven
+demo-1.02	1fb6:51de	w1_show_timed_map_message	block-proven	w1_show_timed_map_message	src/modern/warlords1/board_war.c	0	matches	block-proven
 demo-1.02	1fb6:5238	w1_find_army	ungated	w1_find_army	src/modern/warlords1/army.c	0	ungated	complete
 demo-1.02	1fb6:5332	w1_refresh_tile_occupancy	complete	w1_refresh_tile_occupancy	src/modern/warlords1/army.c	0	matches	complete
 demo-1.02	1fb6:53d2	w1_refresh_army_tile_occupancy	block-proven			0	matches	block-proven
@@ -342,13 +342,13 @@ demo-1.02	1fb6:5482	w1_mark_army_tile_occupied	complete	w1_mark_army_tile_occupi
 demo-1.02	1fb6:54ac	w1_allocate_army_slot	ungated	w1_allocate_army_slot	src/modern/warlords1/army.c	0	ungated	complete
 demo-1.02	1fb6:5548	w1_release_army_slot	complete	w1_release_army_slot	src/modern/warlords1/army.c	0	matches	complete
 demo-1.02	1fb6:559a	w1_pick_player_army	ungated	w1_pick_player_army	src/modern/warlords1/army_pick.c	0	ungated	complete
-demo-1.02	1fb6:57e4	w1_format_army_name	ungated	w1_format_army_name	src/modern/warlords1/production.c	0	ungated	complete
+demo-1.02	1fb6:57e4	w1_format_army_name	complete	w1_format_army_name	src/modern/warlords1/production.c	0	matches	complete
 demo-1.02	1fb6:59c4	w1_request_disband	ungated	w1_request_disband	src/modern/warlords1/army_commands.c	0	ungated	complete
-demo-1.02	1fb6:5a5a	w1_disband_selected_armies	ungated	w1_disband_selected_armies	src/modern/warlords1/army_commands.c	0	ungated	complete
-demo-1.02	1fb6:5aca	w1_deselect_player_army	ungated	w1_deselect_player_army	src/modern/warlords1/player_orders.c	0	ungated	complete
+demo-1.02	1fb6:5a5a	w1_disband_selected_armies	complete	w1_disband_selected_armies	src/modern/warlords1/army_commands.c	0	matches	complete
+demo-1.02	1fb6:5aca	w1_deselect_player_army	complete	w1_deselect_player_army	src/modern/warlords1/player_orders.c	0	matches	complete
 demo-1.02	1fb6:5b74	w1_offer_construction	ungated	w1_offer_construction	src/modern/warlords1/construction.c	0	ungated	block-proven
 demo-1.02	1fb6:5cb6	w1_build_fortification	ungated	w1_build_fortification	src/modern/warlords1/construction.c	0	ungated	block-proven
-demo-1.02	1fb6:5d2e	w1_dispatch_deferred_board_action_r9f	ungated			0	ungated	block-proven
+demo-1.02	1fb6:5d2e	w1_dispatch_deferred_board_action_r9f	block-proven			0	matches	block-proven
 demo-1.02	1fb6:5e5a	w1_draw_army_info	ungated	w1_draw_army_info	src/modern/warlords1/report_maps.c	0	ungated	block-proven
 demo-1.02	1fb6:6062	w1_draw_find_heroes	ungated	w1_draw_find_heroes	src/modern/warlords1/report_maps.c	0	ungated	block-proven
 demo-1.02	1fb6:6238	w1_offer_hero	ungated	w1_offer_hero	src/modern/warlords1/hero_recruitment.c	0	ungated	complete
@@ -357,7 +357,7 @@ demo-1.02	1fb6:669c	w1_create_named_hero	ungated	w1_create_named_hero	src/modern
 demo-1.02	1fb6:6914	w1_open_hero_item_menu	ungated	w1_open_hero_item_menu	src/modern/warlords1/inventory.c	0	ungated	block-proven
 demo-1.02	1fb6:698c	w1_pick_up_listed_item	ungated	w1_pick_up_listed_item	src/modern/warlords1/inventory.c	0	ungated	complete
 demo-1.02	1fb6:6a18	w1_open_hero_item_menu	ungated	w1_open_hero_item_menu	src/modern/warlords1/inventory.c	0	ungated	block-proven
-demo-1.02	1fb6:6a8a	w1_drop_listed_item	ungated	w1_drop_listed_item	src/modern/warlords1/inventory.c	0	ungated	complete
+demo-1.02	1fb6:6a8a	w1_drop_listed_item	complete	w1_drop_listed_item	src/modern/warlords1/inventory.c	0	matches	complete
 demo-1.02	1fb6:6ad6	w1_open_hero_item_menu	ungated	w1_open_hero_item_menu	src/modern/warlords1/inventory.c	0	ungated	block-proven
 demo-1.02	1fb6:6b48	w1_clear_board_caption_strip	ungated			0	ungated	block-proven
 demo-1.02	1fb6:6b80	w1_draw_active_faction_caption	ungated			0	ungated	block-proven
@@ -374,7 +374,7 @@ demo-1.02	1fb6:7680	w1_place_ruin_contents	block-proven	w1_place_ruin_contents	s
 demo-1.02	1fb6:781c	w1_build_object_list	ungated	w1_build_object_list	src/modern/warlords1/inventory.c	0	ungated	complete
 demo-1.02	1fb6:79de	w1_draw_initial_hero_object_list	ungated			0	ungated	block-proven
 demo-1.02	1fb6:7a6e	w1_browse_hero_object_list	ungated			0	ungated	block-proven
-demo-1.02	1fb6:7ba8	w1_dispatch_list_item_action	ungated			0	ungated	block-proven
+demo-1.02	1fb6:7ba8	w1_dispatch_list_item_action	block-proven			0	matches	block-proven
 demo-1.02	1fb6:7bfe	w1_winning_scores	ungated	w1_winning_scores	src/modern/warlords1/endgame.c	0	ungated	complete
 demo-1.02	1fb6:7d82	w1_settle_turn_treasury	ungated	w1_settle_turn_treasury	src/modern/warlords1/economy.c	0	ungated	complete
 demo-1.02	1fb6:7dda	w1_recalculate_side_finances	complete	w1_recalculate_side_finances	src/modern/warlords1/economy.c	0	matches	complete
@@ -384,24 +384,24 @@ demo-1.02	1fb6:7f6e	w1_draw_cities_report	ungated	w1_draw_cities_report	src/mode
 demo-1.02	1fb6:8014	w1_draw_armies_report	ungated	w1_draw_armies_report	src/modern/warlords1/war_report.c	0	ungated	block-proven
 demo-1.02	1fb6:80e4	w1_draw_gold_report	ungated	w1_draw_gold_report	src/modern/warlords1/war_report.c	0	ungated	block-proven
 demo-1.02	1fb6:8190	w1_draw_production_report	ungated	w1_draw_production_report	src/modern/warlords1/war_report.c	0	ungated	block-proven
-demo-1.02	1fb6:8298	w1_draw_report_armies	ungated	w1_draw_report_armies	src/modern/warlords1/report_maps.c	0	ungated	block-proven
+demo-1.02	1fb6:8298	w1_draw_report_armies	block-proven	w1_draw_report_armies	src/modern/warlords1/report_maps.c	0	matches	block-proven
 demo-1.02	1fb6:8452	w1_draw_production_indicators	ungated	w1_draw_production_indicators	src/modern/warlords1/report_maps.c	0	ungated	block-proven
 demo-1.02	1fb6:8744	w1_draw_war_report_heading	ungated	w1_draw_war_report_heading	src/modern/warlords1/war_report.c	0	ungated	block-proven
 demo-1.02	1fb6:87f2	w1_draw_war_bar	ungated	w1_draw_war_bar	src/modern/warlords1/war_report.c	0	ungated	block-proven
 demo-1.02	1fb6:88ce	w1_send_selected_city_unit	ungated	w1_send_selected_city_unit	src/modern/warlords1/city_orders.c	0	ungated	complete
 demo-1.02	1fb6:8b5e	w1_build_selected_city_unit	ungated	w1_build_selected_city_unit	src/modern/warlords1/city_orders.c	0	ungated	block-proven
 demo-1.02	1fb6:8c34	w1_stop_city_order	ungated	w1_stop_city_order	src/modern/warlords1/city_orders.c	0	ungated	complete
-demo-1.02	1fb6:8c76	w1_close_city_orders	ungated	w1_close_city_orders	src/modern/warlords1/city_orders.c	0	ungated	complete
+demo-1.02	1fb6:8c76	w1_close_city_orders	complete	w1_close_city_orders	src/modern/warlords1/city_orders.c	0	matches	complete
 demo-1.02	1fb6:8c9c	w1_draw_city_production_review	ungated			0	ungated	block-proven
 demo-1.02	1fb6:8ee8	w1_choose_city_unit	ungated	w1_choose_city_unit	src/modern/warlords1/city_orders.c	0	ungated	block-proven
 demo-1.02	1fb6:9050	w1_draw_city_unit_details	ungated	w1_draw_city_unit_details	src/modern/warlords1/report_dialogs.c	0	ungated	block-proven
-demo-1.02	1fb6:91a8	finish_human_setup	ungated	finish_human_setup	src/modern/warlords1/turns.c	0	ungated	block-proven
+demo-1.02	1fb6:91a8	finish_human_setup	block-proven	finish_human_setup	src/modern/warlords1/turns.c	0	matches	block-proven
 demo-1.02	1fb6:91ea	process_human_city_reports	ungated	process_human_city_reports	src/modern/warlords1/production_dialog.c	0	ungated	block-proven
 demo-1.02	1fb6:925a	process_human_city_reports	named	process_human_city_reports	src/modern/warlords1/production_dialog.c	0		named
 demo-1.02	1fb6:931c	w1_report_city_production	ungated	w1_report_city_production	src/modern/warlords1/production.c	0	ungated	complete
-demo-1.02	1fb6:976a	w1_show_production_notice_for_city	ungated			0	ungated	block-proven
+demo-1.02	1fb6:976a	w1_show_production_notice_for_city	block-proven			0	matches	block-proven
 demo-1.02	1fb6:9784	w1_repeat_city_production	ungated	w1_repeat_city_production	src/modern/warlords1/production.c	0	ungated	block-proven
-demo-1.02	1fb6:9810	w1_cancel_city_vector	ungated	w1_cancel_city_vector	src/modern/warlords1/production.c	0	ungated	complete
+demo-1.02	1fb6:9810	w1_cancel_city_vector	complete	w1_cancel_city_vector	src/modern/warlords1/production.c	0	matches	complete
 demo-1.02	1fb6:983a	w1_produce_city_unit	ungated	w1_produce_city_unit	src/modern/warlords1/production.c	0	ungated	complete
 demo-1.02	1fb6:99c0	w1_draw_city_production_unit_icon	ungated	w1_draw_city_production_unit_icon	src/modern/warlords1/graphics/board_overlays.c	0	ungated	block-proven
 demo-1.02	1fb6:9a0e	w1_draw_city_vector_targets	ungated	w1_draw_city_vector_targets	src/modern/warlords1/graphics/board_overlays.c	0	ungated	block-proven
@@ -423,7 +423,7 @@ demo-1.02	1fb6:b0ba	w1_place_site_ally	ungated	w1_place_site_ally	src/modern/war
 demo-1.02	1fb6:b2d5	w1_spend_search_movement	complete	w1_spend_search_movement	src/modern/warlords1/player_search.c	0	matches	complete
 demo-1.02	1fb6:b3ce	w1_player_pointer_tile	block-proven	w1_player_pointer_tile	src/modern/warlords1/player_pointer.c	0	matches	block-proven
 demo-1.02	1fb6:b408		named			0		named
-demo-1.02	1fb6:b40c	attack_cursor_direction	ungated	attack_cursor_direction	src/modern/warlords1/player_pointer.c	0	ungated	complete
+demo-1.02	1fb6:b40c	attack_cursor_direction	complete	attack_cursor_direction	src/modern/warlords1/player_pointer.c	0	matches	complete
 demo-1.02	1fb6:b87a	w1_get_attack_direction_from_cursor	block-proven			0	matches	block-proven
 demo-1.02	1fb6:b8aa	w1_set_board_cursor_action	ungated			0	ungated	block-proven
 demo-1.02	1fb6:b8e4		named			0		named
@@ -455,19 +455,19 @@ demo-1.02	1fb6:d930	w1_rectangle_is_empty	block-proven			0	matches	block-proven
 demo-1.02	1fb6:d94c	w1_rectangle_contains_coordinates	block-proven			0	matches	block-proven
 demo-1.02	1fb6:d980	w1_outline_context_rectangle	ungated			0	ungated	block-proven
 demo-1.02	1fb6:d9dc	w1_fill_context_rectangle	ungated			0	ungated	block-proven
-demo-1.02	1fb6:da24	w1_poll_and_dequeue_window_event	ungated			0	ungated	block-proven
-demo-1.02	1fb6:da3e	w1_peek_window_event	ungated			0	ungated	block-proven
-demo-1.02	1fb6:da56	w1_wait_for_window_event_mask_aa	ungated			0	ungated	block-proven
+demo-1.02	1fb6:da24	w1_poll_and_dequeue_window_event	block-proven			0	matches	block-proven
+demo-1.02	1fb6:da3e	w1_peek_window_event	block-proven			0	matches	block-proven
+demo-1.02	1fb6:da56	w1_wait_for_window_event_mask_aa	block-proven			0	matches	block-proven
 demo-1.02	1fb6:da82	w1_find_window_event	ungated			0	ungated	block-proven
-demo-1.02	1fb6:db16	w1_collect_window_events	ungated			0	ungated	block-proven
+demo-1.02	1fb6:db16	w1_collect_window_events	block-proven			0	matches	block-proven
 demo-1.02	1fb6:dbca	w1_post_window_event	ungated			0	ungated	block-proven
-demo-1.02	1fb6:dc18	w1_build_window_event	ungated			0	ungated	block-proven
+demo-1.02	1fb6:dc18	w1_build_window_event	block-proven			0	matches	block-proven
 demo-1.02	1fb6:dd06		indexed			0		indexed
-demo-1.02	1fb6:de0e	w1_draw_context_horizontal_span	ungated			0	ungated	block-proven
-demo-1.02	1fb6:de40	w1_draw_context_vertical_span	ungated			0	ungated	block-proven
+demo-1.02	1fb6:de0e	w1_draw_context_horizontal_span	block-proven			0	matches	block-proven
+demo-1.02	1fb6:de40	w1_draw_context_vertical_span	block-proven			0	matches	block-proven
 demo-1.02	1fb6:de72	w1_swap_words	block-proven			0	matches	block-proven
-demo-1.02	1fb6:de94	w1_append_list_payload	weak_spec			0	weak_spec	block-proven
-demo-1.02	1fb6:ded2	w1_allocate_list_tail	matched_low_coverage			0	matched_low_coverage	block-proven
+demo-1.02	1fb6:de94	w1_append_list_payload	block-proven			0	matches	block-proven
+demo-1.02	1fb6:ded2	w1_allocate_list_tail	block-proven			0	matches	block-proven
 demo-1.02	1fb6:df7e	w1_remove_list_node	block-proven			0	matches	block-proven
 demo-1.02	1fb6:dfd8	w1_clear_list	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e024	w1_initialize_default_drawing_context	ungated			0	ungated	block-proven
@@ -477,27 +477,27 @@ demo-1.02	1fb6:e210	w1_set_current_drawing_context	block-proven			0	matches	bloc
 demo-1.02	1fb6:e22a	w1_get_current_drawing_context	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e22e	w1_push_drawing_context	ungated			0	ungated	block-proven
 demo-1.02	1fb6:e268	w1_pop_drawing_context	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e2ce	w1_get_drawing_context_field_block	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e31e	w1_window_point_to_screen	ungated			0	ungated	block-proven
+demo-1.02	1fb6:e2ce	w1_get_drawing_context_field_block	block-proven			0	matches	block-proven
+demo-1.02	1fb6:e31e	w1_window_point_to_screen	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e338		named			0		named
-demo-1.02	1fb6:e352	w1_window_rectangle_to_screen	ungated			0	ungated	block-proven
+demo-1.02	1fb6:e352	w1_window_rectangle_to_screen	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e36c		named			0		named
-demo-1.02	1fb6:e386	w1_set_active_bitmap_font	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e396	w1_set_active_drawing_ink	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e3b4	w1_plot_context_point	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e3e2	w1_plot_current_context_ink	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e406	w1_copy_picture_to_window	ungated			0	ungated	block-proven
+demo-1.02	1fb6:e386	w1_set_active_bitmap_font	block-proven			0	matches	block-proven
+demo-1.02	1fb6:e396	w1_set_active_drawing_ink	block-proven			0	matches	block-proven
+demo-1.02	1fb6:e3b4	w1_plot_context_point	block-proven			0	matches	block-proven
+demo-1.02	1fb6:e3e2	w1_plot_current_context_ink	block-proven			0	matches	block-proven
+demo-1.02	1fb6:e406	w1_copy_picture_to_window	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e442	w1_draw_masked_sprite_r9g	ungated			0	ungated	block-proven
-demo-1.02	1fb6:e5d0	w1_draw_beveled_frame	ungated	w1_draw_beveled_frame	src/modern/warlords1/graphics/picture.c	0	ungated	block-proven
-demo-1.02	1fb6:e6ba	w1_forward_context_adjusted_rectangle	ungated			0	ungated	block-proven
+demo-1.02	1fb6:e5d0	w1_draw_beveled_frame	block-proven	w1_draw_beveled_frame	src/modern/warlords1/graphics/picture.c	0	matches	block-proven
+demo-1.02	1fb6:e6ba	w1_forward_context_adjusted_rectangle	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e708	w1_fill_picture_rectangle	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e756	w1_run_dos_launch_setup	ungated			0	ungated	block-proven
 demo-1.02	1fb6:e790	w1_refresh_window_input_cursor	block-proven			0	matches	block-proven
 demo-1.02	1fb6:e796	w1_format_and_report_diagnostic	ungated			0	ungated	block-proven
 demo-1.02	1fb6:e7ca		indexed			0		indexed
-demo-1.02	1fb6:e8c0	w1_handle_board_window_shadow_style	ungated			2	ungated	block-proven
+demo-1.02	1fb6:e8c0	w1_handle_board_window_shadow_style	block-proven			2	matches	block-proven
 demo-1.02	1fb6:e9d2	w1_create_board_window	ungated			4	ungated	block-proven
-demo-1.02	1fb6:eb30	w1_destroy_board_window	ungated			1	ungated	block-proven
+demo-1.02	1fb6:eb30	w1_destroy_board_window	block-proven			1	matches	block-proven
 demo-1.02	1fb6:eba0	w1_set_current_board_window	ungated			0	ungated	block-proven
 demo-1.02	1fb6:ebce	w1_get_current_board_window	block-proven			0	matches	block-proven
 demo-1.02	1fb6:ebd2	w1_push_board_window	ungated			0	ungated	block-proven
@@ -505,19 +505,19 @@ demo-1.02	1fb6:ec0c	w1_pop_board_window	ungated			0	ungated	block-proven
 demo-1.02	1fb6:ec20	w1_set_board_window_title	ungated			1	ungated	block-proven
 demo-1.02	1fb6:ec7c	w1_get_board_window_word_at_8c	block-proven			0	matches	block-proven
 demo-1.02	1fb6:ec8c	w1_set_board_window_words_at_8c_and_8e	block-proven			0	matches	block-proven
-demo-1.02	1fb6:eca8	w1_position_dialog	ungated	w1_position_dialog	src/modern/warlords1/graphics/picture.c	0	ungated	complete
+demo-1.02	1fb6:eca8	w1_position_dialog	complete	w1_position_dialog	src/modern/warlords1/graphics/picture.c	0	matches	complete
 demo-1.02	1fb6:ed1e	w1_noop_3552_0358	block-proven			0	matches	block-proven
 demo-1.02	1fb6:ed20	w1_initialize_bitmap_font_descriptor	ungated			0	ungated	block-proven
 demo-1.02	1fb6:edb8	w1_draw_bitmap_glyph	ungated			0	ungated	block-proven
 demo-1.02	1fb6:ee4e	w1_draw_bitmap_text	ungated			0	ungated	block-proven
 demo-1.02	1fb6:ee80	w1_draw_formatted_bitmap_text	ungated			0	ungated	block-proven
 demo-1.02	1fb6:eeba	w1_draw_right_aligned_bitmap_number	ungated			0	ungated	block-proven
-demo-1.02	1fb6:ef24	w1_draw_label_field	ungated	w1_draw_label_field	src/modern/warlords1/graphics/board_text.c	0	ungated	block-proven
-demo-1.02	1fb6:ef96	w1_get_bitmap_glyph_width	ungated			0	ungated	block-proven
-demo-1.02	1fb6:efb8	w1_get_bitmap_font_height	ungated			0	ungated	block-proven
-demo-1.02	1fb6:efc6	w1_get_bitmap_text_width	ungated			0	ungated	block-proven
-demo-1.02	1fb6:eff6	w1_measure_bitmap_text	ungated			0	ungated	block-proven
-demo-1.02	1fb6:f01e	w1_get_bitmap_glyph_index	ungated			0	ungated	block-proven
+demo-1.02	1fb6:ef24	w1_draw_label_field	block-proven	w1_draw_label_field	src/modern/warlords1/graphics/board_text.c	0	matches	block-proven
+demo-1.02	1fb6:ef96	w1_get_bitmap_glyph_width	block-proven			0	matches	block-proven
+demo-1.02	1fb6:efb8	w1_get_bitmap_font_height	block-proven			0	matches	block-proven
+demo-1.02	1fb6:efc6	w1_get_bitmap_text_width	block-proven			0	matches	block-proven
+demo-1.02	1fb6:eff6	w1_measure_bitmap_text	block-proven			0	matches	block-proven
+demo-1.02	1fb6:f01e	w1_get_bitmap_glyph_index	block-proven			0	matches	block-proven
 demo-1.02	1fb6:f078	w1_fill_bitmap_text_background_span	ungated			0	ungated	block-proven
 demo-1.02	1fb6:f0da	w1_free_flagged_near_block	block-proven			0	matches	block-proven
 demo-1.02	1fb6:f0f8		indexed			5		indexed
@@ -530,11 +530,11 @@ demo-1.02	1fb6:f8c0	w1_masked_copy_words_separate_segments	block-proven			0	matc
 demo-1.02	1fb6:f941	w1_masked_copy_words_single_segment	block-proven			0	matches	block-proven
 demo-1.02	1fb6:f9c6	w1_setIntr	block-proven			2	matches	block-proven
 demo-1.02	1fb6:f9f9	w1_initKybdInt	ungated			0	ungated	block-proven
-demo-1.02	1fb6:fa1e	w1_rmKybdInt	ungated			1	ungated	block-proven
+demo-1.02	1fb6:fa1e	w1_rmKybdInt	block-proven			1	matches	block-proven
 demo-1.02	1fb6:fa41	w1_initBrkInt	ungated			0	ungated	block-proven
-demo-1.02	1fb6:fa74	w1_rmBrkInt	ungated			2	ungated	block-proven
+demo-1.02	1fb6:fa74	w1_rmBrkInt	block-proven			2	matches	block-proven
 demo-1.02	1fb6:faa6	w1_initErrInt	ungated			0	ungated	block-proven
-demo-1.02	1fb6:facc	w1_rmErrInt	ungated			1	ungated	block-proven
+demo-1.02	1fb6:facc	w1_rmErrInt	block-proven			1	matches	block-proven
 demo-1.02	1fb6:faee		skipped			1		skipped
 demo-1.02	1fb6:fb5c		skipped			3		skipped
 demo-1.02	1fb6:fc7c	w1_probe_video_controller_register	block-proven			0	matches	block-proven
@@ -544,7 +544,7 @@ demo-1.02	1fb6:fcde	w1_set_video_overscan_colour	block-proven			1	matches	block-
 demo-1.02	1fb6:fcf0	w1_set_video_background_colour	block-proven			1	matches	block-proven
 demo-1.02	1fb6:fd6e	w1_initialize_picture_storage_allocator	block-proven			0	matches	block-proven
 demo-1.02	1fb6:fd9a	w1_allocate_picture_storage	ungated			0	ungated	block-proven
-demo-1.02	1fb6:fe40	w1_free_picture_storage	ungated			0	ungated	block-proven
+demo-1.02	1fb6:fe40	w1_free_picture_storage	matched_low_coverage			0	matched_low_coverage	block-proven
 demo-1.02	1fb6:fefa	w1_acquire_picture_storage_descriptor	ungated			0	ungated	block-proven
 demo-1.02	1fb6:ff56	w1_release_picture_storage_descriptor	ungated			0	ungated	block-proven
 demo-1.02	2fac:0008	w1_initialize_dos_mouse	block-proven			1	matches	block-proven
@@ -593,7 +593,7 @@ demo-1.02	2fac:1f9a	w1_release_picture_planes	matched_low_coverage			0	matched_l
 demo-1.02	2fac:200c	w1_allocate_picture_plane_from_dimensions	block-proven			0	matches	block-proven
 demo-1.02	2fac:2020	w1_free_dos_segment_if_nonzero	block-proven			0	matches	block-proven
 demo-1.02	2fac:203e	w1_allow_picture_video_memory	block-proven			0	matches	block-proven
-demo-1.02	2fac:2052	w1_prepare_planar_picture_storage	ungated			0	ungated	block-proven
+demo-1.02	2fac:2052	w1_prepare_planar_picture_storage	block-proven			0	matches	block-proven
 demo-1.02	2fac:21a2	w1_draw_picture_horizontal_span	ungated			0	ungated	block-proven
 demo-1.02	2fac:2450	w1_draw_picture_vertical_span	ungated			0	ungated	block-proven
 demo-1.02	2fac:289e		named			0		named
@@ -663,11 +663,11 @@ demo-1.02	2fac:4fd0	w1_silence_sound_channel_output	block-proven			0	matches	blo
 demo-1.02	2fac:500c	w1_set_pc_speaker_enabled	block-proven			0	matches	block-proven
 demo-1.02	2fac:5030	w1_program_pc_speaker_pit_divisor	block-proven			0	matches	block-proven
 demo-1.02	2fac:507e	w1_install_interrupt_handler_once	ungated			0	ungated	block-proven
-demo-1.02	2fac:50a5	w1_clear_interrupt_install_flag_and_call_dos	ungated			1	ungated	block-proven
+demo-1.02	2fac:50a5	w1_clear_interrupt_install_flag_and_call_dos	block-proven			1	matches	block-proven
 demo-1.02	2fac:50c6	w1_read_interrupt_module_byte	block-proven			0	matches	block-proven
 demo-1.02	2fac:50d8	w1_initialize_programmable_sound_generator	block-proven			0	matches	block-proven
-demo-1.02	2fac:50fd	w1_set_psg_tone_period	ungated			0	ungated	block-proven
-demo-1.02	2fac:511e	w1_set_psg_channel_attenuation	ungated			0	ungated	block-proven
+demo-1.02	2fac:50fd	w1_set_psg_tone_period	block-proven			0	matches	block-proven
+demo-1.02	2fac:511e	w1_set_psg_channel_attenuation	block-proven			0	matches	block-proven
 demo-1.02	2fac:5140		skipped			10		skipped
 demo-1.02	2fac:52ca		skipped			2		skipped
 demo-1.02	2fac:5328		skipped			3		skipped

@@ -1,11 +1,116 @@
-# Demo 1.02 gated audit, 2026-12-15
+# Demo 1.02 gated audit, 2026-12-16
 
 The [sweep](demo-sweep.tsv) records one result per resolved entry and prototype group.
 The [integration audit](integration-demo.tsv) has one row per DOS entry. A passing group
 can cover the same entry as another group. Gate results are separate from the evidence
 required to name a routine or mark it reachable from the Windows game.
 
-## Sweep
+## Step D2
+
+| Measure | Before D2 | After D2 |
+| --- | ---: | ---: |
+| Gated matches, groups | 190 | 283 |
+| Differs, groups | 197 | 234 |
+| Error, resolved groups | 131 | 0 |
+| Weak spec, groups | 1 | 1 |
+| Low coverage, groups | 2 | 3 |
+| Passing DOS entries | 187 | 280 |
+| Complete | 34 | 50 |
+| Block-proven | 153 | 230 |
+| Ungated entries | 327 | 234 |
+| Weak spec, entries | 1 | 1 |
+| Low coverage, entries | 2 | 2 |
+
+All 190 previous matches passed again. Of the 131 previous errors, 39 now
+pass, 91 differ and one falls below the coverage threshold. Of the previous
+197 differences, 52 now pass. The other two new passes were previously weak
+or below the coverage threshold.
+
+Three addresses each have two passing groups. At 1fb6:e8c0 the draw variant
+passes while the other prototype has low coverage. This accounts for the
+different group and entry totals. All 280 passing addresses agree between
+the sweep and the audit.
+
+Use the unmodified Demo distribution from the local research collection. The
+checker selects `.work/demo` when that directory exists. The D2 run used all
+12 files from `references/WARLRD.ZIP`, checked byte for byte against the archive.
+The executable and assets stay outside version control. The checker uses the
+hash-verified unpacked image of WARDEMO.EXE for DOS execution.
+
+From the repository root, with the checker virtual environment available, run
+
+```powershell
+$env:PYTHONPATH = 'tools/dos_check'
+$py = '.work/checker/venv/Scripts/python.exe'
+& $py -m dos_check --repo $PWD --edition demo-1.02 --all --cases 200 --budget 2100 --json
+& $py -I tools/audit_integration.py --edition demo-1.02
+```
+
+The sweep uses seed 1 and the default mutant timeout. The batches have an
+800-second worker budget except for `w1_load_default_save_slot`, which has
+2,100 seconds for three variants using the original loader. The full inventory
+has 655 resolved spec rows across 521 groups and 235 unresolved diagnostics.
+The unresolved rows collapse to 178 family names. The 122 routines in the
+separate [unmapped inventory](demo-remaining.tsv) are unchanged.
+
+### What changed
+
+* [Demo environments](check-envs-demo.tsv) follow the startup at 1000:20c6.
+  The video probe at 1fb6:fb74 saves DX at 7bdc. DX=1 selects the VGA LBM
+  path. The setup environment follows the SETUP.LBM call at 1fb6:162e..1642.
+* The [translation table](demo-spec-addresses.tsv) adds 104 evidenced rows.
+  These include indirect calls, embedded pointers, and test buffers used by
+  routines that index relative to Retail addresses. For self-referential test
+  buffers, the checker initializes the Demo pointer separately and compares
+  both buffers. It never mirrors writes between them.
+* [Demo specs](check-specs-demo.tsv) add 15 fixture declarations and two
+  variants. The keyboard case follows the eight-slot scan at 1fb6:170d..1731
+  and the no-save check for L/l at 1fb6:1c0c. The menu case checks all six
+  headings from the descriptor at 1688, including the overlap that the
+  backwards search at 1000:5354..53a2 resolves in favor of the last heading.
+* Demo mutant checks guard each plain global against wrapped 16-bit writes.
+  Alternating guard values expose invalid reads that a constant nonzero value
+  could hide. Retail keeps its original allocation path.
+
+### Interpretation
+
+All 70 startup errors, 60 Unicorn faults and the board-control input wait
+from Wave 2 now reach comparisons. None of the 43 undeclared-memory failures
+remains. The checker stops at the first mismatch, so a newly visible mismatch
+can still come from the fixture or the Retail C wrapper.
+
+The 234 differences include 15 undeclared interrupt services, 11 calls that
+did not return, 15 requests outside the declared buffers and two native
+access violations in `w1b_enter_hero_ruin` and `w1b_apply_battle_result`.
+The garrison wrapper also faulted in an earlier run. In the final sweep it
+requested the Retail address 3f8f:3a60 outside the supplied buffers.
+None of these results establishes a gameplay difference.
+
+The tick wait has an unexplained surviving decrement mutant. Picture storage
+release, picture plane release and the shadow-style check have incomplete
+coverage. The sweep preserves each failure without carrying Retail waivers
+into the Demo.
+
+Examples confirmed in the two disassemblies include the following.
+
+* The Demo passes menu descriptor 1688 at 1000:33d1. Retail passes 1f50 at
+  1312:036f. The Demo descriptor has six headings and 22 actions.
+* After redrawing the board, 1000:b926..b92e calls 1fb6:6ea0 directly.
+  Retail 1cdf:0679..0681 pushes the clear argument and removes it after
+  calling 2d3c:0348.
+* The Demo hero-offer path passes 5a1b to 1fb6:669c at 1fb6:655e..6563.
+  Retail 2cad:02f4..02fe calls 1888:0fe2 first and passes a880.
+
+### Retail regression checks
+
+The map verifier checked two executables, 1,666 entries, 1,230 compiled
+entries and 6,444 calls. The clean Release build and the 1,774-export compare
+DLL built without warnings. All 34 CTests passed. The longest tracked C
+source or header is 400 lines. All 16 targeted Retail groups agreed with
+the existing Retail audit at 200 cases per variant. Fifteen passed and the
+tick wait remained weak. The Retail audit and game sources are unchanged.
+
+## Earlier sweeps
 
 | Result | Initial | Wave 1 | Wave 2 |
 | --- | ---: | ---: | ---: |
@@ -62,7 +167,7 @@ equivalence for the byte counter applies because the code tests only for zero.
 `w1_append_list_payload` has unexplained survivors. `w1_allocate_list_tail` hit 6/13
 blocks and `w1_release_picture_planes` hit 9/11. None is counted as passing.
 
-## Integration and Retail regression
+## Earlier integration and Retail regression
 
 The audit recomputes each cache key and checks the effective spec, live target and
 planted faults. All 187 passing entries now have naming and compilation evidence.
