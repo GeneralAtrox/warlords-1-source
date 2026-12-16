@@ -810,3 +810,107 @@ w1b_attack_ai_target@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #]
 w1b_execute_observed_ai_order@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
 w1b_move_ai_towards@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
 w1b_search_ai_site@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
+ds:0x9e7e	ds:0x933a	1000:4718..471d sets both pointers to the navigation state at 933a.
+root:board@ds:0x9e74	ds:0x9330+2	1000:4459 loads the descriptor pointer. Its nested table and count are synthetic near buffers.
+root:btn@ds:0x9e74	ds:0x9330+2	1000:4459 loads the descriptor pointer. Its nested table and count are synthetic near buffers.
+root:context@ds:0xae2e	ds:0xa0c6+2	1fb6:f07e loads the active context pointer. The generated context stays at its explicit near address.
+root:dg@ds:0xae2e	ds:0xa0c6+2	1fb6:f07e loads the active context pointer. The generated context stays at its explicit near address.
+root:dgroup@ds:0xae2e	ds:0xa0c6+2	1fb6:f07e loads the active context pointer. The generated context stays at its explicit near address.
+root:font@ds:0xae2e	ds:0xa0c6+2	1fb6:f07e loads the active context pointer. The generated context stays at its explicit near address.
+root:font_state@ds:0xae2e	ds:0xa0c6+2	1fb6:f07e loads the active context pointer. The generated context stays at its explicit near address.
+root:menu@ds:0x9e78	ds:0x9334+6	1000:474d..4755 menu state, descriptor and state storage pointers. The test table supplies all three.
+root:menu@ds:0x9e7a	ds:0x9336+2	1000:53c6 loads the supplied menu descriptor pointer.
+root:window@ds:0xae2e	ds:0xa0c6+2	1fb6:f07e loads the active context pointer. The generated context stays at its explicit near address.
+seed:aptr@ds:0xb6d6=fixed(0000f4381800f4383000f4384800f4386000f4387800f4389000f438a800f438)	fixed(0000c3331800c3333000c3334800c3336000c3337800c3339000c333a800c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:dptr@ds:0xa89e=fixed(c000f438d800f438f000f4380801f4382001f4383801f4385001f4386801f4388001f4389801f438b001f438c801f438e001f438f801f4381002f4382802f4384002f4385802f4387002f4388802f438a002f438b802f438d002f438e802f4380003f4381803f4383003f4384803f4386003f4387803f4389003f438a803f438)	fixed(c000c333d800c333f000c3330801c3332001c3333801c3335001c3336801c3338001c3339801c333b001c333c801c333e001c333f801c3331002c3332802c3334002c3335802c3337002c3338802c333a002c333b802c333d002c333e802c3330003c3331803c3333003c3334803c3336003c3337803c3339003c333a803c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:esword@ds:0x92f4=fixed(c044)	fixed(8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:esword@ds:0x937c=fixed(c044)	fixed(8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:hero@ds:0xb2b6=fixed(3000f438)	fixed(3000c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:hero@ds:0xb2b6=fixed(4800f438)	fixed(4800c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:hero@ds:0xb2b6=fixed(6000f438)	fixed(6000c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:lead@ds:0xb2e2=fixed(0000f438)	fixed(0000c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:leader@ds:0xb2e2=fixed(0000f438)	fixed(0000c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:leader@ds:0xb2e2=fixed(3000f438)	fixed(3000c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:leader@ds:0xb2e2=fixed(4800f438)	fixed(4800c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:seg9392@ds:0x9392=fixed(c044)	fixed(8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:seg9394@ds:0x9394=fixed(c044)	fixed(8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:segs@ds:0x92c4=fixed(c044c044)	fixed(8f3f8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:segs@ds:0x92c8=fixed(c044)	fixed(8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:segs@ds:0x9392=fixed(c044c044)	fixed(8f3f8f3f)	DGROUP selector in the startup MOV DI at 39e5:001c / 2fac:514a.
+seed:slots@ds:0xb2ba=fixed(0000f4381800f438000000003000f43800000000000000000000000000000000)	fixed(0000c3331800c333000000003000c33300000000000000000000000000000000)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:slots@ds:0xb2ba=fixed(0000f4381800f438000000004800f4386000f438000000009000f438a800f438)	fixed(0000c3331800c333000000004800c3336000c333000000009000c333a800c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+seed:slots@ds:0xb2ba=fixed(0000f4381800f4383000f4384800f4386000f4387800f4389000f438a800f438)	fixed(0000c3331800c3333000c3334800c3336000c3337800c3339000c333a800c333)	Far army pointers into the test pool. 1000:5b62 sets its segment to 33c3. Keep offsets and nulls.
+w1_write_packed_pixel_bit@input:selector=pick(0x880e,0xa100)	selector=pick(0x7cd4,0xa100)	2fac:02b9 compares the selector with the display descriptor. The second selector points at scratch.
+w1_write_packed_two_bit_pixel@input:selector=pick(0x880e,0x9000)	selector=pick(0x7cd4,0x9000)	2fac:017f compares the selector with the display descriptor. The second selector points at scratch.
+w1b_drop_fallen_hero_items@input:segment=pick(14580)	segment=pick(0x33c3)	1000:5b62 loads 33c3 as the segment for the army pool used by this argument.
+w1b_select_cycle_group@input:segment=pick(14580)	segment=pick(0x33c3)	1000:5b62 loads 33c3 as the segment for the army pool used by this argument.
+callee:1312:000e	1000:24ce	1260:0332 / 1000:2358 before exit
+callee:2289:0004	1000:d6b0	3232:017a / 1fb6:ba28 following PUSH AX
+callee:274c:0088	1fb6:1db0	16c7:012d / 1000:5bf9 before copying nine bytes
+callee:2c5c:0134	1fb6:5e56	2c5c:0051 / 1fb6:5d73, both MOV AX,1 and RETF
+callee:2cad:0438	1fb6:669c	2cad:02fe / 1fb6:6563 after treasury threshold
+callee:2d3c:0348	1fb6:6ea0	1cdf:067c / 1000:b929 selected status after redraw. Demo omits the clear argument.
+callee:2f0e:0ad8	1fb6:931c	2f0e:099f / 1fb6:922d, city and local record, test AX
+callee:3043:0000	1fb6:9b0c	2c5c:00b8 / 1fb6:5ddc, last dispatch arm
+ds:0x1ab3	ds:0x12ab	1583:0132 / 1000:4838 cancel word at offset one
+ds:0x1d6e	ds:0x14f4	1000:33d1 descriptor 1688, 1000:5416..541a load first word (14f4), stride 26h
+ds:0x2077	ds:0x1797	16c7:0138 / 1000:5c04 MOV SI, source of nine bytes
+ds:0x8846	ds:0x7d0c	2fac:16b5..16be stores 7cf2 + mode * 1a at 7ddc, giving 7d0c for VGA mode 1.
+w1_handle_board_window_shadow_style@ds:0xa4d4	ds:0x96ea	1fb6:e231..e259, initial word at 7aba is 96ea, upper limit 9712.
+ds:0xb2c2	ds:0xa552	1000:ae96..aeb6, LES [a54a+4*index] over eight group slots, index 2.
+ds:0xb2c6	ds:0xa556	1000:ae96..aeb6, LES [a54a+4*index] over eight group slots, index 3.
+ds:0xb2ca	ds:0xa55a	1000:ae96..aeb6, LES [a54a+4*index] over eight group slots, index 4.
+ds:0xb2ce	ds:0xa55e	1000:ae96..aeb6, LES [a54a+4*index] over eight group slots, index 5.
+ds:0xb2d2	ds:0xa562	1000:ae96..aeb6, LES [a54a+4*index] over eight group slots, index 6.
+ds:0xb2d6	ds:0xa566	1000:ae96..aeb6, LES [a54a+4*index] over eight group slots, index 7.
+ds:0xb7ea	ds:0xaa14	1fb6:8d18..8d3b uses the pointer array at 676a. First pointer aa14, third aac2.
+ds:0xb8c6	ds:0xaaf2	16c7:0135 / 1000:5c01 MOV DI, destination of nine bytes
+w1_allocate_picture_storage@root:pool@ds:0xa506	ds:0x971c+2	1fb6:fdc0..fdca follows the synthetic linked list via the pointer at 971c.
+seed:ctx@ds:0xad76=fixed(ceac)	fixed(6c9f)	1fb6:8ead passes [a014], seeded with the context installed by 1fb6:e074.
+seed:top@ds:0x85ec=words(1,0xa4d4..0xa4fa)	words(1,0x96ea..0x9710)	1fb6:e231 checks 9712. Initial stack pointer 7aba contains 96ea. Last word before the limit is 9710.
+w1_handle_board_window_shadow_style@ds:0xac8e	ds:0x9f2c	1fb6:e8cb pushes window+40h as context. 1fb6:e074 installs 9f6c, hence test window 9f2c.
+w1_handle_board_window_shadow_style@input:woff=pick(0xac8e)	woff=pick(0x9f2c)	1fb6:e8cb pushes window+40h as context. 1fb6:e074 installs 9f6c, hence test window 9f2c.
+w1b_resolve_battle@abs:48f4	abs:48f4	1000:dcec..dd6b loads segments from 87cc. Keep the synthetic army pool at the segment required by far_army_p3c7, with army pointers into that same pool.
+w1b_resolve_battle@seed:aptr@ds:0xb6d6=fixed(0000f4381800f4383000f4384800f4386000f4387800f4389000f438a800f438)	fixed(0000f4381800f4383000f4384800f4386000f4387800f4389000f438a800f438)	1000:dcec..dd6b loads segments from 87cc. Keep the synthetic army pool at the segment required by far_army_p3c7, with army pointers into that same pool.
+w1b_resolve_battle@seed:dptr@ds:0xa89e=fixed(c000f438d800f438f000f4380801f4382001f4383801f4385001f4386801f4388001f4389801f438b001f438c801f438e001f438f801f4381002f4382802f4384002f4385802f4387002f4388802f438a002f438b802f438d002f438e802f4380003f4381803f4383003f4384803f4386003f4387803f4389003f438a803f438)	fixed(c000f438d800f438f000f4380801f4382001f4383801f4385001f4386801f4388001f4389801f438b001f438c801f438e001f438f801f4381002f4382802f4384002f4385802f4387002f4388802f438a002f438b802f438d002f438e802f4380003f4381803f4383003f4384803f4386003f4387803f4389003f438a803f438)	1000:dcec..dd6b loads segments from 87cc. Keep the synthetic army pool at the segment required by far_army_p3c7, with army pointers into that same pool.
+w1b_resolve_battle@seed:segs@ds:0x9302=fixed(f4389d309d30f4389d30f4389d30f438f438f4389d30)	fixed(f4386c2b6c2bf4386c2bf4386c2bf438f438f4386c2b)	1000:dcec..dd6b loads segments from 87cc. Keep the synthetic army pool at the segment required by far_army_p3c7, with army pointers into that same pool.
+w1_draw_city_production_review@ds:0xb7ea	ds:0xb7ea	The C indexes its supplied text block relative to b7ea. Keep this synthetic buffer at the offsets in the six explicit field pointers.
+w1_draw_city_production_review@seed:fields@ds:0x7300=keep(0x20)	keep(0x20) +0:fixed(eab784b898b8a4b8aeb8bab8)	1fb6:8d18..8d3b follows the six pointers at 676a. Supply the Retail 7300 pointer words for the explicit test buffer, preserving Demo linked fields at 6776.
+w1_initialize_city_production_review_controls@seed:cfont@ds:0xad0c=fixed(18b7)	fixed(eea9)	1000:40b2 pushes the font at 1ce0 (a9ee). The synthetic context puts its font word at acce+3e.
+w1_layout_and_draw_board_pull_down@ds:0x1d6e	ds:0x1d6e	Explicit test buffer indexed by menu_r7.h. The Demo follows the pointers at 9334 and 9336 (1000:4ca9..4caf, 1000:483e..4845).
+w1_layout_and_draw_board_pull_down@ds:0x1f50	ds:0x1f50	Explicit test buffer indexed by menu_r7.h. The Demo follows the pointers at 9334 and 9336 (1000:4ca9..4caf, 1000:483e..4845).
+w1_layout_and_draw_board_pull_down@ds:0x8846	ds:0x8846	The C indexes its supplied display relative to 8846. Demo 1000:4cc5..4cc9 reads the width via 7ddc.
+w1_layout_and_draw_board_pull_down@ds:0x9e7e	ds:0x9e7e	Explicit test buffer indexed by menu_r7.h. The Demo follows the pointers at 9334 and 9336 (1000:4ca9..4caf, 1000:483e..4845).
+w1_layout_and_draw_board_pull_down@seed:actions@ds:0x1e78=keep(0xd8)	fixed(c01ac81ad01a0000c01ac81ad01ac01ac81ad01ad81ac01ac81ad01ac01ac81ad01ad81ac01ac81ad01a0000c01ac81ad01ac01ac81ad01ac01ac81ad01ac01ac81ad01a0000c01ac81ad01ac01ac81ad01ac01ac81ad01ac01ac81ad01ac01ac81ad01ac01ac81ad01a0000c01ac81ad01ac01ac81ad01ac01ac81ad01ac01ac81ad01ac01ac81ad01a0000c01ac81ad01a00000000)	Synthetic lists matching Demo 1460..14f3, including the two separators in heading 1, then a null list for index 6.
+w1_layout_and_draw_board_pull_down@seed:desc@ds:0x1f50=keep(10)	fixed(6e1d781e060016000000)	Descriptor 1688 contains 14f4, 15d8, six headings and 22 actions. Use test buffers for both near addresses.
+w1_layout_and_draw_board_pull_down@seed:display@ds:0x8846=keep(0x20)	keep(0x20) +0:fixed(010028008002c80000a0000001000400010000000e00000000a0)	Demo mode 1 display at 7d0c (2fac:16b5..16be), including width 640 and height 200. Rebase into the explicit display buffer.
+w1_layout_and_draw_board_pull_down@seed:dref@ds:0x8916=keep(2)	fixed(4688)	1000:4cc5..4cc9 dereferences the display buffer at +4. Supply the same test pointer to both sides.
+w1_layout_and_draw_board_pull_down@seed:ptrs@ds:0x9e78=keep(6)	fixed(7e9e501f7e9e)	1000:4718..471d and 4ca9..4caf. Route the two navigation pointers and descriptor to the supplied C test buffers.
+w1_layout_and_draw_board_pull_down@seed:table@ds:0x1d6e=keep(0x10a) +0x1e:words(1,40..200) +0x20:words(1,20..120) +0x22:words(1,10..100) +0x12:words(2,0..65535) +0x18:words(1,0..63) +0x1a:fixed(0000) +0x44:words(1,40..200) +0x46:words(1,20..120) +0x48:words(1,10..100) +0x38:words(2,0..65535) +0x3e:words(1,0..63) +0x40:fixed(0000) +0x6a:words(1,40..200) +0x6c:words(1,20..120) +0x6e:words(1,10..100) +0x5e:words(2,0..65535) +0x64:words(1,0..63) +0x66:fixed(0000) +0x90:words(1,40..200) +0x92:words(1,20..120) +0x94:words(1,10..100) +0x84:words(2,0..65535) +0x8a:words(1,0..63) +0x8c:fixed(0000) +0xb6:words(1,40..200) +0xb8:words(1,20..120) +0xba:words(1,10..100) +0xaa:words(2,0..65535) +0xb0:words(1,0xfffd..0xffff) +0xb2:fixed(ffff) +0xdc:words(1,40..200) +0xde:words(1,20..120) +0xe0:words(1,10..100) +0xd0:words(2,0..65535) +0xd6:words(1,0xfffd..0xffff) +0xd8:fixed(ffff) +0x102:words(1,40..200) +0x104:words(1,20..120) +0x106:words(1,10..100) +0xf6:words(2,0..65535) +0xfc:words(1,0xfffd..0xffff) +0xfe:fixed(ffff)	bytes(266,0..0) +0x1e:words(1,40..200) +0x20:words(1,20..120) +0x22:words(1,10..100) +0x12:words(2,0..65535) +0x18:words(1,0..63) +0x1a:fixed(0000) +0x44:words(1,40..200) +0x46:words(1,20..120) +0x48:words(1,10..100) +0x38:words(2,0..65535) +0x3e:words(1,0..63) +0x40:fixed(0000) +0x6a:words(1,40..200) +0x6c:words(1,20..120) +0x6e:words(1,10..100) +0x5e:words(2,0..65535) +0x64:words(1,0..63) +0x66:fixed(0000) +0x90:words(1,40..200) +0x92:words(1,20..120) +0x94:words(1,10..100) +0x84:words(2,0..65535) +0x8a:words(1,0..63) +0x8c:fixed(0000) +0xb6:words(1,40..200) +0xb8:words(1,20..120) +0xba:words(1,10..100) +0xaa:words(2,0..65535) +0xb0:words(1,0xfffd..0xffff) +0xb2:fixed(ffff) +0xdc:words(1,40..200) +0xde:words(1,20..120) +0xe0:words(1,10..100) +0xd0:words(2,0..65535) +0xd6:words(1,0xfffd..0xffff) +0xd8:fixed(ffff) +0x102:words(1,40..200) +0x104:words(1,20..120) +0x106:words(1,10..100) +0xf6:words(2,0..65535) +0xfc:words(1,0xfffd..0xffff) +0xfe:fixed(ffff) +0x1c:fixed(781e) +0x42:fixed(801e) +0x68:fixed(a41e) +0x8e:fixed(be1e) +0xb4:fixed(e41e) +0xda:fixed(041f) +0x100:fixed(0c1f)	1000:4ca3..4caf uses 26h-byte records. Preserve mask and size inputs. Rebase list words at +1c for the six Demo lists and terminate the extra Retail boundary case.
+w1_layout_and_draw_board_pull_down@seed:text@ds:0x1ab8=keep(0x2b6)	keep(0x2b6) +0:fixed(2a00) +8:fixed(204100) +16:fixed(2600) +24:fixed(4200) +32:fixed(2500)	Use synthetic labels, ampersands and percent separators for the list structure at 1460..14f3.
+ds:0x8d86	ds:0x825c	1fb6:f031 and f038 test [BX+82dd]. The signed-character fixture starts 81h bytes before the classification table.
+ds:0x8e06	ds:0x82dc	1fb6:f031 and f038 test [BX+82dd]. The glyph-index fixture starts at character -1.
+w1_free_picture_storage@seed:ring@ds:0xa508=bytes(30) +0:fixed(12a5000101) +5:bytes(1,0..1) +6:fixed(0001) +8:words(1,1..112) +10:fixed(1ca508a501008001) +18:words(1,1..112) +20:fixed(000112a501) +25:bytes(1,0..1) +26:fixed(0002) +28:words(1,1..112)	bytes(30) +0:fixed(2897000101) +5:bytes(1,0..1) +6:fixed(0001) +8:words(1,1..112) +10:fixed(32971e9701008001) +18:words(1,1..112) +20:fixed(0001289701) +25:bytes(1,0..1) +26:fixed(0002) +28:words(1,1..112)	1fb6:fe48..fe61 follows the ring via 971c. Rebase the embedded links with their buffers. Descriptors start at 971e (1fb6:ff0b..ff25).
+w1_free_picture_storage@seed:tail@ds:0x100=fixed(08a51ca5010080020000) +8:words(1,1..112)	fixed(1e973297010080020000) +8:words(1,1..112)	1fb6:fe48..fe61 follows the ring via 971c. Rebase the embedded links with their buffers. Descriptors start at 971e (1fb6:ff0b..ff25).
+w1_prepare_planar_picture_storage@seed:c8744@ds:0x8744=fixed(08a5)	fixed(1e97)	1fb6:fe48..fe61 follows the ring via 971c. Rebase the embedded links with their buffers. Descriptors start at 971e (1fb6:ff0b..ff25).
+w1_prepare_planar_picture_storage@seed:cursor@ds:0xa506=fixed(08a5)	fixed(1e97)	1fb6:fe48..fe61 follows the ring via 971c. Rebase the embedded links with their buffers. Descriptors start at 971e (1fb6:ff0b..ff25).
+w1_prepare_planar_picture_storage@seed:pool@ds:0xa508=bytes(200,0..0) +0x0:fixed(12a51ca501) +0x5:bytes(1,0..1) +0x6:words(1,0x100..0x7000) +0x8:words(1,0..40) +0xa:fixed(1ca508a501) +0xf:bytes(1,0..1) +0x10:words(1,0x100..0x7000) +0x12:words(1,0..40) +0x14:fixed(08a512a501) +0x19:bytes(1,0..1) +0x1a:words(1,0x100..0x7000) +0x1c:words(1,0..40)	bytes(200,0..0) +0x0:fixed(2897329701) +0x5:bytes(1,0..1) +0x6:words(1,0x100..0x7000) +0x8:words(1,0..40) +0xa:fixed(32971e9701) +0xf:bytes(1,0..1) +0x10:words(1,0x100..0x7000) +0x12:words(1,0..40) +0x14:fixed(1e97289701) +0x19:bytes(1,0..1) +0x1a:words(1,0x100..0x7000) +0x1c:words(1,0..40)	1fb6:fe48..fe61 follows the ring via 971c. Rebase the embedded links with their buffers. Descriptors start at 971e (1fb6:ff0b..ff25).
+w1_read_packed_picture_bit@input:selector=pick(0x880e,0xa100)	selector=pick(0x7cd4,0xa100)	2fac:0357 compares the picture selector with 7cd4. Retain the explicit test picture as the other choice.
+w1_read_packed_two_bit_pixel@input:selector=pick(0x880e,0x9000)	selector=pick(0x7cd4,0x9000)	2fac:021d compares the picture selector with 7cd4. Retain the explicit test picture as the other choice.
+w1_release_flagged_picture_planes@seed:ring@ds:0xa506=bytes(0x2f) +0x0:fixed(10a5) +0xa:fixed(1aa524a50000001000) +0x14:fixed(24a510a50000002000) +0x1e:fixed(10a51aa50000003000) +0xe:words(1,1..9) +0x18:words(1,1..9) +0x22:words(1,1..9)	bytes(0x2f) +0x0:fixed(2697) +0xa:fixed(30973a970000001000) +0x14:fixed(3a9726970000002000) +0x1e:fixed(269730970000003000) +0xe:words(1,1..9) +0x18:words(1,1..9) +0x22:words(1,1..9)	1fb6:fe48..fe61 follows the ring via 971c. Rebase the embedded links with their buffers. Descriptors start at 971e (1fb6:ff0b..ff25).
+w1b_enter_hero_ruin@abs:2d3c:0x00b8	abs:1fb6:0x6c00	1fb6:6c00 calls 1000:7222, then 6b48 and 6b80. See the caller at 1fb6:a034. The test pins this nested call without a direct C hook.
+w1b_execute_observed_ai_order@abs:39e5:0x2ade	abs:2fac:0x7b1a	2fac:7b1a..7b2b clears 846c then calls 7716 on the local record. The test pins this nested call without a direct C hook.
+w1b_execute_observed_ai_order@abs:39e5:0x2ef2	abs:2fac:0x7f2e	2fac:7f2e..7f40 uses INT 1a when the first argument is zero. The test pins this nested call without a direct C hook.
+w1b_move_player_to@abs:352b:0x003a	abs:1fb6:0xe790	1fb6:e790 calls 1000:6f34 then returns far. The test pins this nested call without a direct C hook.
+w1b_settle_hero_hire@abs:1a12:0x0214	abs:1000:0x8f24	1000:8f24 loads a198 and a194 before calling a8d4. The test pins this nested call without a direct C hook.
+ds:0x1ff4	ds:0x1714	1fb6:a1c4 loads the guardian name through 1b2a. First two pointers 1714 and 1715.
+ds:0x3dce	ds:0x32ae	23cd:00e1,00eb / 1000:eaf6,eb00. Battle preparation reads paired city tile offsets at 32ae and 32b6. The garrison and hero code have identical tables elsewhere.
+ds:0x444c	ds:0x38ee	1fb6:90df loads a unit name via the pointer array at 398a. Its first word is 38ee.
+ds:0x78fe	ds:0x6dd0	307e:0a7d / 1fb6:a817 push rank name through the two-word pointer table.
+ds:0x7d9f	ds:0x7271	1000:82e4 and 8e3b read the faction name pointers at 737e. The first entry points to 7271.
+ds:0x7eaa	ds:0x737c	1888:0c20 / 1000:82e4 index the faction name table at 737e. The test includes the preceding word.
+ds:0x104a	ds:0x0dd4	155c:0062 / 1000:4568, called at 438d for construction confirmation.
+ds:0x12f4	ds:0x107e	155c:015e / 1000:4664, called at 428f for the production notice.
+ds:0x1886	ds:0x1144	155c:002a / 1000:4530, called at 42d5 for the city review.
+ds:0x1a8a	ds:0x1282	155c:000e..0026 / 1000:4514..452c initialize and return the shared four-pointer descriptor.
+ds:0xda4	ds:0x0b36	155c:000e / 1000:4514, called at 4324 and 4428 for the main board.
