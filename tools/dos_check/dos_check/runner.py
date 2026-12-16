@@ -42,6 +42,9 @@ def demo_specs(specs):
     research = ROOT / "research"
     mapping = {r["retail"]: r["demo"] for r in rows(research / "demo-spec-addresses.tsv")}
     demo = rows(research / "check-specs-demo.tsv")
+    # A different DOS calling convention needs a complete edition-specific
+    # spec. Match the exact variant only, leaving all sibling cases intact.
+    explicit = {r["name"] for r in demo if r["entry"] and r["prototype"]}
     additions = {}
     for row in demo:
         if row["name"].startswith("+"):
@@ -85,6 +88,8 @@ def demo_specs(specs):
         return match[0]
 
     for original in specs:
+        if original["name"] in explicit:
+            continue
         spec = original.copy()
         family = spec["name"].partition("~")[0]
         entry = mapping.get(spec["entry"].lower())
