@@ -127,7 +127,7 @@ static void open_orders_p3c6(W1PlayerOrders *o, const P3c6Selection *s, const ui
     for (i = 0; i < 8; ++i) {
         o->selection.slot[i] = far_army_p3c6(s->selection + 4 + 4 * i);
     }
-    o->selection.leader = far_army_p3c6(s->selection + 0x2c);
+    o->selection.leader = far_army_p3c6(s->selection + W1C_ADDR(0x2c, 0x24));
     o->selection.group_active = (int16_t)w1b_word(s->mode, 0, 0);
 }
 
@@ -139,7 +139,7 @@ static void store_orders_p3c6(const W1PlayerOrders *o, const P3c6Selection *s)
     for (i = 0; i < 8; ++i) {
         put_army_p3c6(s, s->selection + 4 + 4 * i, o->selection.slot[i]);
     }
-    put_army_p3c6(s, s->selection + 0x2c, o->selection.leader);
+    put_army_p3c6(s, s->selection + W1C_ADDR(0x2c, 0x24), o->selection.leader);
     w1b_put(s->mode, 0, 0, (uint16_t)o->selection.group_active);
     if (!s->count) {
         return;
