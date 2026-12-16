@@ -7,8 +7,6 @@ import re
 import subprocess
 import shutil
 
-from .config import EDITION, KIT, ROOT, WORK
-
 
 @cache
 def environment():
@@ -33,8 +31,24 @@ def digest(paths):
     return h.hexdigest()
 
 
+def classic_lanes(source):
+    """Read the literal compare sources and definitions used by both non-CMake builds."""
+    fragments = sorted(source.glob("lane[1-4].cmake"))
+    names, definitions = [], []
+    for path in fragments:
+        text = re.sub(r"#.*", "", path.read_text(encoding="utf8")).replace('"', '')
+        for files in re.findall(r"target_sources\(\s*warlords2_classic_compare\s+PRIVATE\s+([^)]*)\)", text):
+            names.extend(files.replace("${CMAKE_CURRENT_SOURCE_DIR}/", "").split())
+        for flags in re.findall(r"(?:add_compile_definitions\(|target_compile_definitions\(\s*"
+                                r"warlords2_classic_compare\s+PRIVATE\s+)([^)]*)\)", text):
+            definitions.extend("/D" + flag for flag in flags.split())
+    return fragments, names, definitions
+
+
 class Build:
     def __init__(self, family):
+        from .config import EDITION, KIT, ROOT, WORK
+
         self.family = family
         self.source = ROOT / "src/modern" / family
         self.msc = family == "warlords1"
@@ -46,6 +60,10 @@ class Build:
         names = re.search(r"add_library\(" + target + r"\s+([^)]*)\)", text)[1].split()
         for more in re.findall(r"target_sources\(" + target.split()[0] + r"\s+PRIVATE\s+([^)]*)\)", text):
             names.extend(more.split())
+        fragments, flags = [], []
+        if family == "warlords2-classic":
+            fragments, extra, flags = classic_lanes(self.source)
+            names.extend(extra)
         self.files = [(self.source / n).resolve() for n in names]
         dirs = [self.source]
         if self.msc:
@@ -54,7 +72,8 @@ class Build:
         self.stack = KIT / "check_stack.c"
         self.flags = ["/nologo", "/O2", "/MD", "/std:c11", "/D_CRT_SECURE_NO_WARNINGS",
                       "/DW1C_COMPARE" if self.msc else "/DW2C_COMPARE", *("/I" + str(d) for d in dirs)]
-        self.revision = digest([*self.files, self.stack, cmake, KIT / "build.py",
+        self.flags.extend(flags)
+        self.revision = digest([*self.files, self.stack, cmake, *fragments, KIT / "build.py",
                                 *(ROOT / "src/modern").rglob("*.h")])
         if self.msc and EDITION == "demo-1.02":
             # Shared W1 wrappers contain edition-specific DOS addresses.
