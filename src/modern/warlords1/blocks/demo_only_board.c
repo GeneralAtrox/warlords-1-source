@@ -5,6 +5,9 @@
 #include "hooks_group2.h"
 #include "hooks_r5g1.h"
 #include "hooks_r6g1.h"
+#include "hooks_r6_g3.h"
+#include "hooks_r7_g4.h"
+#include "hooks_r7_g5.h"
 #include "hooks_r7_g7.h"
 
 /* Warlords I Demo 1.02 board controls (segment 1000). DGROUP 9330 holds a near pointer D to the current control
@@ -15,6 +18,12 @@
    flag (1bae), the pointer (1ba2/1ba4) and the window origin ([a0c6]+2/+4) are read by the original callees. */
 
 W1C_CALLEE_HOOK(uint16_t, w1c_find_board_button_index_d3b, (int16_t id))
+W1C_CALLEE_HOOK(void, w1c_pointer_tile_d3b, (int16_t *x, int16_t *y))
+W1C_CALLEE_HOOK(int16_t, w1c_center_board_focus_d3b, (int16_t x, int16_t y))
+W1C_CALLEE_HOOK(int16_t, w1c_board_cursor_shape_d3b, (void))
+W1C_CALLEE_HOOK(int16_t, w1c_run_board_pull_down_d3b, (uint16_t menu, int16_t mode))
+W1C_CALLEE_HOOK(uint16_t, w1c_wait_for_second_press_d3b, (void))
+W1C_CALLEE_HOOK(void, w1c_choose_city_unit_d3b, (int16_t row, uint16_t second))
 
 #define BOARD(address) w1b_word(board, 0x9330u, (uint16_t)(address))
 #define BOARD_PUT(address, value) w1b_put(board, 0x9330u, (uint16_t)(address), (uint16_t)(value))
@@ -121,6 +130,51 @@ uint16_t w1_demo_find_board_area_under_pointer(const uint8_t *board)
         uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + count * 0x0cu);
         if (BOARD(record + 2u) != 0 && board_rectangle_hit(board, (uint16_t)(record + 4u)) != 0) {
             return BOARD(record);
+        }
+    }
+    return 0;
+}
+
+/* 1000:3f44 (295 bytes). Unless a board dialog is busy (DGROUP 0962) or no mouse button is down (1000:72b0),
+   tries the current descriptor's pointer areas last to first. An area enabled with exactly 1 whose rectangle holds
+   the pointer runs its id (jump table 1000:4070): 1 centres the board on the pointer's map cell ((x - 19bh) / 2,
+   y - 7 from 1fb6:b3ce; 1000:a8d4) and redraws the tactical view when that moved it, 2 gives the button state to
+   the order handler (1fb6:b8e8), 3 opens the pull-down menu 1688h when the board cursor shape (1fb6:b408) is 0
+   and returns its result, 4..9 pick production row id - 4 after the double-press wait (1000:446a, 1fb6:8ee8).
+   The scan goes on after every action. Returns 0 otherwise. */
+int16_t w1_demo_dispatch_pointer_board_area(const uint8_t *board, const uint8_t *busy)
+{
+    if (w1b_word(busy, 0x0962u, 0x0962u) != 0) {
+        return 0;
+    }
+    uint16_t buttons = W1C_CALL(w1c_mouse_buttons_g3)();
+    if (buttons == 0) {
+        return 0;
+    }
+    for (uint16_t count = AREA_COUNT; count != 0;) {
+        --count;
+        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + count * 0x0cu);
+        if (BOARD(record + 2u) != 1u || board_rectangle_hit(board, (uint16_t)(record + 4u)) == 0) {
+            continue;
+        }
+        uint16_t id = BOARD(record);
+        if (id == 1) {
+            int16_t x, y;
+            W1C_CALL(w1c_pointer_tile_d3b)(&x, &y);
+            x = (int16_t)((int16_t)(x - 0x19b) / 2);
+            y = (int16_t)(y - 7);
+            if (W1C_CALL(w1c_center_board_focus_d3b)(x, y) != 0) {
+                (void)W1C_CALL(w1c_redraw_tactical_view_g5)();
+            }
+        } else if (id == 2) {
+            W1C_CALL(w1c_order_player_pixel_g4)(buttons);
+        } else if (id == 3) {
+            if (W1C_CALL(w1c_board_cursor_shape_d3b)() == 0) {
+                return W1C_CALL(w1c_run_board_pull_down_d3b)(0x1688u, 1);
+            }
+        } else if (id >= 4 && id <= 9) {
+            uint16_t second = W1C_CALL(w1c_wait_for_second_press_d3b)();
+            W1C_CALL(w1c_choose_city_unit_d3b)((int16_t)(BOARD(record) - 4u), second);
         }
     }
     return 0;
