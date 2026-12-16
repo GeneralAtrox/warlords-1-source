@@ -339,18 +339,60 @@ retail	demo	evidence
 39e5:2e06	2fac:7e42	1000:0000 / 1000:0000 +0x10
 39e5:2ede	2fac:7f1a	3457:0202 / 1fb6:dc18 +0x44
 39e5:2ef2	2fac:7f2e	16e8:0504 / 1000:61e0 +0x6e
+abs:1fe3:0x0006	abs:1000:0xd41a	Demo 1000:d4f7 and d61c store the active word at CS:d41a
+abs:1fe3:0x0026	abs:1000:0xd43a	Demo 1000:d459 loads DI with d43a before saving the timer vector
+abs:368a:0x0000	abs:1fb6:0xf9b6	Demo 1fb6:fa0f, fa57, fa65, fabc load DI with f9b6, f9ba, f9be, f9c2 for the four saved vectors
+abs:39d7:0x0004	abs:2fac:0x5052	Demo 2fac:5096 loads DI with 5052, far jump at 5073 uses CS:5052
 abs:4073	abs:3b42	2f0e:041e / 1fb6:8c9c +0x199
 abs:409d	abs:3b6c	1ae7:021c / 1000:9c7c +0x1c5
 abs:48f4	abs:43c3	16c7:000c / 1000:5ad8 +0x8a
+callee:1000:048e	1000:0454	1888:1383 / 1000:89c5 call
+callee:109f:004a	1000:09cc	109f:0023 / 1000:09c3 call
+callee:1260:033c	1000:2360	1b90:0319 / 1000:a24d call
+callee:12ab:0048	1000:d19c	307e:03d1 / 1fb6:a185 call
+callee:1312:0ed8	1000:3286	1312:004a / 1000:250a call
+callee:1312:104e	1000:33fa	1888:137b / 1000:89bd call
+callee:1312:11e0	1000:358a	1312:0494 / 1000:291a call
+callee:1312:1bf8	1000:3d78	1312:0392 / 1000:2828 call
+callee:1312:2016	1000:4086	307e:032d / 1fb6:a0e1 call
+callee:1312:20d8	1000:413e	307e:0349 / 1fb6:a0fd call
+callee:1312:2224	1000:428a	2f0e:0f18 / 1fb6:9776 call
+callee:1312:236e	1000:43d4	2cad:02cd / 1fb6:6537 call
+callee:155c:000e	1000:4514	1312:0020 / 1000:24e2 call
+callee:155c:002a	1000:4530	1312:226d / 1000:42d5 call
+callee:155c:0062	1000:4568	1312:2325 / 1000:438d call
+callee:169c:004c	1000:58e2	1312:1b70 / 1000:3cf2 call
+callee:17f0:0006	1000:6d62	2289:0057 / 1000:d705 call
+callee:19d8:01bc	1000:8bd0	19d8:01a6 / 1000:8bba call
+callee:1a12:0000	1000:8d3c	274c:003f / 1fb6:1d67 call
+callee:1a12:0bc0	1000:98d0	2289:0666 / 1000:dccd call
+callee:1ae7:04d2	1000:9f32	2491:0286 / 1000:f80f call
+callee:1b90:0970	1000:a756	2289:003d / 1000:d6eb call
+callee:1c65:0022	1000:ab58	2f0e:0633 / 1fb6:8eb1 call
+callee:1cdf:0000	1000:b2d0	3232:012b / 1fb6:ba03 call
+callee:1d88:1803	1000:c8a4	3257:0688 / 1fb6:c17f call
+callee:1d88:1c60	1000:cd01	2cad:042a / 1fb6:668e call
+callee:2289:090f	1000:df39	307e:03c5 / 1fb6:a179 call
+callee:2289:119e	1000:e79b	3257:07d5 / 1fb6:c2a4 call
+callee:26d5:030c	1fb6:18c4	26d5:04e0 / 1fb6:1a98 call
+callee:27ed:144c	1fb6:3a40	1d88:1bdf / 1000:cc80 call
+callee:29b2:0500	1fb6:4be8	3257:0600 / 1fb6:c0f9 call
+callee:2b32:036a	1fb6:559a	3232:0232 / 1fb6:bae0 call
+callee:2cad:0006	1fb6:6238	274c:0049 / 1fb6:1d73 call
+callee:2d3c:00b8	1fb6:6c00	307e:027e / 1fb6:a034 call
+callee:2d3c:088e	1fb6:7420	3232:0247 / 1fb6:baf5 call
+callee:2f0e:0002	1fb6:88ce	3232:0060 / 1fb6:b93c call
+callee:31e1:051a	1fb6:b8e4	1312:2021 / 1000:4091 call
+callee:3257:04c6	1fb6:bfc2	27ed:0e30 / 1fb6:35f6 call
+callee:3845:0838	2fac:1e88	17f0:031b / 1000:7077 call
+callee:39e5:08b4	2fac:59e2	109f:0ebc / 1000:1711 call
 ds:0x02e8	ds:0x02c6	11a6:0032 / 1000:1844 +0x13
 ds:0x032a	ds:0x02ea	16c7:0150 / 1000:5c1c +0x38
 ds:0x03fc	ds:0x03bc	1583:057c / 1000:4c82 +0x73
 ds:0x041a	ds:0x03da	1a12:02d0 / 1000:8fe0 +0x57
 ds:0x050a	ds:0x04ca	16c7:0150 / 1000:5c1c +0x28
-ds:0x8c6	ds:0x0794	Unpadded 0x08c6 in keyboard polling specs
 ds:0x08c6	ds:0x0794	16e8:089a / 1000:6576 +0x8e
 ds:0x08c8	ds:0x0796	16e8:089a / 1000:6576 +0xb4
-ds:0x8c8	ds:0x0796	Unpadded 0x08c8 in keyboard polling specs
 ds:0x0940	ds:0x07b8	1260:03d0 / 1000:23e4 +0x5d
 ds:0x0b8a	ds:0x0956	1312:100e / 1000:33ba +0x35
 ds:0x0b8c	ds:0x0958	1312:100e / 1000:33ba +0x32
@@ -360,13 +402,19 @@ ds:0x1a94	ds:0x128c	1583:0a54 / 1000:515a +0x4f
 ds:0x1a96	ds:0x128e	1583:057c / 1000:4c82 +0x3b
 ds:0x1ab4	ds:0x12ac	1583:0308 / 1000:4a0e +0x41
 ds:0x1aba	ds:0x12b2	1583:101e / 1000:5724 +0x6d
+ds:0x1c9e	ds:0x1446	1698:0011 / 1000:5867 store the Observe Off string pointer
 ds:0x1cc0	ds:0x1468	1698:0002 / 1000:5858 +0x1c
 ds:0x1cc6	ds:0x146e	1698:0026 / 1000:587c +0x1c
+ds:0x1f50	ds:0x1688	1312:036f / 1000:2805 mov ax, #
+ds:0x1f5a	ds:0x1692	1698:0035 / 1000:588b store the Sound Off string pointer
 ds:0x2080	ds:0x17a0	274c:01ea / 1fb6:1f1c +0x54
+ds:0x2082	ds:0x17a2	1b90:0489 / 1000:a3ad cmp word ptr [ #], 0
+ds:0x2086	ds:0x17a6	1312:008a / 1000:254a cmp word ptr [ #], 0
 ds:0x208c	ds:0x17a8	1fac:00f8 / 1000:d19c +0x19
 ds:0x20ae	ds:0x17aa	2f0e:066a / 1fb6:8ee8 +0x133
 ds:0x20be	ds:0x17ba	307e:1320 / 1fb6:b0ba +0x1bb
 ds:0x20ce	ds:0x17ca	2e41:01de / 1fb6:7dda +0x16
+ds:0x20de	ds:0x17da	109f:0aec / 1000:1341 mov ax, #
 ds:0x20e0	ds:0x17dc	307e:000c / 1fb6:9dc0 +0x335
 ds:0x20e2	ds:0x17de	16c7:000c / 1000:5ad8 +0x11b
 ds:0x217e	ds:0x187a	2e03:0000 / 1fb6:781c +0xac
@@ -375,6 +423,7 @@ ds:0x2322	ds:0x1a1e	2e41:0856 / 1fb6:8452 +0x12
 ds:0x242e	ds:0x1b2a	307e:0fa2 / 1fb6:ad3c +0x86
 ds:0x2442	ds:0x1b3e	307e:07d6 / 1fb6:a585 +0xfe
 ds:0x246e	ds:0x1b6a	1fac:00f8 / 1000:d19c +0x78
+ds:0x2470	ds:0x1b6c	1a12:01a4 / 1000:8e62 cmp word ptr [ #], 0
 ds:0x2474	ds:0x1b6e	16c7:000c / 1000:5ad8 +0x8
 ds:0x2476	ds:0x1b70	1b90:0666 / 1000:a442 +0x7
 ds:0x2478	ds:0x1b72	307e:000c / 1fb6:9dc0 +0x2cc
@@ -400,44 +449,94 @@ ds:0x25d8	ds:0x1cd2	1583:057c / 1000:4c82 +0xa3
 ds:0x25da	ds:0x1cd4	1000:03bc / 1000:0382 +0x60
 ds:0x25e6	ds:0x1ce0	2e41:0b48 / 1fb6:8744 +0x60
 ds:0x25e8	ds:0x1ce2	1870:000c / 1000:7568 +0xa8
+ds:0x2608	ds:0x1d02	1870:0058 / 1000:75b4 mov ax, #
+ds:0x26c8	ds:0x1dc2	1870:0016 / 1000:7572 mov di, #
+ds:0x28f	ds:0x026d	109f:01b2 / 1000:0af3 mov ax, #
+ds:0x292	ds:0x0270	109f:07c6 / 1000:104e mov ax, #
 ds:0x2a04	ds:0x20c8	3232:019a / 1fb6:ba46 +0xa0
+ds:0x2a9a	ds:0x2400	1888:0c5f / 1000:8323 push word ptr [bx #]
+ds:0x2aaa	ds:0x2148	1888:00f5 / 1000:77dd mov ax, #
+ds:0x2b38	ds:0x21d6	1888:0267 / 1000:794f mov ax, #
+ds:0x2b76	ds:0x2214	1888:02f5 / 1000:79dd mov ax, #
+ds:0x2bbc	ds:0x225a	1888:0397 / 1000:7a7f mov ax, #
+ds:0x2bce	ds:0x226c	1888:0411 / 1000:7af9 mov ax, #
+ds:0x2bea	ds:0x2288	1888:0491 / 1000:7b79 mov ax, #
+ds:0x2c2a	ds:0x22c8	1888:05db / 1000:7cc3 mov ax, #
+ds:0x2c58	ds:0x22f6	1888:0669 / 1000:7d51 mov ax, #
+ds:0x2c9e	ds:0x233c	1888:088b / 1000:7f73 mov ax, #
+ds:0x2d3e	ds:0x23dc	1888:0a7b / 1000:8163 push word ptr [ #]
+ds:0x2e8	ds:0x02c6	11a6:0045 / 1000:1857 cmp word ptr [ #], 1
+ds:0x2e9e	ds:0x254c	1888:0dcb / 1000:848f mov ax, #
+ds:0x2fbd	ds:0x266b	1888:11fd / 1000:883d mov ax, #
+ds:0x2fc2	ds:0x2670	1888:13a1 / 1000:89e1 mov ax, #
 ds:0x2fe0	ds:0x2676	19d8:0038 / 1000:8a68 +0x2, marker window starts eight bytes before type
 ds:0x2fe8	ds:0x267e	19d8:0172 / 1000:8b86 +0x14
+ds:0x2ff2	ds:0x2688	19d8:01c9 / 1000:8bd8 cmp word ptr [ #], 0
 ds:0x2ff3	ds:0x2689	19d8:007a / 1000:8aaa +0x9, count with one leading guard byte
 ds:0x2ff4	ds:0x268a	19d8:00c0 / 1000:8af0 +0x43
 ds:0x303c	ds:0x26ce	1a12:09a4 / 1000:96b4 +0x69
 ds:0x306e	ds:0x2700	1a12:08da / 1000:95ea +0x8a
 ds:0x3080	ds:0x2712	1a12:08da / 1000:95ea +0x82
+ds:0x32a	ds:0x02ea	2e41:05b5 / 1fb6:81b1 mov ax, #
+ds:0x32aa	ds:0x293c	3257:018e / 1fb6:bc8a mov ax, word ptr [bx #]
 ds:0x32ea	ds:0x297c	2b32:0008 / 1fb6:5238 +0xd5
+ds:0x3310	ds:0x29a2	1a12:01b1 / 1000:8e6f mov ax, #
+ds:0x3368	ds:0x2a6c	1a12:01ab / 1000:8e69 mov word ptr [ #], 1
 ds:0x3394	ds:0x2a98	1ae7:021c / 1000:9c7c +0x50
 ds:0x340c	ds:0x2b10	1b90:0a1c / 1000:a802 +0x10
 ds:0x342c	ds:0x2b4e	1b90:09de / 1000:a7c4 +0x1c
+ds:0x344c	ds:0x2b6e	1b90:01e5 / 1000:a117 mov ax, #
+ds:0x350	ds:0x0310	19d8:0309 / 1000:8cb1 push word ptr [ #]
 ds:0x375c	ds:0x2dee	1c65:0158 / 1000:ac89 +0x22
 ds:0x377c	ds:0x2e0e	307e:153b / 1fb6:b2d5 +0x5e
 ds:0x377e	ds:0x2e10	1c8b:0004 / 1000:ad94 +0x54
 ds:0x37ae	ds:0x2e40	1c8b:013e / 1000:aece +0x124
 ds:0x37b4	ds:0x2e46	1cdf:07b2 / 1000:ba5c +0x12d
 ds:0x3934	ds:0x2fc6	3257:1d43 / 1fb6:d759 +0x8b
+ds:0x3a54	ds:0x30e6	1d88:14ab / 1000:c514 load a word bonus indexed by twice the rank
+ds:0x3a60	ds:0x30f2	1d88:1481 / 1000:c4ea cmp byte ptr [bx #], 0
+ds:0x3a68	ds:0x30fa	1d88:149d / 1000:c506 compare the ranked site at side * 6 + index
 ds:0x3b94	ds:0x31a6	1fac:00f8 / 1000:d19c +0x61
 ds:0x3ba0	ds:0x31b2	1fac:00f8 / 1000:d19c +0x13
 ds:0x3bea	ds:0x31fc	1fe3:0054 / 1000:d468 +0xa
+ds:0x3e28	ds:0x3308	24ef:0877 / 1fb6:05d9 mov ax, word ptr [si #]
 ds:0x3ecc	ds:0x3396	26d5:03d4 / 1fb6:198c +0x86
 ds:0x3ece	ds:0x3398	26d5:03d4 / 1fb6:198c +0x82
 ds:0x3ee0	ds:0x33aa	26d5:03d4 / 1fb6:198c +0x4d
+ds:0x3f42	ds:0x340e	274c:0119 / 1fb6:1e62 mov ax, word ptr [bx #]
+ds:0x3f62	ds:0x342e	274c:0204 / 1fb6:1f36 mov si, #
 ds:0x3f8a	ds:0x3456	compare_cities.py links
+ds:0x3fc	ds:0x03bc	2e41:0b21 / 1fb6:871d mov ax, #
+ds:0x41a	ds:0x03da	1ae7:0487 / 1000:9ee7 mov ax, #
 ds:0x434a	ds:0x3816	277d:056a / 1fb6:25ac +0x74
+ds:0x4356	ds:0x3822	277d:0327 / 1fb6:2369 mov di, #
 ds:0x4366	ds:0x3832	277d:06aa / 1fb6:26ec +0x43
+ds:0x4376	ds:0x3842	1d88:1ba4 / 1000:cc45 cmp word ptr [bx #], 5
+ds:0x43f4	ds:0x3880	27ed:07f5 / 1fb6:2fef mov si, word ptr [bx #]
 ds:0x44f2	ds:0x398a	2b32:0632 / 1fb6:57e4 +0x140
 ds:0x4632	ds:0x3a90	307e:10c8 / 1fb6:ae62 +0xee
 ds:0x464b	ds:0x3aa9	307e:10c8 / 1fb6:ae62 +0x125
+ds:0x4b0	ds:0x0470	11a6:004c / 1000:185e mov ax, #
+ds:0x4ec	ds:0x04ac	11a6:0039 / 1000:184b mov ax, #
+ds:0x50a	ds:0x04ca	2e41:0b03 / 1fb6:86ff mov ax, #
+ds:0x65a6	ds:0x5a04	2cad:0278 / 1fb6:64f3 mov ax, #
 ds:0x65be	ds:0x5a28	2289:139e / 1000:e982 +0x14
+ds:0x65e6	ds:0x5a50	2cad:0343 / 1fb6:65a7 mov word ptr [ #], 0
+ds:0x6608	ds:0x5a72	2cad:03a2 / 1fb6:6606 mov ax, word ptr [bx #]
+ds:0x6624	ds:0x5a8e	2cad:0491 / 1fb6:66f5 mov ax, #
+ds:0x663c	ds:0x5aa6	2cad:058c / 1fb6:67f0 mov ax, word ptr [si #]
 ds:0x68a4	ds:0x5d0e	307e:0ce0 / 1fb6:aa7a +0xde
 ds:0x6c2c	ds:0x6096	2e41:0bf6 / 1fb6:87f2 +0x23
 ds:0x6cc0	ds:0x612a	2f0e:1010 / 1fb6:983a +0xe6
 ds:0x7300	ds:0x676a	2f0e:041e / 1fb6:8c9c +0x7c
 ds:0x737c	ds:0x67e6	2f0e:095c / 1fb6:91ea +0x5e
 ds:0x737e	ds:0x67e8	3232:019a / 1fb6:ba46 +0x61
+ds:0x73a6	ds:0x6810	2f0e:04f8 / 1fb6:8d76 mov si, #
+ds:0x73b0	ds:0x681a	2f0e:054d / 1fb6:8dcb mov di, #
+ds:0x73b8	ds:0x6822	2f0e:05c9 / 1fb6:8e47 mov di, #
+ds:0x73c0	ds:0x683b	2f0e:08a6 / 1fb6:9134 mov ax, #
 ds:0x781a	ds:0x6cec	307e:0ce0 / 1fb6:aa7a +0x5e
+ds:0x7a84	ds:0x6f56	307e:0ced / 1fb6:aa87 mov ax, #
 ds:0x7c82	ds:0x7154	307e:0fa2 / 1fb6:ad3c +0xb1
 ds:0x7e86	ds:0x7358	2e41:0186 / 1fb6:7d82 +0x3a
 ds:0x7e96	ds:0x7368	26d5:03d4 / 1fb6:198c +0x78
@@ -449,6 +548,7 @@ ds:0x8326	ds:0x77f8	31e1:04e0 / 1fb6:b8aa +0x1f
 ds:0x8330	ds:0x7802	31e1:0004 / 1fb6:b3ce +0x24
 ds:0x83fe	ds:0x78d0	31e1:04b0 / 1fb6:b87a +0x12, direction table includes index -1
 ds:0x8400	ds:0x78d2	31e1:04b0 / 1fb6:b87a +0x12
+ds:0x8416	ds:0x78e8	3257:180d / 1fb6:d223 cmp word ptr [ #], 0
 ds:0x85a0	ds:0x7a6e	3257:1ccd / 1fb6:d6e3 +0x23
 ds:0x85c4	ds:0x7a92	3257:1d43 / 1fb6:d759 +0x3f
 ds:0x85e8	ds:0x7ab6	3457:0100 / 1fb6:db16 +0x74
@@ -483,24 +583,34 @@ ds:0x89de	ds:0x7eb4	3952:0404 / 2fac:4c02 +0x1e
 ds:0x89ee	ds:0x7ec4	3952:046e / 2fac:4c6c +0x8a
 ds:0x89f2	ds:0x7ec8	39d7:0057 / 2fac:50a5 +0x9
 ds:0x89f3	ds:0x7ec9	39d7:0078 / 2fac:50c6 +0x2
+ds:0x89f4	ds:0x7eca	39df:0035 / 2fac:5103 mov bx, #
+ds:0x89f9	ds:0x7ecf	39df:0056 / 2fac:5124 mov bx, #
 ds:0x8acc	ds:0x7fa2	3952:007c / 2fac:487a +0x3c, signed byte index includes 128 preceding words
 ds:0x8bcc	ds:0x80a2	3952:06b0 / 2fac:4eae +0x24
+ds:0x8c40	ds:0x8116	INT 86 error scratch. 39e5:056c / 2fac:569a stores at +0x12, 39e5:0592 / 2fac:56c0 at +7
+ds:0x8c6	ds:0x0794	Unpadded 0x08c6 in keyboard polling specs
+ds:0x8c8	ds:0x0796	Unpadded 0x08c8 in keyboard polling specs
+ds:0x8ca6	ds:0x817c	39e5:07a2 / 2fac:58d0 sub bx, #
 ds:0x8f0e	ds:0x83e4	39e5:23a2 / 2fac:74d0 +0x1, also read and reset by the keyboard input routine
 ds:0x8f96	ds:0x846c	39e5:2ade / 2fac:7b1a +0x8, clock reference and following three words
 ds:0x8fa2	ds:0x8478	39e5:2c92 / 2fac:7cce +0x1b
+ds:0x92b4	ds:0x878a	109f:02b6 / 1000:0bc5 mov es, word ptr [ #]
 ds:0x92b6	ds:0x878c	109f:0f9c / 1000:173d +0xb5
 ds:0x92ba	ds:0x8790	1312:22bc / 1000:4322 +0x2d
 ds:0x92be	ds:0x8794	16c7:000c / 1000:5ad8 +0x37
 ds:0x92c0	ds:0x8796	16c7:000c / 1000:5ad8 +0xaf
 ds:0x92c2	ds:0x8798	1a12:0536 / 1000:9246 +0xad
+ds:0x92c4	ds:0x879a	1a12:0094 / 1000:8dbf mov es, word ptr [ #]
 ds:0x92c8	ds:0x879e	1a12:02d0 / 1000:8fe0 +0x131
 ds:0x92ca	ds:0x87a0	1a12:09a4 / 1000:96b4 +0x30
 ds:0x92d2	ds:0x87a8	1ae7:021c / 1000:9c7c +0x3f
 ds:0x92e0	ds:0x87ae	1b90:0026 / 1000:9f58 +0x48
+ds:0x92f0	ds:0x87be	1b90:017a / 1000:a0ac mov es, word ptr [ #]
 ds:0x92f2	ds:0x87c0	1c8b:02c0 / 1000:b050 +0x77
 ds:0x92f4	ds:0x87c2	1c8b:02c0 / 1000:b050 +0x133
 ds:0x92f6	ds:0x87c4	1cdf:06c2 / 1000:b96c +0x64
 ds:0x92fa	ds:0x87c8	1d88:152d / 1000:c596 +0x5a
+ds:0x9302	ds:0x87cc	2289:06d4 / 1000:dd39 mov es, word ptr [ #]
 ds:0x9350	ds:0x881a	compare_cities.py army_seg
 ds:0x9356	ds:0x8820	274c:0274 / 1fb6:1fa6 +0x86
 ds:0x9358	ds:0x8822	274c:0274 / 1fb6:1fa6 +0x51
@@ -511,6 +621,7 @@ ds:0x9360	ds:0x882a	277d:0286 / 1fb6:22c8 +0x1c5
 ds:0x9362	ds:0x882c	27ed:1770 / 1fb6:40c4 +0x166
 ds:0x9364	ds:0x882e	27ed:1720 / 1fb6:3d04 +0x2c
 ds:0x936a	ds:0x8832	29b2:0068 / 1fb6:459c +0xfe
+ds:0x936c	ds:0x8834	29b2:04d2 / 1fb6:4bb0 load ES for the defense price word
 ds:0x9370	ds:0x8838	2b32:0008 / 1fb6:5238 +0x6a
 ds:0x9372	ds:0x883a	2b32:0252 / 1fb6:5482 +0x1a
 ds:0x9374	ds:0x883c	2b32:0918 / 1fb6:5aca +0x53
@@ -518,24 +629,31 @@ ds:0x9378	ds:0x883e	2c41:0002 / 1fb6:5b74 +0x3b
 ds:0x937a	ds:0x8840	2c41:0002 / 1fb6:5b74 +0xe4
 ds:0x937c	ds:0x8842	2c5c:000c / 1fb6:5d2e +0x118
 ds:0x937e	ds:0x8844	2c6f:0210 / 1fb6:6062 +0x128
+ds:0x9380	ds:0x8846	2cad:0067 / 1fb6:6299 mov es, word ptr [ #]
+ds:0x9384	ds:0x884a	2d3c:0630 / 1fb6:718e mov es, word ptr [ #]
 ds:0x9386	ds:0x884c	2de9:0004 / 1fb6:7680 +0x23
 ds:0x9388	ds:0x884e	2de9:0004 / 1fb6:7680 +0xe5
 ds:0x938a	ds:0x8850	2e41:069c / 1fb6:8298 +0x12f
 ds:0x938c	ds:0x8852	2e41:0296 / 1fb6:7e92 +0x3e
 ds:0x938e	ds:0x8854	2e41:0bf6 / 1fb6:87f2 +0xba
+ds:0x9390	ds:0x8856	2f0e:0c1f / 1fb6:9463 mov es, word ptr [ #]
 ds:0x9392	ds:0x8858	2f0e:1010 / 1fb6:983a +0x34
 ds:0x9394	ds:0x885a	2f0e:03f8 / 1fb6:8c76 +0x6
+ds:0x9398	ds:0x885e	3043:028a / 1fb6:9d26 mov es, word ptr [ #]
 ds:0x939a	ds:0x8860	307e:1320 / 1fb6:b0ba +0x203
 ds:0x939c	ds:0x8862	307e:10c8 / 1fb6:ae62 +0x14b
 ds:0x939e	ds:0x8864	307e:1320 / 1fb6:b0ba +0x19d
 ds:0x93a2	ds:0x8868	31e1:0042 / 1fb6:b40c +0x196
 ds:0x93a4	ds:0x886a	31e1:04b0 / 1fb6:b87a +0x7
+ds:0x93a6	ds:0x886c	3232:00c4 / 1fb6:b99e mov es, word ptr [ #]
 ds:0x93a8	ds:0x886e	3232:019a / 1fb6:ba46 +0x72
 ds:0x93aa	ds:0x8870	3257:1d43 / 1fb6:d759 +0x7d
 ds:0x93ac	ds:0x8872	3257:12ad / 1fb6:cd67 +0x23b
+ds:0x940	ds:0x07b8	1260:042d / 1000:2441 push word ptr [bx #]
 ds:0x9596	ds:0x8a5c	1000:0214 / 1000:01da +0x10
 ds:0x95e6	ds:0x8aac	1000:03bc / 1000:0382 +0x23
 ds:0x95fa	ds:0x8ac0	1000:03bc / 1000:0382 +0xc2
+ds:0x9dfc	ds:0x92c2	109f:07ca / 1000:1052 mov ax, #
 ds:0x9e70	ds:0x932c	1312:23b8 / 1000:441e +0x33
 ds:0x9e72	ds:0x932e	1312:0fc0 / 1000:336c +0x1a
 ds:0x9e74	ds:0x9330	1312:23b8 / 1000:441e +0x3b
@@ -543,15 +661,20 @@ ds:0x9e78	ds:0x9334	1583:10cc / 1000:57d2 +0x45
 ds:0x9e7a	ds:0x9336	1583:0d04 / 1000:540a +0xc
 ds:0x9efa	ds:0x93b6	16e8:09b4 / 1000:6690 +0x2e
 ds:0x9efc	ds:0x93b8	17f0:028a / 1000:6fe6 +0xdb
+ds:0x9efe	ds:0x93ba	17f0:027c / 1000:6fd8 mov ax, word ptr [ #]
 ds:0x9f02	ds:0x93be	1888:047e / 1000:7b66 +0x87
 ds:0x9f5c	ds:0x9418	1888:0878 / 1000:7f60 +0xa8
+ds:0x9f7a	ds:0x9436	1888:0b3d / 1000:8201 mov bx, word ptr [ #]
+ds:0x9f7c	ds:0x9438	1888:14fb / 1000:8a2b mov ax, #
 ds:0x9f82	ds:0x943e	19d8:00c0 / 1000:8af0 +0x32, first table includes index -1
 ds:0x9f84	ds:0x9440	19d8:00c0 / 1000:8af0 +0x32
 ds:0x9fae	ds:0x946a	19d8:00c0 / 1000:8af0 +0x22
 ds:0x9fd8	ds:0x9494	19d8:00c0 / 1000:8af0 +0x14
 ds:0xa002	ds:0x94be	19d8:00c0 / 1000:8af0 +0x1b
 ds:0xa02c	ds:0x94e8	19d8:00c0 / 1000:8af0 +0x3f
+ds:0xa0ea	ds:0x3220	2289:03ac / 1000:da11 mov ax, #
 ds:0xa338	ds:0x9530	2c41:0144 / 1fb6:5cb6 +0x68
+ds:0xa344	ds:0x953c	2cad:0349 / 1fb6:65ad cmp word ptr [ #], 0
 ds:0xa352	ds:0x954a	2f0e:0fe6 / 1fb6:9810 +0x6
 ds:0xa354	ds:0x956a	3257:12ad / 1fb6:cd67 +0x2c8
 ds:0xa356	ds:0x956c	3257:12ad / 1fb6:cd67 +0x71
@@ -559,22 +682,30 @@ ds:0xa358	ds:0x956e	3257:12ad / 1fb6:cd67 +0xaa
 ds:0xa35a	ds:0x9570	3257:12ad / 1fb6:cd67 +0x2cb
 ds:0xa3c0	ds:0x95d6	3257:1160 / 1fb6:cc1a +0x12e
 ds:0xa424	ds:0x963a	3257:1160 / 1fb6:cc1a +0x138
+ds:0xa426	ds:0x963c	3257:019c / 1fb6:bc98 mov word ptr [ #], ax
+ds:0xa42a	ds:0x9640	3257:0b76 / 1fb6:c630 mov ax, word ptr [bx #]
+ds:0xa43a	ds:0x9650	3257:1946 / 1fb6:d35c cmp word ptr [ #], 0
 ds:0xa43c	ds:0x9652	3257:08b7 / 1fb6:c371 +0x7e
 ds:0xa43e	ds:0x9654	3257:12ad / 1fb6:cd67 +0xb7
 ds:0xa440	ds:0x9656	3257:12ad / 1fb6:cd67 +0x1fa
 ds:0xa442	ds:0x9658	3257:12ad / 1fb6:cd67 +0x275
 ds:0xa4a8	ds:0x96be	3257:12ad / 1fb6:cd67 +0xfc
+ds:0xa4aa	ds:0x96c0	3257:0a75 / 1fb6:c52f mov word ptr [ #], 0xff
+ds:0xa4ac	ds:0x96c2	3257:0b8a / 1fb6:c644 cmp word ptr [bx #], 0
 ds:0xa4bc	ds:0x96d2	3257:12ad / 1fb6:cd67 +0x244
 ds:0xa4be	ds:0x96d4	3257:0e49 / 1fb6:c903 +0x6c
 ds:0xa4c0	ds:0x96d6	3257:12ad / 1fb6:cd67 +0x10d
 ds:0xa4c2	ds:0x96d8	3257:0e49 / 1fb6:c903 +0x67
 ds:0xa4c4	ds:0x96da	3257:1160 / 1fb6:cc1a +0x13e
+ds:0xa4c6	ds:0x96dc	3257:1776 / 1fb6:d19e cmp word ptr [ #], 0
 ds:0xa4ca	ds:0x96e0	3257:12ad / 1fb6:cd67 +0x1f7
 ds:0xa4cc	ds:0x96e2	3257:12ad / 1fb6:cd67 +0x7d
 ds:0xa4ce	ds:0x96e4	3457:01b4 / 1fb6:dbca +0x6
 ds:0xa4fc	ds:0x9712	3552:01da / 1fb6:eba0 +0x24
+ds:0xa4fe	ds:0x9714	3552:0346 / 1fb6:ed0c mov ax, #
 ds:0xa506	ds:0x971c	36c6:00e0 / 1fb6:fe40 +0xa2
 ds:0xa508	ds:0x971e	36c6:019a / 1fb6:fefa +0x11
+ds:0xa600	ds:0x991a	3952:00f2 / 2fac:48f0 mov byte ptr [ #], 2
 ds:0xa670	ds:0x998a	3952:046e / 2fac:4c6c +0x6b
 ds:0xa6b0	ds:0x99c0	3845:045e / 2fac:1aae +0x63
 ds:0xa6b4	ds:0x99c4	3952:0582 / 2fac:4d80 +0xd3
@@ -584,18 +715,25 @@ ds:0xa75a	ds:0x9a5a	36f1:0006 / 2fac:0110 +0xa
 ds:0xa86a	ds:0x9b5a	307e:07d6 / 1fb6:a585 +0x39
 ds:0xa86c	ds:0x9b5c	2d3c:01b8 / 1fb6:6d10 +0xe
 ds:0xa876	ds:0x9b68	2d3c:01b8 / 1fb6:6d10 +0x32
+ds:0xa880	ds:0x9b72	1888:104f / 1000:878d mov si, #
+ds:0xa894	ds:0x9b86	2d3c:0204 / 1fb6:6d5c mov ax, #
+ds:0xa89e	ds:0x9b90	2289:0860 / 1000:de8a les bx, ptr [bx #]
 ds:0xa91e	ds:0x9c10	3845:0a06 / 2fac:2052 +0x117
+ds:0xa920	ds:0x9c12	2d3c:021e / 1fb6:6d76 mov ax, #
 ds:0xa92a	ds:0x9c1c	3845:0222 / 2fac:1872 +0x73
 ds:0xa92c	ds:0x9c1e	1000:0000 / 1000:0000 +0x68
 ds:0xa97a	ds:0x9c6c	307e:07d6 / 1fb6:a585 +0x64
+ds:0xa9de	ds:0x9cd0	1b90:03c2 / 1000:a2e7 mov ax, #
 ds:0xaa42	ds:0x9d34	1b90:0096 / 1000:9fc8 +0x12
 ds:0xaa60	ds:0x9d52	16c7:000c / 1000:5ad8 +0x84
+ds:0xacb4	ds:0x9f56	2d3c:0574 / 1fb6:70ba mov ax, #
 ds:0xacc8	ds:0x9f6a	307e:07d6 / 1fb6:a585 +0x7a
 ds:0xacce	ds:0x9f6c	34b7:006a / 1fb6:e080 +0x82
 ds:0xacd4	ds:0x9f72	3552:02e2 / 1fb6:eca8 +0x4c
 ds:0xad0e	ds:0x9fac	307e:000c / 1fb6:9dc0 +0x197
 ds:0xad5e	ds:0x9ffc	1cdf:07b2 / 1000:ba5c +0x3a
 ds:0xad60	ds:0x9ffe	31e1:0042 / 1fb6:b40c +0x361
+ds:0xad62	ds:0xa000	2d3c:06f5 / 1fb6:7253 mov ax, #
 ds:0xad76	ds:0xa014	2f0e:041e / 1fb6:8c9c +0x211
 ds:0xad7c	ds:0xa016	1ae7:021c / 1000:9c7c +0x13b
 ds:0xadcc	ds:0xa066	2491:0341 / 1000:f8c8 +0x1fa
@@ -610,6 +748,7 @@ ds:0xaf00	ds:0xa194	3232:019a / 1fb6:ba46 +0x6
 ds:0xaf02	ds:0xa196	3845:02ce / 2fac:191e +0x10
 ds:0xaf04	ds:0xa198	3232:019a / 1fb6:ba46 +0xc
 ds:0xaf36	ds:0xa1ca	2b32:0008 / 1fb6:5238 +0x2a
+ds:0xafbe	ds:0xa24e	27ed:07af / 1fb6:2fa9 add si, #
 ds:0xb05e	ds:0xa2f0	3845:0222 / 2fac:1872 +0x33
 ds:0xb260	ds:0xa4f2	16e8:09b4 / 1000:6690 +0x20
 ds:0xb28a	ds:0xa51c	3845:0370 / 2fac:19c0 +0x33
@@ -628,6 +767,7 @@ ds:0xb6d4	ds:0xa8f6	2d3c:01b8 / 1fb6:6d10 +0x72
 ds:0xb6d6	ds:0xa900	2491:0341 / 1000:f8c8 +0x27a
 ds:0xb6f6	ds:0xa920	277d:0286 / 1fb6:22c8 +0x11c
 ds:0xb6f8	ds:0xa922	1888:1394 / 1000:89d4 +0x2c
+ds:0xb6fa	ds:0xa92c	2d3c:06b8 / 1fb6:7216 mov ax, #
 ds:0xb712	ds:0xa940	31e1:0042 / 1fb6:b40c +0x34b
 ds:0xb714	ds:0xa942	3845:0222 / 2fac:1872 +0x55
 ds:0xb716	ds:0xa944	307e:153b / 1fb6:b2d5 +0x9b
@@ -635,12 +775,15 @@ ds:0xb718	ds:0xa946	1870:000c / 1000:7568 +0xd
 ds:0xb7d8	ds:0xaa06	34ef:00ac / 1fb6:e442 +0x177
 ds:0xb7e0	ds:0xaa0c	3845:02fa / 2fac:194a +0x16
 ds:0xb7e8	ds:0xaa12	3845:0222 / 2fac:1872 +0x4e
+ds:0xb7f4	ds:0xaa1e	2d3c:08a3 / 1fb6:7430 mov ax, #
 ds:0xb804	ds:0xaa2e	274c:017a / 1fb6:1eac +0x45
 ds:0xb8a2	ds:0xaacc	3845:0e04 / 2fac:2450 +0x1f2
 ds:0xb8b8	ds:0xaae4	2f0e:041e / 1fb6:8c9c +0xc
 ds:0xb8c4	ds:0xaaf0	2289:139e / 1000:e982 +0x19
+ds:0xb8d0	ds:0xaafc	2d3c:070e / 1fb6:726c mov ax, #
 ds:0xb8e4	ds:0xab10	274c:0000 / 1fb6:1d28 +0x31
 ds:0xb8e6	ds:0xab12	16c7:000c / 1000:5ad8 +0x72
+ds:0xb94	ds:0x0960	1312:03f7 / 1000:288d cmp word ptr [ #], 0
 ds:0xcc66	ds:0xbe92	3845:0370 / 2fac:19c0 +0x8
 ds:0xcc74	ds:0xbea0	27ed:1770 / 1fb6:40c4 +0x67
 ds:0xcc84	ds:0xbeb0	3845:02fa / 2fac:194a +0x28
@@ -649,3 +792,21 @@ ds:0xcfa8	ds:0xc184	1cdf:07b2 / 1000:ba5c +0x131
 ds:0xcfc0	ds:0xc19c	3845:0222 / 2fac:1872 +0x3a
 ds:0xd1c4	ds:0xc3a0	3845:0222 / 2fac:1872 +0x5f
 ds:0xd1ca	ds:0xc3a8	277d:0286 / 1fb6:22c8 +0x12c
+w1_admit_sound_sequence@ds:0xa5d0	ds:0x98ea	3952:01e5 / 2fac:49e3 slot array base; mov si, #
+w1_dispatch_board_menu_key@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_dispatch_open_board_menu_key@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_initialize_default_drawing_context@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_layout_and_draw_board_pull_down@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_promote_higher_priority_sound_sequence@ds:0xa5d0	ds:0x98ea	3952:01e5 / 2fac:49e3 slot array base; mov si, #
+w1_refresh_board_menu_pointer_selection@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_run_board_pull_down_menu@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_save_and_draw_board_pull_down_background@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_start_three_sound_sequences@ds:0xa5d0	ds:0x98ea	3952:01e5 / 2fac:49e3 slot array base; mov si, #
+w1_stop_all_sound_channels@ds:0xa5d0	ds:0x98ea	3952:01e5 / 2fac:49e3 slot array base; mov si, #
+w1_stop_sound_channel_by_key@ds:0xa5d0	ds:0x98ea	3952:01e5 / 2fac:49e3 slot array base; mov si, #
+w1_switch_board_menu_heading@ds:0x880e	ds:0x7cd4	3845:06bd / 2fac:1d0d display descriptor; cmp word ptr [bp + 6], #
+w1_tick_sound_channels@ds:0xa5d0	ds:0x98ea	3952:01e5 / 2fac:49e3 slot array base; mov si, #
+w1b_attack_ai_target@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
+w1b_execute_observed_ai_order@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
+w1b_move_ai_towards@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
+w1b_search_ai_site@ds:0xd1c2	ds:0x17a6	3257:0413 / 1fb6:bf0f cmp word ptr [ #], 0
