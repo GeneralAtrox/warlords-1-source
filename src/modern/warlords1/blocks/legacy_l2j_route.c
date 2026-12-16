@@ -127,6 +127,11 @@ uint16_t w1b_rank_route_waypoints(const uint8_t *points_cell, const uint8_t *poi
     w1_route_rank_waypoints(&map, (int16_t)word_of(points), (int16_t)word_of(points + 2),
                             (int16_t)word_of(points + 4), (int16_t)word_of(points + 6), rank, far_flag);
     for (i = 0; i < 8; ++i) {
+#ifdef W1C_DEMO_102
+        /* 1fb6:c99f indexes the compressed table. The live search skips
+           Retail waypoint 28 but keeps the remaining Retail indices. */
+        if (rank[i] > 28) --rank[i];
+#endif
         put_word_of(selected + 2 * i, rank[i] < 0 ? 0xffu : (uint16_t)rank[i]);
         put_word_of(distant + 2 * i, (uint16_t)far_flag[i]);
     }
