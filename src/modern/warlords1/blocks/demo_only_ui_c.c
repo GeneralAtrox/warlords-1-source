@@ -1,6 +1,7 @@
 #include <stdint.h>
 
 #include "block_hooks.h"
+#include "block_io.h"
 #include "block_words.h"
 #include "hooks_r5_g2.h"
 #include "hooks_r6_g3.h"
@@ -104,5 +105,49 @@ int16_t w1_demo_draw_selected_army_status(const uint8_t *selected, const uint8_t
     (void)W1C_CALL(w1c_set_active_drawing_ink_env)(w1b_word(vga, 0, 0) == 0 ? 7u : 3u);
     W1C_CALL(w1c_fill_board_bounds_env)(board, 0xd, 0xb2, 0x271, 0xc6);
     W1C_CALL(w1c_draw_linked_board_captions_env)(board, 0x5e1au, 0xd, 0xb2);
+    return 1;
+}
+
+/* Keypad army orders: 1000:9fe8 the city whose footprint holds a cell (near record address or 0), 1000:b2d0 move
+   the selection to a cell, 1000:d6b0 attack facing a direction (0..7 clockwise from north). */
+W1C_CALLEE_HOOK(uint16_t, w1c_demo_find_city_footprint, (int16_t x, int16_t y))
+W1C_CALLEE_HOOK(void, w1c_demo_move_player_to, (int16_t x, int16_t y))
+W1C_CALLEE_HOOK(void, w1c_demo_attack_player_tile, (int16_t facing))
+
+/* 1000:bba6 (354 bytes). Keypad digit '1'..'9' (not '5') steps from the focus cell (far pointer ds:a56a: x, y) to
+   its neighbour (jump table 1000:bca0). A city there that is not the current player's (byte +19h against the low
+   byte of ds:7378), or an empty cell holding an army (map bit 800h) of another owner (bits 780h against the word
+   ds:7378), is attacked facing that way; otherwise the selection moves there. Unlike Retail 1cdf:08fc an enemy city
+   is attacked whatever its terrain. The map is rows of 0dah bytes from offset 42h of the segment at ds:87c4.
+   Returns 1, or 0 for any other key. */
+int16_t w1_demo_dispatch_keypad_army_order(int16_t key, const uint8_t *focus, const uint8_t *player,
+                                           const uint8_t *map)
+{
+    static const int8_t dx[9] = {-1, 0, 1, -1, 0, 1, -1, 0, 1};
+    static const int8_t dy[9] = {1, 1, 1, 0, 0, 0, -1, -1, -1};
+    static const int8_t facing[9] = {5, 4, 3, 6, 0, 2, 7, 0, 1};
+    uint16_t index = (uint16_t)(key - 0x31);
+    uint16_t city;
+    int16_t x, y;
+    int attack;
+
+    if (index > 8 || index == 4) {
+        return 0;
+    }
+    x = (int16_t)(w1b_word(focus, 0, 0) + dx[index]);
+    y = (int16_t)(w1b_word(focus, 0, 2) + dy[index]);
+    city = W1C_CALL(w1c_demo_find_city_footprint)(x, y);
+    if (city != 0) {
+        attack = ((const uint8_t *)w1_near_pointer(city))[0x19] != player[0];
+    } else {
+        uint16_t cell = w1b_word(map, 0, (uint16_t)(0x42u + (uint16_t)(0xda * y) + 2u * (uint16_t)x));
+
+        attack = (cell & 0x800u) != 0 && (uint16_t)((cell & 0x780u) >> 7) != w1b_word(player, 0, 0);
+    }
+    if (attack) {
+        W1C_CALL(w1c_demo_attack_player_tile)(facing[index]);
+    } else {
+        W1C_CALL(w1c_demo_move_player_to)(x, y);
+    }
     return 1;
 }
