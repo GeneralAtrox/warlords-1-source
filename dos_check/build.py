@@ -33,7 +33,7 @@ def digest(paths):
 
 def classic_lanes(source):
     """Read the literal compare sources and definitions used by both non-CMake builds."""
-    fragments = sorted(source.glob("lane[1-4].cmake"))
+    fragments = sorted(source.glob("lane*.cmake"))
     names, definitions = [], []
     for path in fragments:
         text = re.sub(r"#.*", "", path.read_text(encoding="utf8")).replace('"', '')
