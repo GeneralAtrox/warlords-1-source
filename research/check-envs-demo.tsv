@@ -1,6 +1,7 @@
 name	init	setup	notes
-screen	1fb6:fb5c(1); 2fac:16ae(1); 1fb6:e756(); ds:0xa0b8=code(1000:0890); ds:0x932b=01	int:10.1a=regs(al=0x1a,bx=8) int:10.*=regs() dosmem	Demo 1000:21fb..223f. Mode 1 at 1fb6:fb41 sets 7bd8 and returns 1. The nonzero branch installs 1000:0890.
+screen	ds:0x932a=01; ds:0x1b6a=01000000; 1fb6:fb5c(1); 2fac:16ae(1); 1fb6:e756(); ds:0xa0b8=code(1000:0890); ds:0x932b=01	int:10.1a=regs(al=0x1a,bx=8,dx=1) int:10.*=regs() dosmem	Demo 1000:20f8..2102 and 21f5..223f. VGA probe 1fb6:fb74 stores DX at 7bdc. DX=1 selects VGA LBM names at 1000:18a0..18ef. Mode 1 at 1fb6:fb41 sets 7bd8 and returns 1. The nonzero branch installs 1000:0890.
 saves	1000:0000()	files dosmem	Demo 1000:2255 calls the save directory scan.
-interface	env:screen; env:saves; 1000:186c(); 1000:7568(); 1fb6:d816(0xfc00,0,0,9,11); 1000:6d7e(0xfc00,1)	int:33.*=regs(ax=0) int:21.0b=regs(al=0)	Demo 1000:22aa..22d0. Load LBM resources, initialize fonts and supply a 9 by 11 rectangle in checker scratch with the mouse disabled.
+interface	env:screen; env:saves; 1000:186c(); 1000:7568(); 1fb6:d816(0xfc00,0,0,9,11); 1000:6d7e(0xfc00,1)	int:33.*=regs(ax=0) int:21.0b=regs(al=0)	Demo 1000:22aa..22d0. Load CURS, MOUSE, FONTS and FANT from the Demo install, initialize fonts and supply a 9 by 11 rectangle in checker scratch with the mouse disabled.
 menu_g5	env:interface; 1000:57d2(0x1688)	int:16.*=regs(ax=0,zf=1,log=ah)	Demo 1000:33d1..33d7 loads the menu descriptor and calls the menu initializer.
 font_g8	env:interface; 1fb6:e386(0xa9ee)		Demo 1000:40b2..40b6 pushes the word at 1ce0 (a9ee in the image) before setting the font.
+setup_g8	env:font_g8; 2fac:290a(0x3378,0x3352)	int:21.2a=regs(cx=int(1990..1999),dx=int(0x101..0xc1c))	Demo 1fb6:162e..1642 loads SETUP.LBM at 3378 when 7bdc is nonzero. The filename starts at 3352.
