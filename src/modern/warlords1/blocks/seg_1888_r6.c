@@ -6,7 +6,7 @@
 /* 1888:00e8. The board text dialog: title 2aaah, size 2b34h by 2b36h, buttons 8, 9 and 10; the heading at 2aabh
    (8, 6), five text lines at x 50 (2ab7h to 2af6h at y 24 to 64), the frame (ink 0: horizontal spans at y 20 and
    76 from x 45, 180 long; vertical spans at x 45 and 225 from y 20, 56 long), then lines at (8, 80) and (8, 90). */
-void w1_open_board_text_dialog(OPENER_ARGS)
+void w1_open_sage_advice_dialog(OPENER_ARGS)
 {
     const uint16_t base = W1C_ADDR(0x2aaau, 0x2148u);
 

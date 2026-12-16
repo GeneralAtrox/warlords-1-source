@@ -32,7 +32,7 @@ uint16_t w1_demo_get_city_production_control_table(uint8_t *descriptor)
 }
 
 /* 1000:454c */
-uint16_t w1_demo_get_board_control_table_0d7c(uint8_t *descriptor)
+uint16_t w1_demo_get_sage_advice_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0d7cu, 0x121eu, 0x122au, 0x122cu);
 }
@@ -44,13 +44,13 @@ uint16_t w1_demo_get_construction_confirmation_control_table(uint8_t *descriptor
 }
 
 /* 1000:4584 */
-uint16_t w1_demo_get_board_control_table_0e9a(uint8_t *descriptor)
+uint16_t w1_demo_get_altar_confirmation_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0e9au, 0x121eu, 0x122eu, 0x1230u);
 }
 
 /* 1000:45a0 */
-uint16_t w1_demo_get_board_control_table_0f1e(uint8_t *descriptor)
+uint16_t w1_demo_get_throne_confirmation_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0f1eu, 0x121eu, 0x1232u, 0x1234u);
 }
@@ -68,7 +68,7 @@ uint16_t w1_demo_get_disband_confirmation_control_table(uint8_t *descriptor)
 }
 
 /* 1000:45f4 */
-uint16_t w1_demo_get_board_control_table_0e58(uint8_t *descriptor)
+uint16_t w1_demo_get_paid_hero_offer_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0e58u, 0x121eu, 0x124au, 0x124cu);
 }
@@ -80,19 +80,19 @@ uint16_t w1_demo_get_quit_confirmation_controls(uint8_t *descriptor)
 }
 
 /* 1000:462c */
-uint16_t w1_demo_get_board_control_table_0fa2(uint8_t *descriptor)
+uint16_t w1_demo_get_hatreds_report_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0fa2u, 0x121eu, 0x1242u, 0x1244u);
 }
 
 /* 1000:4648 */
-uint16_t w1_demo_get_board_control_table_1010(uint8_t *descriptor)
+uint16_t w1_demo_get_object_list_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x1010u, 0x121eu, 0x124eu, 0x1250u);
 }
 
 /* 1000:4664 */
-uint16_t w1_demo_get_board_control_table_107e(uint8_t *descriptor)
+uint16_t w1_demo_get_city_production_notice_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x107eu, 0x121eu, 0x1252u, 0x1254u);
 }
@@ -104,13 +104,13 @@ uint16_t w1_demo_get_about_board_control_table(uint8_t *descriptor)
 }
 
 /* 1000:469c */
-uint16_t w1_demo_get_board_control_table_0fce(uint8_t *descriptor)
+uint16_t w1_demo_get_surrender_offer_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0fceu, 0x121eu, 0x125au, 0x125cu);
 }
 
 /* 1000:46b8 */
-uint16_t w1_demo_get_board_control_table_1118(uint8_t *descriptor)
+uint16_t w1_demo_get_city_unit_description_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x1118u, 0x121eu, 0x125eu, 0x1260u);
 }
@@ -122,7 +122,7 @@ uint16_t w1_demo_get_save_load_control_table(uint8_t *descriptor)
 }
 
 /* 1000:46f0 */
-uint16_t w1_demo_get_board_control_table_0c16(uint8_t *descriptor)
+uint16_t w1_demo_get_hero_name_control_table(uint8_t *descriptor)
 {
     return demo_control_table(descriptor, 0x0c16u, 0x121eu, 0x1268u, 0x126au);
 }

@@ -35,7 +35,7 @@ retail	demo	evidence
 1583:0cb2	1000:53b8	w1_find_first_available_menu_item
 1583:0d04	1000:540a	w1_resolve_keyboard_menu_row
 1583:0ea4	1000:55aa	w1_update_board_menu_heading_highlight~clear_old
-1583:0f6c	1000:5672	w1_noop_1583_0f6c
+1583:0f6c	1000:5672	w1_board_menu_unmatched_key_hook
 1583:10ca	1000:57d0	RETF before attack_cursor_direction at 1312:0373 / 1000:280b
 1583:10cc	1000:57d2	w1_initialize_board_menu
 1698:0002	1000:5858	w1_toggle_observe
@@ -69,14 +69,14 @@ retail	demo	evidence
 17f0:0648	1000:73a4	w1_read_board_pointer_position
 17f0:0662	1000:73be	w1_build_planar_picture_mask
 1870:000c	1000:7568	w1_initialize_campaign_bitmap_fonts
-1888:00e8	1000:77d0	w1_open_board_text_dialog
+1888:00e8	1000:77d0	w1_open_sage_advice_dialog
 1888:025a	1000:7942	w1_open_altar_confirmation
 1888:02e8	1000:79d0	w1_open_throne_confirmation
 1888:038a	1000:7a72	w1_open_quit_confirmation
 1888:0404	1000:7aec	w1_open_raze_confirmation
 1888:047e	1000:7b66	w1_draw_paid_hero_offer
 1888:05ce	1000:7cb6	w1_open_disband_confirmation
-1888:065c	1000:7d44	w1_open_board_panel_with_count_dependent_buttons
+1888:065c	1000:7d44	w1_open_object_list_dialog
 1888:07c2	1000:7eaa	w1_draw_city_production_notice
 1888:0878	1000:7f60	w1_draw_construction_confirmation
 1888:0dbe	1000:8482	w1_open_surrender_offer_dialog
@@ -112,7 +112,7 @@ retail	demo	evidence
 1b90:09de	1000:a7c4	w1_draw_selected_group_marker
 1b90:0aee	1000:a8d4	w1_center_board_focus
 1b90:0caa	1000:aa90	w1_erase_strategic_focus_marker
-1c65:000c	1000:ab42	w1_fun_1c65_000c
+1c65:000c	1000:ab42	w1_sync_report_drawing
 1c65:008f	1000:abc0	w1_draw_linked_board_label_fields
 1c65:00fa	1000:ac2b	w1_fill_board_bounds
 1c65:0158	1000:ac89	w1_set_report_palette_ink
@@ -123,7 +123,7 @@ retail	demo	evidence
 1c8b:02c0	1000:b050	select_cycle_group
 1c8b:043a	1000:b1ca	w1_mark_group_done
 1cdf:07b2	1000:ba5c	w1_calculate_group_travel
-1fac:0064	1000:d108	w1_set_pc_speaker_enabled_1fac
+1fac:0064	1000:d108	w1_set_sample_speaker_gate
 1fac:0088	1000:d12c	w1_program_pc_speaker_timer
 1fac:00f8	1000:d19c	w1_play_sampled_effect
 1fac:018c	1000:d230	w1_cache_effect_sample
@@ -232,7 +232,7 @@ retail	demo	evidence
 3552:0208	1fb6:ebce	w1_get_current_board_window
 3552:020c	1fb6:ebd2	w1_push_board_window
 3552:0246	1fb6:ec0c	w1_pop_board_window
-3552:0358	1fb6:ed1e	w1_noop_3552_0358
+3552:0358	1fb6:ed1e	w1_initialize_board_windows
 3587:000a	1fb6:ed20	w1_initialize_bitmap_font_descriptor
 3587:00a2	1fb6:edb8	w1_draw_bitmap_glyph
 3587:0138	1fb6:ee4e	w1_draw_bitmap_text

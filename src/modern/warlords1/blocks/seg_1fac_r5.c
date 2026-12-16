@@ -7,7 +7,7 @@
 
 /* 1fac:0064. Set (any nonzero low byte of the argument) or clear the two speaker bits 0 and 1 of port 61h,
    keeping the others; returns the byte written, widened to a word (AH is cleared after the IN). */
-uint16_t w1_set_pc_speaker_enabled_1fac(uint16_t enable)
+uint16_t w1_set_sample_speaker_gate(uint16_t enable)
 {
     uint16_t bits = (uint16_t)(w1_port_in(0x61, 1) & 0xffu);
 

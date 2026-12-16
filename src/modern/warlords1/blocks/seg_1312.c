@@ -25,7 +25,7 @@ uint8_t w1_is_reserved_control_w_key(int16_t key)
 }
 
 /* 1312:24ac. Called at the end of a human turn; does nothing. */
-void w1_noop_1312_24ac(void)
+void w1_initialize_board_control_tables(void)
 {
 }
 

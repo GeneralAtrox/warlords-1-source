@@ -136,7 +136,7 @@ void w1_set_board_menu_row_availability(const uint8_t *menu, int16_t heading_id,
 }
 
 /* 1583:0f6c, called by the board menu key dispatcher; does nothing. */
-void w1_noop_1583_0f6c(void)
+void w1_board_menu_unmatched_key_hook(void)
 {
 }
 

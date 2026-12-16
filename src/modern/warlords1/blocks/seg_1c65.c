@@ -7,12 +7,12 @@
    (39e5:0264); that has no effect on game state. */
 
 /* 1c65:000c. Frame set-up and tear-down only. */
-void w1_fun_1c65_000c(void)
+void w1_sync_report_drawing(void)
 {
 }
 
 /* 1c65:013c. Two arguments; the compiled body copies the second over the first and leaves. */
-void w1_fun_1c65_013c(int16_t first, int16_t second)
+void w1_set_report_drawing_mode(int16_t first, int16_t second)
 {
     first = second;
     (void)first;

@@ -139,7 +139,7 @@ void w1_draw_paid_hero_offer(int16_t quote, uint16_t price, const uint8_t *panel
    19 and 20 are on at two or more (else state 2), 21 at any nonzero count (else 2), 22 always. The outline is ink
    0 (spans at x 68 and rows 4 and 42, 188 long; columns at x 68 and 256, 38 long), then ink 12 on EGA or 13 with
    two inner rows (x 69, rows 16 and 28, 187 long); 2e03:01c2 finishes. */
-void w1_open_board_panel_with_count_dependent_buttons(const uint8_t *panel, const uint8_t *style, uint8_t *bounds,
+void w1_open_object_list_dialog(const uint8_t *panel, const uint8_t *style, uint8_t *bounds,
                                                       uint8_t *handle, uint8_t *board, const uint8_t *count,
                                                       const uint8_t *mode)
 {

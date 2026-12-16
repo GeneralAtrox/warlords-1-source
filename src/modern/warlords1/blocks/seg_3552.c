@@ -51,6 +51,6 @@ void w1_set_board_window_words_at_8c_and_8e(uint8_t *window, uint16_t word_8c, u
 }
 
 /* 3552:0358. Does nothing. */
-void w1_noop_3552_0358(void)
+void w1_initialize_board_windows(void)
 {
 }
