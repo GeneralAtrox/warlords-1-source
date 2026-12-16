@@ -109,7 +109,7 @@ def demo_specs(specs):
             if "@" + key + ":" in original["globals"].lower():
                 old, new = [(int(s[4:], 16) - 0x1000).to_bytes(2, "little").hex() for s in (key, value)]
                 spec["globals"] = re.sub(rf"fixed\({old}\)", f"fixed({new})", spec["globals"], flags=re.I)
-        spec["inputs"] = re.sub(r"\w+=pick\([^)]+\)", lambda m: mapping.get(
+        spec["inputs"] = re.sub(r"\w+=(?:pick|int)\([^)]+\)", lambda m: mapping.get(
             f"{family}@input:{m[0]}", m[0]), spec["inputs"])
         spec["originals"] = re.sub(r"(@\s*)([\da-f]{4}:[\da-f]{4})\b", translate,
                                    spec["originals"], flags=re.I)
