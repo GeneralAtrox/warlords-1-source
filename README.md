@@ -45,6 +45,10 @@ generator, for example a packed array of far pointers. A family-specific
 `NAME=pick(...)` list. Neither rule rewrites unrelated integer values.
 Retail coverage waivers do not apply to Demo. `research/check-specs-demo.tsv` adds rows
 already in Demo coordinates, using the same columns as `check-specs.tsv`.
+An additive fixture row named `+FAMILY` supplies only extra Demo globals and
+documentation for all inherited variants. It cannot change inputs, setup,
+coverage waivers, call logging or case counts. These globals are compared
+like any other globals and are part of the effective spec's cache key.
 
 Demo reads `research/check-envs-demo.tsv` directly in Demo coordinates. A missing
 environment is an error. The runner does not rewrite arbitrary numbers in fixtures or
