@@ -79,6 +79,10 @@ def definition(build, paths, name, *, allow_static_path=None):
         # Clones follow #include of the entire translation unit. Macros
         # undefined by then must be expanded in their original scope.
         expired = set(re.findall(r"^\s*#\s*undef\s+(\w+)", code, re.M))
+        # Mutate the address actually compiled for this W1 edition. Editing
+        # the other operand of W1C_ADDR would plant no fault at all.
+        if build is not None and build.msc:
+            expired.add("W1C_ADDR")
         if build is not None and expired and any(
                 token[0] in expired for fn in definitions for token in tokens(fn.text)):
             definitions = _scan_defs(path, build.preprocessed_text(path), name, allow_static_path == path)
