@@ -1096,3 +1096,4 @@ w1_run_dos_launch_setup@ds:0x8711	ds:0x7bd7	1fb6:e756 tests the word at 7bd8. Th
 w1b_report_city_production@ds:0x4440	ds:0x38d8	1fb6:9050 reads the unit name table at 398a, offset b2 in this block. The first unit name is at 38ee.
 w1b_draw_city_unit_details@ds:0x4440	ds:0x38d8	1fb6:9050 reads the unit name table at 398a, offset b2 in this block. The first unit name is at 38ee.
 w1b_report_city_production@ds:0x7440	ds:0x68bc	1fb6:931c uses the report formats at 68ca, 68f6, 6903, 6926 and 692b.
+w1b_build_army_route@seed:pcell@ds:0xa43c=words(1)	fixed(80a5)	1fb6:c371 writes the points address to 9652 before 1fb6:c411. The latter reads it before copying either argument. Use the actual points fixture at a580.
