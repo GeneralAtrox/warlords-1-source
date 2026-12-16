@@ -10,9 +10,11 @@ listed here, stops the case as not checkable, naming the service. The model:
   INT 21h AH=2Ah/2Ch   date 1 January 1994; time from the same tick count.
   INT 21h AH=30h       DOS 5.0.  AH=19h current drive C:.  AH=0Bh no key waiting.
   INT 21h AH=25h/35h   set/get an interrupt vector in the interrupt table (memory, compared like the rest).
-  INT 21h AH=3Dh       open for reading a file of the game's install (--install folder, path case ignored,
-                       drive and leading folders dropped). A missing file is DOS error 2 in any mode, as DOS
-                       answers; opening an existing file for writing is not modelled.
+  INT 21h AH=3Dh       open a file of the game's install (--install folder, path case ignored, drive and
+                       leading folders dropped) for reading, or for reading and writing (mode 2, as Borland's
+                       open() asks for the font files): it can be read and seeked; writing to it is not modelled.
+                       A missing file is DOS error 2 in any mode, as DOS answers; write-only access is not
+                       modelled.
   INT 21h AH=3Fh/42h/3Eh  read, seek, close such a file.  AH=44h AL=00h device info (file or console).
   INT 21h AH=40h       write to handles 1 and 2 (console), discarded.
   INT 10h              video BIOS: AH=0Fh answers mode 13h; the other calls change nothing.
@@ -103,6 +105,9 @@ class DosModel:
             return self.open(cpu, al)
         elif ah in (0x3e, 0x3f, 0x42, 0x44) or (ah == 0x40 and reg(UC_X86_REG_BX) in (1, 2)):
             return self.handle(cpu, ah, al)
+        elif ah == 0x40 and reg(UC_X86_REG_BX) in self.files:
+            self.problem = f"INT 21h AH=40h at {where(cpu)} writes to an install file, not modelled"
+            return False
         else:
             return False
         return True
@@ -115,7 +120,7 @@ class DosModel:
         path = self.find(parts)
         if path is None:  # DOS fails the same way in any access mode: 3Dh never creates a file.
             return self.fail(cpu, 2)
-        if al & 7:
+        if al & 7 not in (0, 2):
             self.problem = f"INT 21h AH=3Dh at {where(cpu)} opens {name!r} with mode {al:02x}h (writing), not modelled"
             return False
         handle = 5 + next(i for i in range(len(self.files) + 1) if 5 + i not in self.files)
