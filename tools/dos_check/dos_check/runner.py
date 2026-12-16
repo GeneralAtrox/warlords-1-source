@@ -41,6 +41,13 @@ def demo_specs(specs):
     """Apply only individually evidenced addresses to inherited W1 specs."""
     research = ROOT / "research"
     mapping = {r["retail"]: r["demo"] for r in rows(research / "demo-spec-addresses.tsv")}
+    demo = rows(research / "check-specs-demo.tsv")
+    additions = {}
+    for row in demo:
+        if row["name"].startswith("+"):
+            if not row["globals"] or any(v for k, v in row.items() if k not in ("name", "globals", "notes")):
+                raise SpecError("Demo fixture additions accept only globals and notes")
+            additions.setdefault(row["name"][1:], []).append(row["globals"])
     segments = [(key, value) for key, value in mapping.items() if re.fullmatch(r"abs:[\da-f]{4}", key)]
 
     def target(key):
@@ -55,20 +62,20 @@ def demo_specs(specs):
         # A synthetic near-pointer table can be self-referential. Keep its
         # payload at the explicit test offsets and seed the relocated root
         # separately. Both are ordinary, independently compared globals.
-        root = mapping.get(f"root:{name}@{location}")
+        root = target(f"root:{name}@{location}")
         if root:
             place, count = root.split("+")
             roots.append(f"{name}_root@{place}=prefix({name},{count})")
             return match[0]
         place = target(location.lower()) or location
-        value = mapping.get(f"seed:{name}@{location}={generator}", generator)
+        value = target(f"seed:{name}@{location}={generator}") or generator
         return f"{name}@{place}={value}"
 
     def absolute(match):
         # A saved vector can move within CS. A callee pin must move with
         # its hook, even when the linker combined several code segments.
         seg, off = match[1].lower(), int(match[2], 0)
-        place = mapping.get(f"abs:{seg}:0x{off:04x}")
+        place = target(f"abs:{seg}:0x{off:04x}")
         if place:
             return "@" + place
         key = f"{seg}:{off:04x}"
@@ -108,11 +115,13 @@ def demo_specs(specs):
                                    spec["originals"], flags=re.I)
         for field in ("inputs", "globals", "setup"):
             spec[field] = re.sub(r"(code\()([\da-f]{4}:[\da-f]{4})\b", translate, spec[field], flags=re.I)
+        for extra in additions.get(family, ()):
+            spec["globals"] = "; ".join(filter(None, [spec["globals"], extra]))
         # Retail dead blocks cannot waive coverage of a Demo basic block.
         spec["notes"] = spec["notes"].replace("waive=", "retail-only=")
         yield spec
-    for spec in rows(research / "check-specs-demo.tsv"):
-        if spec["name"] and not spec["name"].startswith("#"):
+    for spec in demo:
+        if spec["name"] and not spec["name"].startswith(("#", "+")):
             yield dict(spec, edition=EDITION)
 
 

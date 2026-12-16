@@ -72,12 +72,18 @@ RUNTIME_SCRATCH = ([(0x8722, 1), (0x8115, 8)] if EDITION == "demo-1.02"
                    else [(0x924C, 1), (0x8C3F, 8)])
 
 
+# A planted fault can subtract a 16-bit anchor from a null or wrapped
+# offset. Keep those writes out of Python's heap and check both margins.
+MARGIN = bytes([0xa7]) * 65536
+
+
 class Checker:
     def __init__(self, spec, research, library, install=None, c_symbol=None):
         self.gates = None
         self.spec, self.install = spec, install
         self.symbol, self.result, self.params = parse_prototype(spec["prototype"])
         self.symbol = c_symbol or self.symbol
+        self.mutating = bool(c_symbol and "__mut_" in c_symbol)
         own = split(spec.get("setup"), " ")
         tokens, env, steps, env_tokens = check_env.merge(own)
         self.setup, self.base = dict((s.split("=", 1) + [""])[:2] for s in tokens), None
@@ -177,6 +183,7 @@ class Checker:
             cpu.emu_stop()
 
     def make_case(self, rng, edge, k):
+        self.margins = []
         values, blocks, self.globals, self.stray, self.far, self.global_names = {}, [], [], [], [], set()
         video = any(item.partition("@")[2].strip().startswith("video:")
                     for item in split(self.spec.get("globals"), ";"))
@@ -214,6 +221,10 @@ class Checker:
             else:
                 data = generate(calls.codes(self, gen, name), rng, None, self.install)
             block = Block(name, *self.location(place), data, False)
+            if self.mutating:
+                storage = bytearray(MARGIN + data + MARGIN)
+                block.c = type(block.c).from_buffer(storage, len(MARGIN))
+                self.margins.append((name, storage))
             self.globals.append(block)
             values[name] = block
         if self.gates:
@@ -307,6 +318,9 @@ class Checker:
             if original_io[:count] != self.io.log[:count]:
                 return shown, self.io.difference(original_io)
             raise error
+        for name, storage in self.margins:
+            if not storage.startswith(MARGIN) or not storage.endswith(MARGIN):
+                return shown, f"rebuilt wrote outside global {name}"
         problem = self.bridge_problem or self.io.problem or self.io.difference(original_io) or (
             files and check_files.file_difference(original_files, files.written_files()))
         rebuilt = hooks.snapshot(cpu) if before else None
