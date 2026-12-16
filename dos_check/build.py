@@ -7,7 +7,7 @@ import re
 import subprocess
 import shutil
 
-from .config import KIT, ROOT, WORK
+from .config import EDITION, KIT, ROOT, WORK
 
 
 @cache
@@ -56,6 +56,11 @@ class Build:
                       "/DW1C_COMPARE" if self.msc else "/DW2C_COMPARE", *("/I" + str(d) for d in dirs)]
         self.revision = digest([*self.files, self.stack, cmake, KIT / "build.py",
                                 *(ROOT / "src/modern").rglob("*.h")])
+        if self.msc and EDITION == "demo-1.02":
+            # Shared W1 wrappers contain edition-specific DOS addresses.
+            # Keep preprocessing, the baseline and every mutant on the same ABI.
+            self.flags.append("/DW1C_DEMO_102")
+            self.revision = hashlib.sha256((self.revision + EDITION).encode()).hexdigest()
         self.out = WORK / family / self.revision[:24]
         self.out.mkdir(parents=True, exist_ok=True)
         self.objects = {p: self.out / f"{p.stem}.obj" for p in [*self.files, self.stack]}
