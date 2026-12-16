@@ -166,9 +166,9 @@ int16_t w1_demo_load_lbm_picture(uint8_t *current_picture, uint16_t picture, con
     w1_iff_put_word(current_picture, 0, picture);
     handle = W1C_CALL(w1c_demo_iff_open_file)(name, 0x8000u);
     if (handle == 0) {
-        return (int16_t)0xfff7;
+        return -9; /* FFF7h */
     }
     result = W1C_CALL(w1c_demo_iff_decode)(handle);
     W1C_CALL(w1c_demo_iff_close_file)(handle);
-    return result == -2 ? 0 : (int16_t)0xfff7;
+    return result == -2 ? 0 : -9; /* FFF7h */
 }
