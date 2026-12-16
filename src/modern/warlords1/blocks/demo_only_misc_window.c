@@ -136,3 +136,38 @@ uint16_t w1_demo_handle_framed_board_window(uint8_t *window, uint16_t window_off
     W1C_CALL(w1c_pop_context_g3)();
     return result;
 }
+
+W1C_CALLEE_HOOK(uint16_t, w1c_demo_td_position_dialog, (uint16_t x, uint16_t width, uint16_t height))
+W1C_CALLEE_HOOK(uint16_t, w1c_demo_td_create_window, (uint16_t flags, uint16_t position, uint16_t title,
+                                                      uint16_t style, uint16_t extra))
+W1C_CALLEE_HOOK(void, w1c_demo_td_set_font, (uint16_t font))
+W1C_CALLEE_HOOK(void, w1c_demo_td_draw_glyph, (uint16_t x, uint16_t y, uint16_t glyph))
+W1C_CALLEE_HOOK(void, w1c_demo_td_draw_text, (uint16_t x, uint16_t y, uint16_t format, ...))
+W1C_CALLEE_HOOK(void, w1c_demo_td_draw_beveled_frame, (const uint8_t *rectangle, uint16_t light, uint16_t dark))
+W1C_CALLEE_HOOK(uint16_t, w1c_demo_td_wait_for_event, (uint32_t mask, uint8_t *unused_event))
+W1C_CALLEE_HOOK(void, w1c_demo_td_destroy_window, (uint16_t window))
+
+/* Demo 1000:76e2 (238 bytes). A developer test dialog no Demo code calls: a 150 by 60 board window placed by
+   the dialog positioner (title "" at DGROUP 2090h, style word 7bbah) whose handle goes to DGROUP a922h; glyph
+   45h at 0, 0 in font [1cd2h], "Hello %d %ss" (2098h) with 5 and "Button" (2091h) at 41h, 34h in font
+   [1cdah]; two 40 by 8 bevelled frames at (2, 10) with colours 0, 15 and at (2, 25) with 15, 0; then it
+   waits for an event of mask 0AAh and destroys the window. `style` is the word at 7bbah, `fonts` the words
+   at 1cd2h and 1cdah, `dialog` the word at a922h. */
+void w1_demo_show_button_test_dialog(const uint8_t *style, const uint8_t *fonts, uint8_t *dialog)
+{
+    uint8_t frame[8];
+    uint8_t event[16];
+    const uint16_t position = W1C_CALL(w1c_demo_td_position_dialog)(0, 0x96, 0x3c);
+
+    w1b_put(dialog, 0, 0, W1C_CALL(w1c_demo_td_create_window)(0, position, 0x2090, w1b_word(style, 0, 0), 0));
+    W1C_CALL(w1c_demo_td_set_font)(w1b_word(fonts, 0, 0));
+    W1C_CALL(w1c_demo_td_draw_glyph)(0, 0, 0x45);
+    W1C_CALL(w1c_demo_td_set_font)(w1b_word(fonts, 0, 8));
+    W1C_CALL(w1c_demo_td_draw_text)(0x41, 0x34, 0x2098, 5, 0x2091);
+    (void)w1_set_rectangle_bounds(frame, 0, 2, 0xa, 0x28, 8);
+    W1C_CALL(w1c_demo_td_draw_beveled_frame)(frame, 0, 0xf);
+    (void)w1_set_rectangle_bounds(frame, 0, 2, 0x19, 0x28, 8);
+    W1C_CALL(w1c_demo_td_draw_beveled_frame)(frame, 0xf, 0);
+    (void)W1C_CALL(w1c_demo_td_wait_for_event)(0xaa, event);
+    W1C_CALL(w1c_demo_td_destroy_window)(w1b_word(dialog, 0, 0));
+}
