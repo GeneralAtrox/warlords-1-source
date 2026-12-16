@@ -5,6 +5,70 @@ The [integration audit](integration-demo.tsv) has one row per DOS entry. A passi
 can cover the same entry as another group. Gate results are separate from the evidence
 required to name a routine or mark it reachable from the Windows game.
 
+## Merged Steps D2b and D3
+
+All 645 resolved groups matched the original Demo. The sweep and integration
+audit agree on exactly 639 distinct DOS addresses. All 521 D2b groups passed
+again. D3 added 122 addresses and 124 groups, including two prototypes each
+for the plain and framed board windows at 1fb6:e7ca and 1fb6:f0f8.
+
+| Measure | D2b | Merged |
+| --- | ---: | ---: |
+| Resolved spec rows | 663 | 878 |
+| Gated groups | 521 | 645 |
+| Distinct passing DOS entries | 517 | 639 |
+| Complete | 108 | 108 |
+| Block-proven | 409 | 531 |
+| Named without a resolved group | 76 | 18 |
+| Indexed without naming evidence | 64 | 0 |
+| Skipped | 170 | 170 |
+| Total DOS entries | 827 | 827 |
+
+There were no differences, errors in resolved groups, weak specs, low-coverage
+results or ungated comparisons. The [function map](coverage.tsv) has C names
+for all 657 non-runtime entries. The [remaining inventory](demo-remaining.tsv)
+contains only 154 runtime entries, 9 drivers and 7 artifacts. The integration
+audit counts the 18 named entries without a resolved group as open for proof.
+The compilation inventory has zero open entries.
+
+The checker returned exit code 2 for 233 inherited rows in 176 families with
+no unique Demo address. The sweep lists these separately as `no unique entry`.
+They are diagnostics about spec resolution, not 233 additional DOS functions.
+The two cursor-shape accessors now resolve at 1fb6:b408 and 1fb6:b8e4.
+
+### Reproducing the merged sweep
+
+The run used the D2 Demo files, seed 1, 200 cases per row and the default
+10-second native mutant timeout. The named batches populated the checker
+cache after the kit change. The full run reused all 645 current verdicts.
+The audit independently checked their content keys and mutation plans.
+
+```powershell
+$env:PYTHONPATH = 'tools/dos_check'
+$py = '.work/checker/venv/Scripts/python.exe'
+& $py -m dos_check --repo $PWD --edition demo-1.02 --all --json --budget 7200
+& $py -I tools/audit_integration.py --edition demo-1.02
+```
+
+Of 2,524 planted faults, 2,444 were detected and 80 had documented
+equivalence reasons. At 1000:6576 the setup-key poll and its midnight
+variant hit 23 of 26 blocks. The original clears DX before comparing it
+with FFFF, so the branch to 1000:6614 is unreachable. The two remaining
+misses satisfy the coverage gate. Mutant 3 changes the byte counter from
+increment to decrement. Starting at zero, both counters are zero at exactly
+the same iterations modulo 256, and the loop tests only for zero.
+
+The planar picture fill at 2fac:1e88 hit all 21 blocks and detected all
+six mutants. Kit `ed35a54` routes an OS fault during emulation through the
+same callback error handling as a Unicorn fault. An interrupted matching
+call prefix alone cannot establish a difference.
+
+The map verifier checked 2 executables, 1,666 entries, 1,352 compiled entries
+and 6,444 original calls. Both comparison DLLs built with `/W4 /WX` and
+exported 2,145 Retail and 2,146 Demo functions. The clean Release build had
+zero warnings, all 34 CTests passed, and the longest of 529 tracked C files
+and headers was 400 lines.
+
 ## Step D2b
 
 | Measure | After D2 | After D2b |
@@ -137,7 +201,7 @@ The sweep uses seed 1 and the default mutant timeout. The batches have an
 2,100 seconds for three variants using the original loader. The full inventory
 has 655 resolved spec rows across 521 groups and 235 unresolved diagnostics.
 The unresolved rows collapse to 178 family names. The 122 routines in the
-separate [unmapped inventory](demo-remaining.tsv) are unchanged.
+then-current unmapped inventory are unchanged.
 
 ### What changed
 
@@ -280,9 +344,9 @@ the maps. Both comparisons passed. The targeted Retail rerun covered 18 groups
 at 200 cases. Seventeen matched and the existing weak battle-map timing check
 remained weak. The published Retail report was retained.
 
-## The 292 entries without compiled names
+## Historical inventory before D3
 
-The [entry inventory](demo-remaining.tsv) excludes both newly mapped RETF stubs.
+The 292 entries without compiled names excluded both newly mapped RETF stubs.
 The direct-caller column excludes indirect-only calls as in `verify_maps.py`.
 
 | Classification | Entries | Direct callers |
