@@ -22,7 +22,8 @@ from .worker import supervise
 @cache
 def inputs():
     files = [p for p in KIT.rglob("*") if p.suffix in (".py", ".c", ".h")]
-    for name in ("functions", "editions", "export-artifacts", "check-envs", "classic-deluxe-matches",
+    envs = "check-envs-demo" if EDITION == "demo-1.02" else "check-envs"
+    for name in ("functions", "editions", "export-artifacts", envs, "classic-deluxe-matches",
                  "classic-edition-matches"):
         path = ROOT / f"research/{name}.tsv"
         if path.is_file():

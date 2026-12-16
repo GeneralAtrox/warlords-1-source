@@ -26,15 +26,20 @@ The original spec syntax is documented in the [MSC](dos_check/msc/check_function
 and [Borland](dos_check/borland/check_function.py) adapters. Unqualified W1 addresses in the existing
 table refer to retail. W1 Demo uses `research/demo-spec-addresses.tsv` for explicit entry,
 callee, code pointer, segment and DS operand pairs. Other entries resolve by name against
-the Demo index. The evidence column gives the shared symbol or paired instructions with a
-common byte offset from the two entries. Only mapped addresses change. A harness buffer
-passed by offset can stay at its chosen address even when the executable's own table moves.
+the Demo index. Evidence gives a shared symbol, an offset within paired functions, or
+the exact instruction sites in both images. A `callee:` pair translates hooks, code
+pointers and fixed pins for declared callees without claiming a new entry. An exact
+`abs:SSSS:0xOOOO` pair relocates a data cell within a code segment. DS pairs apply
+to global locations and the existing scratch ranges in `ignore=`. Prefix a pair with
+`NAME@` to limit it to one spec family (including its variants). This keeps buffers
+passed by explicit offset at their test addresses when only other callers use a
+global array at the same Retail address.
 Retail coverage waivers do not apply to Demo. `research/check-specs-demo.tsv` adds rows
 already in Demo coordinates, using the same columns as `check-specs.tsv`.
 
-This translation does not port Retail setup environments, arbitrary literal pointers in
-fixtures or addresses embedded in C. A resolved entry can still fail for any of those
-reasons. Use the Demo integration audit separately from the Retail report, e.g.
+Demo reads `research/check-envs-demo.tsv` directly in Demo coordinates. A missing
+environment is an error. The runner does not rewrite arbitrary numbers in fixtures or
+addresses embedded in C. Use the Demo integration audit separately from the Retail report.
 
 ```powershell
 python tools/audit_integration.py --edition demo-1.02 --research "$collection"

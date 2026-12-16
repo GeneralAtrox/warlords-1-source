@@ -41,18 +41,41 @@ def demo_specs(specs):
     """Apply only individually evidenced addresses to inherited W1 specs."""
     research = ROOT / "research"
     mapping = {r["retail"]: r["demo"] for r in rows(research / "demo-spec-addresses.tsv")}
-    segments = [(key, value) for key, value in mapping.items() if key.startswith("abs:")]
+    segments = [(key, value) for key, value in mapping.items() if re.fullmatch(r"abs:[\da-f]{4}", key)]
+
+    def target(key):
+        return mapping.get("callee:" + key, mapping.get(key))
 
     def translate(match):
-        return match[1] + mapping.get(match[2].lower(), match[2])
+        key = match[2].lower()
+        return match[1] + (mapping.get(f"{family}@{key}") or target(key) or match[2])
+
+    def absolute(match):
+        # A saved vector can move within CS. A callee pin must move with
+        # its hook, even when the linker combined several code segments.
+        seg, off = match[1].lower(), int(match[2], 0)
+        place = mapping.get(f"abs:{seg}:0x{off:04x}")
+        if place:
+            return "@" + place
+        key = f"{seg}:{off:04x}"
+        dest = target(key)
+        if dest and key in callees and match.string[match.end():].lower().startswith("=fixed("):
+            return f"@abs:{dest[:4]}:0x{dest[5:]}"
+        return match[0]
 
     for original in specs:
         spec = original.copy()
+        family = spec["name"].partition("~")[0]
         entry = mapping.get(spec["entry"].lower())
         if entry:
             spec.update(entry=entry, edition=EDITION)
+        callees = set(re.findall(r"@\s*([\da-f]{4}:[\da-f]{4})\b", spec["originals"].lower()))
+        spec["globals"] = re.sub(r"@abs:([\da-f]{4}):(0x[\da-f]+|\d+)\b",
+                                 absolute, spec["globals"], flags=re.I)
         spec["globals"] = re.sub(r"(@)(ds:0x[\da-f]+|abs:[\da-f]{4})\b", translate,
                                  spec["globals"], flags=re.I)
+        spec["setup"] = re.sub(r"(ignore=|,)(ds:0x[\da-f]+)(?=\+)", translate,
+                               spec["setup"], flags=re.I)
         # The same segment can occur inside an array of seeded far pointers.
         for key, value in segments:
             if "@" + key + ":" in original["globals"].lower():

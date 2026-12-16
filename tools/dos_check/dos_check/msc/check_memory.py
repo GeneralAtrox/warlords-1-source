@@ -22,12 +22,17 @@ So the original malloc (39e5:1d1c), free and their growth run as original code, 
 """
 import struct
 
+from ..config import EDITION
 from .check_dos import DS
 from .check_values import Block, SpecError
 
 ARENA, ARENA_END, PSP = DS + 0x1000, 0x9000, 0xFFF0
 HEAP_LO, HEAP_HI = 0xF000, 0xFC00
-STARTUP = [(0x8BD6, 2), (0x8BDC, 0x52), (0x8C4D, 2), (0x8DD6, 0x16)]
+# Demo startup stores top, table and PSP at 2fac:518e, 517d and 51a2.
+# The table ends at 8102 (7052..7080), malloc loads its descriptor at 6e4f.
+TOP, TABLE, OWNER, HEAP = ((0x80AC, 0x80B2, 0x8123, 0x82AC) if EDITION == "demo-1.02"
+                           else (0x8BD6, 0x8BDC, 0x8C4D, 0x8DD6))
+STARTUP = [(TOP, 2), (TABLE, 0x52), (OWNER, 2), (HEAP, 0x16)]
 
 
 class DosMemory:
@@ -119,11 +124,11 @@ class DosMemory:
             data = bytearray(image[16 * DS + off:16 * DS + off + size])
             if self.base:
                 data = self.base[16 * DS + off:16 * DS + off + size]
-            elif off == 0x8BD6:
+            elif off == TOP:
                 data[0:2] = struct.pack("<H", HEAP_LO)
-            elif off == 0x8BDC:
+            elif off == TABLE:
                 data[0:4] = struct.pack("<HH", HEAP_LO, DS)
-            elif off == 0x8C4D:
+            elif off == OWNER:
                 data[0:2] = struct.pack("<H", PSP)
             blocks.append(Block(f"run-time heap ds:{off:#06x}", DS, off, bytes(data), False))
         return blocks

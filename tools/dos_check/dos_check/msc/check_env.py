@@ -34,12 +34,12 @@ import re
 import struct
 from pathlib import Path
 
-from ..config import KIT
+from ..config import EDITION, KIT
 from .check_dos import STOP
 from .check_values import ROOT, SpecError, split
 from unicorn.x86_const import UC_X86_REG_CS, UC_X86_REG_IP
 
-ENVS = ROOT / "research/check-envs.tsv"
+ENVS = ROOT / "research" / ("check-envs-demo.tsv" if EDITION == "demo-1.02" else "check-envs.tsv")
 STEP_LIMIT = 200_000_000
 CACHE = ROOT / ".work/dos_check/envcache"
 BUILT = {}  # cache key -> the start state, for this process
@@ -54,7 +54,7 @@ def expand(name, table=None, seen=()):
     """(steps, setup tokens) of environment name, OTHER environments' first."""
     table = table if table is not None else rows()
     if name not in table:
-        raise SpecError(f"env={name}: no row in research/check-envs.tsv")
+        raise SpecError(f"env={name}: no row in research/{ENVS.name}")
     if name in seen:
         raise SpecError(f"env={name} includes itself")
     steps, tokens = [], []
