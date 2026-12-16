@@ -27,7 +27,7 @@ import ctypes as ct
 import re
 import struct
 
-from unicorn import UC_HOOK_MEM_WRITE
+from unicorn import UC_HOOK_MEM_WRITE, UcError
 from unicorn.x86_const import UC_X86_REG_AH, UC_X86_REG_AX, UC_X86_REG_CX, UC_X86_REG_DX, UC_X86_REG_SP
 
 from .check_dos import DS, FAR, FAR_END, MEMORY, NEAR, NEAR_SCRATCH, STACK_LO, STACK_TOP
@@ -228,6 +228,11 @@ class Callee:
                     and not ck.io.exited:
                 problem = problem or (f"original {self.symbol} used INT {ck.foreign_int:02x}h" if ck.foreign_int
                                       is not None else f"original {self.symbol} did not return (limit or stack)")
+        except UcError as error:
+            # ctypes suppresses exceptions escaping a callback. Propagate this
+            # one after C returns so it cannot certify a match or a mutant kill.
+            ck.bridge_error = error, len(ck.io.log)
+            return self.fail(str(error))
         finally:
             ck.bridging = False
         ax, dx = (cpu.reg_read(r) for r in (UC_X86_REG_AX, UC_X86_REG_DX))

@@ -22,7 +22,8 @@ from .worker import supervise
 @cache
 def inputs():
     files = [p for p in KIT.rglob("*") if p.suffix in (".py", ".c", ".h")]
-    for name in ("functions", "editions", "export-artifacts", "check-envs", "classic-deluxe-matches",
+    envs = "check-envs-demo" if EDITION == "demo-1.02" else "check-envs"
+    for name in ("functions", "editions", "export-artifacts", envs, "classic-deluxe-matches",
                  "classic-edition-matches"):
         path = ROOT / f"research/{name}.tsv"
         if path.is_file():
@@ -101,7 +102,9 @@ def check(entry, specs, args):
         generated, replaced, mutants = generate(wrapper, live)
         if mutants:
             dll = build.batch(Path(tmp), generated, replaced)
-            results = supervise(path, dll, [m["symbol"] for m in mutants], args.timeout, args.budget)
+            # Finish and release the worker's DLL before leaving the temporary
+            # directory, including when a mutant reports an emulator error.
+            results = list(supervise(path, dll, [m["symbol"] for m in mutants], args.timeout, args.budget))
             for mutant, outcome in zip(mutants, results, strict=True):
                 if outcome["kind"] not in ("differs", "timeout", "crash", "survived"):
                     return dict(record, verdict="error", details=outcome)

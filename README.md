@@ -24,8 +24,31 @@ The optional `--research` directory is the collection's Warlords 1 or Warlords 2
 
 The original spec syntax is documented in the [MSC](dos_check/msc/check_function.py)
 and [Borland](dos_check/borland/check_function.py) adapters. Unqualified W1 addresses in the existing
-table refer to retail. Demo selection resolves the compiled name against the demo index.
-Edition-specific global offsets, setup steps and callee addresses must be supplied for that edition.
+table refer to retail. W1 Demo uses `research/demo-spec-addresses.tsv` for explicit entry,
+callee, code pointer, segment and DS operand pairs. Other entries resolve by name against
+the Demo index. Evidence gives a shared symbol, an offset within paired functions, or
+the exact instruction sites in both images. A `callee:` pair translates hooks, code
+pointers and fixed pins for declared callees without claiming a new entry. An exact
+`abs:SSSS:0xOOOO` pair relocates a data cell within a code segment. DS pairs apply
+to global locations and the existing scratch ranges in `ignore=`. Prefix a pair with
+`NAME@` to limit it to one spec family (including its variants). This keeps buffers
+passed by explicit offset at their test addresses when only other callers use a
+global array at the same Retail address.
+Retail coverage waivers do not apply to Demo. `research/check-specs-demo.tsv` adds rows
+already in Demo coordinates, using the same columns as `check-specs.tsv`.
+
+Demo reads `research/check-envs-demo.tsv` directly in Demo coordinates. A missing
+environment is an error. The runner does not rewrite arbitrary numbers in fixtures or
+addresses embedded in C. Use the Demo integration audit separately from the Retail report.
+
+```powershell
+python tools/audit_integration.py --edition demo-1.02 --research "$collection"
+```
+
+Use the same research root and install directory as the checker. The default audit still
+writes `research/integration.tsv`. The Demo audit writes `research/integration-demo.tsv`.
+The verdict column reports the gates even where missing naming evidence keeps the state
+at indexed. Entries lacking a compiled name cannot be promoted by a matching spec alone.
 
 Pass names or `--all`. Each row defaults to 200 cases and seed 1. Variants named NAME~suffix run
 with NAME at the same entry and ABI. The runner reports actual block hits separately from justified

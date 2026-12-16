@@ -1,6 +1,7 @@
 """Shared comparison loop and per-edition spec selection."""
 import gc
 import random
+import re
 
 from .config import ROOT, RESEARCH, EDITION, INSTALL, MSC, rows
 from .values import SpecError, parse_prototype
@@ -36,6 +37,62 @@ def resolve_entry(spec):
     return editions.find_entry(SimpleNamespace(spec=dict(spec, name=spec["name"].partition("~")[0]), edition=EDITION))
 
 
+def demo_specs(specs):
+    """Apply only individually evidenced addresses to inherited W1 specs."""
+    research = ROOT / "research"
+    mapping = {r["retail"]: r["demo"] for r in rows(research / "demo-spec-addresses.tsv")}
+    segments = [(key, value) for key, value in mapping.items() if re.fullmatch(r"abs:[\da-f]{4}", key)]
+
+    def target(key):
+        return mapping.get("callee:" + key, mapping.get(key))
+
+    def translate(match):
+        key = match[2].lower()
+        return match[1] + (mapping.get(f"{family}@{key}") or target(key) or match[2])
+
+    def absolute(match):
+        # A saved vector can move within CS. A callee pin must move with
+        # its hook, even when the linker combined several code segments.
+        seg, off = match[1].lower(), int(match[2], 0)
+        place = mapping.get(f"abs:{seg}:0x{off:04x}")
+        if place:
+            return "@" + place
+        key = f"{seg}:{off:04x}"
+        dest = target(key)
+        if dest and key in callees and match.string[match.end():].lower().startswith("=fixed("):
+            return f"@abs:{dest[:4]}:0x{dest[5:]}"
+        return match[0]
+
+    for original in specs:
+        spec = original.copy()
+        family = spec["name"].partition("~")[0]
+        entry = mapping.get(spec["entry"].lower())
+        if entry:
+            spec.update(entry=entry, edition=EDITION)
+        callees = set(re.findall(r"@\s*([\da-f]{4}:[\da-f]{4})\b", spec["originals"].lower()))
+        spec["globals"] = re.sub(r"@abs:([\da-f]{4}):(0x[\da-f]+|\d+)\b",
+                                 absolute, spec["globals"], flags=re.I)
+        spec["globals"] = re.sub(r"(@)(ds:0x[\da-f]+|abs:[\da-f]{4})\b", translate,
+                                 spec["globals"], flags=re.I)
+        spec["setup"] = re.sub(r"(ignore=|,)(ds:0x[\da-f]+)(?=\+)", translate,
+                               spec["setup"], flags=re.I)
+        # The same segment can occur inside an array of seeded far pointers.
+        for key, value in segments:
+            if "@" + key + ":" in original["globals"].lower():
+                old, new = [(int(s[4:], 16) - 0x1000).to_bytes(2, "little").hex() for s in (key, value)]
+                spec["globals"] = re.sub(rf"fixed\({old}\)", f"fixed({new})", spec["globals"], flags=re.I)
+        spec["originals"] = re.sub(r"(@\s*)([\da-f]{4}:[\da-f]{4})\b", translate,
+                                   spec["originals"], flags=re.I)
+        for field in ("inputs", "globals", "setup"):
+            spec[field] = re.sub(r"(code\()([\da-f]{4}:[\da-f]{4})\b", translate, spec[field], flags=re.I)
+        # Retail dead blocks cannot waive coverage of a Demo basic block.
+        spec["notes"] = spec["notes"].replace("waive=", "retail-only=")
+        yield spec
+    for spec in rows(research / "check-specs-demo.tsv"):
+        if spec["name"] and not spec["name"].startswith("#"):
+            yield dict(spec, edition=EDITION)
+
+
 def groups(names, all_specs):
     """Only combine variants when their DOS addresses and C prototypes agree."""
     tables = [ROOT / "research/check-specs.tsv"]
@@ -46,7 +103,7 @@ def groups(names, all_specs):
     specs = [r for path in tables if path.exists() for r in rows(path)
              if r["name"] and not r["name"].startswith("#") and r.get("edition", EDITION) == EDITION]
     by_name = {}
-    for spec in specs:
+    for spec in (demo_specs(specs) if MSC and EDITION == "demo-1.02" else specs):
         by_name.setdefault(spec["name"].partition("~")[0], []).append(spec)
     for requested in (by_name if all_specs else names):
         name = requested.partition("~")[0]
