@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_hooks.h"
@@ -89,7 +90,7 @@ int16_t w1_set_board_cursor_action(int16_t shape, int16_t action, uint8_t *actio
     w1b_put(action_word, 0, 0, (uint16_t)action);
     if (shape != (int16_t)w1b_word(current_shape, 0, 0)) {
         w1b_put(current_shape, 0, 0, (uint16_t)shape);
-        W1C_CALL(w1c_set_pointer_shape_g3)((uint16_t)(shape * 12 + 0x8328));
+        W1C_CALL(w1c_set_pointer_shape_g3)((uint16_t)(shape * 12 + W1C_ADDR(0x8328, 0x77fa)));
     }
     return 1;
 }
@@ -110,11 +111,11 @@ int16_t w1_draw_active_faction_caption(const uint8_t *turn, const uint8_t *names
     uint16_t side = w1b_word(turn, 0, 0);
     uint16_t board = w1b_word(context, 0, 0);
 
-    W1C_CALL(w1c_sprintf1_g3)(0xaf30u, 0x6b00u, (uint16_t)(side + 1));
-    W1C_CALL(w1c_sprintf1_g3)(0xaa44u, 0x6b04u, w1b_word(names, 0, (uint16_t)(side * 2)));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xaf30u, 0xa1c4u), W1C_ADDR(0x6b00u, 0x5f6au), (uint16_t)(side + 1));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xaa44u, 0x9d36u), W1C_ADDR(0x6b04u, 0x5f6eu), w1b_word(names, 0, (uint16_t)(side * 2)));
     W1C_CALL(w1c_set_active_drawing_ink_env)(w1b_word(vga, 0, 0) == 0 ? 7u : 3u);
     W1C_CALL(w1c_fill_board_bounds_env)(board, 0xd, 0xa8, 0x193, 0xb2);
-    W1C_CALL(w1c_draw_linked_board_captions_env)(board, 0x68d0u, 0xd, 0xa8);
+    W1C_CALL(w1c_draw_linked_board_captions_env)(board, W1C_ADDR(0x68d0u, 0x5d3au), 0xd, 0xa8);
     return 1;
 }
 
@@ -129,13 +130,13 @@ int16_t w1_draw_faction_finance_status(const uint8_t *turn, const uint8_t *table
     uint16_t board = w1b_word(context, 0, 0);
     int16_t income = (int16_t)w1b_word(tables, 0x20aeu, (uint16_t)(side * 0x14u + 0x20e0u));
 
-    W1C_CALL(w1c_sprintf1_g3)(0xa86cu, 0x6b12u, w1b_word(tables, 0x20aeu, (uint16_t)(side * 2u + 0x20ceu)));
-    W1C_CALL(w1c_sprintf1_g3)(0xa876u, 0x6b18u, (uint16_t)(income < 0 ? 0 : income));
-    W1C_CALL(w1c_sprintf1_g3)(0xa894u, 0x6b1eu, w1b_word(tables, 0x20aeu, (uint16_t)(side * 2u + 0x20beu)));
-    W1C_CALL(w1c_sprintf1_g3)(0xa920u, 0x6b24u, w1b_word(tables, 0x20aeu, (uint16_t)(side * 2u + 0x20aeu)));
-    W1C_CALL(w1c_sprintf1_g3)(0xa970u, 0x6b27u, w1b_word(count, 0, 0));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa86cu, 0x9b5cu), W1C_ADDR(0x6b12u, 0x5f7cu), w1b_word(tables, 0x20aeu, (uint16_t)(side * 2u + 0x20ceu)));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa876u, 0x9b68u), W1C_ADDR(0x6b18u, 0x5f82u), (uint16_t)(income < 0 ? 0 : income));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa894u, 0x9b86u), W1C_ADDR(0x6b1eu, 0x5f88u), w1b_word(tables, 0x20aeu, (uint16_t)(side * 2u + 0x20beu)));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa920u, 0x9c12u), W1C_ADDR(0x6b24u, 0x5f8eu), w1b_word(tables, 0x20aeu, (uint16_t)(side * 2u + 0x20aeu)));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa970u, 0x9c62u), W1C_ADDR(0x6b27u, 0x5f91u), w1b_word(count, 0, 0));
     W1C_CALL(w1c_set_active_drawing_ink_env)(w1b_word(vga, 0, 0) == 0 ? 7u : 3u);
     W1C_CALL(w1c_fill_board_bounds_env)(board, 0xd, 0xb2, 0x271, 0xc6);
-    W1C_CALL(w1c_draw_linked_board_captions_env)(board, 0x6908u, 0xd, 0xb2);
+    W1C_CALL(w1c_draw_linked_board_captions_env)(board, W1C_ADDR(0x6908u, 0x5d72u), 0xd, 0xb2);
     return 1;
 }

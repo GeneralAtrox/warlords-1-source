@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 
@@ -85,7 +86,7 @@ void w1_copy_packed_picture_rectangle(uint16_t source, int16_t source_x, int16_t
     } else if (W1C_CALL(w1c_across_source_cut_g3)(source, source_x, source_y, width, height, destination, destination_x, destination_y) != 0) {
         return;
     }
-    if (destination == 0x880eu && source == 0x880eu) {
+    if (destination == W1C_SCREEN && source == W1C_SCREEN) {
         for (int16_t i = 0; source_y < end && i < height; ++i) {
             cp_bytes(&v, cp_word(page + 0x18),
                      (uint16_t)(cp_word(rows + (uint16_t)((uint16_t)(destination_y + i) * 2u)) + cp_word(page + 0x16) + cp_sar((uint16_t)destination_x, shift)),
@@ -93,7 +94,7 @@ void w1_copy_packed_picture_rectangle(uint16_t source, int16_t source_x, int16_t
                      (uint16_t)(cp_word(rows + (uint16_t)((uint16_t)(source_y + i) * 2u)) + cp_word(page + 0x16) + cp_sar((uint16_t)source_x, shift)),
                      bytes);
         }
-    } else if (destination == 0x880eu) {
+    } else if (destination == W1C_SCREEN) {
         for (int16_t row = source_y, i = 0; row < end; ++row, ++i) {
             uint16_t from, segment = cp_memory_row(&v, source, (uint16_t)source_x, (uint16_t)row, shift, &from);
 
@@ -101,7 +102,7 @@ void w1_copy_packed_picture_rectangle(uint16_t source, int16_t source_x, int16_t
                      (uint16_t)(cp_word(rows + (uint16_t)((uint16_t)(destination_y + i) * 2u)) + cp_word(page + 0x16) + cp_sar(destination_x, shift)),
                      segment, from, bytes);
         }
-    } else if (source == 0x880eu) {
+    } else if (source == W1C_SCREEN) {
         for (int16_t i = 0; source_y < end && i < height; ++i) {
             uint16_t to, segment = cp_memory_row(&v, destination, destination_x, (uint16_t)(destination_y + i), shift, &to);
 

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "cities.h"
@@ -72,9 +73,9 @@ void w1b_toggle_observe(uint8_t *enabled, uint8_t *pointer, const uint8_t *texts
     const char *shown = w1_toggle_observe(&flag);
     l3_put(enabled, (uint16_t)flag);
     if (strcmp(shown, (const char *)texts) == 0)
-        l3_put(pointer, 0x1c9e);
+        l3_put(pointer, W1C_ADDR(0x1c9e, 0x1446));
     else if (strcmp(shown, (const char *)texts + 13) == 0)
-        l3_put(pointer, 0x1cab);
+        l3_put(pointer, W1C_ADDR(0x1cab, 0x1453));
     else
         l3_put(pointer, 0xffff);
 }

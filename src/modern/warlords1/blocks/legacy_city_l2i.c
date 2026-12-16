@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -20,7 +21,12 @@ static int16_t charge_city(uint8_t *record, const uint8_t *turn, uint8_t *player
     int started;
 
     memcpy(&city, record, sizeof city);
+#ifdef W1C_DEMO_102
+    (void)enhance;
+    started = w1_repeat_city_production(&city, 0, &gold);
+#else
     started = w1_repeat_city_production(&city, w1b_word(enhance, 0, (uint16_t)(side * 2)) != 0, &gold);
+#endif
     memcpy(record, &city, sizeof city);
     w1b_put(players, 0, (uint16_t)(side * 20), (uint16_t)gold);
     return (int16_t)started;
@@ -37,7 +43,7 @@ void w1b_repeat_city_production_l2i(const uint8_t *index, uint8_t *cities, const
 
     W1C_CALL(w1c_prepare_review_r10a)(0, 0);
     if ((int16_t)w1b_word(players, 0, (uint16_t)(side * 20)) < (int8_t)record[0x42 + (int8_t)record[0x4c]]) {
-        W1C_CALL(w1c_war_notice_r10a)(0x74f0);
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x74f0, 0x696c));
         return;
     }
     charge_city(record, turn, players, enhance);
@@ -53,7 +59,7 @@ int16_t w1b_build_selected_city_unit_l2i(uint8_t *reviewed, const uint8_t *slot,
                                          uint8_t *players, const uint8_t *enhance, uint8_t *action)
 {
     uint16_t pointer = w1b_word(reviewed, 0, 0);
-    uint8_t *record = cities + (int32_t)pointer - 0x4632;
+    uint8_t *record = cities + (int32_t)pointer - W1C_ADDR(0x4632, 0x3a90);
     int16_t roster[10];
     int16_t count = 0;
     int16_t type;
@@ -70,7 +76,7 @@ int16_t w1b_build_selected_city_unit_l2i(uint8_t *reviewed, const uint8_t *slot,
     }
     type = roster[(int16_t)w1b_word(slot, 0, 0)];
     if ((int16_t)w1b_word(players, 0, (uint16_t)(w1b_word(turn, 0, 0) * 20)) < (int8_t)record[0x42 + type]) {
-        W1C_CALL(w1c_war_notice_r10a)(0x7380);
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x7380, 0x67ea));
     } else {
         record[0x4c] = (uint8_t)type;
         w1b_put(record, 0, 0x54, 0);

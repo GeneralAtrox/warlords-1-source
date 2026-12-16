@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -27,7 +28,7 @@ int16_t w1b_organize_city_garrison(int16_t side, int16_t city, uint8_t *mode)
     (void)side;
     (void)w1b_load_offense_p3c14(&ai, &rng, NULL, NULL);
     w1b_garrison_p3c14(&formation, ai, city);
-    result = w1_arrange_city_garrison(W1_RETAIL_210, &formation, &order, rng);
+    result = w1_arrange_city_garrison(W1C_GAME_EDITION, &formation, &order, rng);
     w1b_put(mode, 0, 0, (uint16_t)order);
     w1b_store_offense_p3c14(&formation);
     return result;

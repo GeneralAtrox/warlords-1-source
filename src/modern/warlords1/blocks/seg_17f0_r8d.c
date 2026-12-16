@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -39,7 +40,7 @@ void w1_build_shifted_board_cursor(const uint8_t *cursor, uint16_t cursor_offset
     int16_t i;
 
     if (WORD(0x2532) != 0 && WORD(0x24b0) == 0) {
-        W1C_CALL(w1c_pin_blit8_g1)(0x24b6, 0, 0, (int16_t)WORD(0x2534), (int16_t)WORD(0x2536), 0x880e,
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_ADDR(0x24b6, 0x1bb0), 0, 0, (int16_t)WORD(0x2534), (int16_t)WORD(0x2536), W1C_SCREEN,
                                    (int16_t)(WORD(0x24a8) & 0xfff8u), (int16_t)WORD(0x24aa));
     }
     PUT(0x2534, (uint16_t)((width + 0xeu) & 0xfff8u));
@@ -49,28 +50,28 @@ void w1_build_shifted_board_cursor(const uint8_t *cursor, uint16_t cursor_offset
     }
     if (W1C_CALL(w1c_allocate_planar_picture_g2)(PICTURE(0x24f6), (uint16_t)(WORD(0x24d4) * 8u + 0x40u),
                                                  WORD(0x24d6)) == 0) {
-        W1C_CALL(w1c_fatal_error_g2)(0x259f);
+        W1C_CALL(w1c_fatal_error_g2)(W1C_ADDR(0x259f, 0x1c99));
     }
-    W1C_CALL(w1c_prepare_picture_g8)(0x24f6, WORD(0x2540));
+    W1C_CALL(w1c_prepare_picture_g8)(W1C_ADDR(0x24f6, 0x1bf0), WORD(0x2540));
     for (i = 0; i < 8; ++i) {
         W1C_CALL(w1c_pin_blit8_g1)((int16_t)w1b_word(source_word, 0x9efc, 0x9efc), (int16_t)w1b_word(cursor, 0, 0),
-                                   (int16_t)w1b_word(cursor, 0, 2), (int16_t)width, (int16_t)height, 0x24f6,
+                                   (int16_t)w1b_word(cursor, 0, 2), (int16_t)width, (int16_t)height, W1C_ADDR(0x24f6, 0x1bf0),
                                    (int16_t)((uint16_t)(i * (WORD(0x24d4) + 8)) + (uint16_t)i), 0);
     }
-    W1C_CALL(w1c_build_planar_picture_mask_g4)(0x2542, 0x24f6, 0x2514, WORD(0x2540));
-    W1C_CALL(w1c_pin_blit8_g1)(0x24f6, 0, 0, (int16_t)(WORD(0x24d4) * 8u + 0x40u), (int16_t)WORD(0x24d6), 0x24d8, 0,
+    W1C_CALL(w1c_build_planar_picture_mask_g4)(W1C_ADDR(0x2542, 0x1c3c), W1C_ADDR(0x24f6, 0x1bf0), W1C_ADDR(0x2514, 0x1c0e), WORD(0x2540));
+    W1C_CALL(w1c_pin_blit8_g1)(W1C_ADDR(0x24f6, 0x1bf0), 0, 0, (int16_t)(WORD(0x24d4) * 8u + 0x40u), (int16_t)WORD(0x24d6), W1C_ADDR(0x24d8, 0x1bd2), 0,
                                0);
-    (void)W1C_CALL(w1c_release_planes_word_g4)(0x24f6);
+    (void)W1C_CALL(w1c_release_planes_word_g4)(W1C_ADDR(0x24f6, 0x1bf0));
     PUT(0x2532, 1);
     PUT(0x2538, w1b_word(cursor, 0, 0));
     PUT(0x253a, w1b_word(cursor, 0, 2));
     PUT(0x253c, width);
     PUT(0x253e, height);
-    W1C_CALL(w1c_read_pointer_xy_g13)(0x24a8, 0x24aa);
+    W1C_CALL(w1c_read_pointer_xy_g13)(W1C_ADDR(0x24a8, 0x1ba2), W1C_ADDR(0x24aa, 0x1ba4));
     {
         const uint16_t record = w1b_word(screen_word, 0x8916, 0x8916);
-        const uint16_t limit_x = w1b_word(screen, 0x8846, (uint16_t)(record + 4u));
-        const uint16_t limit_y = w1b_word(screen, 0x8846, (uint16_t)(record + 6u));
+        const uint16_t limit_x = w1b_word(screen, W1C_ADDR(0x8846, 0x7d0c), (uint16_t)(record + 4u));
+        const uint16_t limit_y = w1b_word(screen, W1C_ADDR(0x8846, 0x7d0c), (uint16_t)(record + 6u));
 
         if (limit_x < (uint16_t)(width + WORD(0x24a8))) {
             PUT(0x24a8, (uint16_t)(limit_x - width));
@@ -83,8 +84,8 @@ void w1_build_shifted_board_cursor(const uint8_t *cursor, uint16_t cursor_offset
     y = WORD(0x24aa);
     W1C_CALL(w1c_mouse_position_g1)((int16_t)x, (int16_t)y);
     if (WORD(0x24b0) == 0) {
-        W1C_CALL(w1c_pin_blit8_g1)(0x880e, (int16_t)(WORD(0x24a8) & 0xfff8u), (int16_t)WORD(0x24aa),
-                                   (int16_t)WORD(0x2534), (int16_t)WORD(0x2536), 0x24b6, 0, 0);
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_SCREEN, (int16_t)(WORD(0x24a8) & 0xfff8u), (int16_t)WORD(0x24aa),
+                                   (int16_t)WORD(0x2534), (int16_t)WORD(0x2536), W1C_ADDR(0x24b6, 0x1bb0), 0, 0);
         W1C_CALL(w1c_draw_pointer_g1)(WORD(0x24a8), WORD(0x24aa));
     }
 }
@@ -98,23 +99,23 @@ void w1_build_shifted_board_cursor(const uint8_t *cursor, uint16_t cursor_offset
 uint16_t w1_initialize_campaign_pointer(uint16_t cursor, uint16_t no_mouse, uint8_t *state)
 {
     if (WORD(0x2544) != 0) {
-        W1C_CALL(w1c_allow_video_memory_g13)(0x24b6);
+        W1C_CALL(w1c_allow_video_memory_g13)(W1C_ADDR(0x24b6, 0x1bb0));
     }
     if (W1C_CALL(w1c_allocate_planar_picture_g2)(PICTURE(0x24b6), (uint16_t)((WORD(0x24d4) + 0x1fu) & 0xffe0u),
                                                  (uint16_t)((WORD(0x24d6) + 0xfu) & 0xfff0u)) == 0) {
-        W1C_CALL(w1c_fatal_error_g2)(0x2546);
+        W1C_CALL(w1c_fatal_error_g2)(W1C_ADDR(0x2546, 0x1c40));
     }
     if (WORD(0x2544) != 0) {
-        W1C_CALL(w1c_allow_video_memory_g13)(0x24d8);
+        W1C_CALL(w1c_allow_video_memory_g13)(W1C_ADDR(0x24d8, 0x1bd2));
     }
     if (W1C_CALL(w1c_allocate_planar_picture_g2)(PICTURE(0x24d8), (uint16_t)(WORD(0x24d4) * 8u + 0x40u),
                                                  WORD(0x24d6)) == 0) {
-        W1C_CALL(w1c_fatal_error_g2)(0x255e);
+        W1C_CALL(w1c_fatal_error_g2)(W1C_ADDR(0x255e, 0x1c58));
     }
     if (W1C_CALL(w1c_allocate_planar_picture_with_plane_count_g2)(PICTURE(0x2514),
                                                                   (uint16_t)(WORD(0x24d4) * 8u + 0x40u),
                                                                   WORD(0x24d6), 1) == 0) {
-        W1C_CALL(w1c_fatal_error_g2)(0x257c);
+        W1C_CALL(w1c_fatal_error_g2)(W1C_ADDR(0x257c, 0x1c76));
     }
     if (no_mouse == 0) {
         PUT(0x24b4, (uint16_t)(W1C_CALL(w1c_mouse_reset_g13)() != 0));
@@ -126,7 +127,7 @@ uint16_t w1_initialize_campaign_pointer(uint16_t cursor, uint16_t no_mouse, uint
         PUT(0x24aa, 0);
         PUT(0x24a8, 0);
     } else {
-        W1C_CALL(w1c_read_pointer_xy_g13)(0x24a8, 0x24aa);
+        W1C_CALL(w1c_read_pointer_xy_g13)(W1C_ADDR(0x24a8, 0x1ba2), W1C_ADDR(0x24aa, 0x1ba4));
     }
     PUT(0x24b0, 1);
     W1C_CALL(w1c_restore_pointer_g2)();

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army.h"
@@ -14,7 +15,7 @@ static W1Army *far_army_p3c7(const uint8_t *table, uint16_t at, uint8_t *pool)
 
     if (!offset && !segment)
         return NULL;
-    return (W1Army *)(void *)(pool + 16 * ((int32_t)segment - 0x38f4) + offset);
+    return (W1Army *)(void *)(pool + 16 * ((int32_t)segment - W1C_ARMY_SEG) + offset);
 }
 
 /* 2289:067a. The battle's arrays sit in two far segments, reached through the segment words at ds:9302h..9316h:
@@ -53,7 +54,7 @@ int16_t w1b_resolve_battle(uint8_t *rng, const uint8_t *intense, uint8_t *low, c
         defend[i].army_hp = defend_army[i]->hp;
         defend[i].alive = low[0x22 + i];
     }
-    won = w1_resolve_battle(W1_RETAIL_210, &state, w1b_word(intense, 0, 0) != 0, attack, na, defend, nd, &report);
+    won = w1_resolve_battle(W1C_GAME_EDITION, &state, w1b_word(intense, 0, 0) != 0, attack, na, defend, nd, &report);
     memcpy(rng, &state, sizeof state);
     for (int i = 0; i < na && i < 8; ++i) {
         w1b_put(tail, 0xbb80, (uint16_t)(0xbc62 + 2 * i), (uint16_t)attack[i].strength);

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army_dispatch.h"
@@ -13,7 +14,7 @@
    ds:b2e2h. The city selector 27ed:144c and the order execution 3257:04c6 are the original callees the live
    sweep reaches through its stand-ins (W1MarchCallees). */
 
-#define ARMY_SEGMENT_P3C18 0x38f4u
+#define ARMY_SEGMENT_P3C18 W1C_ARMY_SEG
 
 W1C_CALLEE_HOOK(int16_t, w1c_select_city_p3c18,
                 (int16_t side, int16_t mode, int16_t fly, int16_t x, int16_t y, int16_t *city))
@@ -52,7 +53,7 @@ static void put_selection_p3c18(const W1MarchBlocksP3c18 *b, const W1ArmyMarch *
     put_army_p3c18(b->selection, b->pool, m->hero);
     for (i = 0; i < 8; ++i)
         put_army_p3c18(b->selection + 4 + 4 * i, b->pool, m->selected.slot[i]);
-    put_army_p3c18(b->selection + 0x2c, b->pool, m->selected.leader);
+    put_army_p3c18(b->selection + W1C_ADDR(0x2c, 0x24), b->pool, m->selected.leader);
     w1b_put(b->group, 0, 0, (uint16_t)m->selected.group_active);
 }
 
@@ -74,7 +75,7 @@ static int execute_p3c18(void *context, W1ArmyMarch *m, int16_t avoid)
     result = W1C_CALL(w1c_execute_order_p3c18)(avoid);
     for (i = 0; i < 8; ++i)
         m->selected.slot[i] = army_at_p3c18(b->selection + 4 + 4 * i, b->pool);
-    m->selected.leader = army_at_p3c18(b->selection + 0x2c, b->pool);
+    m->selected.leader = army_at_p3c18(b->selection + W1C_ADDR(0x2c, 0x24), b->pool);
     m->hero = army_at_p3c18(b->selection, b->pool);
     m->selected.group_active = (int16_t)w1b_word(b->group, 0, 0);
     return result;
@@ -135,9 +136,9 @@ uint16_t w1b_run_ai_marches(uint8_t *cities, const uint8_t *side, const uint8_t 
     m->hero = army_at_p3c18(selection, b.pool);
     for (i = 0; i < 8; ++i)
         m->selected.slot[i] = army_at_p3c18(selection + 4 + 4 * i, b.pool);
-    m->selected.leader = army_at_p3c18(selection + 0x2c, b.pool);
+    m->selected.leader = army_at_p3c18(selection + W1C_ADDR(0x2c, 0x24), b.pool);
     m->selected.group_active = (int16_t)w1b_word(group, 0, 0);
-    result = (int16_t)w1_run_ai_marches(W1_RETAIL_210, g, &heroes_p3c18, NULL, &context_p3c18, &rules_p3c18,
+    result = (int16_t)w1_run_ai_marches(W1C_GAME_EDITION, g, &heroes_p3c18, NULL, &context_p3c18, &rules_p3c18,
                                         &player_p3c18, &state_p3c18, NULL, &rng);
     memcpy(cities, w->cities, sizeof w->cities);
     for (i = 0; i < 8; ++i)

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r7_g8.h"
 
@@ -46,19 +47,19 @@ int16_t w1_draw_city_production_review(uint16_t city_offset, const uint8_t *city
     for (i = 0; i < count; i++) {
         uint16_t unit = w1b_word(list, 0, (uint16_t)(2 * i));
 
-        W1C_CALL(w1c_sprintf2_g3)(w1b_word(fields, 0x7300u, (uint16_t)(0x7300u + 2 * i)), 0x739du,
+        W1C_CALL(w1c_sprintf2_g3)(w1b_word(fields, 0x7300u, (uint16_t)(0x7300u + 2 * i)), W1C_ADDR(0x739du, 0x6807u),
                                   (uint16_t)(int16_t)(int8_t)city[unit + 0x24], (uint16_t)(int16_t)(int8_t)city[unit + 0x42]);
     }
     for (i = count; i < 6; i++) {
-        texts[w1b_word(fields, 0x7300u, (uint16_t)(0x7300u + 2 * i)) - 0xb7eau] = empty[0];
+        texts[w1b_word(fields, 0x7300u, (uint16_t)(0x7300u + 2 * i)) - W1C_ADDR(0xb7eau, 0xaa14u)] = empty[0];
     }
     if (city[0x4e] == 0) {
-        W1C_CALL(w1c_sprintf0_g3)(0xb88eu, 0x73a7u);
+        W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xb88eu, 0xaab8u), W1C_ADDR(0x73a7u, 0x6811u));
     } else {
         routed = 1;
-        W1C_CALL(w1c_sprintf1_g3)(0xb88eu, 0x73acu, (uint16_t)(int16_t)(int8_t)city[0x4e]);
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb88eu, 0xaab8u), W1C_ADDR(0x73acu, 0x6816u), (uint16_t)(int16_t)(int8_t)city[0x4e]);
         if (w1b_word(city, 0, 0x54) != 0) {
-            uint8_t *line = texts + (0xb88eu - 0xb7eau);
+            uint8_t *line = texts + (W1C_ADDR(0xb88eu, 0xaab8u) - W1C_ADDR(0xb7eau, 0xaa14u));
             int16_t end = 0, k = 0;
 
             while (line[end] != 0) {
@@ -76,12 +77,12 @@ int16_t w1_draw_city_production_review(uint16_t city_offset, const uint8_t *city
         uint16_t x = w1b_word(positions, 0, (uint16_t)(2 * i));
         uint16_t y = w1b_word(positions, 0, (uint16_t)(0xc + 2 * i));
 
-        W1C_CALL(w1c_draw_unit_icon_g8)(0x880e, side, w1b_word(list, 0, (uint16_t)(2 * i)), x, y);
+        W1C_CALL(w1c_draw_unit_icon_g8)(W1C_SCREEN, side, w1b_word(list, 0, (uint16_t)(2 * i)), x, y);
         (void)W1C_CALL(w1c_draw_text_word_g4)((int16_t)(x - 0x2c), (int16_t)(y + 2), w1b_word(captions, 0x73b8u, (uint16_t)(0x73b8u + 2 * i)));
     }
-    W1C_CALL(w1c_draw_linked_board_captions_env)(w1b_word(context, 0, 0), 0x730cu, 0x48, 2);
+    W1C_CALL(w1c_draw_linked_board_captions_env)(w1b_word(context, 0, 0), W1C_ADDR(0x730cu, 0x6776u), 0x48, 2);
     if (routed) {
-        W1C_CALL(w1c_draw_unit_icon_g8)(0x880e, side, (uint16_t)(int16_t)(int8_t)city[0x4c], 0x1f7, 0xb8);
+        W1C_CALL(w1c_draw_unit_icon_g8)(W1C_SCREEN, side, (uint16_t)(int16_t)(int8_t)city[0x4c], 0x1f7, 0xb8);
     }
     return 1;
 }

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "dialog_r6.h"
 #include "hooks_r6_g3.h"
@@ -22,7 +23,7 @@ void w1_close_active_dialog(const uint8_t *handle)
 /* 1888:1394. The battle window: its size is the words at 2fc4h and 2fc6h, title 2fc2h; no controls change. */
 void w1_open_battle_window(const uint8_t *panel, const uint8_t *style, uint8_t *bounds, uint8_t *handle)
 {
-    create_dialog(panel, 0x2fc2u, 0x2fc4u, 0x2fc6u, style, bounds, handle);
+    create_dialog(panel, W1C_ADDR(0x2fc2u, 0x2670u), W1C_ADDR(0x2fc4u, 0x2672u), W1C_ADDR(0x2fc6u, 0x2674u), style, bounds, handle);
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -108,7 +109,7 @@ void w1_draw_city_production_notice(uint16_t notice, uint8_t *board)
     enable(0x18);
     enable(0x19);
     centred_line(0x140, 0xac, notice);
-    centred_line(0x140, 0xb8, 0x2c5eu);
+    centred_line(0x140, 0xb8, W1C_ADDR(0x2c5eu, 0x22fcu));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -120,17 +121,17 @@ void w1_draw_paid_hero_offer(int16_t quote, uint16_t price, const uint8_t *panel
                              uint8_t *bounds, uint8_t *handle, uint8_t *board, const uint8_t *font,
                              const uint8_t *side, const uint8_t *treasury)
 {
-    begin_dialog(panel, 0x2beau, 0x2c26u, 0x2c28u, style, bounds, handle, board);
+    begin_dialog(panel, W1C_ADDR(0x2beau, 0x2288u), W1C_ADDR(0x2c26u, 0x22c4u), W1C_ADDR(0x2c28u, 0x22c6u), style, bounds, handle, board);
     enable(0x35);
     enable(0x36);
     select_font(font);
-    (void)W1C_CALL(w1c_sprintf1_g3)(0x9f34u, 0x2bebu, (uint16_t)(quote * 100 + 0x4636));
-    (void)W1C_CALL(w1c_sprintf1_g3)(0x9f02u, 0x2bffu, price);
-    (void)W1C_CALL(w1c_sprintf1_g3)(0x9f20u, 0x2c16u,
+    (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f34u, 0x93f0u), W1C_ADDR(0x2bebu, 0x2289u), (uint16_t)(quote * 100 + W1C_ADDR(0x4636, 0x3a94)));
+    (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f02u, 0x93beu), W1C_ADDR(0x2bffu, 0x229du), price);
+    (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f20u, 0x93dcu), W1C_ADDR(0x2c16u, 0x22b4u),
                                     w1b_word(treasury, 0x20e0u, (uint16_t)(0x20e0u + w1b_word(side, 0x7ea6u, 0x7ea6u) * 0x14u)));
-    centred_line(0x84, 10, 0x9f34u);
-    centred_line(0x84, 0x16, 0x9f02u);
-    centred_line(0x84, 0x22, 0x9f20u);
+    centred_line(0x84, 10, W1C_ADDR(0x9f34u, 0x93f0u));
+    centred_line(0x84, 0x16, W1C_ADDR(0x9f02u, 0x93beu));
+    centred_line(0x84, 0x22, W1C_ADDR(0x9f20u, 0x93dcu));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -144,7 +145,7 @@ void w1_open_board_panel_with_count_dependent_buttons(const uint8_t *panel, cons
 {
     const int16_t items = (int16_t)w1b_word(count, 0xa86au, 0xa86au);
 
-    begin_dialog(panel, 0x2c58u, 0x2c5au, 0x2c5cu, style, bounds, handle, board);
+    begin_dialog(panel, W1C_ADDR(0x2c58u, 0x22f6u), W1C_ADDR(0x2c5au, 0x22f8u), W1C_ADDR(0x2c5cu, 0x22fau), style, bounds, handle, board);
     W1C_CALL(w1c_button_state_g2)(0x13, items < 2 ? 2 : 1);
     W1C_CALL(w1c_button_state_g2)(0x14, items < 2 ? 2 : 1);
     W1C_CALL(w1c_button_state_g2)(0x15, items == 0 ? 2 : 1);

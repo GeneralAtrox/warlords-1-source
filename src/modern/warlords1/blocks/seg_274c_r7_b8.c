@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "hooks_r7_g8.h"
@@ -22,9 +23,9 @@ int16_t w1_show_computer_turn_banner(int16_t faction, const uint8_t *forms, cons
     } else {
         memcpy(name, forms + 3, 4);
     }
-    W1C_CALL(w1c_sprintf_name_g8)(text, 0x3f69u, entry, name);
+    W1C_CALL(w1c_sprintf_name_g8)(text, W1C_ADDR(0x3f69u, 0x3435u), entry, name);
     if (w1b_word(show_round, 0, 0) != 0) {
-        W1C_CALL(w1c_sprintf_name_round_g8)(text, 0x3f77u, entry, name, w1b_word(round, 0, 0));
+        W1C_CALL(w1c_sprintf_name_round_g8)(text, W1C_ADDR(0x3f77u, 0x3443u), entry, name, w1b_word(round, 0, 0));
     }
     (void)W1C_CALL(w1c_draw_status_message_g8)(text);
     return 1;

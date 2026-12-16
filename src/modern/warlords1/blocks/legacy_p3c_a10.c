@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "battlefield.h"
@@ -57,10 +58,10 @@ int16_t w1b_attack_neutral_city(int16_t x, int16_t y)
     uint32_t state;
     int16_t result;
 
-    memcpy(&state, ds_p3c10(0x8fa2), sizeof state);
+    memcpy(&state, ds_p3c10(W1C_ADDR(0x8fa2, 0x8478)), sizeof state);
     war->present_assault = present_capture_p3c10;
     result = w1_attack_neutral_city(war, b, &state, x, y);
-    memcpy(ds_p3c10(0x8fa2), &state, sizeof state);
+    memcpy(ds_p3c10(W1C_ADDR(0x8fa2, 0x8478)), &state, sizeof state);
     w1b_store_field_p3c9(b, 0);
     w1b_store_war_p3c9();
     return result;
@@ -74,30 +75,36 @@ int16_t w1b_attack_neutral_city(int16_t x, int16_t y)
 static void present_message_p3c10(void *context, enum W1BattleMessage kind, int name_index)
 {
     const W1bShow_p3c10 *show = context;
-    uint16_t name = w1b_word(ds_p3c10(0x7eac), 0, (uint16_t)(2 * name_index));
+    uint16_t name = w1b_word(ds_p3c10(W1C_ADDR(0x7eac, 0x737e)), 0, (uint16_t)(2 * name_index));
     int city = show->war->rules->terrain_classes[show->battle->tile_word[0] & 127u] == 10;
 
+#ifdef W1C_DEMO_102
+    /* 1000:e79b formats the defender messages in SS:BP-50h. */
+    uint8_t message[80] = {0};
+#else
+    uint8_t *message = ds_p3c10(0xa0ea);
+#endif
     switch (kind) {
     case W1_DEFENDER_ATTACKED:
-        w1b_put(ds_p3c10(0xb8e4), 0, 0, 1);
-        (void)w1b_center_board_focus(show->x, show->y, ds_p3c10(0xae26), ds_p3c10(0xaf00), ds_p3c10(0xaf04),
-                                     ds_p3c10(0xad60), ds_p3c10(0xb712), ds_p3c10(0xb6f6), ds_p3c10(0xd1ca));
-        (void)W1C_CALL(w1c_sprintf_r10c)(ds_p3c10(0xa0ea), 0x3d70, name);
+        w1b_put(ds_p3c10(W1C_ADDR(0xb8e4, 0xab10)), 0, 0, 1);
+        (void)w1b_center_board_focus(show->x, show->y, ds_p3c10(W1C_ADDR(0xae26, 0xa0be)), ds_p3c10(W1C_ADDR(0xaf00, 0xa194)), ds_p3c10(W1C_ADDR(0xaf04, 0xa198)),
+                                     ds_p3c10(W1C_ADDR(0xad60, 0x9ffe)), ds_p3c10(W1C_ADDR(0xb712, 0xa940)), ds_p3c10(W1C_ADDR(0xb6f6, 0xa920)), ds_p3c10(W1C_ADDR(0xd1ca, 0xc3a8)));
+        (void)W1C_CALL(w1c_sprintf_r10c)(message, W1C_ADDR(0x3d70, 0x3267), name);
         break;
     case W1_DEFENDER_WON:
-        (void)W1C_CALL(w1c_sprintf_r10c)(ds_p3c10(0xa0ea), 0x3d8c, name);
+        (void)W1C_CALL(w1c_sprintf_r10c)(message, W1C_ADDR(0x3d8c, 0x3283), name);
         break;
     case W1_DEFENDER_LOST:
     case W1_HERO_WON:
         if (kind == W1_HERO_WON)
-            (void)W1C_CALL(w1c_sprintf_r10c)(ds_p3c10(0xa0ea), 0x3da4, (uint16_t)(0xcc88 + 20 * name_index));
+            (void)W1C_CALL(w1c_sprintf_r10c)(message, W1C_ADDR(0x3da4, 0x329b), (uint16_t)(W1C_ADDR(0xcc88, 0xbeb4) + W1C_ADDR(20, 18) * name_index));
         else
-            (void)W1C_CALL(w1c_sprintf_r10c)(ds_p3c10(0xa0ea), 0x3dbb, name);
+            (void)W1C_CALL(w1c_sprintf_r10c)(message, W1C_ADDR(0x3dbb, 0x329b), name);
         if (city)
             W1C_CALL(w1c_prepare_review_r10a)(1, 1);
         break;
     }
-    W1C_CALL(w1c_timed_message_p3c10)(ds_p3c10(0xa0ea), 30);
+    W1C_CALL(w1c_timed_message_p3c10)(message, 30);
 }
 
 /* The shown battle: the formations (1ae7:021c(0)), a 10-tick wait (1c65:01bf), the casualties (1ae7:0084(0, won))
@@ -128,15 +135,15 @@ int16_t w1b_attack_ai_target(int16_t x, int16_t y)
     show.battle = b;
     show.x = x;
     show.y = y;
-    memcpy(&state, ds_p3c10(0x8fa2), sizeof state);
+    memcpy(&state, ds_p3c10(W1C_ADDR(0x8fa2, 0x8478)), sizeof state);
     war->game->intense_combat = (int16_t)w1b_word(ds_p3c10(0x2088), 0, 0);
     war->display = &show;
     war->present_message = present_message_p3c10;
     war->present_ai_combat = present_combat_p3c10;
     war->present_loot = w1b_present_loot_p3c9;
-    war->attacking_hero = w1b_army_p3c9(0xb2b6);
-    result = w1_attack_observed_ai_target(war, b, &state, x, y, w1b_word(ds_p3c10(0xd1c2), 0, 0) != 0);
-    memcpy(ds_p3c10(0x8fa2), &state, sizeof state);
+    war->attacking_hero = w1b_army_p3c9(W1C_ADDR(0xb2b6, 0xa546));
+    result = w1_attack_observed_ai_target(war, b, &state, x, y, w1b_word(ds_p3c10(W1C_ADDR(0xd1c2, 0x17a6)), 0, 0) != 0);
+    memcpy(ds_p3c10(W1C_ADDR(0x8fa2, 0x8478)), &state, sizeof state);
     w1b_store_field_p3c9(b, 1);
     w1b_store_war_p3c9();
     return result;

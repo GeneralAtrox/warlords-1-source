@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -33,7 +34,7 @@ void w1_set_board_window_title(uint8_t *window, uint16_t window_offset, const ui
     copy = W1C_CALL(w1c_strdup_g3)(title);
     put16(window, 0x88, copy);
     if (copy == 0) {
-        W1C_CALL(w1c_diagnostic_g3)(0x869au);
+        W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x869au, 0x7b68u));
         put16(window, 0x88, 0);
     }
     W1C_CALL(w1c_style_phase_g3)(window_offset, get16(window, 0x8a), 2, 0);

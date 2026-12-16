@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_hooks.h"
@@ -42,16 +43,16 @@ int16_t w1b_search_ai_site(void)
 
     memset(&selection, 0, sizeof selection);
     memset(&war, 0, sizeof war);
-    selection.leader = w1b_army_p3c11((uint16_t)w1b_word_p3c11(0xb2e2), (uint16_t)w1b_word_p3c11(0xb2e4));
-    war.edition = W1_RETAIL_210;
+    selection.leader = w1b_army_p3c11((uint16_t)w1b_word_p3c11(W1C_ADDR(0xb2e2, 0xa56a)), (uint16_t)w1b_word_p3c11(W1C_ADDR(0xb2e4, 0xa56c)));
+    war.edition = W1C_GAME_EDITION;
     war.game = g;
     war.selection = &selection;
     search.ai_cities = &ai->ai;
-    search.guardian_strengths = (const int16_t *)w1_near_pointer(0x2442);
-    search.ally_templates = (const W1Army *)w1_dos_pointer(0x307b, 0);
-    search.hero = w1b_army_p3c11((uint16_t)w1b_word_p3c11(0xb2b6), (uint16_t)w1b_word_p3c11(0xb2b8));
+    search.guardian_strengths = (const int16_t *)w1_near_pointer(W1C_ADDR(0x2442, 0x1b3e));
+    search.ally_templates = (const W1Army *)w1_dos_pointer(W1C_ADDR(0x307b, 0x2b4a), 0);
+    search.hero = w1b_army_p3c11((uint16_t)w1b_word_p3c11(W1C_ADDR(0xb2b6, 0xa546)), (uint16_t)w1b_word_p3c11(W1C_ADDR(0xb2b8, 0xa548)));
     search.initial_ally_city = -1;
-    result = w1_search_observed_ai_site(&war, &search, rng, w1b_word_p3c11(0xd1c2) ? show_p3c13 : NULL, NULL);
+    result = w1_search_observed_ai_site(&war, &search, rng, w1b_word_p3c11(W1C_ADDR(0xd1c2, 0x17a6)) ? show_p3c13 : NULL, NULL);
     w1b_store_ai_p3c11();
     return result;
 }

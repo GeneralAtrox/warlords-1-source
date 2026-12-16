@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -34,7 +35,7 @@ W1C_CALLEE(void, w1c_draw_formations_p3c10, (int16_t neutral)); /* 1ae7:021c */
 W1C_CALLEE(void, w1c_animate_casualties_p3c10, (int16_t neutral, int16_t defenders_lost)); /* 1ae7:0084 */
 W1C_CALLEE(void, w1c_close_dialog_p3c10, (void)); /* 1888:0fca */
 
-enum { RULES_P3C20 = 0x3043, TEXT_P3C20 = 0xa0ea };
+enum { RULES_P3C20 = W1C_ADDR(0x3043, 0x2b12), TEXT_P3C20 = W1C_ADDR(0xa0ea, 0x3220) };
 
 typedef struct {
     int16_t x, y;
@@ -77,14 +78,14 @@ static void battle_p3c20(void *display, const W1Battlefield *battle, int won)
    3d3dh. Then the strategic map is redrawn (16c7:0150(1, 1)). */
 static void notice_p3c20(void *display, const W1Battlefield *battle, int won)
 {
-    const W1Army *hero = w1b_army_p3c9(0xb2b6);
+    const W1Army *hero = w1b_army_p3c9(W1C_ADDR(0xb2b6, 0xa546));
 
     (void)display;
     if (won) {
         if (battle->casualties.empty_battle)
             (void)W1C_CALL(w1c_sprintf0_g3)(TEXT_P3C20, 0x3cf0);
         else if (hero)
-            (void)W1C_CALL(w1c_sprintf1_g3)(TEXT_P3C20, 0x3d12, (uint16_t)(0xcc88 + 20 * hero->serial));
+            (void)W1C_CALL(w1c_sprintf1_g3)(TEXT_P3C20, 0x3d12, (uint16_t)(W1C_ADDR(0xcc88, 0xbeb4) + 20 * hero->serial));
         else
             (void)W1C_CALL(w1c_sprintf0_g3)(TEXT_P3C20, 0x3d29);
         W1C_CALL(w1c_war_notice_r10a)(TEXT_P3C20);
@@ -109,13 +110,13 @@ static void review_p3c20(void *display, int16_t city)
 {
     const W1bTarget_p3c20 *target = display;
     uint16_t record = W1C_CALL(w1c_city_at_tile_g8)((uint16_t)target->x, (uint16_t)target->y);
-    const uint8_t *pool = (const uint8_t *)w1_dos_pointer(0x38f4, 0);
+    const uint8_t *pool = (const uint8_t *)w1_dos_pointer(W1C_ARMY_SEG, 0);
 
     (void)city;
-    w1b_put(ds_p3c20(0x737e), 0, 0, record);
-    w1b_put(ds_p3c20(0xb2e2), 0, 0, target->leader ? (uint16_t)((const uint8_t *)target->leader - pool) : 0);
-    w1b_put(ds_p3c20(0xb2e2), 0, 2, target->leader ? 0x38f4 : 0);
-    (void)w1b_deselect_player_army(1, 1, 0, ds_p3c20(0xb2e2), (uint8_t *)w1_dos_pointer(0x38f4, 0xbc14));
+    w1b_put(ds_p3c20(W1C_ADDR(0x737e, 0x67e8)), 0, 0, record);
+    w1b_put(ds_p3c20(W1C_ADDR(0xb2e2, 0xa56a)), 0, 0, target->leader ? (uint16_t)((const uint8_t *)target->leader - pool) : 0);
+    w1b_put(ds_p3c20(W1C_ADDR(0xb2e2, 0xa56a)), 0, 2, target->leader ? W1C_ARMY_SEG : 0);
+    (void)w1b_deselect_player_army(1, 1, 0, ds_p3c20(W1C_ADDR(0xb2e2, 0xa56a)), (uint8_t *)w1_dos_pointer(W1C_ARMY_SEG, 0xbc14));
     W1C_CALL(w1c_open_review_g8)(record);
 }
 
@@ -141,14 +142,14 @@ static const W1OrderPresenter presenter_p3c20 = {NULL, NULL, NULL, NULL, NULL, c
 static void load_rules_p3c20(W1PlayerRules *r)
 {
     memset(r, 0, sizeof *r);
-    memcpy(r->terrain, ds_p3c20(0x3934), sizeof r->terrain);
-    memcpy(r->costs, ds_p3c20(0x37b4), sizeof r->costs);
-    memcpy(r->movement, ds_p3c20(0x4376), sizeof r->movement);
+    memcpy(r->terrain, ds_p3c20(W1C_ADDR(0x3934, 0x2fc6)), sizeof r->terrain);
+    memcpy(r->costs, ds_p3c20(W1C_ADDR(0x37b4, 0x2e46)), sizeof r->costs);
+    memcpy(r->movement, ds_p3c20(W1C_ADDR(0x4376, 0x3842)), sizeof r->movement);
     memcpy(r->defense_bonus, w1_dos_pointer(RULES_P3C20, 0), sizeof r->defense_bonus);
     memcpy(r->hero_bonus, w1_dos_pointer(RULES_P3C20, 0x16), sizeof r->hero_bonus);
     memcpy(r->unit_terrain, w1_dos_pointer(RULES_P3C20, 0x2a), sizeof r->unit_terrain);
     memcpy(r->side_terrain, w1_dos_pointer(RULES_P3C20, 0x1aa), sizeof r->side_terrain);
-    memcpy(r->city_links, ds_p3c20(0x3f8a), sizeof r->city_links);
+    memcpy(r->city_links, ds_p3c20(W1C_ADDR(0x3f8a, 0x3456)), sizeof r->city_links);
 }
 
 /* 2289:0004(direction). The pointer (31e1:0004, the hotspot added) gives the target tile when it is next to the
@@ -170,16 +171,16 @@ int16_t w1b_attack_player_tile(int16_t direction)
     uint32_t state;
 
     load_rules_p3c20(&rules);
-    memcpy(&state, ds_p3c20(0x8fa2), sizeof state);
-    memcpy(game->group_costs, ds_p3c20(0xcfa8), sizeof game->group_costs);
+    memcpy(&state, ds_p3c20(W1C_ADDR(0x8fa2, 0x8478)), sizeof state);
+    memcpy(game->group_costs, ds_p3c20(W1C_ADDR(0xcfa8, 0xc184)), sizeof game->group_costs);
     game->intense_combat = (int16_t)w1b_word(ds_p3c20(0x2088), 0, 0);
     memset(&orders, 0, sizeof orders);
-    orders.edition = W1_RETAIL_210;
+    orders.edition = W1C_GAME_EDITION;
     orders.game = game;
     orders.rules = &rules;
     orders.rng = &state;
     orders.selection = *war->selection;
-    orders.hero = w1b_army_p3c9(0xb2b6);
+    orders.hero = w1b_army_p3c9(W1C_ADDR(0xb2b6, 0xa546));
     orders.display = &target;
     target.orders = &orders;
     orders.presenter = &presenter_p3c20;
@@ -194,7 +195,7 @@ int16_t w1b_attack_player_tile(int16_t direction)
         }
     }
     *war->selection = orders.selection;
-    memcpy(ds_p3c20(0x8fa2), &state, sizeof state);
+    memcpy(ds_p3c20(W1C_ADDR(0x8fa2, 0x8478)), &state, sizeof state);
     if (b->tile_count)
         w1b_store_field_p3c9(b, result == 1);
     w1b_store_war_p3c9();

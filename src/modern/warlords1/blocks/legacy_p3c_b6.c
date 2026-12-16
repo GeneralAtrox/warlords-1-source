@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army_pick.h"
@@ -47,7 +48,7 @@ int16_t w1b_attack_cursor_direction(const uint8_t *left, const uint8_t *top, con
 
     W1C_CALL(w1c_read_pointer_r10e)(&px, &py);
     memset(&orders, 0, sizeof orders);
-    orders.edition = W1_RETAIL_210;
+    orders.edition = W1C_GAME_EDITION;
     orders.game = &game;
     orders.rules = &rules;
     orders.selection.leader = far_army_p3c6(leader);
@@ -103,7 +104,7 @@ static void open_orders_p3c6(W1PlayerOrders *o, const P3c6Selection *s, const ui
     int i;
 
     memset(o, 0, sizeof *o);
-    o->edition = W1_RETAIL_210;
+    o->edition = W1C_GAME_EDITION;
     o->game = &game_p3c6;
     o->rules = &rules_p3c6;
     if (priorities) {
@@ -167,7 +168,9 @@ int16_t w1b_pick_player_army(int16_t whole_stack, uint8_t *pool, const uint8_t *
     P3c6Selection s = {pool, selection, mode, count, moves, group_costs, 0};
     W1PlayerOrders orders;
     W1PickTiming timing;
+#ifndef W1C_DEMO_102
     uint8_t ticks[4] = {0, 0, 0, 0};
+#endif
     int16_t px = 0, py = 0, x, y, picked;
 
     s.segment = w1b_word(pool_segment, 0, 0);
@@ -180,11 +183,13 @@ int16_t w1b_pick_player_army(int16_t whole_stack, uint8_t *pool, const uint8_t *
         x = (int16_t)w1b_word(focus, 0, 0);
         y = (int16_t)w1b_word(focus, 0, 4);
     }
+#ifndef W1C_DEMO_102
     if (!whole_stack) {
         (void)W1C_CALL(w1c_read_bios_ticks_g2)(0, ticks);
         timing.ticks = (uint32_t)w1b_word(ticks, 0, 0) | (uint32_t)w1b_word(ticks, 0, 2) << 16;
     }
     timing.alt_down = (int16_t)((W1C_CALL(w1c_bios_key_g3)(2) & 8) != 0);
+#endif
     if (previous_ticks) {
         timing.previous_ticks = (uint32_t)w1b_word(previous_ticks, 0, 0) | (uint32_t)w1b_word(previous_ticks, 0, 2) << 16;
     }
@@ -328,7 +333,7 @@ int16_t w1b_open_stack_report(uint8_t *rows, uint8_t *pool, const uint8_t *pool_
         if (!long_name) {
             (void)W1C_CALL(w1c_set_rect_p3c6)(rect, (int16_t)(army->type * 32), (int16_t)(w1b_word(side, 0, 0) * 14),
                                               0x20, 0xe);
-            W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, (uint64_t *)(void *)rect, 0x28, top, 0x41a,
+            W1C_CALL(w1c_draw_masked_sprite_g2)(W1C_ARMIES, (uint64_t *)(void *)rect, 0x28, top, W1C_ARMY_MASK,
                                                 w1b_word(rect, 0, 0), w1b_word(rect, 0, 2));
         }
         W1C_CALL(w1c_set_font_g2)(w1b_word(fonts, 0, 0));

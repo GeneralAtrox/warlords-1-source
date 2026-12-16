@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r10a.h"
 
@@ -50,11 +51,11 @@ static int16_t open_item_dialog(const uint8_t *view, const uint8_t *hero, uint8_
 /* 2cad:07c0: notice 6685h, status 66abh, mode 4. */
 int16_t w1_hero_item_dialog_07c0_r10a(const uint8_t *view, const uint8_t *hero, uint8_t *dialog_mode)
 {
-    return open_item_dialog(view, hero, dialog_mode, 0x6685, 0x66ab, 4);
+    return open_item_dialog(view, hero, dialog_mode, W1C_ADDR(0x6685, 0x5aef), W1C_ADDR(0x66ab, 0x5b15), 4);
 }
 
 /* 2cad:087e: notice 66c0h, status 66e3h, mode 5. */
 int16_t w1_hero_item_dialog_087e_r10a(const uint8_t *view, const uint8_t *hero, uint8_t *dialog_mode)
 {
-    return open_item_dialog(view, hero, dialog_mode, 0x66c0, 0x66e3, 5);
+    return open_item_dialog(view, hero, dialog_mode, W1C_ADDR(0x66c0, 0x5b2a), W1C_ADDR(0x66e3, 0x5b4d), 5);
 }

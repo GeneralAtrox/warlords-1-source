@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -21,11 +22,11 @@ void w1_initialize_campaign_bitmap_fonts(const uint8_t *mode, const uint8_t *map
     for (band = 0; band < 7u; band++) {
         (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0, w1b_word(band_y, 0x26c8u, (uint16_t)(0x26c8u + 2u * band)),
                                                    0x100, 0x18);
-        W1C_CALL(w1c_initialize_font_descriptor_g6)((uint16_t)(0xb718u + 0x18u * band), 0x456, &rectangle, 0x20, 0x60, 8,
-                                                    0x2608, 8, 0,
+        W1C_CALL(w1c_initialize_font_descriptor_g6)((uint16_t)(W1C_ADDR(0xb718u, 0xa946u) + 0x18u * band), W1C_ADDR(0x456, 0x0416), &rectangle, 0x20, 0x60, 8,
+                                                    W1C_ADDR(0x2608, 0x1d02), 8, 0,
                                                     w1b_word(maps, 0x25e8u, (uint16_t)(table + 2u * band)));
     }
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0, 0, 0x100, 0x36);
-    W1C_CALL(w1c_initialize_font_descriptor_g6)(0xb7c0, 0x474, &rectangle, 0x20, 0x60, 0x10, 0x2668, 9, 0,
+    W1C_CALL(w1c_initialize_font_descriptor_g6)(W1C_ADDR(0xb7c0, 0xa9ee), W1C_ADDR(0x474, 0x434), &rectangle, 0x20, 0x60, 0x10, W1C_ADDR(0x2668, 0x1d62), 9, 0,
                                                 w1b_word(maps, 0x25e8u, (uint16_t)(table + 14u)));
 }

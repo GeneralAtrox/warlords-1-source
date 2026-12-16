@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -75,7 +76,7 @@ uint16_t w1b_shorten_route(const uint8_t *route_cell, uint8_t *route)
 
     (void)route_cell;
     load_words(words, route, W1_ROUTE_WORDS);
-    w1_shorten_route(W1_RETAIL_210, words);
+    w1_shorten_route(W1C_GAME_EDITION, words);
     store_words(route, words, W1_ROUTE_WORDS);
     return 1;
 }
@@ -119,7 +120,7 @@ uint16_t w1b_rank_route_waypoints(const uint8_t *points_cell, const uint8_t *poi
     (void)points_cell;
     load_words(class_words, classes, 128);
     memset(&map, 0, sizeof map);
-    map.edition = W1_RETAIL_210;
+    map.edition = W1C_GAME_EDITION;
     map.tiles = (const uint16_t *)(const void *)(tiles + 0x42);
     map.terrain_classes = class_words;
     map.movement_costs = route_costs(cost_words, costs);
@@ -150,7 +151,7 @@ uint16_t w1b_trace_route_leg(int16_t sx, int16_t sy, int16_t tx, int16_t ty, uin
 
     load_words(class_words, classes, 128);
     memset(&map, 0, sizeof map);
-    map.edition = W1_RETAIL_210;
+    map.edition = W1C_GAME_EDITION;
     map.tiles = (const uint16_t *)(const void *)(tiles + 0x42);
     map.terrain_classes = class_words;
     map.movement_costs = route_costs(cost_words, costs);
@@ -188,7 +189,7 @@ uint16_t w1b_best_bidirectional_leg(int16_t x1, int16_t y1, int16_t x2, int16_t 
 
     load_words(class_words, classes, 128);
     memset(&map, 0, sizeof map);
-    map.edition = W1_RETAIL_210;
+    map.edition = W1C_GAME_EDITION;
     map.tiles = (const uint16_t *)(const void *)(tiles + 0x42);
     map.terrain_classes = class_words;
     map.movement_costs = route_costs(cost_words, costs);

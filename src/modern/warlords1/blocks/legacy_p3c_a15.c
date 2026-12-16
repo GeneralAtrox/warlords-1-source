@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -47,7 +48,7 @@ int16_t w1b_plan_city_expansion(int16_t city)
 
     (void)w1b_load_offense_p3c14(&ai, &rng, &plan, NULL);
     w1b_garrison_p3c14(&formation, ai, city);
-    result = w1_expand_from_city(W1_RETAIL_210, &formation, &plan->orders[city], rng);
+    result = w1_expand_from_city(W1C_GAME_EDITION, &formation, &plan->orders[city], rng);
     w1b_store_offense_p3c14(&formation);
     return result;
 }

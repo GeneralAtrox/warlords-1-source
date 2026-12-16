@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -18,7 +19,7 @@ W1C_CALLEE_HOOK(void, w1c_attack_army_p3c3, (int16_t x, int16_t y))
 W1C_CALLEE_HOOK(void, w1c_attack_neutral_p3c3, (int16_t x, int16_t y))
 W1C_CALLEE_HOOK(void, w1c_search_site_p3c3, (void))
 
-enum { ARMY_SEGMENT_P3C3 = 0x38f4 };
+enum { ARMY_SEGMENT_P3C3 = W1C_ARMY_SEG };
 
 typedef struct {
     const uint8_t *lead, *slots, *group, *selected, *show, *water, *group_costs, *types, *classes, *avoid, *player;
@@ -238,7 +239,7 @@ uint16_t w1b_execute_observed_ai_order(int16_t avoid_arg, const uint8_t *lead, c
         pick_costs_p3c3(row, group, group_costs, types, (uint16_t)(int16_t)march.stack.leader->type);
     load_map_p3c3(&path, tiles, row, classes, dice, (int16_t)w1b_word(player, 0, 0), avoid_arg, 0);
     memset(&war, 0, sizeof war);
-    war.edition = W1_RETAIL_210;
+    war.edition = W1C_GAME_EDITION;
     war.game = &game;
     war.selection = &march.stack;
     memset(&search, 0, sizeof search);

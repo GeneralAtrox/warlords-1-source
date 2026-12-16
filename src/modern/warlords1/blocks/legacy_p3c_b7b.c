@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -17,7 +18,7 @@
    retail dialogs and redraws that the live code leaves to its caller are placed by the live code's seam
    (hero_recruitment.h) in the original's order. */
 
-#define ARMY_SEGMENT_P3C7 0x38f4u
+#define ARMY_SEGMENT_P3C7 W1C_ARMY_SEG
 
 W1C_CALLEE(void, w1c_notice_p3c7, (uint8_t *text));
 W1C_CALLEE_HOOK(void, w1c_errand_p3c7, (uint16_t offset, uint16_t segment)) /* 1d88:1c60 */
@@ -195,14 +196,14 @@ W1C_CALLEE_HOOK(void, w1c_register_hero_p3c7, (uint16_t name))
 
 static void present_offer_p3c7(void *context, const W1HeroOffer *offer)
 {
-    uint16_t record = (uint16_t)(0x4632 + 100 * offer->city);
+    uint16_t record = (uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * offer->city);
     uint8_t text[50] = {0};
     (void)context;
     W1C_CALL(w1c_prepare_review_g8)(0, 0);
     W1C_CALL(w1c_draw_strategic_map_g8)(record, 0);
     W1C_CALL(w1c_finish_review_g8)();
     if (offer->decision == W1_HERO_NAME) {
-        W1C_CALL(w1c_sprintf_r10c)(text, 0x65a6, (uint16_t)(record + 4));
+        W1C_CALL(w1c_sprintf_r10c)(text, W1C_ADDR(0x65a6, 0x5a04), (uint16_t)(record + 4));
         W1C_CALL(w1c_notice_r10c)(text);
         W1C_CALL(w1c_prepare_review_g8)(1, 1);
         W1C_CALL(w1c_redraw_panel_r10a)();
@@ -211,16 +212,20 @@ static void present_offer_p3c7(void *context, const W1HeroOffer *offer)
     }
 }
 
-/* The human dialog is pinned to CALL FAR 1888:0fe2 / RETF. Both paths
-   therefore consume the original name roll after the live city's roll. */
+/* Retail rolls a name after selecting a city. Demo uses the name at
+   5a1b for a computer recruit and goes straight to the human dialog. */
 static void name_recruit_p3c7(void *context, int human, uint32_t *state)
 {
     uint8_t *rng = context;
     store_rng_p3c7(rng, *state);
     if (human) W1C_CALL(w1c_open_dialog_r10a)(7);
     else {
+#ifdef W1C_DEMO_102
+        W1C_CALL(w1c_register_hero_p3c7)(0x5a1b);
+#else
         W1C_CALL(w1c_generate_hero_name_r8b)();
         W1C_CALL(w1c_register_hero_p3c7)(0xa880);
+#endif
     }
     *state = load_rng_p3c7(rng);
 }
@@ -255,7 +260,7 @@ int16_t w1b_offer_hero(const uint8_t *side, const uint8_t *human, const uint8_t 
     live.city = (int16_t)w1b_word(offer, 0, 2);
     live.price = (int16_t)w1b_word(price, 0, 0);
     w1_hero_seam = &seam;
-    result = w1_offer_hero(W1_RETAIL_210, game, &hero_rules_p3c7, &live, NULL, &state);
+    result = w1_offer_hero(W1C_GAME_EDITION, game, &hero_rules_p3c7, &live, NULL, &state);
     w1_hero_seam = NULL;
     w1b_put(offer, 0, 0, (uint16_t)live.existing_hero);
     w1b_put(offer, 0, 2, (uint16_t)live.city);
@@ -275,7 +280,7 @@ void w1b_settle_hero_hire(HERO_BLOCKS_P3C7)
     load_hero_p3c7(side, human, turn, active, names, cities, corner, water, group, armies, tiles, offer, price,
                    supervisor, players, count, entourage, templates, upkeep, rng, left, right, top, bottom, strings);
     w1_hero_seam = &seam_p3c7;
-    w1_settle_hero_hire(W1_RETAIL_210, &hero_game_p3c7, &hero_rules_p3c7, &hero_offer_p3c7, NULL, &state);
+    w1_settle_hero_hire(W1C_GAME_EDITION, &hero_game_p3c7, &hero_rules_p3c7, &hero_offer_p3c7, NULL, &state);
     w1_hero_seam = NULL;
     store_hero_p3c7(active, names, water, group, armies, offer, price, supervisor, players, count, upkeep);
     store_rng_p3c7(rng, state);
@@ -293,7 +298,7 @@ void w1b_create_named_hero(const uint8_t *name, HERO_BLOCKS_P3C7)
         W1C_CALL(w1c_notice_p3c7)((uint8_t *)strings);
     }
     w1_hero_seam = &seam_p3c7;
-    w1_create_named_hero(W1_RETAIL_210, &hero_game_p3c7, &hero_rules_p3c7, &hero_offer_p3c7, (const char *)name,
+    w1_create_named_hero(W1C_GAME_EDITION, &hero_game_p3c7, &hero_rules_p3c7, &hero_offer_p3c7, (const char *)name,
                          NULL, &state);
     w1_hero_seam = NULL;
     store_hero_p3c7(active, names, water, group, armies, offer, price, supervisor, players, count, upkeep);

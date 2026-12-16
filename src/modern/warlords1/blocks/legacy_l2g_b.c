@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army_commands.h"
@@ -45,7 +46,7 @@ uint16_t w1b_request_disband(const uint8_t *leader, const uint8_t *slots, const 
         W1C_CALL(w1c_open_dialog_r10a)(10);
         return 1;
     case W1_DISBAND_HERO_ONLY:
-        W1C_CALL(w1c_war_notice_r10a)(0x4552);
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x4552, 0x39d4));
         W1C_CALL(w1c_redraw_panel_r10a)();
         return 0;
     default:

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r10e.h"
 
@@ -27,9 +28,14 @@ void w1_draw_selection_cursor_r10e(int16_t x, int16_t y, int16_t frame, int16_t 
     int16_t source_x;
     int16_t source_y;
     int16_t offset;
+#ifndef W1C_DEMO_102
     int16_t pointer_x = 0;
     int16_t pointer_y = 0;
     int16_t covered = 0;
+#else
+    (void)hot_spot;
+    (void)shape;
+#endif
     uint16_t bit = 1;
     uint16_t plane;
 
@@ -42,7 +48,7 @@ void w1_draw_selection_cursor_r10e(int16_t x, int16_t y, int16_t frame, int16_t 
     source_x = (int16_t)((frame % 4) << 6);
     source_y = (int16_t)((frame / 4) * 0x14);
     if (word_at(mode) == 0) {
-        W1C_CALL(w1c_pin_blit11_g1)(0x492, source_x, source_y, 0x20, 0x14, 0x880e, (int16_t)(column << 3), row, 0,
+        W1C_CALL(w1c_pin_blit11_g1)(W1C_ADDR(0x492, 0x452), source_x, source_y, 0x20, 0x14, W1C_SCREEN, (int16_t)(column << 3), row, 0,
                                     0, 0);
         return;
     }
@@ -50,6 +56,7 @@ void w1_draw_selection_cursor_r10e(int16_t x, int16_t y, int16_t frame, int16_t 
         return;
     }
     offset = (int16_t)((int16_t)(source_y * (int16_t)word_at(plane_info)) * 2 + (source_x >> 3));
+#ifndef W1C_DEMO_102
     W1C_CALL(w1c_read_pointer_r10e)(&pointer_x, &pointer_y);
     W1C_CALL(w1c_pointer_shape_r10e)();
     if (pointer_x <= (int16_t)((column << 3) + (int16_t)word_at(hot_spot)) &&
@@ -61,6 +68,7 @@ void w1_draw_selection_cursor_r10e(int16_t x, int16_t y, int16_t frame, int16_t 
     if (covered) {
         W1C_CALL(w1c_hide_pointer_g2)();
     }
+#endif
     W1C_CALL(w1c_wait_retrace_r10e)();
     for (plane = 0; plane < plane_info[0x10]; ++plane) {
         W1C_CALL(w1c_select_plane_r10e)(plane);
@@ -69,7 +77,9 @@ void w1_draw_selection_cursor_r10e(int16_t x, int16_t y, int16_t frame, int16_t 
                                       word_at(plane_info + 0x20), (uint16_t)offset, word_at(plane_info + 0x1e));
         bit <<= 1;
     }
+#ifndef W1C_DEMO_102
     if (covered) {
         W1C_CALL(w1c_restore_pointer_g2)();
     }
+#endif
 }

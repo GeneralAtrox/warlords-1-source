@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 /* Packed pixels (segment 36f1). A surface is the screen (selector 0x880e) or a picture descriptor. A picture's
    words: +6 the row where a second section starts, +8 its row stride in words, +0xa its pixel segment, +0x1a
@@ -34,7 +35,7 @@ static uint8_t *pixel_byte(uint16_t selector, uint16_t x, int16_t y, const surfa
 {
     uint16_t offset;
 
-    if (selector == 0x880eu) {
+    if (selector == W1C_SCREEN) {
         offset = (uint16_t)(sar16(x, s->byte_shift[0]) + word(s->scanlines + (uint16_t)((uint16_t)y * 2u)) +
                             word(s->display_base));
         return s->display_pixels + offset;

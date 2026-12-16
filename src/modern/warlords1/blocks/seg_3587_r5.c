@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -66,7 +67,7 @@ int16_t w1_fill_bitmap_text_background_span(int16_t x, int16_t y, int16_t width,
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, (uint16_t)x, (uint16_t)y, (uint16_t)width,
                                                word_at(dgroup, (uint16_t)(font + 0x12u)));
     W1C_CALL(w1c_window_rectangle_to_screen_g2)(&rectangle);
-    W1C_CALL(w1c_fill_picture_rectangle_g2)(0x880e, &rectangle, word_at(dgroup, (uint16_t)(font + 0x16u)));
+    W1C_CALL(w1c_fill_picture_rectangle_g2)(W1C_SCREEN, &rectangle, word_at(dgroup, (uint16_t)(font + 0x16u)));
     return (int16_t)((uint16_t)x + (uint16_t)width);
 }
 

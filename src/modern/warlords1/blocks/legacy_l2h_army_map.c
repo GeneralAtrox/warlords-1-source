@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -90,7 +91,7 @@ int16_t w1_draw_army_info_l2h(const uint8_t *count, const uint8_t *armies, const
             plot_marker(army);
         }
     }
-    close_map(0x6572);
+    close_map(W1C_ADDR(0x6572, 0x59d0));
     return 1;
 }
 
@@ -118,6 +119,6 @@ int16_t w1_draw_find_heroes_l2h(const uint8_t *count, const uint8_t *armies, con
             plot_marker(army);
         }
     }
-    close_map(found ? 0x6582 : 0x6591);
+    close_map(found ? W1C_ADDR(0x6582, 0x59e0) : W1C_ADDR(0x6591, 0x59ef));
     return 1;
 }

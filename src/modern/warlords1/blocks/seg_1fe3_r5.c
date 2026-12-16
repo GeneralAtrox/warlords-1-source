@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 
@@ -6,7 +7,7 @@
    (1fe3:0026, offset then segment), which the original reaches as CS:0026; `saved` is that 4-byte block.
    CODE_SEGMENT is 1fe3h as the checker loads it (Ghidra segment minus 1000h); the value reaches the INT 21h
    AH=25h log as DS. */
-#define CODE_SEGMENT 0x0fe3u
+#define CODE_SEGMENT W1C_ADDR(0x0fe3u, 0x0000u)
 
 static uint16_t word_at(const uint8_t *block, unsigned at)
 {
@@ -40,7 +41,7 @@ void w1_install_effect_timer_handler(uint8_t *installed, uint8_t *saved)
     saved[2] = (uint8_t)get.es;
     saved[3] = (uint8_t)(get.es >> 8);
     set.ax = 0x2508;
-    set.dx = 0x001a;
+    set.dx = W1C_ADDR(0x001a, 0xd42e);
     set.ds = CODE_SEGMENT;
     w1_interrupt(0x21, &set);
 }

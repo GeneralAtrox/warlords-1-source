@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -19,7 +20,7 @@
    printed and the stream stays open). `stream` is the block from ds:8ca6, the run-time's stream table. */
 uint16_t w1_read_effect_sample_file(uint16_t name, uint8_t *length)
 {
-    uint16_t stream = W1C_CALL(w1c_fopen_word_g7)(name, 0x3bd2u);
+    uint16_t stream = W1C_CALL(w1c_fopen_word_g7)(name, W1C_ADDR(0x3bd2u, 0x31e4u));
     uint8_t status[30];
     uint16_t segment;
     uint16_t offset = 0;
@@ -43,7 +44,7 @@ uint16_t w1_read_effect_sample_file(uint16_t name, uint8_t *length)
     }
     segment = W1C_CALL(w1c_allocate_paragraphs_g7)((uint16_t)((w1b_word(length, 0, 0) >> 4) + 1u));
     if (segment == 0) {
-        W1C_CALL(w1c_fatal_error_g2)(0x3be1u);
+        W1C_CALL(w1c_fatal_error_g2)(W1C_ADDR(0x3be1u, 0x31f3u));
         return 0;
     }
     for (remaining = w1b_word(length, 0, 0); remaining != 0; --remaining) {

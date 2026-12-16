@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -119,7 +120,7 @@ uint16_t w1b_drop_fallen_hero_items(uint16_t offset, uint16_t segment, int16_t x
 {
     static W1Inventory world;
     const W1Army *pool = (const W1Army *)(const void *)armies;
-    const W1Army *hero = segment == 0x38f4u && offset % 24u == 0 && offset / 24u < 8u ? &pool[offset / 24u] : NULL;
+    const W1Army *hero = segment == W1C_ARMY_SEG && offset % 24u == 0 && offset / 24u < 8u ? &pool[offset / 24u] : NULL;
     uint16_t result;
 
     if (hero == NULL) {
@@ -138,7 +139,7 @@ uint16_t w1b_drop_fallen_hero_items(uint16_t offset, uint16_t segment, int16_t x
 
         w1b_put(ids, 0, (uint16_t)(2 * i), (uint16_t)world.list.ids[i]);
         w1b_put(names, 0, (uint16_t)(2 * i),
-                (uint16_t)(0x217e + (uint16_t)(name - (const char *)world.items)));
+                (uint16_t)(W1C_ADDR(0x217e, 0x187a) + (uint16_t)(name - (const char *)world.items)));
     }
     return result;
 }

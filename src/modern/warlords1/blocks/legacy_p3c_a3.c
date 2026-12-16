@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -34,7 +35,7 @@ static void present_p3c3(void *context, enum W1TurnEvent event, int side)
     (void)side;
     switch (event) {
     case W1_EVENT_WAR_CONTINUES:
-        W1C_CALL(w1c_war_notice_r10a)(0x361f);
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x361f, 0x2cfc));
         W1C_CALL(w1c_war_notice_r10a)(0x363b);
         break;
     case W1_EVENT_SURRENDER_OFFERED:
@@ -65,9 +66,9 @@ static void present_p3c3(void *context, enum W1TurnEvent event, int side)
         W1C_CALL(w1c_prepare_review_r10a)(1, 1);
         W1C_CALL(w1c_redraw_board_r10c)();
         W1C_CALL(w1c_restore_pointer_g2)();
-        W1C_CALL(w1c_war_notice_r10a)(0x36bb);
-        W1C_CALL(w1c_war_notice_r10a)(0x36db);
-        W1C_CALL(w1c_war_notice_r10a)(0x3704);
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x36bb, 0x2d3a));
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x36db, 0x2d5a));
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x3704, 0x2d83));
         W1C_CALL(w1c_redraw_panel_r10a)();
         break;
     default:
@@ -81,7 +82,7 @@ static void open_turns_p3c3(W1TurnController *turns, enum W1TurnPhase phase)
 {
     memset(&game_p3c3, 0, sizeof game_p3c3);
     memset(turns, 0, sizeof *turns);
-    turns->edition = W1_RETAIL_210;
+    turns->edition = W1C_GAME_EDITION;
     turns->game = &game_p3c3;
     turns->phase = phase;
     turns->ending.winner = -1;

@@ -1,6 +1,7 @@
 #ifndef WARLORDS1_SEG_3952_R5_H
 #define WARLORDS1_SEG_3952_R5_H
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 
@@ -24,7 +25,7 @@ W1C_CALLEE(int16_t, w1c_seq_next_note_g3, (uint16_t slot));
 W1C_CALLEE(void, w1c_tone_output_g3, (int16_t channel, uint16_t tone));
 W1C_CALLEE(int16_t, w1c_module_byte_g3, (void));
 
-#define W1_SLOTS 0xa5d0u
+#define W1_SLOTS W1C_ADDR(0xa5d0u, 0x98eau)
 
 static inline uint16_t w1s_get(const uint8_t *p)
 {

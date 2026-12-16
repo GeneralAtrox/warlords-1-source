@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 #include "block_words.h"
@@ -12,31 +13,34 @@
 
 uint16_t w1_find_first_available_menu_item(int16_t heading, const uint8_t *menu);
 
-#define MENU(address) w1b_word(menu, 0x9e78u, (uint16_t)(address))
-#define MENU_PUT(address, value) w1b_put(menu, 0x9e78u, (uint16_t)(address), (uint16_t)(value))
+#define MENU(address) w1b_word(menu, MENU_BASE, (uint16_t)(address))
+#define MENU_PUT(address, value) w1b_put(menu, MENU_BASE, (uint16_t)(address), (uint16_t)(value))
 
+#define MENU_BASE W1C_ADDR(0x9e78u, 0x9334u)
 /* 1583:0006. Binds the menu descriptor. A descriptor whose state pointer (+8) is clear first receives the shared
    navigation state at 9e7e and its defaults. Then 9e78 takes the stored state pointer from 9e7c and 9e7a the
    descriptor. */
 void w1_bind_board_menu_state(uint8_t *menu, uint8_t *descriptor)
 {
-    uint16_t at = (uint16_t)(0x9e78u + (uint16_t)(descriptor - menu));
+    uint16_t at = (uint16_t)(MENU_BASE + (uint16_t)(descriptor - menu));
 
     if (MENU(at + 8u) == 0) {
-        MENU_PUT(at + 8u, 0x9e7eu);
-        MENU_PUT(0x9e7cu, 0x9e7eu);
-        MENU_PUT(0x9e9eu, 0xffu);
-        MENU_PUT(0x9ea0u, 0xffu);
-        MENU_PUT(0x9ea4u, 0);
-        MENU_PUT(0x9ea6u, 1);
-        MENU_PUT(0x9ea8u, 6);
-        MENU_PUT(0x9eaau, 1);
-        MENU_PUT(0x9e9cu, 900);
+        MENU_PUT(at + 8u, MENU_BASE + 0x6u);
+        MENU_PUT(MENU_BASE + 0x4u, MENU_BASE + 0x6u);
+        MENU_PUT(MENU_BASE + 0x26u, 0xffu);
+        MENU_PUT(MENU_BASE + 0x28u, 0xffu);
+        MENU_PUT(MENU_BASE + 0x2cu, 0);
+        MENU_PUT(MENU_BASE + 0x2eu, 1);
+        MENU_PUT(MENU_BASE + 0x30u, W1C_ADDR(6, 5));
+        MENU_PUT(MENU_BASE + 0x32u, 1);
+        MENU_PUT(MENU_BASE + 0x24u, W1C_ADDR(900, 836));
     }
-    MENU_PUT(0x9e78u, MENU(0x9e7cu));
-    MENU_PUT(0x9e7au, at);
+    MENU_PUT(MENU_BASE, MENU(MENU_BASE + 0x4u));
+    MENU_PUT(MENU_BASE + 0x2u, at);
 }
 
+#undef MENU_BASE
+#define MENU_BASE 0x9e78u
 /* 1583:0ad0. Row (30 down to 0) of the open menu, under heading record `heading`, whose rectangle holds the
    pointer: left [+0e], top = the row's top word + [+10], width [+1e], height 9. 0xff when none. */
 uint16_t w1_find_board_menu_row(int16_t heading, const uint8_t *menu, const uint8_t *pointer)

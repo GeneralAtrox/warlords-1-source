@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -62,7 +63,7 @@ int16_t w1b_raze_city(int16_t x, int16_t y, uint8_t *cities, uint8_t *tiles, con
     int16_t city;
 
     load_raze_p3c7(tiles, cities, side, income, counts, players, hostility);
-    city = w1_raze_city(W1_RETAIL_210, &raze_game_p3c7, x, y);
+    city = w1_raze_city(W1C_GAME_EDITION, &raze_game_p3c7, x, y);
     store_raze_p3c7(cities, income, counts, players, hostility);
     return city;
 }
@@ -90,7 +91,7 @@ void w1b_raze_fortification(int16_t x, int16_t y, int16_t action, uint8_t *citie
     order.city = 0;
     order.price = 0;
     load_raze_p3c7(tiles, cities, side, income, counts, players, hostility);
-    city = w1_raze_fortification(&order, W1_RETAIL_210, &raze_game_p3c7);
+    city = w1_raze_fortification(&order, W1C_GAME_EDITION, &raze_game_p3c7);
     store_raze_p3c7(cities, income, counts, players, hostility);
     if (tower) {
         (void)W1C_CALL(w1c_redraw_tactical_view_g5)();

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r5_g2.h"
 #include "hooks_r5g1.h"
@@ -57,21 +58,21 @@ uint16_t w1_save_and_draw_board_pull_down_background(int16_t heading, MENU_BLOCK
                                                  MW(record + 0x20u)) == 0) {
         return 0;
     }
-    W1C_CALL(w1c_pin_blit8_g1)(0x880e, (int16_t)MW(record + 0x0eu), (int16_t)MW(record + 0x10u),
+    W1C_CALL(w1c_pin_blit8_g1)(W1C_SCREEN, (int16_t)MW(record + 0x0eu), (int16_t)MW(record + 0x10u),
                                (int16_t)MW(record + 0x1eu), (int16_t)MW(record + 0x20u), (uint16_t)MSTATE, 0, 0);
     height = (int16_t)(MW(record + 0x20u) - 2);
     W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, MW(record + 0x0eu) + 1u, MW(record + 0x10u),
                                           (uint16_t)(MW(record + 0x1eu) - 3u), (uint16_t)height);
-    W1C_CALL(w1c_fill_picture_rectangle_g2)(0x880e, &rectangle, w1b_word(vga, 0x8716u, 0x8716u) == 0 ? 0x0f : 1);
+    W1C_CALL(w1c_fill_picture_rectangle_g2)(W1C_SCREEN, &rectangle, w1b_word(vga, 0x8716u, 0x8716u) == 0 ? 0x0f : 1);
     bottom = (int16_t)(MW(record + 0x10u) + MW(record + 0x20u));
     width = (int16_t)(MW(record + 0x1eu) - 2);
-    W1C_CALL(w1c_hspan_g2)(0x880e, MW(record + 0x0eu), (uint16_t)(bottom - 2), (uint16_t)width, 0);
-    W1C_CALL(w1c_hspan_g2)(0x880e, (uint16_t)(MW(record + 0x0eu) + 2), (uint16_t)(bottom - 1), (uint16_t)width, 0);
-    W1C_CALL(w1c_vspan_g2)(0x880e, MW(record + 0x0eu), MW(record + 0x10u), (uint16_t)height, 0);
+    W1C_CALL(w1c_hspan_g2)(W1C_SCREEN, MW(record + 0x0eu), (uint16_t)(bottom - 2), (uint16_t)width, 0);
+    W1C_CALL(w1c_hspan_g2)(W1C_SCREEN, (uint16_t)(MW(record + 0x0eu) + 2), (uint16_t)(bottom - 1), (uint16_t)width, 0);
+    W1C_CALL(w1c_vspan_g2)(W1C_SCREEN, MW(record + 0x0eu), MW(record + 0x10u), (uint16_t)height, 0);
     right = (int16_t)(MW(record + 0x0eu) + MW(record + 0x1eu));
     across = (int16_t)(MW(record + 0x20u) - 1);
-    W1C_CALL(w1c_vspan_g2)(0x880e, (uint16_t)(right - 2), MW(record + 0x10u), (uint16_t)across, 0);
-    W1C_CALL(w1c_vspan_g2)(0x880e, (uint16_t)(right - 1), (uint16_t)(MW(record + 0x10u) + 1u), (uint16_t)across, 0);
+    W1C_CALL(w1c_vspan_g2)(W1C_SCREEN, (uint16_t)(right - 2), MW(record + 0x10u), (uint16_t)across, 0);
+    W1C_CALL(w1c_vspan_g2)(W1C_SCREEN, (uint16_t)(right - 1), (uint16_t)(MW(record + 0x10u) + 1u), (uint16_t)across, 0);
     return 1;
 }
 
@@ -111,8 +112,8 @@ void w1_layout_and_draw_board_pull_down(int16_t heading, MENU_BLOCKS, uint8_t *s
     if (w1b_word(strip, 0x1a94u, 0x1a94u) == 0) {
         uint16_t span = w1b_word(display, 0x8846u, (uint16_t)(w1b_word(dref, 0x8916u, 0x8916u) + 4u));
 
-        W1C_CALL(w1c_pin_blit8_g1)(0x880e, 0, 0, (int16_t)span, 10, 0x1a96, 0, 0);
-        W1C_CALL(w1c_pin_blit8_g1)(0x3fc, 0, 0xbe, (int16_t)span, 10, 0x880e, 0, 0);
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_SCREEN, 0, 0, (int16_t)span, 10, W1C_ADDR(0x1a96, 0x128e), 0, 0);
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_ARMIES, 0, 0xbe, (int16_t)span, 10, W1C_SCREEN, 0, 0);
         w1b_put(strip, 0x1a94u, 0x1a94u, 1);
     }
     for (uint16_t k = 31; k != 0; --k) {
@@ -180,7 +181,7 @@ void w1_layout_and_draw_board_pull_down(int16_t heading, MENU_BLOCKS, uint8_t *s
         do {
             if (TEXT_FIRST(at) == '%') {
                 next = (uint16_t)(at + 1u);
-                W1C_CALL(w1c_hspan_g2)(0x880e, MW(record + 0x0eu) + 1u, (uint16_t)(MW(record + 0x10u) + row - 1u),
+                W1C_CALL(w1c_hspan_g2)(W1C_SCREEN, MW(record + 0x0eu) + 1u, (uint16_t)(MW(record + 0x10u) + row - 1u),
                                        (uint16_t)(MW(record + 0x1eu) - 2u), 0);
                 row = (uint16_t)(row + 2u);
             } else {

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_hooks.h"
@@ -12,7 +13,7 @@
    ds:4356h (x) and ds:435eh (y), the port offsets (x at +0, y at +1ah of the segments in ds:935ah and ds:935ch),
    the find-army group table ds:af36h (8 far pointers) and the arrival notice flag ds:434ah. */
 
-#define ARMY_SEGMENT_P3C17 0x38f4u
+#define ARMY_SEGMENT_P3C17 W1C_ARMY_SEG
 
 _Static_assert(sizeof(W1ProductionCity) == 100, "city record");
 _Static_assert(sizeof(W1Army) == 24, "army record");
@@ -113,7 +114,7 @@ static void show_arrival_p3c17(const W1Production *w, const W1DeliveryPass *pass
     uint16_t place;
 
     W1C_CALL(w1c_redraw_map_p3c17)(0, 0);
-    W1C_CALL(w1c_marker_p3c17)((uint16_t)(unit->home_city * 100 + 0x4632), 1);
+    W1C_CALL(w1c_marker_p3c17)((uint16_t)(unit->home_city * 100 + W1C_ADDR(0x4632, 0x3a90)), 1);
     place = W1C_CALL(w1c_city_footprint_p3c17)(unit->x, unit->y, 0);
     W1C_CALL(w1c_marker_p3c17)(place, 0);
     W1C_CALL(w1c_present_map_p3c17)();

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r10a.h"
 
@@ -45,7 +46,7 @@ int16_t w1_process_human_city_reports_r10a(uint8_t *index)
         return 0;
     }
     while (result == 0 && (int16_t)word_at(index) < 0x50) {
-        set_word(index + 2, (uint16_t)(word_at(index) * 0x64 + 0x4632));
+        set_word(index + 2, (uint16_t)(word_at(index) * 0x64 + W1C_ADDR(0x4632, 0x3a90)));
         result = W1C_CALL(w1c_build_city_report_r10a)((int16_t)word_at(index), text);
         if (result != 0) {
             W1C_CALL(w1c_show_city_report_r10a)(text, (int16_t)word_at(index));

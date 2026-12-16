@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_hooks.h"
@@ -25,7 +26,7 @@ W1C_CALLEE_HOOK(int16_t, w1c_sprintf_war_p3c14, (uint8_t *unused_buffer, uint16_
                                                  uint16_t second)) /* 39e5:24c2 */
 W1C_CALLEE_HOOK(void, w1c_timed_message_p3c14, (uint8_t *unused_text, int16_t ticks)) /* 29b2:0a6a */
 
-enum { PRICES_P3C14 = 0x306d };
+enum { PRICES_P3C14 = W1C_ADDR(0x306d, 0x2b3c) };
 
 static W1SavedGame *game_p3c14;
 static W1CityPlanning plan_p3c14;
@@ -47,11 +48,11 @@ static void words_out_p3c14(uint16_t offset, const int16_t *words, int count)
 static void announce_p3c14(void *context, int side, int rival)
 {
     uint8_t line[80] = {0};
-    uint16_t first = (uint16_t)w1b_word_p3c11((uint16_t)(0x7eac + 2 * side));
-    uint16_t second = (uint16_t)w1b_word_p3c11((uint16_t)(0x7eac + 2 * rival));
+    uint16_t first = (uint16_t)w1b_word_p3c11((uint16_t)(W1C_ADDR(0x7eac, 0x737e) + 2 * side));
+    uint16_t second = (uint16_t)w1b_word_p3c11((uint16_t)(W1C_ADDR(0x7eac, 0x737e) + 2 * rival));
 
     (void)context;
-    (void)W1C_CALL(w1c_sprintf_war_p3c14)(line, 0x3e12, first, second);
+    (void)W1C_CALL(w1c_sprintf_war_p3c14)(line, W1C_ADDR(0x3e12, 0x32f2), first, second);
     W1C_CALL(w1c_timed_message_p3c14)(line, 100);
 }
 
@@ -61,21 +62,21 @@ W1SavedGame *w1b_load_offense_p3c14(W1ComputerContext **ai, uint32_t **rng, W1Ci
 {
     W1SavedGame *g = w1b_load_ai_p3c11(ai, rng);
 
-    words_in_p3c14(g->city_counts, 0x20ae, 8);
-    words_in_p3c14(g->income, 0x20ce, 8);
-    words_in_p3c14(g->alive, 0x2322, 8);
-    words_in_p3c14(&g->diplomacy.hostility[0][0], 0xb804, 64);
+    words_in_p3c14(g->city_counts, W1C_ADDR(0x20ae, 0x17aa), 8);
+    words_in_p3c14(g->income, W1C_ADDR(0x20ce, 0x17ca), 8);
+    words_in_p3c14(g->alive, W1C_ADDR(0x2322, 0x1a1e), 8);
+    words_in_p3c14(&g->diplomacy.hostility[0][0], W1C_ADDR(0xb804, 0xaa2e), 64);
     memset(&plan_p3c14, 0, sizeof plan_p3c14);
-    words_in_p3c14(plan_p3c14.orders, 0xafbe, W1_CITY_COUNT);
+    words_in_p3c14(plan_p3c14.orders, W1C_ADDR(0xafbe, 0xa24e), W1_CITY_COUNT);
     memset(&search_p3c14, 0, sizeof search_p3c14);
     words_in_p3c14(search_p3c14.priorities, 0xa13a, W1_CITY_COUNT);
-    search_p3c14.last_side_neutral_hostility = w1b_word_p3c11(0xb892);
+    search_p3c14.last_side_neutral_hostility = w1b_word_p3c11(W1C_ADDR(0xb892, 0xaabc));
     search_p3c14.announce_war = announce_p3c14;
     memset(&rules_p3c14, 0, sizeof rules_p3c14);
     memcpy(rules_p3c14.defense_price, w1_dos_pointer(PRICES_P3C14, 0), sizeof rules_p3c14.defense_price);
-    words_in_p3c14(rules_p3c14.corner_x, 0x3e28, 4);
-    words_in_p3c14(rules_p3c14.corner_y, 0x3e30, 4);
-    words_in_p3c14(rules_p3c14.priority_city, 0x43f4, 7);
+    words_in_p3c14(rules_p3c14.corner_x, W1C_ADDR(0x3e28, 0x3308), 4);
+    words_in_p3c14(rules_p3c14.corner_y, W1C_ADDR(0x3e30, 0x3310), 4);
+    words_in_p3c14(rules_p3c14.priority_city, W1C_ADDR(0x43f4, 0x3880), 7);
     game_p3c14 = g;
     if (plan)
         *plan = &plan_p3c14;
@@ -92,7 +93,7 @@ void w1b_garrison_p3c14(W1Garrison *formation, W1ComputerContext *ai, int16_t ci
     formation->ai = ai;
     formation->rules = &rules_p3c14;
     formation->number = city;
-    words_in_p3c14(formation->corners, 0x3e38, 4);
+    words_in_p3c14(formation->corners, W1C_ADDR(0x3e38, 0x3318), 4);
 }
 
 void w1b_store_offense_p3c14(const W1Garrison *formation)
@@ -100,15 +101,15 @@ void w1b_store_offense_p3c14(const W1Garrison *formation)
     const W1SavedGame *g = game_p3c14;
 
     w1b_store_ai_p3c11();
-    words_out_p3c14(0x20ae, g->city_counts, 8);
-    words_out_p3c14(0x20ce, g->income, 8);
-    words_out_p3c14(0x2322, g->alive, 8);
-    words_out_p3c14(0xb804, &g->diplomacy.hostility[0][0], 64);
-    words_out_p3c14(0xcc74, g->diplomacy.war_target, 8);
-    words_out_p3c14(0xafbe, plan_p3c14.orders, W1_CITY_COUNT);
+    words_out_p3c14(W1C_ADDR(0x20ae, 0x17aa), g->city_counts, 8);
+    words_out_p3c14(W1C_ADDR(0x20ce, 0x17ca), g->income, 8);
+    words_out_p3c14(W1C_ADDR(0x2322, 0x1a1e), g->alive, 8);
+    words_out_p3c14(W1C_ADDR(0xb804, 0xaa2e), &g->diplomacy.hostility[0][0], 64);
+    words_out_p3c14(W1C_ADDR(0xcc74, 0xbea0), g->diplomacy.war_target, 8);
+    words_out_p3c14(W1C_ADDR(0xafbe, 0xa24e), plan_p3c14.orders, W1_CITY_COUNT);
     words_out_p3c14(0xa13a, search_p3c14.priorities, W1_CITY_COUNT);
     if (formation)
-        words_out_p3c14(0x3e38, formation->corners, 4);
+        words_out_p3c14(W1C_ADDR(0x3e38, 0x3318), formation->corners, 4);
 }
 
 /* 24ef:181e. A friendly city whose neighbours are all friendly or neutral sends fliers at a city of the war
@@ -148,7 +149,7 @@ int16_t w1b_choose_war_opponent(int16_t side)
     W1ComputerContext *ai;
     uint32_t *rng;
     W1SavedGame *g = w1b_load_offense_p3c14(&ai, &rng, NULL, NULL);
-    int16_t result = (int16_t)w1_choose_war_opponent(W1_RETAIL_210, g, side, rng);
+    int16_t result = (int16_t)w1_choose_war_opponent(W1C_GAME_EDITION, g, side, rng);
     int player = g->production.player;
 
     if (result)

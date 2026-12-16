@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "computer/strategy.h"
@@ -11,8 +12,8 @@
    are 30-byte records at ds:217eh and sites 28-byte records at ds:7ecah, the layout W1ItemRecord and
    W1SiteRecord already have. A name pointer points at its record's start. */
 
-#define ITEMS_AT 0x217eu
-#define SITES_AT 0x7ecau
+#define ITEMS_AT W1C_ADDR(0x217eu, 0x187au)
+#define SITES_AT W1C_ADDR(0x7ecau, 0x739cu)
 #define ARMY_ROOM 8u /* army records the spec's far block holds */
 
 static int16_t l3_word(const uint8_t *p)
@@ -60,7 +61,7 @@ int16_t w1b_hero_strength_item_bonus(uint16_t offset, uint16_t segment, const ui
     const W1Army *hero = NULL;
     memcpy(world.items, items, sizeof world.items);
     world.list.count = -1;
-    if (segment == 0x38f4u && offset % 24u == 0 && offset / 24u < ARMY_ROOM)
+    if (segment == W1C_ARMY_SEG && offset % 24u == 0 && offset / 24u < ARMY_ROOM)
         hero = &pool[offset / 24u];
     int16_t bonus = w1_hero_strength_item_bonus(&world, pool, count, hero);
     write_list(&world, list_count, ids, names);

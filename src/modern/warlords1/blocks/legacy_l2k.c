@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -67,7 +68,7 @@ void w1b_draw_report_army_icon_l2k(int16_t row, int16_t column, int16_t x, int16
     const uint8_t *r = (const uint8_t *)&rect;
 
     W1C_CALL(w1c_set_rectangle_bounds_g2)(&rect, (uint16_t)(column << 5), (uint16_t)(row * 14), 0x20, 0xe);
-    W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, &rect, x, y, 0x41a, w1b_word(r, 0, 0), w1b_word(r, 0, 2));
+    W1C_CALL(w1c_draw_masked_sprite_g2)(W1C_ARMIES, &rect, x, y, W1C_ARMY_MASK, w1b_word(r, 0, 0), w1b_word(r, 0, 2));
 }
 
 /* 277d:06aa draw_vector_arrival_button(control, pressed): pointer hidden, the control's strip of the army picture
@@ -78,9 +79,9 @@ void w1b_draw_vector_arrival_button_l2k(int16_t control, int16_t pressed, const 
     uint16_t at = (uint16_t)(0x4366 + control * 2);
 
     W1C_CALL(w1c_hide_pointer_r10a)();
-    W1C_CALL(w1c_blit_g2)(0x3fc, w1b_word(table, 0x4366, at),
+    W1C_CALL(w1c_blit_g2)(W1C_ARMIES, w1b_word(table, 0x4366, at),
                           (uint16_t)(pressed * 13 + w1b_word(table, 0x4366, (uint16_t)(at + 4))),
-                          w1b_word(table, 0x4366, (uint16_t)(at + 0xc)), 0xd, 0x880e,
+                          w1b_word(table, 0x4366, (uint16_t)(at + 0xc)), 0xd, W1C_SCREEN,
                           w1b_word(table, 0x4366, (uint16_t)(at + 8)), 0xb7);
     W1C_CALL(w1c_restore_pointer_r10a)();
 }
@@ -95,8 +96,8 @@ void w1b_launch_ready_assaults_l2k(int16_t city, uint8_t *cities)
    ds:247eh + 2 kind, row 0, blitted (callback ds:a6b0) to the strategic map picture 50ah at (2 x + 2, y + 2). */
 void w1b_draw_strategic_marker_l2k(const uint8_t *point, int16_t kind, const uint8_t *pictures)
 {
-    W1C_CALL(w1c_blit_g2)(0x3fc, w1b_word(pictures, 0x247c, 0x247c),
-                          w1b_word(pictures, 0x247c, (uint16_t)(0x247e + kind * 2)), 6, 3, 0x50a,
+    W1C_CALL(w1c_blit_g2)(W1C_ARMIES, w1b_word(pictures, 0x247c, 0x247c),
+                          w1b_word(pictures, 0x247c, (uint16_t)(0x247e + kind * 2)), 6, 3, W1C_TACTICAL,
                           (uint16_t)(w1b_word(point, 0, 0) * 2 + 2), (uint16_t)(w1b_word(point, 0, 2) + 2));
 }
 
@@ -107,7 +108,7 @@ void w1b_draw_city_production_unit_icon_l2k(uint16_t destination, int16_t row, i
 {
     int16_t sx = (int16_t)(column << 5), sy = (int16_t)(row * 14);
 
-    W1C_CALL(w1c_pin_blit11_g1)(0x3fc, sx, sy, 0x20, 0xe, destination, x, y, 0x41a, sx, sy);
+    W1C_CALL(w1c_pin_blit11_g1)(W1C_ARMIES, sx, sy, 0x20, 0xe, destination, x, y, W1C_ARMY_MASK, sx, sy);
 }
 
 /* 31e1:0004 player_pointer_tile(near x, near y): the pointer position (words ds:24a8h, 24aah, copied by

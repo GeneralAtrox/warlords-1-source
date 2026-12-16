@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5g1.h"
@@ -19,7 +20,7 @@
 /* The button record of table index `index` of the descriptor now at 9e74, as a pointer into `buttons`. */
 static uint8_t *button_record(uint8_t *ctl, const uint8_t *desc, uint8_t *buttons, uint16_t base, uint16_t index)
 {
-    uint16_t record = (uint16_t)(index * 0x16u + w1b_word(desc, 0x1a8au, CTL(0x9e74u)));
+    uint16_t record = (uint16_t)(index * 0x16u + w1b_word(desc, W1C_ADDR(0x1a8au, 0x1282u), CTL(0x9e74u)));
 
     return buttons + ((int32_t)record - (int32_t)base);
 }
@@ -42,7 +43,7 @@ void w1_open_city_production_notice(uint16_t message, uint8_t *ctl, uint8_t *mod
     W1C_CALL(w1c_draw_city_production_notice_g5)(message);
     MODAL_PUT(0x0b94u, 1);
     MODAL_PUT(0x0b9cu, 0);
-    focus_second_button(ctl, desc, buttons, 0x12f4u);
+    focus_second_button(ctl, desc, buttons, W1C_ADDR(0x12f4u, 0x107eu));
 }
 
 /* 1312:2322. The construction confirmation (kind and two values). */
@@ -53,7 +54,7 @@ void w1_open_construction_confirmation(uint16_t kind, uint16_t first, uint16_t s
     W1C_CALL(w1c_draw_construction_confirmation_g5)(kind, first, second);
     MODAL_PUT(0x0b94u, 1);
     MODAL_PUT(0x0b9cu, 0);
-    focus_second_button(ctl, desc, buttons, 0x104au);
+    focus_second_button(ctl, desc, buttons, W1C_ADDR(0x104au, 0xdd4u));
 }
 
 /* 1312:236e. The paid hero offer (two values). */
@@ -78,7 +79,7 @@ void w1_open_city_production_review(uint16_t argument, uint8_t *ctl, uint8_t *mo
     w1b_put(action, 0, 0, 7);
     w1b_put(flag, 0x2a04u, 0x2a04u, 1);
     W1C_CALL(w1c_initialize_city_review_controls_g5)(argument);
-    focus_second_button(ctl, desc, buttons, 0x1886u);
+    focus_second_button(ctl, desc, buttons, W1C_ADDR(0x1886u, 0x1144u));
 }
 
 /* 1312:22bc. Back to the main board after a city review: the main control table (155c:000e) is current, the mode
@@ -98,7 +99,7 @@ void w1_restore_main_board_after_city_review(uint8_t *ctl, uint8_t *modal, const
         uint16_t index = w1b_word(modal, 0x0b94u, 0x0b9au);
 
         CTL_PUT(0x9e70u, index);
-        W1C_CALL(w1c_focus_pointer_on_board_button_g5)(button_record(ctl, desc, buttons, 0x0da4u, index));
+        W1C_CALL(w1c_focus_pointer_on_board_button_g5)(button_record(ctl, desc, buttons, W1C_ADDR(0x0da4u, 0xb36u), index));
         (void)W1C_CALL(w1c_redraw_tactical_view_g5)();
     }
 }
@@ -119,7 +120,7 @@ void w1_dismiss_board_dialog(int16_t redraw, uint8_t *ctl, uint8_t *modal, const
         uint16_t index = w1b_word(modal, 0x0b94u, 0x0b9au);
 
         CTL_PUT(0x9e70u, index);
-        W1C_CALL(w1c_focus_pointer_on_board_button_g5)(button_record(ctl, desc, buttons, 0x0da4u, index));
+        W1C_CALL(w1c_focus_pointer_on_board_button_g5)(button_record(ctl, desc, buttons, W1C_ADDR(0x0da4u, 0xb36u), index));
     }
 }
 

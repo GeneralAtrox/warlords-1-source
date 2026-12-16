@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "hooks_r5_g2.h"
@@ -36,7 +37,7 @@ uint16_t w1_create_board_window(uint8_t *window, uint16_t window_offset, const u
     if (window_offset == 0) {
         window_offset = W1C_CALL(w1c_calloc_g3)(1, 0x92);
         if (window_offset == 0) {
-            W1C_CALL(w1c_diagnostic_g3)(0x869au);
+            W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x869au, 0x7b68u));
             return 0;
         }
         window = (uint8_t *)w1_near_pointer(window_offset);
@@ -69,6 +70,6 @@ uint16_t w1_create_board_window(uint8_t *window, uint16_t window_offset, const u
         W1C_CALL(w1c_restore_pointer_g2)();
         return window_offset;
     }
-    W1C_CALL(w1c_diagnostic_g3)(0x869au);
+    W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x869au, 0x7b68u));
     return 0;
 }

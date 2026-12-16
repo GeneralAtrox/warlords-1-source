@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r10d.h"
 
@@ -33,13 +34,13 @@ void w1_draw_tool_marker_r10d(const uint8_t *focus, const uint8_t *left, const u
     int16_t source_y;
 
     if (W1C_CALL(w1c_tool_state_r10d)(2) == 0 || W1C_CALL(w1c_tool_state_r10d)(0x1b) == 0) {
-        W1C_CALL(w1c_pin_blit11_g1)(0x3fc, 0x118, 0x84, 0x30, 0x14, 0x880e, px, py, 0x41a, 0x118, 0x84);
+        W1C_CALL(w1c_pin_blit11_g1)(W1C_ARMIES, 0x118, 0x84, 0x30, 0x14, W1C_SCREEN, px, py, W1C_ARMY_MASK, 0x118, 0x84);
         set_word(state, 7);
         return;
     }
     tile = word_at(map + (uint16_t)(0xda * y + 2 * x + 0x42));
     source_y = ((tile & 0x800) != 0 && ((tile & 0x780) >> 7) == word_at(side)) ? 0x70 : 0x98;
-    W1C_CALL(w1c_pin_blit11_g1)(0x3fc, 0x118, source_y, 0x30, 0x14, 0x880e, px, py, 0x41a, 0x118, source_y);
+    W1C_CALL(w1c_pin_blit11_g1)(W1C_ARMIES, 0x118, source_y, 0x30, 0x14, W1C_SCREEN, px, py, W1C_ARMY_MASK, 0x118, source_y);
     set_word(state, source_y == 0x70 ? 3 : 5);
 }
 
@@ -85,7 +86,7 @@ int16_t w1_draw_visible_armies_r10d(int16_t x, int16_t y, const uint8_t *count, 
         }
         cell = (int16_t)((ax - (int16_t)word_at(left)) * 8 + ay - (int16_t)word_at(top));
         ++many[cell];
-        if (word_at(view) == (uint16_t)(army * 0x18) && word_at(view + 2) == 0x38f4 && word_at(group) == 0) {
+        if (word_at(view) == (uint16_t)(army * 0x18) && word_at(view + 2) == W1C_ARMY_SEG && word_at(group) == 0) {
             selected = 1;
             continue;
         }
@@ -107,7 +108,7 @@ int16_t w1_draw_visible_armies_r10d(int16_t x, int16_t y, const uint8_t *count, 
                 continue;
             }
             at = (uint16_t)(((int16_t)word_at(top) + row) * 0xda + (column + (int16_t)word_at(left)) * 2 + 0x42);
-            W1C_CALL(w1c_draw_army_cell_r10d)(0x50a, (int16_t)((word_at(map + at) & 0x780) >> 7), type[cell],
+            W1C_CALL(w1c_draw_army_cell_r10d)(W1C_TACTICAL, (int16_t)((word_at(map + at) & 0x780) >> 7), type[cell],
                                               many[cell], column, row);
         }
     }

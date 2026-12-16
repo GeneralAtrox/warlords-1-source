@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 
@@ -6,7 +7,7 @@
    _setIntr (368a:0010) takes its work in registers (AL the vector, DI the save slot, DX the handler, DS = ES =
    the code segment), so it is not checked alone: each installer below does its steps inline. The saved vectors
    are in the code segment at 368a:0000.. (offset then segment); `saved` is that block (16 bytes here). */
-#define CODE_SEGMENT 0x268au /* 368ah as the checker loads it (Ghidra segment minus 1000h) */
+#define CODE_SEGMENT W1C_ADDR(0x268au, 0x0fb6u) /* 368ah as the checker loads it (Ghidra segment minus 1000h) */
 
 static uint16_t word_at(const uint8_t *block, unsigned at)
 {
@@ -46,7 +47,7 @@ void w1_initKybdInt(uint8_t *installed, uint8_t *saved)
 {
     if (installed[0] == 0) {
         installed[0] = 1;
-        set_vector(0x09, 0, 0x0020, saved);
+        set_vector(0x09, 0, W1C_ADDR(0x0020, 0xf9d6), saved);
     }
 }
 
@@ -65,8 +66,8 @@ void w1_initBrkInt(uint8_t *installed, uint8_t *saved)
 {
     if (installed[0] == 0) {
         installed[0] = 1;
-        set_vector(0x23, 4, 0x008a, saved);
-        set_vector(0x1b, 8, 0x008a, saved);
+        set_vector(0x23, 4, W1C_ADDR(0x008a, 0xfa40), saved);
+        set_vector(0x1b, 8, W1C_ADDR(0x008a, 0xfa40), saved);
     }
 }
 
@@ -85,7 +86,7 @@ void w1_initErrInt(uint8_t *installed, uint8_t *saved)
 {
     if (installed[0] == 0) {
         installed[0] = 1;
-        set_vector(0x24, 12, 0x00ed, saved);
+        set_vector(0x24, 12, W1C_ADDR(0x00ed, 0xfaa3), saved);
     }
 }
 

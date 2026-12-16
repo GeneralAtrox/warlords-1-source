@@ -1,6 +1,8 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r10c.h"
+#include "demo_diff_orders.h"
 
 /* Side turn start (segment 1a12), round 10 batch c. Block form from the disassembly. */
 
@@ -35,13 +37,18 @@ int16_t w1_begin_side_turn_r10c(int16_t side, uint8_t *turn, uint8_t *view, uint
     const uint8_t *record = sides + 2 + (uint16_t)(side * 0x14);
     uint16_t x = word_at(record);
     uint16_t y = word_at(record + 2);
+#ifdef W1C_DEMO_102
+    (void)cities;
+#else
     int16_t city;
+#endif
 
     set_word(turn, (uint16_t)side);
     set_word(view, 0);
     set_word(view + 2, 0);
     set_word(marker, 0xffff);
     set_word(city_record, 0);
+#ifndef W1C_DEMO_102
     for (city = 0x4f; city >= 0; --city) {
         const uint8_t *at = cities + 0x52 + (uint16_t)(city * 0x64);
         if (word_at(at) == x && word_at(at + 2) == y) {
@@ -51,6 +58,7 @@ int16_t w1_begin_side_turn_r10c(int16_t side, uint8_t *turn, uint8_t *view, uint
     if (cities[(uint16_t)(0x6b + city * 0x64)] != (uint8_t)side) {
         W1C_CALL(w1c_claim_cities_r10c)(side);
     }
+#endif
     W1C_CALL(w1c_set_cursor_r10c)(0, 0x3e7);
     W1C_CALL(w1c_turn_view_r10c)();
     W1C_CALL(w1c_turn_hostility_r10c)();
@@ -64,16 +72,20 @@ int16_t w1_begin_side_turn_r10c(int16_t side, uint8_t *turn, uint8_t *view, uint
     W1C_CALL(w1c_redraw_board_r10c)();
     W1C_CALL(w1c_erase_marker_r10a)();
     W1C_CALL(w1c_set_font_r10a)(word_at(font));
-    W1C_CALL(w1c_sprintf_r10c)(text, 0x32fa, word_at(names + (uint16_t)(side * 2)));
+    W1C_CALL(w1c_sprintf_r10c)(text, W1C_ADDR(0x32fa, 0x298c), word_at(names + (uint16_t)(side * 2)));
     W1C_CALL(w1c_notice_r10c)(text);
     if (word_at(flags) == 0 && word_at(options) != 0) {
         set_word(flags, 1);
         W1C_CALL(w1c_notice_r10c)(msgs);
     }
+#ifdef W1C_DEMO_102
+    w1_demo_turn_notices(flags, msgs);
+#else
     if (word_at(flags + 2) == 0 && word_at(options + 2) != 0) {
         set_word(flags + 2, 1);
         W1C_CALL(w1c_notice_r10c)(msgs + 0x2a);
     }
+#endif
     W1C_CALL(w1c_turn_reports_r10c)();
     if (W1C_CALL(w1c_turn_check_r10c)() == 0) {
         set_word(sides + 6 + (uint16_t)(word_at(turn) * 0x14), 1);

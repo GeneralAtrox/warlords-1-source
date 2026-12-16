@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 #include "block_io.h"
@@ -75,7 +76,7 @@ void w1_draw_picture_horizontal_span(const uint8_t *pictures, uint16_t picture_b
         uint8_t ink = W1C_CALL(w1c_pack_span_color_g3)(color);
         uint16_t offset;
         uint16_t segment;
-        if (picture_offset == 0x880eu) {
+        if (picture_offset == W1C_SCREEN) {
             const uint8_t *page = pictures + (uint16_t)(hspan_word(screen) - picture_base);
             offset = (uint16_t)(hspan_shift(x, *shift) +
                 hspan_word(rows + (uint16_t)((uint16_t)y * 2u)) + hspan_word(page + 0x16));
@@ -148,7 +149,7 @@ void w1_draw_picture_vertical_span(const uint8_t *pictures, uint16_t picture_bas
         if (!vspan_less(first, end))
             return;
 
-        if (picture_offset == 0x880eu) {
+        if (picture_offset == W1C_SCREEN) {
             uint16_t column = vspan_shift(x, *shift);
             for (uint16_t row = first; vspan_less(row, end); ++row) {
                 const uint8_t *page = pictures + (uint16_t)(vspan_word(screen) - picture_base);

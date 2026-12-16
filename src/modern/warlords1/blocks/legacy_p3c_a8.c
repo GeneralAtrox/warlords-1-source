@@ -1,7 +1,9 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
+#include "demo_diff_orders.h"
 #include "block_words.h"
 #include "hooks_r6_g3.h"
 #include "hooks_r6g1.h"
@@ -52,7 +54,11 @@ static void redraw_p3c8(void *display)
 static void status_p3c8(void *display)
 {
     W1bOrderShow_p3c8 *show = display;
+#ifdef W1C_DEMO_102
+    w1_demo_order_status();
+#else
     (void)W1C_CALL(w1c_selected_army_status_g3)(show->first);
+#endif
     show->first = 0;
 }
 
@@ -141,7 +147,7 @@ static void load_orders_p3c8(W1PlayerOrders *orders, W1SavedGame *game, W1Player
     game->production.player = (int16_t)w1b_word(side, 0, 0);
     game->group_count = (int16_t)w1b_word(group_count, 0, 0);
     game->group_moves = (int16_t)w1b_word(group_moves, 0, 0);
-    orders->edition = W1_RETAIL_210;
+    orders->edition = W1C_GAME_EDITION;
     orders->game = game;
     orders->rules = rules;
     orders->selection.leader = far_army_p3c8(leader);

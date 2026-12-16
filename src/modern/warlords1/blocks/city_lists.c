@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 #include "block_words.h"
@@ -17,7 +18,7 @@ uint16_t w1_find_city_footprint(int16_t x, int16_t y, const uint8_t *cities)
 
         const uint16_t city_y = (uint16_t)((uint16_t)record[2] | ((uint16_t)record[3] << 8));
         if (city_y == (uint16_t)y || (uint16_t)(city_y + 1u) == (uint16_t)y) {
-            return (uint16_t)(0x4632u + offset);
+            return (uint16_t)(W1C_ADDR(0x4632u, 0x3a90u) + offset);
         }
     }
     return 0;

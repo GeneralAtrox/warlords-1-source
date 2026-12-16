@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -59,7 +60,7 @@ uint8_t w1_post_window_event(uint16_t kind, uint16_t low, uint16_t high, const u
         return 0;
     }
     (void)W1C_CALL(w1c_build_event_g3)(payload, kind, low, high);
-    return (uint8_t)(W1C_CALL(w1c_append_payload_g3)(0xa4ceu, payload, 0x10) != 0);
+    return (uint8_t)(W1C_CALL(w1c_append_payload_g3)(W1C_ADDR(0xa4ceu, 0x96e4u), payload, 0x10) != 0);
 }
 
 /* 3457:0100. Poll the pointer and keyboard and post what changed: the buttons (17f0:0554) against the two latch
@@ -113,12 +114,12 @@ uint16_t w1_find_window_event(uint16_t low_filter, uint16_t high_filter, uint8_t
                 event[i] = record[i];
             }
             if (consume != 0) {
-                W1C_CALL(w1c_remove_list_node_g3)(0xa4ceu, node_offset);
+                W1C_CALL(w1c_remove_list_node_g3)(W1C_ADDR(0xa4ceu, 0x96e4u), node_offset);
             }
             return 1;
         }
         if (consume != 0) {
-            W1C_CALL(w1c_remove_list_node_g3)(0xa4ceu, node_offset);
+            W1C_CALL(w1c_remove_list_node_g3)(W1C_ADDR(0xa4ceu, 0x96e4u), node_offset);
         }
         node_offset = get16(node, 2);
     }

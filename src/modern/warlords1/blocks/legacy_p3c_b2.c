@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -13,7 +14,7 @@
    the hero ds:b2b6h, the leader ds:b2e2h and the eight group slots ds:b2bah, are followed with w1_dos_pointer.
    `rng` is the C run-time generator state at ds:8fa2h that the live dice share with 1b90:0026. */
 
-#define ARMY_SEGMENT_P3C2 0x38f4u
+#define ARMY_SEGMENT_P3C2 W1C_ARMY_SEG
 
 _Static_assert(sizeof(W1Army) == 24, "army record");
 _Static_assert(sizeof(W1ItemRecord) == 30, "item record");
@@ -63,7 +64,7 @@ int16_t w1b_guardian_kills_hero(const uint8_t *site, const uint8_t *hero_cell, c
     memcpy(&record, site, sizeof record);
     game.production.armies = (W1Army *)(void *)armies;
     game.production.high_water = (int16_t)w1b_word(count, 0, 0);
-    war.edition = W1_RETAIL_210;
+    war.edition = W1C_GAME_EDITION;
     war.game = &game;
     search.hero = far_army_p3c2(hero_cell);
     search.guardian_strengths = (const int16_t *)(const void *)strengths;
@@ -71,7 +72,7 @@ int16_t w1b_guardian_kills_hero(const uint8_t *site, const uint8_t *hero_cell, c
     store_rng_p3c2(rng, state);
     for (int i = 0; i < list->count; ++i) {
         w1b_put(ids, 0, (uint16_t)(2 * i), (uint16_t)list->ids[i]);
-        w1b_put(names, 0, (uint16_t)(2 * i), (uint16_t)(0x217e + 30 * list->ids[i]));
+        w1b_put(names, 0, (uint16_t)(2 * i), (uint16_t)(W1C_ADDR(0x217e, 0x187a) + 30 * list->ids[i]));
     }
     w1b_put(list_count, 0, 0, (uint16_t)list->count);
     return killed;
@@ -120,15 +121,15 @@ uint32_t w1b_place_site_ally(int16_t type, int16_t x, int16_t y, uint8_t *tiles,
    temple of the Search dispatcher 307e:000c. */
 void w1b_bless_captions_p3c2(int16_t blessed)
 {
-    W1C_CALL(w1c_war_notice_r10a)(0x7994);
+    W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x7994, 0x6e66));
     if (blessed == 0) {
-        (void)W1C_CALL(w1c_sprintf0_g3)(0xad0e, 0x79ca);
+        (void)W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xad0e, 0x9fac), W1C_ADDR(0x79ca, 0x6e9c));
     } else if (blessed == 1) {
-        (void)W1C_CALL(w1c_sprintf0_g3)(0xad0e, 0x7a06);
+        (void)W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xad0e, 0x9fac), W1C_ADDR(0x7a06, 0x6ed8));
     } else {
-        (void)W1C_CALL(w1c_sprintf1_g3)(0xad0e, 0x7a42, (uint16_t)blessed);
+        (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xad0e, 0x9fac), W1C_ADDR(0x7a42, 0x6f14), (uint16_t)blessed);
     }
-    W1C_CALL(w1c_war_notice_r10a)(0xad0e);
+    W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0xad0e, 0x9fac));
     W1C_CALL(w1c_redraw_panel_r10a)();
 }
 

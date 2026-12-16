@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r7_g8.h"
 
@@ -22,14 +23,14 @@ int16_t w1_redraw_command_panel(const uint8_t *action, const uint8_t *labels, co
     (void)W1C_CALL(w1c_clear_caption_strip_g2)();
     (void)W1C_CALL(w1c_active_faction_caption_g3)();
     if (a == 999) {
-        W1C_CALL(w1c_sprintf1_g3)(0xb7f4u, 0x6b0cu, 0x6b07u);
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb7f4u, 0xaa1eu), 0x6b0cu, 0x6b07u);
     } else {
-        W1C_CALL(w1c_sprintf2_g3)(0xb7f4u, 0x6b0fu, w1b_word(labels, 0x6860u, entry),
+        W1C_CALL(w1c_sprintf2_g3)(W1C_ADDR(0xb7f4u, 0xaa1eu), 0x6b0fu, w1b_word(labels, 0x6860u, entry),
                                   w1b_word(labels, 0x6860u, (uint16_t)(entry + 2u)));
     }
     W1C_CALL(w1c_set_board_ink_g8)(board, 3);
     W1C_CALL(w1c_fill_board_bounds_env)(board, 0x19a, 0xa8, 0x26c, 0xb2);
-    W1C_CALL(w1c_draw_linked_board_captions_env)(board, 0x68ecu, 0x19a, 0xa8);
+    W1C_CALL(w1c_draw_linked_board_captions_env)(board, W1C_ADDR(0x68ecu, 0x5d56u), 0x19a, 0xa8);
     if (a == 0 || a == 1 || a == 3 || a == 4) {
         (void)W1C_CALL(w1c_selected_army_status_g3)(1);
     } else if (a == 2 || a == 6) {
@@ -57,12 +58,12 @@ int16_t w1_draw_board_focus_status(const uint8_t *focus_x, const uint8_t *focus_
     uint16_t cell = (uint16_t)(row * 4 + column);
     uint16_t board = w1b_word(context, 0, 0);
 
-    W1C_CALL(w1c_sprintf1_g3)(0xa86cu, 0x6b2au, (uint16_t)x);
-    W1C_CALL(w1c_sprintf1_g3)(0xa876u, 0x6b2eu, (uint16_t)y);
-    W1C_CALL(w1c_sprintf1_g3)(0xb8d0u, 0x6b32u, w1b_word(regions, 0x68a4u, (uint16_t)(0x68a4u + cell * 2u)));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa86cu, 0x9b5cu), W1C_ADDR(0x6b2au, 0x5f94u), (uint16_t)x);
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa876u, 0x9b68u), W1C_ADDR(0x6b2eu, 0x5f98u), (uint16_t)y);
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb8d0u, 0xaafcu), W1C_ADDR(0x6b32u, 0x5f9cu), w1b_word(regions, 0x68a4u, (uint16_t)(0x68a4u + cell * 2u)));
     W1C_CALL(w1c_set_active_drawing_ink_env)(w1b_word(vga, 0, 0) == 0 ? 7u : 3u);
     W1C_CALL(w1c_fill_board_bounds_env)(board, 0xd, 0xb2, 0x271, 0xc6);
-    W1C_CALL(w1c_draw_linked_board_captions_env)(board, 0x6994u, 0xd, 0xb2);
+    W1C_CALL(w1c_draw_linked_board_captions_env)(board, W1C_ADDR(0x6994u, 0x5dfeu), 0xd, 0xb2);
     return 1;
 }
 
@@ -84,18 +85,18 @@ int16_t w1_draw_selected_army_status(int16_t clear, const uint8_t *selected, con
     uint16_t board = w1b_word(context, 0, 0);
 
     W1C_CALL(w1c_hide_pointer_g2)();
-    W1C_CALL(w1c_sprintf1_g3)(0xa86cu, 0x6b35u, w1b_word(army, 0, 0));
-    W1C_CALL(w1c_sprintf1_g3)(0xa876u, 0x6b3bu, w1b_word(army, 0, 2));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa86cu, 0x9b5cu), 0x6b35u, w1b_word(army, 0, 0));
+    W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa876u, 0x9b68u), 0x6b3bu, w1b_word(army, 0, 2));
     if (none) {
-        W1C_CALL(w1c_sprintf0_g3)(0xa894u, 0x6b5eu);
-        W1C_CALL(w1c_sprintf0_g3)(0xa920u, 0x6b62u);
+        W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xa894u, 0x9b86u), 0x6b5eu);
+        W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xa920u, 0x9c12u), 0x6b62u);
         W1C_CALL(w1c_sprintf0_g3)(0xaa58u, 0x6b64u);
         W1C_CALL(w1c_sprintf0_g3)(0xae9cu, 0x6b66u);
     } else if (w1b_word(group, 0, 0) == 0) {
         uint16_t entry = (uint16_t)(0x68b4u + (uint16_t)((int16_t)(int8_t)army[0xc] * 4));
 
-        W1C_CALL(w1c_sprintf1_g3)(0xa894u, 0x6b41u, (uint16_t)(int16_t)(int8_t)army[7]);
-        W1C_CALL(w1c_sprintf1_g3)(0xa920u, 0x6b46u, (uint16_t)(int16_t)(int8_t)army[8]);
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa894u, 0x9b86u), 0x6b41u, (uint16_t)(int16_t)(int8_t)army[7]);
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa920u, 0x9c12u), 0x6b46u, (uint16_t)(int16_t)(int8_t)army[8]);
         W1C_CALL(w1c_sprintf2_g3)(0xaa58u, 0x6b49u, w1b_word(classes, 0x66b4u, entry),
                                   w1b_word(classes, 0x66b4u, (uint16_t)(entry + 2u)));
         if (army[4] == 0x0f) {
@@ -105,8 +106,8 @@ int16_t w1_draw_selected_army_status(int16_t clear, const uint8_t *selected, con
                                            (int16_t)(int8_t)army[4], 0xae9cu);
         }
     } else {
-        W1C_CALL(w1c_sprintf1_g3)(0xa894u, 0x6b4fu, w1b_word(shared, 0, 0));
-        W1C_CALL(w1c_sprintf0_g3)(0xa920u, 0x6b54u);
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xa894u, 0x9b86u), 0x6b4fu, w1b_word(shared, 0, 0));
+        W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xa920u, 0x9c12u), 0x6b54u);
         W1C_CALL(w1c_sprintf0_g3)(0xaa58u, 0x6b56u);
         W1C_CALL(w1c_sprintf0_g3)(0xae9cu, 0x6b58u);
     }

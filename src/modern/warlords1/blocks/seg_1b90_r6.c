@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -17,7 +18,7 @@ static void draw_marker_sprite(uint16_t x, uint16_t y)
     uint64_t rectangle;
 
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0x60, 0x80, 0x13, 9);
-    W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, &rectangle, (int16_t)x, (int16_t)y, 0x41a, 0x60, 0x80);
+    W1C_CALL(w1c_draw_masked_sprite_g2)(W1C_ARMIES, &rectangle, (int16_t)x, (int16_t)y, W1C_ARMY_MASK, 0x60, 0x80);
 }
 
 /* 1b90:0cdc. Save the 32 by 9 background under the marker (the screen 880eh to picture 340ch, x with the low
@@ -27,7 +28,7 @@ int16_t w1_draw_strategic_focus_marker(const uint8_t *focus)
     uint16_t x = (uint16_t)(w1b_word(focus, 0xae26u, 0xae26u) * 2u + 0x19bu);
     uint16_t y = (uint16_t)(w1b_word(focus, 0xae26u, 0xae28u) + 7u);
 
-    W1C_CALL(w1c_blit_g2)(0x880e, (uint16_t)(x & 0xfff8u), y, 0x20, 9, 0x340c, 0, 0);
+    W1C_CALL(w1c_blit_g2)(W1C_SCREEN, (uint16_t)(x & 0xfff8u), y, 0x20, 9, W1C_MARKER_BACKUP, 0, 0);
     draw_marker_sprite(x, y);
     return 1;
 }
@@ -39,7 +40,7 @@ int16_t w1_initialize_strategic_focus_marker(uint8_t *focus, uint8_t *background
 {
     w1_allow_picture_video_memory(background, video_enabled);
     if (W1C_CALL(w1c_allocate_planar_picture_g2)(background, 0x13, 9) == 0) {
-        W1C_CALL(w1c_fatal_error_g2)(0x3744);
+        W1C_CALL(w1c_fatal_error_g2)(W1C_ADDR(0x3744, 0x2dd6));
     }
     w1b_put(focus, 0xae26u, 0xae26u, 0x38);
     w1b_put(focus, 0xae26u, 0xae28u, 0x89);

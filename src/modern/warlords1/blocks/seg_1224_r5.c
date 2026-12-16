@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5g1.h"
@@ -19,7 +20,7 @@ static uint16_t word_at(const uint8_t *block)
 void w1_playFeedbackTone(const uint8_t *sound_flag)
 {
     if (word_at(sound_flag) != 0) {
-        W1C_CALL(w1c_queue_sound_sequence_g1)(0x89feu, 1, 0, 2);
+        W1C_CALL(w1c_queue_sound_sequence_g1)(W1C_ADDR(0x89feu, 0x7ed4u), 1, 0, 2);
     }
 }
 
@@ -135,9 +136,9 @@ void w1_initialize_sound_services(void)
 void w1_dispatch_builtin_sound_sequence(const uint8_t *driver_flag)
 {
     if (word_at(driver_flag) == 0) {
-        W1C_CALL(w1c_queue_sound_sequence_g1)(0x8a8eu, 1, 0, 2);
+        W1C_CALL(w1c_queue_sound_sequence_g1)(W1C_ADDR(0x8a8eu, 0x7f64u), 1, 0, 2);
     } else {
-        W1C_CALL(w1c_play_sound_triple_g1)(0x8a8eu, 0x8b16u, 0x8b76u, 1, 0, 2);
+        W1C_CALL(w1c_play_sound_triple_g1)(W1C_ADDR(0x8a8eu, 0x7f64u), W1C_ADDR(0x8b16u, 0x7fecu), W1C_ADDR(0x8b76u, 0x804cu), 1, 0, 2);
     }
 }
 

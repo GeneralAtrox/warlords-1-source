@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 
@@ -17,18 +18,18 @@ static uint16_t active_context(const uint8_t *cell)
    the eight bytes at 0x880e. `context` is the 0x3e bytes from 0xacce. */
 void w1_initialize_default_drawing_context(const uint8_t *picture, uint8_t *context, uint8_t *active)
 {
-    const uint16_t anchor = 0xacceu;
-    w1b_put(context, anchor, 0xacceu, 0x880eu);
+    const uint16_t anchor = W1C_ADDR(0xacceu, 0x9f6cu);
+    w1b_put(context, anchor, W1C_ADDR(0xacceu, 0x9f6cu), W1C_SCREEN);
     for (uint16_t i = 0; i < 8u; ++i) {
         context[0x02u + i] = picture[i];
     }
     for (uint16_t i = 0; i < 8u; ++i) {
         context[0x0au + i] = picture[i];
     }
-    w1b_put(context, anchor, 0xace0u, 8u);
-    w1b_put(context, anchor, 0xad08u, 0u);
-    w1b_put(context, anchor, 0xad0au, 0xfu);
-    w1b_put(active, W1_ACTIVE_CONTEXT, W1_ACTIVE_CONTEXT, 0xacceu);
+    w1b_put(context, anchor, W1C_ADDR(0xace0u, 0x9f7eu), 8u);
+    w1b_put(context, anchor, W1C_ADDR(0xad08u, 0x9fa6u), 0u);
+    w1b_put(context, anchor, W1C_ADDR(0xad0au, 0x9fa8u), 0xfu);
+    w1b_put(active, W1_ACTIVE_CONTEXT, W1_ACTIVE_CONTEXT, W1C_ADDR(0xacceu, 0x9f6cu));
 }
 
 /* 34b7:01fa. Makes `context` active and returns the previous one. */
@@ -51,7 +52,7 @@ uint16_t w1_set_current_drawing_context(uint16_t context, uint8_t *current);
 
 void w1_pop_drawing_context(uint8_t *stack, uint8_t *current)
 {
-    const uint16_t anchor = 0x85ecu;
+    const uint16_t anchor = W1C_ADDR(0x85ecu, 0x7abau);
     const uint16_t position = (uint16_t)(w1b_word(stack, anchor, anchor) - 2u);
 
     w1b_put(stack, anchor, anchor, position);

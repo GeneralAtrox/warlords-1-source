@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -26,16 +27,16 @@ int16_t w1_redraw_visible_tile(int16_t x, int16_t y, const uint8_t *left, const 
     column = (uint16_t)((uint16_t)x - w1b_word(left, 0, 0));
     row = (uint16_t)((uint16_t)y - w1b_word(top, 0, 0));
     tile = (uint16_t)(2u * (w1b_word(map, 0, (uint16_t)(0xdau * (uint16_t)y + 2u * (uint16_t)x + 0x42u)) & 0x7fu));
-    W1C_CALL(w1c_blit_g2)(0x528,
+    W1C_CALL(w1c_blit_g2)(W1C_TERRAIN,
                           w1b_word(tables, 0x303cu, (uint16_t)(0x303cu + 2u * w1b_word(tables, 0x303cu, (uint16_t)(0x3090u + tile)))),
                           w1b_word(tables, 0x303cu, (uint16_t)(0x305au + 2u * w1b_word(tables, 0x303cu, (uint16_t)(0x318cu + tile)))),
-                          0x28, 0x14, 0x50a, w1b_word(tables, 0x303cu, (uint16_t)(0x306eu + 2u * column)),
+                          0x28, 0x14, W1C_TACTICAL, w1b_word(tables, 0x303cu, (uint16_t)(0x306eu + 2u * column)),
                           w1b_word(tables, 0x303cu, (uint16_t)(0x3080u + 2u * row)));
     (void)W1C_CALL(w1c_draw_ground_items_g2)(x, y);
     (void)W1C_CALL(w1c_draw_visible_armies_g2)(x, y);
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, w1b_word(tables, 0x303cu, (uint16_t)(0x306eu + 2u * column)),
                                                w1b_word(tables, 0x303cu, (uint16_t)(0x3080u + 2u * row)), 0x28, 0x14);
-    W1C_CALL(w1c_copy_picture_to_window_g2)(0x50a, &rectangle,
+    W1C_CALL(w1c_copy_picture_to_window_g2)(W1C_TACTICAL, &rectangle,
                                             (int16_t)(w1b_word(tables, 0x303cu, (uint16_t)(0x306eu + 2u * column)) + 8u),
                                             (int16_t)(w1b_word(tables, 0x303cu, (uint16_t)(0x3080u + 2u * row)) + 5u));
     return 1;

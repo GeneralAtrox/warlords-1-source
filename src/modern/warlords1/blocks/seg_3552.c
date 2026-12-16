@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 
@@ -11,7 +12,7 @@ uint16_t w1_set_current_board_window(int16_t window, uint8_t *board_window, uint
 {
     const uint16_t previous = (uint16_t)(board_window[0] | (board_window[1] << 8));
 
-    (void)w1_set_current_drawing_context(window == 0 ? 0xacceu : (uint16_t)window, current_context);
+    (void)w1_set_current_drawing_context(window == 0 ? W1C_ADDR(0xacceu, 0x9f6cu) : (uint16_t)window, current_context);
     board_window[0] = (uint8_t)window;
     board_window[1] = (uint8_t)((uint16_t)window >> 8);
     return previous;
@@ -27,7 +28,7 @@ uint16_t w1_get_current_board_window(const uint8_t *board_window)
    makes that window current. `stack` is the block from 0x8698 up past the slots. */
 void w1_pop_board_window(uint8_t *stack, uint8_t *board_window, uint8_t *current_context)
 {
-    const uint16_t anchor = 0x8698u;
+    const uint16_t anchor = W1C_ADDR(0x8698u, 0x7b66u);
     const uint16_t position = (uint16_t)(w1b_word(stack, anchor, anchor) - 2u);
 
     w1b_put(stack, anchor, anchor, position);

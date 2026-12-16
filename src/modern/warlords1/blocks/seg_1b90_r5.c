@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5_g2.h"
@@ -10,7 +11,7 @@
    cleared, y = ae28 + 7. `focus` is the DGROUP block from 0xae26 (the two focus words ae26 and ae28). */
 int16_t w1_erase_strategic_focus_marker(const uint8_t *focus)
 {
-    W1C_CALL(w1c_blit_g2)(0x340c, 0, 0, 0x20, 9, 0x880e,
+    W1C_CALL(w1c_blit_g2)(W1C_MARKER_BACKUP, 0, 0, 0x20, 9, W1C_SCREEN,
                           (uint16_t)((uint16_t)(w1b_word(focus, 0xae26u, 0xae26u) * 2u + 0x19bu) & 0xfff8u),
                           (uint16_t)(w1b_word(focus, 0xae26u, 0xae28u) + 7u));
     return 1;

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5g1.h"
@@ -93,11 +94,12 @@ void w1_select_saved_game_slot(int16_t slot, const uint8_t *rows, const uint8_t 
                                uint8_t *edit, uint8_t *slots)
 {
     uint16_t at = (uint16_t)(2u * (uint16_t)slot);
-    uint16_t label = (uint16_t)(0xa6dau + 16u * (uint16_t)slot);
+    /* Demo omits the eight compatibility words before the labels. */
+    uint16_t label = (uint16_t)(W1C_ADDR(0x22u, 0x12u) + 16u * (uint16_t)slot);
     int16_t key;
 
     w1b_put(slots, 0xa6b8u, 0xa6b8u, (uint16_t)slot);
-    if (w1b_word(edit, 0x95e6u, 0x95fau) == 1) {
+    if (w1b_word(edit, 0, 0x14u) == 1) {
         if (w1b_word(slots, 0xa6b8u, (uint16_t)(0xa6bau + at)) == 0) {
             uint16_t i;
 
@@ -105,24 +107,24 @@ void w1_select_saved_game_slot(int16_t slot, const uint8_t *rows, const uint8_t 
                 edit[i] = start[i];
             }
         } else {
-            uint16_t size = text_size(slots, 0xa6b8u, label);
+            uint16_t size = text_size(slots, 0, label);
 
             for (uint16_t i = 0; i < size; ++i) {
-                edit[i] = slots[(uint16_t)(label - 0xa6b8u) + i];
+                edit[i] = slots[label + i];
             }
         }
-        key = W1C_CALL(w1c_edit_board_text_g4)(0x95e6u, w1b_word(rows, 0x008au, (uint16_t)(0x008au + at)),
+        key = W1C_CALL(w1c_edit_board_text_g4)(W1C_ADDR(0x95e6u, 0x8aacu), w1b_word(rows, 0x008au, (uint16_t)(0x008au + at)),
                                                w1b_word(rows, 0x008au, (uint16_t)(0x009au + at)), 15, 0x79,
                                                w1b_word(fonts, 0x25d8u, 0x25dau), w1b_word(fonts, 0x25d8u, 0x25d8u));
         if (key == 0x0d) {
-            uint16_t size = text_size(edit, 0x95e6u, 0x95e6u);
+            uint16_t size = text_size(edit, W1C_ADDR(0x95e6u, 0x8aacu), W1C_ADDR(0x95e6u, 0x8aacu));
 
             for (uint16_t i = 0; i < size; ++i) {
-                slots[(uint16_t)(label - 0xa6b8u) + i] = edit[i];
+                slots[label + i] = edit[i];
             }
         } else if (w1b_word(slots, 0xa6b8u, (uint16_t)(0xa6bau + at)) == 0) {
             w1b_put(slots, 0xa6b8u, 0xa6b8u, 0xffffu);
         }
     }
-    W1C_CALL(w1c_refresh_save_slot_controls_g4)(w1b_word(edit, 0x95e6u, 0x95fau));
+    W1C_CALL(w1c_refresh_save_slot_controls_g4)(w1b_word(edit, 0, 0x14u));
 }

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army.h"
@@ -14,7 +15,7 @@
    word 38f4h of the army segment (Ghidra 48f4h), which is also the segment of every far pointer these routines
    return or store. The city table at ds:4632h has 100-byte records matching W1ProductionCity. */
 
-#define ARMY_SEGMENT 0x38f4u
+#define ARMY_SEGMENT W1C_ARMY_SEG
 
 _Static_assert(sizeof(W1Army) == 24, "army record");
 _Static_assert(sizeof(W1ProductionCity) == 100, "city record");
@@ -107,7 +108,7 @@ int16_t w1b_nearest_ai_target_city(int16_t x, int16_t y, const uint8_t *cities)
         list[i].y = (int16_t)w1b_word(cities, 0, (uint16_t)(100 * i + 2));
         list[i].owner = cities[100 * i + 0x19];
     }
-    return w1_nearest_ai_target_city(W1_RETAIL_210, list, 0, x, y);
+    return w1_nearest_ai_target_city(W1C_GAME_EDITION, list, 0, x, y);
 }
 
 /* 29b2:14e8. Does city `city` have a unit available with strength 4 or more, not of movement class 3, whose

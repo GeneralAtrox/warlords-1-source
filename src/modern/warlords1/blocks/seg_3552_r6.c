@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -30,14 +31,14 @@ void w1_push_board_window(uint16_t window, uint8_t *top, uint8_t *slots)
 {
     const uint16_t offset = get16(top, 0);
 
-    if (offset < 0xa510u) {
+    if (offset < W1C_ADDR(0xa510u, 0x9726u)) {
         const uint16_t saved = W1C_CALL(w1c_get_current_window_g3)();
         const uint16_t at = get16(top, 0);
 
         put16(top, 0, (uint16_t)(at + 2u));
-        put16(slots, (uint16_t)(at - 0xa4e8u), saved);
+        put16(slots, (uint16_t)(at - W1C_ADDR(0xa4e8u, 0x96feu)), saved);
     } else {
-        W1C_CALL(w1c_diagnostic_g3)(0x86bbu);
+        W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x86bbu, 0x7b89u));
         put16(top, 0, (uint16_t)(get16(top, 0) + 2u));
     }
     (void)W1C_CALL(w1c_set_current_window_g3)(window);

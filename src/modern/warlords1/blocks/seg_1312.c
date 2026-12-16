@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 #include "block_words.h"
@@ -52,7 +53,7 @@ void w1_clear_board_controls(uint8_t *board)
         BOARD_PUT(record + 4u, 0);
     }
     for (uint16_t count = AREA_COUNT; count != 0; --count) {
-        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + (uint16_t)(count - 1u) * 0x0eu);
+        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + (uint16_t)(count - 1u) * W1C_ADDR(0x0eu, 0xcu));
         BOARD_PUT(record + 2u, 0);
     }
 }
@@ -142,7 +143,7 @@ uint16_t w1_find_board_area_under_pointer(const uint8_t *board, const uint8_t *p
     uint16_t origin = w1b_word(window, 0xae2eu, 0xae2eu);
     for (uint16_t count = AREA_COUNT; count != 0;) {
         --count;
-        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + count * 0x0eu);
+        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + count * W1C_ADDR(0x0eu, 0xcu));
         if (BOARD(record + 2u) == 0) {
             continue;
         }
@@ -160,7 +161,7 @@ static void set_board_area_enabled(uint8_t *board, int16_t id, uint16_t enabled)
 {
     for (uint16_t count = AREA_COUNT; count != 0;) {
         --count;
-        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + count * 0x0eu);
+        uint16_t record = (uint16_t)(BOARD(DESCRIPTOR + 2u) + count * W1C_ADDR(0x0eu, 0xcu));
         if (BOARD(record) == (uint16_t)id) {
             BOARD_PUT(record + 2u, enabled);
             return;

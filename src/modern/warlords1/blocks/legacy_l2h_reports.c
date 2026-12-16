@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -44,11 +45,11 @@ int16_t w1_draw_strategic_cities_l2h(const uint8_t *cities, const uint8_t *tiles
 
         if (city[0x19] == 15) {
             if ((tiles[(uint16_t)(0xda * y + 2 * x) + 0x42u] & 0x7f) == 12) {
-                W1C_CALL(w1c_pin_blit8_g1)(0x3fc, (int16_t)w1b_word(source, 0, 0), (int16_t)w1b_word(sheet, 0, 0), 6, 3,
-                                           0x50a, (int16_t)(2 * x + 2), (int16_t)(y + 2));
+                W1C_CALL(w1c_pin_blit8_g1)(W1C_ARMIES, (int16_t)w1b_word(source, 0, 0), (int16_t)w1b_word(sheet, 0, 0), 6, 3,
+                                           W1C_TACTICAL, (int16_t)(2 * x + 2), (int16_t)(y + 2));
             }
         } else {
-            W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(0x4632 + 100 * i), (uint16_t)(int8_t)city[0x19]);
+            W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * i), (uint16_t)(int8_t)city[0x19]);
         }
     }
     return 1;
@@ -61,7 +62,7 @@ int16_t w1_draw_cities_report_l2h(const uint8_t *counts)
 
     W1C_CALL(w1c_prepare_review_r10a)(1, 0);
     W1C_CALL(w1c_clear_caption_r10a)();
-    W1C_CALL(w1c_report_title_l2h)(0x6c6b);
+    W1C_CALL(w1c_report_title_l2h)(W1C_ADDR(0x6c6b, 0x60d5));
     for (int i = 0; i < 8; ++i) {
         bars[i] = (int16_t)((int32_t)(int16_t)w1b_word(counts, 0, (uint16_t)(2 * i)) * 500 / 80);
     }
@@ -83,7 +84,7 @@ int16_t w1_draw_armies_report_l2h(void)
     W1C_CALL(w1c_prepare_review_r10a)(0, 0);
     W1C_CALL(w1c_clear_caption_r10a)();
     W1C_CALL(w1c_erase_strategic_focus_marker_g7)();
-    W1C_CALL(w1c_report_title_l2h)(0x6c72);
+    W1C_CALL(w1c_report_title_l2h)(W1C_ADDR(0x6c72, 0x60dc));
     W1C_CALL(w1c_hide_pointer_r10a)();
     for (int16_t i = 0; i < 8; ++i) {
         bars[i] = W1C_CALL(w1c_side_strength_l2h)(i, 1);
@@ -118,7 +119,7 @@ int16_t w1b_winning_scores_l2h(const uint8_t *alive, const uint8_t *players, con
     }
     W1C_CALL(w1c_prepare_review_r10a)(1, 1);
     W1C_CALL(w1c_clear_caption_r10a)();
-    W1C_CALL(w1c_report_title_l2h)(0x6c24);
+    W1C_CALL(w1c_report_title_l2h)(W1C_ADDR(0x6c24, 0x608e));
     w1_winning_scores(&report_game, scores);
     for (int16_t i = 0; i < 8; ++i) {
         W1C_CALL(w1c_report_bar_l2h)(i, scores[i]);

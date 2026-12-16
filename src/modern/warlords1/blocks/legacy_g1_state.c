@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "alert_sound.h"
@@ -55,9 +56,9 @@ void w1b_toggle_sound(uint8_t *enabled, uint8_t *menu_pointer, const uint8_t *st
     uint16_t offset = 0xffffu;
 
     if (strcmp(text, (const char *)strings) == 0) {
-        offset = 0x1f5a;
+        offset = W1C_ADDR(0x1f5a, 0x1692);
     } else if (strcmp(text, (const char *)strings + 11) == 0) {
-        offset = 0x1f65;
+        offset = W1C_ADDR(0x1f65, 0x169d);
     }
     put_word_of(enabled, (uint16_t)flag);
     put_word_of(menu_pointer, offset);
@@ -127,7 +128,7 @@ uint16_t w1b_list_advice_items(const uint8_t *items, uint8_t *count, uint8_t *id
         for (i = 0; i < game.inventory.list.count; ++i) {
             put_word_of(ids + 2 * i, (uint16_t)game.inventory.list.ids[i]);
             put_word_of(pointers + 2 * i,
-                        (uint16_t)(0x217e + (game.inventory.list.names[i] - (const char *)game.inventory.items)));
+                        (uint16_t)(W1C_ADDR(0x217e, 0x187a) + (game.inventory.list.names[i] - (const char *)game.inventory.items)));
         }
     }
     return (uint16_t)result;

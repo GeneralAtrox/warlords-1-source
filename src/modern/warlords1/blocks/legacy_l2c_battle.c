@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -33,14 +34,14 @@ static void step_marker(void *context, W1FocusMarker from, W1FocusMarker to)
     uint8_t *marker = (uint8_t *)context;
     uint64_t rectangle = 0;
 
-    W1C_CALL(w1c_pin_blit8_g1)(0x340c, 0, 0, 0x20, 9, 0x880e, (uint16_t)((uint16_t)(from.x * 2 + 0x19b) & 0xfff8u),
+    W1C_CALL(w1c_pin_blit8_g1)(W1C_MARKER_BACKUP, 0, 0, 0x20, 9, W1C_SCREEN, (uint16_t)((uint16_t)(from.x * 2 + 0x19b) & 0xfff8u),
                                (int16_t)(from.y + 7));
-    W1C_CALL(w1c_pin_blit8_g1)(0x880e, (int16_t)((uint16_t)(to.x * 2 + 0x19b) & 0xfff8u), (int16_t)(to.y + 7), 0x20, 9,
-                               0x340c, 0, 0);
+    W1C_CALL(w1c_pin_blit8_g1)(W1C_SCREEN, (int16_t)((uint16_t)(to.x * 2 + 0x19b) & 0xfff8u), (int16_t)(to.y + 7), 0x20, 9,
+                               W1C_MARKER_BACKUP, 0, 0);
     put_word_of(marker, (uint16_t)to.x);
     put_word_of(marker + 2, (uint16_t)to.y);
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0x60, 0x80, 0x13, 9);
-    W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, &rectangle, (int16_t)(to.x * 2 + 0x19b), (int16_t)(to.y + 7), 0x41a, 0x60,
+    W1C_CALL(w1c_draw_masked_sprite_g2)(W1C_ARMIES, &rectangle, (int16_t)(to.x * 2 + 0x19b), (int16_t)(to.y + 7), W1C_ARMY_MASK, 0x60,
                                        0x80);
     W1C_CALL(w1c_retrace_l2c)();
     W1C_CALL(w1c_retrace_l2c)();
@@ -76,10 +77,10 @@ uint16_t w1b_flash_battle_casualty(uint16_t x, uint16_t y)
     uint64_t rectangle = 0;
 
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0x40, 0x7e, 0x20, 0xe);
-    W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, &rectangle, (int16_t)x, (int16_t)y, 0x41a,
+    W1C_CALL(w1c_draw_masked_sprite_g2)(W1C_ARMIES, &rectangle, (int16_t)x, (int16_t)y, W1C_ARMY_MASK,
                                        (uint16_t)(rectangle & 0xffffu), (uint16_t)((rectangle >> 16) & 0xffffu));
     W1C_CALL(w1c_wait_ticks_l2c)(5);
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 600, 0, 0x20, 0xe);
-    W1C_CALL(w1c_copy_picture_to_window_g2)(0x528, &rectangle, (int16_t)x, (int16_t)y);
+    W1C_CALL(w1c_copy_picture_to_window_g2)(W1C_TERRAIN, &rectangle, (int16_t)x, (int16_t)y);
     return 1;
 }

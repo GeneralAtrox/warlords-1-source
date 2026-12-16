@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 #include "block_io.h"
@@ -232,7 +233,7 @@ void w1_xor_picture_rectangle(const uint8_t *pictures, uint16_t picture_base, ui
         if (!rectxor_less(first, end))
             return;
 
-        if (picture_offset == 0x880eu) {
+        if (picture_offset == W1C_SCREEN) {
             uint16_t column = rectxor_shift(x, *shift);
             for (uint16_t row = first; rectxor_less(row, end); ++row) {
                 const uint8_t *page = pictures + (uint16_t)(rectxor_word(screen) - picture_base);

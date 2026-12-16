@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "dialog_r6.h"
 
@@ -7,26 +8,26 @@
    76 from x 45, 180 long; vertical spans at x 45 and 225 from y 20, 56 long), then lines at (8, 80) and (8, 90). */
 void w1_open_board_text_dialog(OPENER_ARGS)
 {
-    const uint16_t base = 0x2aaau;
+    const uint16_t base = W1C_ADDR(0x2aaau, 0x2148u);
 
-    begin_dialog(panel, base, 0x2b34u, 0x2b36u, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2b34u, 0x21d2u), W1C_ADDR(0x2b36u, 0x21d4u), style, bounds, handle, board);
     enable(8);
     enable(9);
     enable(10);
     select_font(font);
-    line(panel, base, 8, 6, 0x2aab);
-    line(panel, base, 0x32, 0x18, 0x2ab7);
-    line(panel, base, 0x32, 0x22, 0x2ac6);
-    line(panel, base, 0x32, 0x2c, 0x2ad8);
-    line(panel, base, 0x32, 0x36, 0x2ae8);
-    line(panel, base, 0x32, 0x40, 0x2af6);
+    line(panel, base, 8, 6, W1C_ADDR(0x2aab, 0x2149));
+    line(panel, base, 0x32, 0x18, W1C_ADDR(0x2ab7, 0x2155));
+    line(panel, base, 0x32, 0x22, W1C_ADDR(0x2ac6, 0x2164));
+    line(panel, base, 0x32, 0x2c, W1C_ADDR(0x2ad8, 0x2176));
+    line(panel, base, 0x32, 0x36, W1C_ADDR(0x2ae8, 0x2186));
+    line(panel, base, 0x32, 0x40, W1C_ADDR(0x2af6, 0x2194));
     (void)W1C_CALL(w1c_set_active_drawing_ink_g2)(0);
     W1C_CALL(w1c_context_hspan_g2)(0x2d, 0x14, 0xb4);
     W1C_CALL(w1c_context_hspan_g2)(0x2d, 0x4c, 0xb4);
     W1C_CALL(w1c_context_vspan_g2)(0x2d, 0x14, 0x38);
     W1C_CALL(w1c_context_vspan_g2)(0xe1, 0x14, 0x38);
-    line(panel, base, 8, 0x50, 0x2b04);
-    line(panel, base, 8, 0x5a, 0x2b1a);
+    line(panel, base, 8, 0x50, W1C_ADDR(0x2b04, 0x21a2));
+    line(panel, base, 8, 0x5a, W1C_ADDR(0x2b1a, 0x21b8));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -34,14 +35,14 @@ void w1_open_board_text_dialog(OPENER_ARGS)
    and (8, 30) (2b39h, 2b55h). */
 void w1_open_altar_confirmation(OPENER_ARGS)
 {
-    const uint16_t base = 0x2b38u;
+    const uint16_t base = W1C_ADDR(0x2b38u, 0x21d6u);
 
-    begin_dialog(panel, base, 0x2b72u, 0x2b74u, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2b72u, 0x2210u), W1C_ADDR(0x2b74u, 0x2212u), style, bounds, handle, board);
     enable(0xd);
     enable(0xe);
     select_font(font);
-    line(panel, base, 8, 10, 0x2b39);
-    line(panel, base, 8, 0x1e, 0x2b55);
+    line(panel, base, 8, 10, W1C_ADDR(0x2b39, 0x21d7));
+    line(panel, base, 8, 0x1e, W1C_ADDR(0x2b55, 0x21f3));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -49,15 +50,15 @@ void w1_open_altar_confirmation(OPENER_ARGS)
    and (8, 30) (2b77h, 2b8dh, 2b9bh). */
 void w1_open_throne_confirmation(OPENER_ARGS)
 {
-    const uint16_t base = 0x2b76u;
+    const uint16_t base = W1C_ADDR(0x2b76u, 0x2214u);
 
-    begin_dialog(panel, base, 0x2bb8u, 0x2bbau, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2bb8u, 0x2256u), W1C_ADDR(0x2bbau, 0x2258u), style, bounds, handle, board);
     enable(0xf);
     enable(0x10);
     select_font(font);
-    line(panel, base, 8, 6, 0x2b77);
-    line(panel, base, 8, 0x10, 0x2b8d);
-    line(panel, base, 8, 0x1e, 0x2b9b);
+    line(panel, base, 8, 6, W1C_ADDR(0x2b77, 0x2215));
+    line(panel, base, 8, 0x10, W1C_ADDR(0x2b8d, 0x222b));
+    line(panel, base, 8, 0x1e, W1C_ADDR(0x2b9b, 0x2239));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -65,13 +66,13 @@ void w1_open_throne_confirmation(OPENER_ARGS)
    (64, 20) (2bbdh). */
 void w1_open_quit_confirmation(OPENER_ARGS)
 {
-    const uint16_t base = 0x2bbcu;
+    const uint16_t base = W1C_ADDR(0x2bbcu, 0x225au);
 
-    begin_dialog(panel, base, 0x2bcau, 0x2bccu, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2bcau, 0x2268u), W1C_ADDR(0x2bccu, 0x226au), style, bounds, handle, board);
     enable(0x11);
     enable(0x12);
     select_font(font);
-    line(panel, base, 0x40, 0x14, 0x2bbd);
+    line(panel, base, 0x40, 0x14, W1C_ADDR(0x2bbd, 0x225b));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -79,13 +80,13 @@ void w1_open_quit_confirmation(OPENER_ARGS)
    (38, 20) (2bcfh). */
 void w1_open_raze_confirmation(OPENER_ARGS)
 {
-    const uint16_t base = 0x2bceu;
+    const uint16_t base = W1C_ADDR(0x2bceu, 0x226cu);
 
-    begin_dialog(panel, base, 0x2be6u, 0x2be8u, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2be6u, 0x2284u), W1C_ADDR(0x2be8u, 0x2286u), style, bounds, handle, board);
     enable(0x2c);
     enable(0x2d);
     select_font(font);
-    line(panel, base, 0x26, 0x14, 0x2bcf);
+    line(panel, base, 0x26, 0x14, W1C_ADDR(0x2bcf, 0x226d));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -93,16 +94,16 @@ void w1_open_raze_confirmation(OPENER_ARGS)
    word at ds:377c zero) shows 2c41h at (56, 20), a group 2c2bh at (40, 20). */
 void w1_open_disband_confirmation(OPENER_ARGS, const uint8_t *group)
 {
-    const uint16_t base = 0x2c2au;
+    const uint16_t base = W1C_ADDR(0x2c2au, 0x22c8u);
 
-    begin_dialog(panel, base, 0x2c54u, 0x2c56u, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2c54u, 0x22f2u), W1C_ADDR(0x2c56u, 0x22f4u), style, bounds, handle, board);
     enable(0x30);
     enable(0x31);
     select_font(font);
     if (w1b_word(group, 0x377cu, 0x377cu) == 0) {
-        line(panel, base, 0x38, 0x14, 0x2c41);
+        line(panel, base, 0x38, 0x14, W1C_ADDR(0x2c41, 0x22df));
     } else {
-        line(panel, base, 0x28, 0x14, 0x2c2b);
+        line(panel, base, 0x28, 0x14, W1C_ADDR(0x2c2b, 0x22c9));
     }
     W1C_CALL(w1c_restore_pointer_g2)();
 }
@@ -131,14 +132,14 @@ void w1_open_about_board_dialog(OPENER_ARGS)
    to 2f5ah (the first at x 64, y 6; the rest at x 8, y 20 to 80 in steps of 12). */
 void w1_open_surrender_offer_dialog(OPENER_ARGS)
 {
-    static const uint16_t texts[6] = {0x2eb0, 0x2ed4, 0x2ef6, 0x2f15, 0x2f38, 0x2f5a};
-    const uint16_t base = 0x2e9eu;
+    static const uint16_t texts[6] = {W1C_ADDR(0x2eb0, 0x255e), W1C_ADDR(0x2ed4, 0x2582), W1C_ADDR(0x2ef6, 0x25a4), W1C_ADDR(0x2f15, 0x25c3), W1C_ADDR(0x2f38, 0x25e6), W1C_ADDR(0x2f5a, 0x2608)};
+    const uint16_t base = W1C_ADDR(0x2e9eu, 0x254cu);
 
-    begin_dialog(panel, base, 0x2f7au, 0x2f7cu, style, bounds, handle, board);
+    begin_dialog(panel, base, W1C_ADDR(0x2f7au, 0x2628u), W1C_ADDR(0x2f7cu, 0x262au), style, bounds, handle, board);
     enable(0x37);
     enable(0x38);
     select_font(font);
-    line(panel, base, 0x40, 6, 0x2e9f);
+    line(panel, base, 0x40, 6, W1C_ADDR(0x2e9f, 0x254d));
     for (int index = 0; index < 6; ++index) {
         line(panel, base, 8, (int16_t)(0x14 + 12 * index), texts[index]);
     }

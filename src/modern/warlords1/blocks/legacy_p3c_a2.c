@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -24,10 +25,10 @@ typedef struct {
 
 static uint8_t *save_global_p3c2(const SaveBlocksP3c2 *blocks, uint16_t address)
 {
-    if (address >= 0xa6b8u) return blocks->high + (address - 0xa6b8u);
-    if (address >= 0x9dfcu) return blocks->io + (address - 0x9dfcu);
-    if (address >= 0x4632u) return blocks->middle + (address - 0x4632u);
-    return blocks->low + (address - 0x2088u);
+    if (address >= W1C_ADDR(0xa6b8u, 0x99c8u)) return blocks->high + (address - W1C_ADDR(0xa6b8u, 0x99c8u));
+    if (address >= W1C_ADDR(0x9dfcu, 0x92c2u)) return blocks->io + (address - W1C_ADDR(0x9dfcu, 0x92c2u));
+    if (address >= W1C_ADDR(0x4632u, 0x3a90u)) return blocks->middle + (address - W1C_ADDR(0x4632u, 0x3a90u));
+    return blocks->low + (address - W1C_ADDR(0x2088u, 0x17aau));
 }
 
 #define SAVED_P3C2(address, member) {address, offsetof(W1SavedGame, member), sizeof(((W1SavedGame *)0)->member)}
@@ -36,19 +37,21 @@ static const struct {
     uint16_t address;
     size_t offset, size;
 } saved_fields_p3c2[] = {
-    SAVED_P3C2(0x7ec6, inventory.sites), SAVED_P3C2(0x20be, production.upkeep), SAVED_P3C2(0x20ce, income),
-    SAVED_P3C2(0x20ae, city_counts), SAVED_P3C2(0x20de, player_records), SAVED_P3C2(0x217e, inventory.items),
-    SAVED_P3C2(0x6cc0, production.serials), SAVED_P3C2(0x2322, alive), SAVED_P3C2(0xb2e2, selected_army_offset),
-    SAVED_P3C2(0xaa60, saved_word_aa60), SAVED_P3C2(0xb6d4, turn), SAVED_P3C2(0xb716, group_moves),
-    SAVED_P3C2(0xcfa8, group_costs), SAVED_P3C2(0xad5e, group_count), SAVED_P3C2(0xcc88, hero_name_bytes),
-    SAVED_P3C2(0x65be, inventory.hero_active), SAVED_P3C2(0xad60, view.top), SAVED_P3C2(0xb712, view.left),
-    SAVED_P3C2(0xd1ca, view.bottom), SAVED_P3C2(0xb6f6, view.right), SAVED_P3C2(0xaf00, view.x),
-    SAVED_P3C2(0xaf04, view.y), SAVED_P3C2(0x7e86, diplomacy.human), SAVED_P3C2(0x7ea6, production.player),
-    SAVED_P3C2(0x7ea8, saved_word_7ea8), SAVED_P3C2(0xb804, diplomacy.hostility),
-    SAVED_P3C2(0xcc74, diplomacy.war_target), SAVED_P3C2(0x2478, seer_used), SAVED_P3C2(0x247a, oracle_used),
-    SAVED_P3C2(0x2474, surrender_offered), SAVED_P3C2(0x7e96, difficulty), SAVED_P3C2(0x2476, war_over),
+    SAVED_P3C2(W1C_ADDR(0x7ec6, 0x7398), inventory.sites), SAVED_P3C2(W1C_ADDR(0x20be, 0x17ba), production.upkeep), SAVED_P3C2(W1C_ADDR(0x20ce, 0x17ca), income),
+    SAVED_P3C2(W1C_ADDR(0x20ae, 0x17aa), city_counts), SAVED_P3C2(W1C_ADDR(0x20de, 0x17da), player_records), SAVED_P3C2(W1C_ADDR(0x217e, 0x187a), inventory.items),
+    SAVED_P3C2(W1C_ADDR(0x6cc0, 0x612a), production.serials), SAVED_P3C2(W1C_ADDR(0x2322, 0x1a1e), alive), SAVED_P3C2(W1C_ADDR(0xb2e2, 0xa56a), selected_army_offset),
+    SAVED_P3C2(W1C_ADDR(0xaa60, 0x9d52), saved_word_aa60), SAVED_P3C2(W1C_ADDR(0xb6d4, 0xa8f6), turn), SAVED_P3C2(W1C_ADDR(0xb716, 0xa944), group_moves),
+    SAVED_P3C2(W1C_ADDR(0xcfa8, 0xc184), group_costs), SAVED_P3C2(W1C_ADDR(0xad5e, 0x9ffc), group_count), {W1C_ADDR(0xcc88, 0xbeb4), offsetof(W1SavedGame, hero_name_bytes), W1C_ADDR(800, 720)},
+    SAVED_P3C2(W1C_ADDR(0x65be, 0x5a28), inventory.hero_active), SAVED_P3C2(W1C_ADDR(0xad60, 0x9ffe), view.top), SAVED_P3C2(W1C_ADDR(0xb712, 0xa940), view.left),
+    SAVED_P3C2(W1C_ADDR(0xd1ca, 0xc3a8), view.bottom), SAVED_P3C2(W1C_ADDR(0xb6f6, 0xa920), view.right), SAVED_P3C2(W1C_ADDR(0xaf00, 0xa194), view.x),
+    SAVED_P3C2(W1C_ADDR(0xaf04, 0xa198), view.y), SAVED_P3C2(W1C_ADDR(0x7e86, 0x7358), diplomacy.human), SAVED_P3C2(W1C_ADDR(0x7ea6, 0x7378), production.player),
+    SAVED_P3C2(W1C_ADDR(0x7ea8, 0x737a), saved_word_7ea8), SAVED_P3C2(W1C_ADDR(0xb804, 0xaa2e), diplomacy.hostility),
+    SAVED_P3C2(W1C_ADDR(0xcc74, 0xbea0), diplomacy.war_target), SAVED_P3C2(W1C_ADDR(0x2478, 0x1b72), seer_used), SAVED_P3C2(W1C_ADDR(0x247a, 0x1b74), oracle_used),
+    SAVED_P3C2(W1C_ADDR(0x2474, 0x1b6e), surrender_offered), SAVED_P3C2(W1C_ADDR(0x7e96, 0x7368), difficulty), SAVED_P3C2(W1C_ADDR(0x2476, 0x1b70), war_over),
+#ifndef W1C_DEMO_102
     SAVED_P3C2(0x208e, observe), SAVED_P3C2(0x209e, enhance), SAVED_P3C2(0xb32e, used_names),
     SAVED_P3C2(0xae24, name_suffix), SAVED_P3C2(0x2088, intense_combat)
+#endif
 };
 
 enum { FIELD_COUNT_P3C2 = sizeof(saved_fields_p3c2) / sizeof(saved_fields_p3c2[0]) };
@@ -59,7 +62,7 @@ static void load_state_p3c2(W1SavedGame *state, const SaveBlocksP3c2 *blocks, ui
     memset(state, 0, sizeof *state);
     state->production.armies = (W1Army *)armies;
     state->production.tiles = (uint16_t *)tiles;
-    state->production.high_water = (int16_t)w1b_word(blocks->high, 0xa6b8u, 0xacc8u);
+    state->production.high_water = (int16_t)w1b_word(blocks->high, W1C_ADDR(0xa6b8u, 0x99c8u), W1C_ADDR(0xacc8u, 0x9f6au));
     memcpy(state->production.cities, blocks->middle, sizeof state->production.cities);
     for (int i = 0; i < FIELD_COUNT_P3C2; ++i)
         memcpy((uint8_t *)state + saved_fields_p3c2[i].offset, save_global_p3c2(blocks, saved_fields_p3c2[i].address),
@@ -68,7 +71,7 @@ static void load_state_p3c2(W1SavedGame *state, const SaveBlocksP3c2 *blocks, ui
 
 static void store_state_p3c2(const W1SavedGame *state, const SaveBlocksP3c2 *blocks)
 {
-    w1b_put(blocks->high, 0xa6b8u, 0xacc8u, (uint16_t)state->production.high_water);
+    w1b_put(blocks->high, W1C_ADDR(0xa6b8u, 0x99c8u), W1C_ADDR(0xacc8u, 0x9f6au), (uint16_t)state->production.high_water);
     memcpy(blocks->middle, state->production.cities, sizeof state->production.cities);
     for (int i = 0; i < FIELD_COUNT_P3C2; ++i)
         memcpy(save_global_p3c2(blocks, saved_fields_p3c2[i].address),
@@ -78,16 +81,18 @@ static void store_state_p3c2(const W1SavedGame *state, const SaveBlocksP3c2 *blo
 typedef struct {
     const SaveBlocksP3c2 *blocks;
     uint16_t stream;
-    int cities, field; /* city records and fields moved so far */
+    int cities, field, words; /* city records and fields moved so far */
 } SaveStreamP3c2;
 
 /* Where the original keeps a record: a city's 26 bytes at ds:9e4c, a field in its global (both after the
    cities), else the scratch (the name, version, count, armies and map words go through a stack local). */
 static uint8_t *save_place_p3c2(SaveStreamP3c2 *file, size_t size, uint8_t *scratch)
 {
-    if (size == 26 && file->cities < W1_CITY_COUNT) {
+    /* Demo uses 24 bytes for both armies and cities. The map words separate the two runs. */
+    if (size == 2) ++file->words;
+    if (size == W1C_ADDR(26, 24) && file->words > 2 && file->cities < W1_CITY_COUNT) {
         ++file->cities;
-        return save_global_p3c2(file->blocks, 0x9e4cu);
+        return save_global_p3c2(file->blocks, W1C_ADDR(0x9e4cu, 0x9312u));
     }
     if (file->cities == W1_CITY_COUNT && file->field < FIELD_COUNT_P3C2)
         return save_global_p3c2(file->blocks, saved_fields_p3c2[file->field++].address);
@@ -120,7 +125,7 @@ uint16_t w1b_read_saved_game(uint8_t *armies, uint8_t *tiles, uint8_t *low, uint
                              uint8_t *high, uint8_t *mode)
 {
     SaveBlocksP3c2 blocks = {low, middle, io, high};
-    SaveStreamP3c2 file = {NULL, 0, 0, 0};
+    SaveStreamP3c2 file = {0};
     W1SaveReader reader = {save_read_p3c2, NULL};
     W1SavedGame state;
     int16_t result;
@@ -130,7 +135,7 @@ uint16_t w1b_read_saved_game(uint8_t *armies, uint8_t *tiles, uint8_t *low, uint
     file.blocks = &blocks;
     reader.context = &file;
     load_state_p3c2(&state, &blocks, armies, tiles);
-    result = w1_read_saved_game_from(&reader, W1_RETAIL_210, &state);
+    result = w1_read_saved_game_from(&reader, W1C_GAME_EDITION, &state);
     if (result == W1_SAVE_OK) store_state_p3c2(&state, &blocks);
     (void)W1C_CALL(w1c_fclose_g1)(file.stream);
     return (uint16_t)result;
@@ -143,10 +148,10 @@ uint16_t w1b_write_saved_game(uint8_t *armies, uint8_t *tiles, uint8_t *low, uin
                               uint8_t *high, uint8_t *mode)
 {
     SaveBlocksP3c2 blocks = {low, middle, io, high};
-    SaveStreamP3c2 file = {NULL, 0, 0, 0};
+    SaveStreamP3c2 file = {0};
     W1SaveWriter writer = {save_write_p3c2, NULL};
     W1SavedGame state;
-    uint16_t slot = w1b_word(high, 0xa6b8u, 0xa6b8u);
+    uint16_t slot = w1b_word(high, W1C_ADDR(0xa6b8u, 0x99c8u), W1C_ADDR(0xa6b8u, 0x99c8u));
     int16_t result;
 
     file.stream = W1C_CALL(w1c_fopen_g1)(io, mode);
@@ -154,8 +159,8 @@ uint16_t w1b_write_saved_game(uint8_t *armies, uint8_t *tiles, uint8_t *low, uin
     file.blocks = &blocks;
     writer.context = &file;
     load_state_p3c2(&state, &blocks, armies, tiles);
-    memcpy(state.name, save_global_p3c2(&blocks, (uint16_t)(0xa6dau + 16u * slot)), sizeof state.name);
-    result = w1_write_saved_game_to(&writer, W1_RETAIL_210, &state);
+    memcpy(state.name, save_global_p3c2(&blocks, (uint16_t)(W1C_ADDR(0xa6dau, 0x99dau) + 16u * slot)), sizeof state.name);
+    result = w1_write_saved_game_to(&writer, W1C_GAME_EDITION, &state);
     (void)W1C_CALL(w1c_fclose_g1)(file.stream);
     return result == W1_SAVE_OK;
 }

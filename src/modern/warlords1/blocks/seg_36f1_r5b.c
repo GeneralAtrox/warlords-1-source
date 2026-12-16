@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 
@@ -45,7 +46,7 @@ static uint16_t pk_locate(const PackedView *v, uint16_t picture, uint16_t x, uin
 {
     const uint8_t *part = v->pictures + (uint16_t)(picture - v->base);
 
-    if (picture == 0x880eu) {
+    if (picture == W1C_SCREEN) {
         const uint8_t *page = v->pictures + (uint16_t)(pk_word(v->screen) - v->base);
 
         *offset = (uint16_t)(pk_sar(x, *v->shift) + pk_word(v->rows + row * 2u) + pk_word(page + 0x16));

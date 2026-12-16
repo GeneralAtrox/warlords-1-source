@@ -28,12 +28,16 @@ void w1_draw_war_notice_r10c(uint16_t text, const uint8_t *font, uint8_t *escape
     int16_t saved = W1C_CALL(w1c_get_cursor_r10c)();
 
     if (text != 0) {
+#ifndef W1C_DEMO_102
         W1C_CALL(w1c_hide_pointer_r10a)();
+#endif
         W1C_CALL(w1c_measure_text_r10a)(text, &width, &height);
         W1C_CALL(w1c_set_font_r10a)(word_at(font));
         W1C_CALL(w1c_clear_caption_r10a)();
         W1C_CALL(w1c_draw_text_r10a)((int16_t)(0x140 - width / 2), 0xb2, text);
+#ifndef W1C_DEMO_102
         W1C_CALL(w1c_restore_pointer_r10a)();
+#endif
     }
     W1C_CALL(w1c_set_cursor_r10c)(0xe, 0x3e7);
     W1C_CALL(w1c_flush_input_r10c)();

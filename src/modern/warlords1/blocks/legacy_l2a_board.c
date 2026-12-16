@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army_commands.h"
@@ -169,7 +170,7 @@ void w1b_stop_city_order(uint8_t *current, uint8_t *cities, uint8_t *panel_mode)
 {
     static W1Production world;
     W1CityOrders orders;
-    int16_t city = (int16_t)((word_of(current) - 0x4632u) / 100u);
+    int16_t city = (int16_t)((word_of(current) - W1C_ADDR(0x4632u, 0x3a90u)) / 100u);
 
     memset(&orders, 0, sizeof orders);
     memcpy(&world.cities[city], cities + city * 100, 100);
@@ -190,7 +191,7 @@ void w1b_close_city_orders(uint8_t *current, uint8_t *panel_mode)
 
     memset(&orders, 0, sizeof orders);
     orders.mode = W1_REVIEW_CITY;
-    orders.city = (int16_t)((word_of(current) - 0x4632u) / 100u);
+    orders.city = (int16_t)((word_of(current) - W1C_ADDR(0x4632u, 0x3a90u)) / 100u);
     w1_close_city_orders(&orders);
     put_word_of(current, orders.mode == W1_CITY_CLOSED ? 0 : word_of(current));
     put_word_of(panel_mode, 999);
@@ -228,7 +229,7 @@ void w1b_cancel_city_vector(const uint8_t *selected, uint8_t *cities)
 static void exhausted_notice(void *context)
 {
     (void)context;
-    W1C_CALL(w1c_draw_war_notice_g4)(0x6c4c);
+    W1C_CALL(w1c_draw_war_notice_g4)(W1C_ADDR(0x6c4c, 0x60b6));
 }
 
 /* 2e41:0186. Army pool (24-byte records, count at ds:acc8), the 100-byte city records at ds:4632h, the side word

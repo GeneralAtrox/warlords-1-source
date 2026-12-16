@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -35,7 +36,7 @@ void load_map_p3c3(RouteMapP3c3 *route, const uint8_t *tiles, const uint8_t *cos
     load_words_p3c3(route->classes, classes, 128);
     load_words_p3c3(route->costs, costs, 16);
     route->rng = (uint32_t)w1b_word(dice, 0, 0) | (uint32_t)w1b_word(dice, 0, 2) << 16;
-    route->map.edition = W1_RETAIL_210;
+    route->map.edition = W1C_GAME_EDITION;
     route->map.tiles = (const uint16_t *)(const void *)tiles;
     route->map.terrain_classes = route->classes;
     route->map.movement_costs = route->costs;

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5g1.h"
@@ -162,7 +163,7 @@ void w1_switch_board_control_mode(int16_t mode, uint8_t *board, uint8_t *modes)
     }
     W1C_CALL(w1c_hide_pointer_g1)();
     if (w1b_word(modes, 0x0b8au, 0x0b8cu) == 0) {
-        W1C_CALL(w1c_initialize_board_menu_g1)(0x1f50);
+        W1C_CALL(w1c_initialize_board_menu_g1)(W1C_ADDR(0x1f50, 0x1688));
     }
     if (mode == 1) {
         w1_reset_tactical_board_controls(board);

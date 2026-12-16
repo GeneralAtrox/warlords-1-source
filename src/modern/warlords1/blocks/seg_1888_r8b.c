@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "dialog_r6.h"
 #include "hooks_r6_g3.h"
@@ -82,25 +83,25 @@ void w1_draw_construction_confirmation(uint16_t kind, uint16_t first, uint16_t s
 {
     uint16_t row;
 
-    begin_dialog(panel, 0x2c9eu, 0x2ce4u, 0x2ce6u, style, bounds, handle, board);
+    begin_dialog(panel, W1C_ADDR(0x2c9eu, 0x233cu), W1C_ADDR(0x2ce4u, 0x2382u), W1C_ADDR(0x2ce6u, 0x2384u), style, bounds, handle, board);
     enable(0x2e);
     enable(0x2f);
     select_font(font);
     if (kind == 10) {
-        centred_text(0xa0, 6, w1b_word(panel, 0x2c9eu, 0x2ce8u));
-        (void)W1C_CALL(w1c_sprintf1_g3)(0x9f5cu, 0x2c9fu, first);
-        centred_text(0xa0, 0x14, 0x9f5cu);
-        (void)W1C_CALL(w1c_sprintf1_g3)(0x9f5cu, 0x2cb4u, second);
+        centred_text(0xa0, 6, w1b_word(panel, W1C_ADDR(0x2c9eu, 0x233cu), W1C_ADDR(0x2ce8u, 0x2386u)));
+        (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f5cu, 0x9418u), W1C_ADDR(0x2c9fu, 0x233du), first);
+        centred_text(0xa0, 0x14, W1C_ADDR(0x9f5cu, 0x9418u));
+        (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f5cu, 0x9418u), W1C_ADDR(0x2cb4u, 0x2352u), second);
         row = 0x1f;
     } else {
-        centred_text(0xa0, 6, w1b_word(panel, 0x2c9eu, 0x2ceau));
-        (void)W1C_CALL(w1c_sprintf1_g3)(0x9f5cu, 0x2ccbu, second);
+        centred_text(0xa0, 6, w1b_word(panel, W1C_ADDR(0x2c9eu, 0x233cu), W1C_ADDR(0x2ceau, 0x2388u)));
+        (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f5cu, 0x9418u), W1C_ADDR(0x2ccbu, 0x2369u), second);
         row = 0x14;
     }
-    centred_text(0xa0, (int16_t)row, 0x9f5cu);
-    (void)W1C_CALL(w1c_sprintf1_g3)(0x9f5cu, 0x2cd4u,
+    centred_text(0xa0, (int16_t)row, W1C_ADDR(0x9f5cu, 0x9418u));
+    (void)W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0x9f5cu, 0x9418u), W1C_ADDR(0x2cd4u, 0x2372u),
                                     w1b_word(treasury, 0x20e0u, (uint16_t)(0x20e0u + w1b_word(side, 0x7ea6u, 0x7ea6u) * 0x14u)));
-    centred_text(0xa0, 0x2a, 0x9f5cu);
+    centred_text(0xa0, 0x2a, W1C_ADDR(0x9f5cu, 0x9418u));
     W1C_CALL(w1c_restore_pointer_g2)();
 }
 
@@ -117,8 +118,8 @@ void w1_open_save_slot_dialog(uint16_t mode, const uint8_t *panel, const uint8_t
     static const int16_t rows[4] = {0x1a, 0x2e, 0x42, 0x56};
     const int on = w1b_word(vga, 0x8716u, 0x8716u) != 0;
     const uint8_t letter = drive[0];
-    const int16_t width = (int16_t)w1b_word(panel, 0x2fbdu, 0x2fbeu);
-    const int16_t height = (int16_t)w1b_word(panel, 0x2fbdu, 0x2fc0u);
+    const int16_t width = (int16_t)w1b_word(panel, W1C_ADDR(0x2fbdu, 0x266bu), W1C_ADDR(0x2fbeu, 0x266cu));
+    const int16_t height = (int16_t)w1b_word(panel, W1C_ADDR(0x2fbdu, 0x266bu), W1C_ADDR(0x2fc0u, 0x266eu));
     int column, index;
 
     if (letter == 'A' || letter == 'B') {
@@ -131,7 +132,7 @@ void w1_open_save_slot_dialog(uint16_t mode, const uint8_t *panel, const uint8_t
         (uint16_t)((int16_t)((int16_t)w1b_word(screen, 0xacd4u, 0xacd6u) - height) / 3), (uint16_t)width,
         (uint16_t)height);
     w1b_put(handle, 0xb6f8u, 0xb6f8u,
-            W1C_CALL(w1c_create_board_window_g2)(0, placed, 0x2fbdu, w1b_word(style, 0x86ecu, 0x86ecu), 0));
+            W1C_CALL(w1c_create_board_window_g2)(0, placed, W1C_ADDR(0x2fbdu, 0x266bu), w1b_word(style, 0x86ecu, 0x86ecu), 0));
     for (column = 0; column < 2; ++column) {
         for (index = 0; index < 4; ++index) {
             bevel(columns[column], rows[index], 0x7d, 0xb, on ? 5 : 8, on ? 2 : 0x0f);

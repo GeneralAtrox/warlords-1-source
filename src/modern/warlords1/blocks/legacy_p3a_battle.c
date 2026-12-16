@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "battle_animation.h"
@@ -109,7 +110,7 @@ static void formation_icon(void *context, W1BattlePoint point, int generic)
     w1b_put(blocks->x, 0, slot, (uint16_t)point.x);
     w1b_put(blocks->y, 0, slot, (uint16_t)point.y);
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, source_x, source_y, 0x20, 0xe);
-    W1C_CALL(w1c_draw_masked_sprite_g2)(0x3fc, &rectangle, point.x, point.y, 0x41a, (uint16_t)rectangle,
+    W1C_CALL(w1c_draw_masked_sprite_g2)(W1C_ARMIES, &rectangle, point.x, point.y, W1C_ARMY_MASK, (uint16_t)rectangle,
                                         (uint16_t)(rectangle >> 16));
 }
 

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r7_g8.h"
 
@@ -22,7 +23,7 @@ void w1_dispatch_focused_tile_action(uint16_t argument, const uint8_t *focus_x, 
     if (W1C_CALL(w1c_get_board_button_state_g1)(2) == 0) {
         uint16_t city = W1C_CALL(w1c_city_at_tile_g8)(x, y);
 
-        if (city != 0 && cities[(uint16_t)(city - 0x4632u) + 0x19u] == *turn) {
+        if (city != 0 && cities[(uint16_t)(city - W1C_ADDR(0x4632u, 0x3a90u)) + 0x19u] == *turn) {
             w1b_put(selected_city, 0, 0, city);
             W1C_CALL(w1c_open_review_g8)(city);
         }

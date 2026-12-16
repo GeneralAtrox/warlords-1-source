@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_io.h"
@@ -36,39 +37,43 @@ static void present_p3c4(void *context, enum W1TurnEvent event, int side)
 
     switch (event) {
     case W1_EVENT_HUMAN_ELIMINATED:
-        (void)W1C_CALL(w1c_sprintf_r10c)(line, 0x344c, name);
+        (void)W1C_CALL(w1c_sprintf_r10c)(line, W1C_ADDR(0x344c, 0x2b6e), name);
         W1C_CALL(w1c_notice_r10c)(line);
         break;
     case W1_EVENT_SIDE_ELIMINATED:
-        (void)W1C_CALL(w1c_sprintf_r10c)(line, 0x3490, name);
+        (void)W1C_CALL(w1c_sprintf_r10c)(line, W1C_ADDR(0x3490, 0x2bb2), name);
         W1C_CALL(w1c_notice_r10c)(line);
         break;
     case W1_EVENT_SIDE_ELIMINATED_TIMED:
-        (void)W1C_CALL(w1c_sprintf_r10c)(line, 0x3475, name);
+        (void)W1C_CALL(w1c_sprintf_r10c)(line, W1C_ADDR(0x3475, 0x2b97), name);
         W1C_CALL(w1c_timed_message_p3c4)(line, 100);
         break;
     case W1_EVENT_NO_SURVIVORS:
-        notice_at_p3c4(0x34ab);
-        notice_at_p3c4(0x34cf);
-        notice_at_p3c4(0x34f4);
+        notice_at_p3c4(W1C_ADDR(0x34ab, 0x2bcd));
+        notice_at_p3c4(W1C_ADDR(0x34cf, 0x2bf1));
+        notice_at_p3c4(W1C_ADDR(0x34f4, 0x2c16));
         W1C_CALL(w1c_exit_game_to_dos_g2)();
         break;
     case W1_EVENT_HUMANS_DEFEATED:
-        notice_at_p3c4(0x3512);
-        notice_at_p3c4(0x3538);
+        notice_at_p3c4(W1C_ADDR(0x3512, 0x2c34));
+        notice_at_p3c4(W1C_ADDR(0x3538, 0x2c5a));
+#ifdef W1C_DEMO_102
+        notice_at_p3c4(0x2c82);
+#else
         notice_at_p3c4(0x355c);
         notice_at_p3c4(0x357a);
         notice_at_p3c4(0x359c);
+#endif
         break;
     case W1_EVENT_OBSERVE_ON:
         W1C_CALL(w1c_run_cursor_g8)(0x2086);
         break;
     case W1_EVENT_WAR_WON:
         W1C_CALL(w1c_dispatch_sound_g7)(3);
-        (void)W1C_CALL(w1c_sprintf_won_p3c4)(text->won, 0x35c1, (int16_t)(side + 1), name);
+        (void)W1C_CALL(w1c_sprintf_won_p3c4)(text->won, W1C_ADDR(0x35c1, 0x2c9e), (int16_t)(side + 1), name);
         W1C_CALL(w1c_notice_r10c)(text->won);
-        notice_at_p3c4(0x35de);
-        notice_at_p3c4(0x35fe);
+        notice_at_p3c4(W1C_ADDR(0x35de, 0x2cbb));
+        notice_at_p3c4(W1C_ADDR(0x35fe, 0x2cdb));
         break;
     default:
         break;
@@ -117,7 +122,7 @@ static void store_heroes_p3c4(const W1Inventory *world, const HeroBlocksP3c4 *bl
         if (!world->list.names[i]) continue;
         w1b_put(blocks->ids, 0, (uint16_t)(2 * i), (uint16_t)world->list.ids[i]);
         w1b_put(blocks->names, 0, (uint16_t)(2 * i),
-                (uint16_t)(0x217eu + (uint16_t)(world->list.names[i] - (const char *)world->items)));
+                (uint16_t)(W1C_ADDR(0x217eu, 0x187au) + (uint16_t)(world->list.names[i] - (const char *)world->items)));
     }
 }
 
@@ -130,7 +135,7 @@ static void store_heroes_p3c4(const W1Inventory *world, const HeroBlocksP3c4 *bl
    (ds:a9de) and two notices. Returns 1. */
 uint16_t w1b_finish_war_round(uint8_t *counts, uint8_t *upkeep, uint8_t *players, uint8_t *alive,
                               uint8_t *war_over, uint8_t *observe, const uint8_t *timed, const uint8_t *cities,
-                              const uint8_t *human, const uint8_t *names, const uint8_t *count, uint8_t *armies,
+                              uint8_t *human, const uint8_t *names, const uint8_t *count, uint8_t *armies,
                               uint8_t *won, uint8_t *items, uint8_t *active, uint8_t *heroes,
                               uint8_t *list_count, uint8_t *ids, uint8_t *list_names)
 {
@@ -154,13 +159,17 @@ uint16_t w1b_finish_war_round(uint8_t *counts, uint8_t *upkeep, uint8_t *players
     load_heroes_p3c4(&g->inventory, &hero_blocks);
     ending.winner = -1;
     ending.observe_computers = (uint8_t)(w1b_word(observe, 0, 0) != 0);
-    ending.timed_eliminations = (uint8_t)(w1b_word(timed, 0, 0) != 0);
+    ending.timed_eliminations = (uint8_t)(w1b_word(W1C_ADDR(timed, observe), 0, 0) != 0);
     ending.present = present_p3c4;
     ending.present_context = &text;
-    result = w1_finish_war_round(W1_RETAIL_210, g, &ending);
+    result = w1_finish_war_round(W1C_GAME_EDITION, g, &ending);
     store_words_p3c4(counts, g->city_counts, 8);
     store_words_p3c4(upkeep, g->production.upkeep, 8);
     store_words_p3c4(alive, g->alive, 8);
+#ifdef W1C_DEMO_102
+    (void)timed;
+    store_words_p3c4(human, g->diplomacy.human, 8);
+#endif
     memcpy(players, g->player_records, sizeof g->player_records);
     w1b_put(war_over, 0, 0, (uint16_t)g->war_over);
     store_heroes_p3c4(&g->inventory, &hero_blocks);

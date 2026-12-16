@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include "block_edition.h"
+#include "demo_diff_orders.h"
 #include <string.h>
 
 #include "army.h"
@@ -20,7 +22,7 @@
    pool (2000 records of 24 bytes, W1Army) is behind Ghidra segment 48f4h and the tile map behind 409dh (map words
    start at offset 42h, 109 a row of 0dah bytes). The side in turn is the word ds:7ea6h. */
 
-#define ARMY_SEGMENT_P3C8 0x38f4u
+#define ARMY_SEGMENT_P3C8 W1C_ARMY_SEG
 
 W1C_CALLEE_HOOK(int16_t, w1c_sprintf2_p3c8,
                 (uint8_t *unused_buffer, uint16_t format, uint16_t first, uint16_t second))
@@ -111,7 +113,7 @@ static void production_marker_p3c8(void *context, unsigned sx, unsigned sy, unsi
                                    unsigned x, unsigned y)
 {
     (void)context;
-    W1C_CALL(w1c_blit_g2)(0x3fc, (uint16_t)sx, (uint16_t)sy, (uint16_t)width, (uint16_t)height, 0x50a, (uint16_t)x,
+    W1C_CALL(w1c_blit_g2)(W1C_ARMIES, (uint16_t)sx, (uint16_t)sy, (uint16_t)width, (uint16_t)height, W1C_TACTICAL, (uint16_t)x,
                           (uint16_t)y);
 }
 
@@ -136,7 +138,7 @@ int16_t w1b_draw_production_indicators(int16_t side, int16_t draw, const uint8_t
 static void vector_marker_p3c8(void *context, int city, int kind)
 {
     (void)context;
-    W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(0x4632 + 100 * city), (uint16_t)kind);
+    W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * city), (uint16_t)kind);
 }
 
 void w1b_draw_city_vector_targets(int16_t city, int16_t copy, const uint8_t *cities, uint8_t *current,
@@ -148,18 +150,22 @@ void w1b_draw_city_vector_targets(int16_t city, int16_t copy, const uint8_t *cit
     if (!copy)
         W1C_CALL(w1c_prepare_review_r10a)(0, 0);
     else
-        W1C_CALL(w1c_blit_g2)(0x32a, 0, 0, 0xe0, 0xa0, 0x50a, 0, 0);
-    if (city != -1) w1b_put(current, 0, 0, (uint16_t)(0x4632 + 100 * city));
+        W1C_CALL(w1c_blit_g2)(W1C_STRATEGIC, 0, 0, 0xe0, 0xa0, W1C_TACTICAL, 0, 0);
+    if (city != -1) w1b_put(current, 0, 0, (uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * city));
     memcpy(world->cities, cities, sizeof world->cities);
     world->player = (int16_t)w1b_word(side, 0, 0);
-    index = (int16_t)(w1b_word(current, 0, 0) - 0x4632) / 100;
+    index = (int16_t)(w1b_word(current, 0, 0) - W1C_ADDR(0x4632, 0x3a90)) / 100;
     w1_draw_city_vector_targets_with(world, index, vector_marker_p3c8, 0);
+#ifndef W1C_DEMO_102
     W1C_CALL(w1c_hide_pointer_r10a)();
+#endif
     if (!copy)
         W1C_CALL(w1c_finish_review_g8)();
     else
-        W1C_CALL(w1c_blit_g2)(0x50a, 0, 0, 0xe0, 0xa0, 0x880e, 0x198, 5);
+        W1C_CALL(w1c_blit_g2)(W1C_TACTICAL, 0, 0, 0xe0, 0xa0, W1C_SCREEN, 0x198, 5);
+#ifndef W1C_DEMO_102
     W1C_CALL(w1c_restore_pointer_r10a)();
+#endif
 }
 
 /* 2f0e:0002. The click on a destination city while a unit is ordered with a vector: the tile of the click names the
@@ -173,7 +179,7 @@ static void order_notice_p3c8(uint16_t x, uint16_t y, uint8_t *tone)
     uint64_t rectangle = 0;
 
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, x, y, 0x22, 0x10);
-    W1C_CALL(w1c_copy_picture_to_window_g2)(0x528, &rectangle, 0x173, 0xa8);
+    W1C_CALL(w1c_copy_picture_to_window_g2)(W1C_TERRAIN, &rectangle, 0x173, 0xa8);
     if (w1b_word(tone, 0, 0) == 0) W1C_CALL(w1c_tone_r10a)();
     w1b_put(tone, 0, 0, 1);
 }
@@ -187,7 +193,7 @@ void w1b_send_selected_city_unit(int16_t x, int16_t y, uint8_t *cities, uint8_t 
     int who = (int)(w1b_word(side, 0, 0) & 7);
     uint16_t gold_at = (uint16_t)(20 * who);
     int16_t chosen = (int16_t)w1b_word(slot, 0, 0);
-    int16_t origin = (int16_t)((int16_t)(w1b_word(current, 0, 0) - 0x4632) / 100);
+    int16_t origin = (int16_t)((int16_t)(w1b_word(current, 0, 0) - W1C_ADDR(0x4632, 0x3a90)) / 100);
     int16_t destination;
     enum W1CityOrderResult result;
     uint8_t text[96];
@@ -203,7 +209,7 @@ void w1b_send_selected_city_unit(int16_t x, int16_t y, uint8_t *cities, uint8_t 
     orders.slot = chosen;
     for (int type = 0; type < W1_CITY_UNIT_TYPES && orders.count < W1_CITY_MENU_SLOTS; ++type)
         if (world->cities[origin].available[type]) orders.types[orders.count++] = (int16_t)type;
-    result = w1_send_selected_city_unit(&orders, W1_RETAIL_210, &game_p3c8, x, y);
+    result = w1_send_selected_city_unit(&orders, W1C_GAME_EDITION, &game_p3c8, x, y);
     if (result == W1_CITY_NO_CHANGE) return;
     if (result == W1_CITY_SAME_DESTINATION) {
         order_notice_p3c8(600, 0xb5, tone);
@@ -215,8 +221,8 @@ void w1b_send_selected_city_unit(int16_t x, int16_t y, uint8_t *cities, uint8_t 
         destination = w1_owned_city_on_tile(world, x, y);
         memcpy(cities, world->cities, sizeof world->cities);
         w1b_put(players, 0, gold_at, (uint16_t)game_p3c8.player_records[who].gold);
-        (void)W1C_CALL(w1c_sprintf2_p3c8)(text, 0x6c9b, (uint16_t)(0x4632 + 100 * origin + 4),
-                                          (uint16_t)(0x4632 + 100 * destination + 4));
+        (void)W1C_CALL(w1c_sprintf2_p3c8)(text, W1C_ADDR(0x6c9b, 0x6105), (uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * origin + 4),
+                                          (uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * destination + 4));
         W1C_CALL(w1c_notice_r10c)(text);
         w1b_put(current, 0, 0, 0);
         w1b_put(review, 0, 0, 999);
@@ -242,7 +248,7 @@ static void report_display_p3c8(void *context, enum W1ReportAction action, int16
     if (action == W1_REDRAW_MAP)
         W1C_CALL(w1c_prepare_review_r10a)(0, 0);
     else if (action == W1_MARK_CITY)
-        W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(0x4632 + 100 * city), (uint16_t)flag);
+        W1C_CALL(w1c_draw_strategic_map_g8)((uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * city), (uint16_t)flag);
     else if (action == W1_SHOW_MAP)
         W1C_CALL(w1c_finish_review_g8)();
     else
@@ -273,15 +279,15 @@ int16_t w1b_report_city_production(int16_t index, uint8_t *text, uint8_t *cities
     for (int i = 0; i < 8; ++i) world->found_group[i] = NULL;
     memset(&report, 0, sizeof report);
     for (int i = 0; i < 16; ++i)
-        report.units[i] = (const char *)names + ((int)w1b_word(names, 0x4440, (uint16_t)(0x44f2 + 2 * i)) - 0x4440);
-    report.port_blocked = (const char *)strings + (0x744e + 2 - 0x7440);
-    report.port_full = (const char *)strings + (0x7487 + 2 - 0x7440);
-    report.city_full = (const char *)strings + (0x74af + 2 - 0x7440);
-    report.produced = (const char *)strings + (0x747a - 0x7440);
-    report.to_city = (const char *)strings + (0x74aa - 0x7440);
+        report.units[i] = (const char *)names + ((int)w1b_word(names, W1C_ADDR(0x4440, 0x38d8), (uint16_t)(W1C_ADDR(0x44f2, 0x398a) + 2 * i)) - W1C_ADDR(0x4440, 0x38d8));
+    report.port_blocked = (const char *)strings + (W1C_ADDR(0x744e, 0x68ca) + 2 - W1C_ADDR(0x7440, 0x68bc));
+    report.port_full = (const char *)strings + (W1C_ADDR(0x7487, 0x6903) + 2 - W1C_ADDR(0x7440, 0x68bc));
+    report.city_full = (const char *)strings + (W1C_ADDR(0x74af, 0x692b) + 2 - W1C_ADDR(0x7440, 0x68bc));
+    report.produced = (const char *)strings + (W1C_ADDR(0x747a, 0x68f6) - W1C_ADDR(0x7440, 0x68bc));
+    report.to_city = (const char *)strings + (W1C_ADDR(0x74aa, 0x6926) - W1C_ADDR(0x7440, 0x68bc));
     report.selected_city = (int16_t)w1b_word(selected, 0, 0);
     report.display = report_display_p3c8;
-    result = w1_report_city_production(W1_RETAIL_210, world, &report, index, (char *)text, 100);
+    result = w1_report_city_production(W1C_GAME_EDITION, world, &report, index, (char *)text, 100);
     memcpy(cities, world->cities, sizeof world->cities);
     memcpy(serials, world->serials, sizeof world->serials);
     memcpy(upkeep, world->upkeep, sizeof world->upkeep);
@@ -302,12 +308,15 @@ typedef struct {
 
 static void unit_art_p3c8(void *context, const uint16_t *r)
 {
-    uint8_t picture[32] = { 0 };
-
     (void)context;
+#ifdef W1C_DEMO_102
+    w1_demo_unit_art(r);
+#else
+    uint8_t picture[32] = { 0 };
     if (!W1C_CALL(w1c_load_picture_p3c8)(1)) return;
-    W1C_CALL(w1c_blit_g2)(0x2ee, r[0], r[1], r[2], r[3], 0x880e, r[4], r[5]);
+    W1C_CALL(w1c_blit_g2)(0x2ee, r[0], r[1], r[2], r[3], W1C_SCREEN, r[4], r[5]);
     W1C_CALL(w1c_release_p3c8)(picture);
+#endif
 }
 
 static void unit_text_p3c8(void *context, unsigned row, const char *label)
@@ -325,8 +334,8 @@ void w1b_draw_city_unit_details(const uint8_t *cities, const uint8_t *current, c
     UnitDetails_p3c8 details;
     int type = (int16_t)w1b_word(types, 0xb6b2, (uint16_t)(0xb6b2 + 2 * (int16_t)w1b_word(slot, 0, 0)));
     const W1ProductionCity *city =
-        (const W1ProductionCity *)(const void *)(cities + (w1b_word(current, 0, 0) - 0x4632));
-    const char *name = (const char *)names + ((int)w1b_word(names, 0x4440, (uint16_t)(0x44f2 + 2 * type)) - 0x4440);
+        (const W1ProductionCity *)(const void *)(cities + (w1b_word(current, 0, 0) - W1C_ADDR(0x4632, 0x3a90)));
+    const char *name = (const char *)names + ((int)w1b_word(names, W1C_ADDR(0x4440, 0x38d8), (uint16_t)(W1C_ADDR(0x44f2, 0x398a) + 2 * type)) - W1C_ADDR(0x4440, 0x38d8));
 
     details.font = w1b_word(font, 0, 0);
     w1_draw_city_unit_details_with(&painter, &details, city, (unsigned)type, name);

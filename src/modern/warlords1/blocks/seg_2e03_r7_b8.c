@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "hooks_r7_g8.h"
 
@@ -13,17 +14,17 @@ void w1_draw_initial_hero_object_list(const uint8_t *count, const uint8_t *list,
 {
     int16_t objects = (int16_t)w1b_word(count, 0, 0);
 
-    W1C_CALL(w1c_sprintf0_g3)(0xaf06u, 0x6bfeu);
-    W1C_CALL(w1c_sprintf0_g3)(0xb262u, 0x6c00u);
-    W1C_CALL(w1c_sprintf0_g3)(0xb28eu, 0x6c02u);
+    W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xaf06u, 0xa19au), W1C_ADDR(0x6bfeu, 0x6068u));
+    W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xb262u, 0xa4f4u), W1C_ADDR(0x6c00u, 0x606au));
+    W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xb28eu, 0xa51eu), W1C_ADDR(0x6c02u, 0x606cu));
     if (objects > 0) {
-        W1C_CALL(w1c_sprintf0_g3)(0xaf06u, 0x6c04u);
-        W1C_CALL(w1c_sprintf1_g3)(0xb262u, 0x6c06u, w1b_word(list, 0xae32u, 0xae34u));
+        W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xaf06u, 0xa19au), W1C_ADDR(0x6c04u, 0x606eu));
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb262u, 0xa4f4u), W1C_ADDR(0x6c06u, 0x6070u), w1b_word(list, 0xae32u, 0xae34u));
         if (objects > 1) {
-            W1C_CALL(w1c_sprintf1_g3)(0xb28eu, 0x6c09u, w1b_word(list, 0xae32u, 0xae36u));
+            W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb28eu, 0xa51eu), W1C_ADDR(0x6c09u, 0x6073u), w1b_word(list, 0xae32u, 0xae36u));
         }
     }
-    W1C_CALL(w1c_draw_linked_board_captions_env)(w1b_word(context, 0, 0), 0x6bc6u, 0x4e, 10);
+    W1C_CALL(w1c_draw_linked_board_captions_env)(w1b_word(context, 0, 0), W1C_ADDR(0x6bc6u, 0x6030u), 0x4e, 10);
 }
 
 /* 2e03:0252. Move the selected entry (the word `index`) back (direction 0, from entry 1 on) or forward (direction 1,
@@ -36,33 +37,33 @@ void w1_browse_hero_object_list(int16_t direction, uint8_t *index, const uint8_t
     int16_t objects = (int16_t)w1b_word(count, 0, 0);
     int16_t at;
 
-    W1C_CALL(w1c_sprintf0_g3)(0xaf06u, 0x6c0cu);
-    W1C_CALL(w1c_sprintf0_g3)(0xb262u, 0x6c0eu);
-    W1C_CALL(w1c_sprintf0_g3)(0xb28eu, 0x6c10u);
+    W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xaf06u, 0xa19au), W1C_ADDR(0x6c0cu, 0x6076u));
+    W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xb262u, 0xa4f4u), W1C_ADDR(0x6c0eu, 0x6078u));
+    W1C_CALL(w1c_sprintf0_g3)(W1C_ADDR(0xb28eu, 0xa51eu), W1C_ADDR(0x6c10u, 0x607au));
     if (direction == 0) {
         if ((int16_t)w1b_word(index, 0, 0) < 1 || objects < 2) {
             return;
         }
         at = (int16_t)(w1b_word(index, 0, 0) - 1);
         w1b_put(index, 0, 0, (uint16_t)at);
-        W1C_CALL(w1c_sprintf1_g3)(0xaf06u, 0x6c12u, w1b_word(list, 0xae32u, (uint16_t)(0xae32u + 2 * at)));
-        W1C_CALL(w1c_sprintf1_g3)(0xb262u, 0x6c15u, w1b_word(list, 0xae32u, (uint16_t)(0xae34u + 2 * at)));
-        W1C_CALL(w1c_sprintf1_g3)(0xb28eu, 0x6c18u, w1b_word(list, 0xae32u, (uint16_t)(0xae36u + 2 * at)));
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xaf06u, 0xa19au), W1C_ADDR(0x6c12u, 0x607cu), w1b_word(list, 0xae32u, (uint16_t)(0xae32u + 2 * at)));
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb262u, 0xa4f4u), W1C_ADDR(0x6c15u, 0x607fu), w1b_word(list, 0xae32u, (uint16_t)(0xae34u + 2 * at)));
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb28eu, 0xa51eu), W1C_ADDR(0x6c18u, 0x6082u), w1b_word(list, 0xae32u, (uint16_t)(0xae36u + 2 * at)));
     } else if (direction == 1) {
         if ((int16_t)(objects - 1) <= (int16_t)w1b_word(index, 0, 0) || objects < 2) {
             return;
         }
         at = (int16_t)(w1b_word(index, 0, 0) + 1);
         w1b_put(index, 0, 0, (uint16_t)at);
-        W1C_CALL(w1c_sprintf1_g3)(0xaf06u, 0x6c1bu, w1b_word(list, 0xae32u, (uint16_t)(0xae32u + 2 * at)));
-        W1C_CALL(w1c_sprintf1_g3)(0xb262u, 0x6c1eu, w1b_word(list, 0xae32u, (uint16_t)(0xae34u + 2 * at)));
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xaf06u, 0xa19au), W1C_ADDR(0x6c1bu, 0x6085u), w1b_word(list, 0xae32u, (uint16_t)(0xae32u + 2 * at)));
+        W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb262u, 0xa4f4u), W1C_ADDR(0x6c1eu, 0x6088u), w1b_word(list, 0xae32u, (uint16_t)(0xae34u + 2 * at)));
         if ((int16_t)(objects - 1) != at) {
-            W1C_CALL(w1c_sprintf1_g3)(0xb28eu, 0x6c21u, w1b_word(list, 0xae32u, (uint16_t)(0xae36u + 2 * at)));
+            W1C_CALL(w1c_sprintf1_g3)(W1C_ADDR(0xb28eu, 0xa51eu), W1C_ADDR(0x6c21u, 0x608bu), w1b_word(list, 0xae32u, (uint16_t)(0xae36u + 2 * at)));
         }
     } else {
         return;
     }
-    W1C_CALL(w1c_draw_linked_label_fields_g3)(w1b_word(context, 0, 0), 0x6bc6u, 0x4e, 10, 0xb0);
+    W1C_CALL(w1c_draw_linked_label_fields_g3)(w1b_word(context, 0, 0), W1C_ADDR(0x6bc6u, 0x6030u), 0x4e, 10, 0xb0);
 }
 
 /* 2e03:038c. Hand the chosen list entry to the handler of the list mode (word b32c): 1 locate the magic item

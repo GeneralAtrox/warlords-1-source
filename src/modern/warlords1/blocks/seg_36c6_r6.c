@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -97,7 +98,7 @@ uint16_t w1_free_picture_storage(int16_t start, uint8_t *cursor)
     node = (uint8_t *)w1_near_pointer(current);
     while (node[5] != 0 || get16(node, 6) != (uint16_t)start) {
         if (current == w1b_word(cursor, 0xa506u, 0xa506u)) {
-            W1C_CALL(w1c_diagnostic_g3)(0x8720u);
+            W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x8720u, 0x7be6u));
         }
         current = get16(node, 0);
         node = (uint8_t *)w1_near_pointer(current);
@@ -136,26 +137,26 @@ uint16_t w1_free_picture_storage(int16_t start, uint8_t *cursor)
    block from a508. */
 uint16_t w1_acquire_picture_storage_descriptor(uint8_t *cursor, uint8_t *pool)
 {
-    uint16_t candidate = w1b_word(cursor, 0x8744u, 0x8744u);
+    uint16_t candidate = w1b_word(cursor, W1C_ADDR(0x8744u, 0x7c0au), W1C_ADDR(0x8744u, 0x7c0au));
     uint16_t stop = (uint16_t)(candidate - 10u);
 
-    if (stop < 0xa508u) {
-        stop = 0xa5c6u;
+    if (stop < W1C_ADDR(0xa508u, 0x971eu)) {
+        stop = W1C_ADDR(0xa5c6u, 0x97dcu);
     }
     for (;;) {
         uint8_t *flag;
 
-        if (candidate > 0xa5c6u) {
-            candidate = 0xa508u;
+        if (candidate > W1C_ADDR(0xa5c6u, 0x97dcu)) {
+            candidate = W1C_ADDR(0xa508u, 0x971eu);
         }
-        flag = pool + ((int32_t)(uint16_t)(candidate + 4u) - 0xa508L);
+        flag = pool + ((int32_t)(uint16_t)(candidate + 4u) - W1C_ADDR(0xa508L, 0x971eL));
         if (*flag == 0) {
             *flag = 1;
-            w1b_put(cursor, 0x8744u, 0x8744u, (uint16_t)(candidate + 10u));
+            w1b_put(cursor, W1C_ADDR(0x8744u, 0x7c0au), W1C_ADDR(0x8744u, 0x7c0au), (uint16_t)(candidate + 10u));
             return candidate;
         }
         if (candidate == stop) {
-            W1C_CALL(w1c_diagnostic_g3)(0x872fu);
+            W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x872fu, 0x7bf5u));
         }
         candidate = (uint16_t)(candidate + 10u);
     }

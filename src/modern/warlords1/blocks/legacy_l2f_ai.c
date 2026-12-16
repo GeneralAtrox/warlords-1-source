@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army.h"
@@ -31,7 +32,11 @@ uint16_t w1b_get_city_production(int16_t city, int16_t *type, int16_t *remaining
 /* 29b2:0278. Starts the computer player's production of `type` in `city` (vector to city `target` when `vector`),
    unless the side's gold (word ds:20e0h + 20 * side) is below the cost plus 30 after turn 5 (word ds:b6d4h). The
    build time is halved for a side whose word at ds:209eh is set. Returns 1 when production started. */
-uint16_t w1b_set_ai_production_order(int16_t city, int16_t vector, int16_t target, int16_t type, uint8_t *cities,
+uint16_t w1b_set_ai_production_order(int16_t city, int16_t vector, int16_t target, int16_t type,
+#ifdef W1C_DEMO_102
+                                     int16_t preference, /* 1fb6:47ac selects one of three city defaults for type -1. */
+#endif
+                                     uint8_t *cities,
                                      const uint8_t *side, uint8_t *players, const uint8_t *turn,
                                      const uint8_t *enhance)
 {
@@ -41,9 +46,9 @@ uint16_t w1b_set_ai_production_order(int16_t city, int16_t vector, int16_t targe
     int16_t started;
 
     memcpy(f_world.cities, cities, sizeof f_world.cities);
-    started = w1_set_ai_production_order(W1_RETAIL_210, &f_world, city, 0, type, vector != 0, target,
+    started = w1_set_ai_production_order(W1C_GAME_EDITION, &f_world, city, W1C_ADDR(0, preference), type, vector != 0, target,
                                          (int16_t)w1b_word(turn, 0, 0),
-                                         w1b_word(enhance, 0, (uint16_t)(2 * index)) != 0, &gold);
+                                         w1b_word(enhance, 0, (uint16_t)(W1C_GAME_EDITION == W1_DEMO_102 ? 0 : 2 * index)) != 0, &gold);
     memcpy(cities, f_world.cities, sizeof f_world.cities);
     w1b_put(gold_cell, 0, 0, (uint16_t)gold);
     return (uint16_t)started;
@@ -76,7 +81,7 @@ uint16_t w1b_initialize_ai_hostility(const uint8_t *human, const uint8_t *enemie
             relations.hostility[side][rival] = (int16_t)w1b_word(hostility, 0, (uint16_t)(16 * side + 2 * rival));
         }
     }
-    w1_initialize_ai_hostility(W1_RETAIL_210, &relations, &state);
+    w1_initialize_ai_hostility(W1C_GAME_EDITION, &relations, &state);
     for (int side = 0; side < 8; ++side) {
         for (int rival = 0; rival < 8; ++rival) {
             w1b_put(hostility, 0, (uint16_t)(16 * side + 2 * rival), (uint16_t)relations.hostility[side][rival]);
@@ -123,8 +128,8 @@ void w1b_update_conquest_priorities(const uint8_t *position, const uint8_t *citi
     }
     f_game.production = f_world;
     f_game.production.player = (int16_t)index;
-    f_game.diplomacy.human[index] = (int16_t)w1b_word(human, 0, (uint16_t)(2 * index));
-    f_game.difficulty[index] = (int16_t)w1b_word(level, 0, (uint16_t)(2 * index));
+    f_game.diplomacy.human[index] = (int16_t)w1b_word(human, 0, (uint16_t)(W1C_GAME_EDITION == W1_DEMO_102 ? 0 : 2 * index));
+    f_game.difficulty[index] = (int16_t)w1b_word(level, 0, (uint16_t)(W1C_GAME_EDITION == W1_DEMO_102 ? 0 : 2 * index));
     rules.city_links = link_words;
     war.game = &f_game;
     war.rules = &rules;

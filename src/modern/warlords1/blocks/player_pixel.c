@@ -1,3 +1,4 @@
+#include "block_edition.h"
 #include "player_orders.h"
 #include "hooks_r7_g8.h"
 #include "hooks_r10a.h"
@@ -21,7 +22,7 @@ static void pixel_send(int16_t x, int16_t y)
 static int16_t pixel_city(int16_t x, int16_t y)
 {
     uint16_t record = W1C_CALL(w1c_city_at_tile_g8)((uint16_t)x, (uint16_t)y);
-    return record ? (int16_t)((record - 0x4632) / 100) : -1;
+    return record ? (int16_t)((record - W1C_ADDR(0x4632, 0x3a90)) / 100) : -1;
 }
 
 /* 3232:000e. Let the original read the hotspot and control table. Translate
@@ -45,7 +46,7 @@ int16_t w1b_dispatch_player_pixel(int16_t event, const uint8_t *left, const uint
     result = w1_dispatch_player_pixel(&p, event, &controls);
     switch (p.action) {
     case W1_PIXEL_REVIEW: {
-        uint16_t record = (uint16_t)(0x4632 + 100 * p.city);
+        uint16_t record = (uint16_t)(W1C_ADDR(0x4632, 0x3a90) + 100 * p.city);
         w1b_put(current, 0, 0, record);
         W1C_CALL(w1c_open_review_g8)(record);
         break;

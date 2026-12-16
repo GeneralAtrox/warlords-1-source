@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 #include "block_io.h"
@@ -46,11 +47,12 @@ W1C_CALLEE_HOOK(uint16_t, w1c_probe_video_register_g5, (uint16_t port))
    offset 8 for INT 08h, the old vector going to the code segment's words at offset 4. */
 void w1_install_interrupt_handler_once(uint8_t *installed, uint16_t code_segment)
 {
+    (void)code_segment;
     if (installed[0] != 0) {
         return;
     }
     installed[0] = 1;
-    W1C_CALL(w1c_set_intr_g5)(8, code_segment, 8, 4);
+    W1C_CALL(w1c_set_intr_g5)(8, W1C_ADDR(code_segment, 0x1fac), W1C_ADDR(8, 0x5056), W1C_ADDR(4, 0x5052));
 }
 
 /* 39d7:0057: when the flag byte is 1, clear it and put back the INT 08h vector saved at the code segment's

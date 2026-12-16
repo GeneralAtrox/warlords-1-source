@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -49,7 +50,7 @@ void w1b_suggest_hero_name(const uint8_t *ds, uint8_t *used, uint8_t *suffix, ui
     memcpy(game.used_names, used, 63);
     game.name_suffix = (int16_t)l2_word(suffix);
     memset(name, 0, sizeof name);
-    w1_suggest_hero_name(W1_RETAIL_210, &game, &rules, name, &state);
+    w1_suggest_hero_name(W1C_GAME_EDITION, &game, &rules, name, &state);
     memcpy(used, game.used_names, 63);
     l2_put(suffix, (uint16_t)game.name_suffix);
     l2_put(rng, (uint16_t)state);
@@ -72,7 +73,7 @@ uint16_t w1b_refresh_side_movement(uint8_t *armies, const uint8_t *count, const 
     game.production.high_water = slots;
     game.production.player = (int16_t)l2_word(side);
     memcpy(records, armies, (size_t)slots * sizeof(W1Army));
-    result = w1_refresh_side_movement(W1_RETAIL_210, &game);
+    result = w1_refresh_side_movement(W1C_GAME_EDITION, &game);
     memcpy(armies, records, (size_t)slots * sizeof(W1Army));
     return (uint16_t)result;
 }

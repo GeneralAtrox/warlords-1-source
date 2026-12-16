@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5_g2.h"
@@ -12,7 +13,7 @@ int16_t w1_draw_strategic_focus_marker(const uint8_t *focus);
 
 static void present_view(void)
 {
-    W1C_CALL(w1c_blit_g2)(0x50a, 0, 0, 0xe0, 0xa0, 0x880e, 0x198, 5);
+    W1C_CALL(w1c_blit_g2)(W1C_TACTICAL, 0, 0, 0xe0, 0xa0, W1C_SCREEN, 0x198, 5);
 }
 
 /* 16c7:0150. Rebuild the overview. With the city layer wanted (`cities`) and already drawn (the cache word at
@@ -28,7 +29,7 @@ int16_t w1_redraw_strategic_map(int16_t cities, int16_t force, uint8_t *cached, 
     }
     W1C_CALL(w1c_hide_pointer_g2)();
     (void)w1_erase_strategic_focus_marker(focus);
-    W1C_CALL(w1c_blit_g2)(0x32a, 0, 0, 0xe0, 0xa0, 0x50a, 0, 0);
+    W1C_CALL(w1c_blit_g2)(W1C_STRATEGIC, 0, 0, 0xe0, 0xa0, W1C_TACTICAL, 0, 0);
     if (cities == 0) {
         cached[0] = 0;
         cached[1] = 0;

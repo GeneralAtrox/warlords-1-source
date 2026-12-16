@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_r5_g2.h"
@@ -14,7 +15,7 @@
    (the descriptor at 1f50h, a pointer into `desc`): heading table +0, action table +2, heading count +4, action
    count +6, and the shared state +8. */
 
-#define BARAD ((uint16_t)((bar) - desc + 0x1f50u))
+#define BARAD ((uint16_t)((bar) - desc + W1C_ADDR(0x1f50u, 0x1688u)))
 #define BAR(offset) MW(BARAD + (offset))
 
 /* The index of the last heading record whose id is the stored heading (state +26); -1 when none or no records. */

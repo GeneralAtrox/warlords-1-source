@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 
@@ -13,9 +14,11 @@ void w1_wait_effect_ticks_r9h(uint16_t ticks, uint8_t *active)
     w1_port_out(0x43, 0xb6, 1);
     w1_port_out(0x42, 0x02, 1);
     w1_port_out(0x42, 0x00, 1);
+    /* Preserve the DOS tick loop even when only its final word is observed. */
+    volatile uint16_t remaining = ticks;
     do {
-        --ticks;
-    } while (ticks != 0);
+        --remaining;
+    } while (remaining != 0);
     active[0] = 0;
     active[1] = 0;
 }

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_hooks.h"
 
@@ -60,7 +61,7 @@ void w1_draw_masked_picture_planes(int16_t source_x, int16_t source_y, int16_t w
 
     for (uint16_t plane = 0; plane < planes; ++plane) {
         (void)W1C_CALL(w1c_select_display_plane)(plane);
-        if (destination == 0x880eu) {
+        if (destination == W1C_SCREEN) {
             w1_draw_masked_words_to_screen_plane(source_planes[plane], source_offset, (int16_t)word(source_stride),
                                                  screen_planes[plane], sar16((uint16_t)destination_x, byte_shift[0]),
                                                  destination_y, words, height, mask_plane0, mask_offset,

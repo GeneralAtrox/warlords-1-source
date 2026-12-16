@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "battlefield.h"
@@ -27,7 +28,7 @@ W1C_CALLEE(void, w1c_close_dialog_p3c10, (void)); /* 1888:0fca */
 W1C_CALLEE_HOOK(void, w1c_attack_prelude_p3c19, (int16_t x, int16_t y)) /* 2289:0653 */
 W1C_CALLEE_HOOK(void, w1c_battle_backdrop_p3c19, (int16_t neutral)) /* 1ae7:04d2 */
 
-enum { CITIES_P3C19 = 0x4632, CITY_SIZE_P3C19 = 100 };
+enum { CITIES_P3C19 = W1C_ADDR(0x4632, 0x3a90), CITY_SIZE_P3C19 = 100 };
 
 static uint8_t *ds_p3c19(uint16_t offset)
 {
@@ -47,7 +48,9 @@ static void battle_p3c19(void *display, const W1Battlefield *battle, int won)
 {
     (void)display;
     (void)battle;
+#ifndef W1C_DEMO_102
     W1C_CALL(w1c_erase_strategic_focus_marker_g7)();
+#endif
     W1C_CALL(w1c_battle_backdrop_p3c19)(1);
     W1C_CALL(w1c_draw_formations_p3c10)(1);
     W1C_CALL(w1c_animate_casualties_p3c10)(1, (int16_t)won);
@@ -59,7 +62,7 @@ static void notice_p3c19(void *display, const W1Battlefield *battle, int won)
 {
     (void)display;
     (void)battle;
-    W1C_CALL(w1c_war_notice_r10a)(won ? 0x3dde : 0x3df2);
+    W1C_CALL(w1c_war_notice_r10a)(won ? W1C_ADDR(0x3dde, 0x32be) : W1C_ADDR(0x3df2, 0x32d2));
 }
 
 /* The strategic map (16c7:0150(1, 1)) and the tactical view (1a12:0214). */
@@ -77,8 +80,8 @@ static void review_p3c19(void *display, int16_t city)
     uint16_t record = (uint16_t)(CITIES_P3C19 + CITY_SIZE_P3C19 * city);
 
     (void)display;
-    w1b_put(ds_p3c19(0x737e), 0, 0, record);
-    (void)w1b_deselect_player_army(1, 1, 0, ds_p3c19(0xb2e2), (uint8_t *)w1_dos_pointer(0x38f4, 0xbc14));
+    w1b_put(ds_p3c19(W1C_ADDR(0x737e, 0x67e8)), 0, 0, record);
+    (void)w1b_deselect_player_army(1, 1, 0, ds_p3c19(W1C_ADDR(0xb2e2, 0xa56a)), (uint8_t *)w1_dos_pointer(W1C_ARMY_SEG, 0xbc14));
     W1C_CALL(w1c_open_review_g8)(record);
 }
 
@@ -98,10 +101,10 @@ int16_t w1b_resolve_neutral_assault(int16_t x, int16_t y)
     uint32_t state;
     int16_t result;
 
-    memcpy(&state, ds_p3c19(0x8fa2), sizeof state);
+    memcpy(&state, ds_p3c19(W1C_ADDR(0x8fa2, 0x8478)), sizeof state);
     war->assault_presenter = &w1b_neutral_presenter_p3c19;
     result = w1_resolve_neutral_assault(war, b, &state, x, y);
-    memcpy(ds_p3c19(0x8fa2), &state, sizeof state);
+    memcpy(ds_p3c19(W1C_ADDR(0x8fa2, 0x8478)), &state, sizeof state);
     w1b_store_field_p3c9(b, 0);
     w1b_store_war_p3c9();
     return result;

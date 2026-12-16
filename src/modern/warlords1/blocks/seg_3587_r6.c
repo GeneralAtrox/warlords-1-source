@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -26,7 +27,7 @@ uint16_t w1_initialize_bitmap_font_descriptor(uint8_t *storage, uint16_t storage
     if (storage_offset == 0) {
         storage_offset = W1C_CALL(w1c_calloc_g3)(1, 0x18);
         if (storage_offset == 0) {
-            W1C_CALL(w1c_diagnostic_g3)(0x86ceu);
+            W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x86ceu, 0x7b9cu));
             return 0;
         }
         descriptor = (uint8_t *)w1_near_pointer(storage_offset);

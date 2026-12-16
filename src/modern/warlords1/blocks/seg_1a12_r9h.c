@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "hooks_group2.h"
@@ -33,7 +34,7 @@ uint16_t w1_redraw_tactical_view_r9h(const uint8_t *focus, const uint8_t *select
     W1C_CALL(w1c_draw_ground_items_r9h)(-1, -1);
     W1C_CALL(w1c_draw_visible_armies_r9h)(-1, -1);
     (void)W1C_CALL(w1c_set_rectangle_bounds_g2)(&rectangle, 0, 0, 0x168, 0xa0);
-    W1C_CALL(w1c_copy_picture_to_window_g2)(0x50a, &rectangle, 8, 5);
+    W1C_CALL(w1c_copy_picture_to_window_g2)(W1C_TACTICAL, &rectangle, 8, 5);
     if (selection != 0) {
         const uint8_t *point = selection;
 

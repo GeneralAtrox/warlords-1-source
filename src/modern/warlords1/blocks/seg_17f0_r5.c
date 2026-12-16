@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "hooks_group2.h"
@@ -61,10 +62,10 @@ void w1_update_board_pointer_position(const uint8_t *mouse_flag, const uint8_t *
         if (word_at(graphics_flag) != 0) {
             w1_wait_for_vertical_retrace();
         }
-        W1C_CALL(w1c_pin_blit8_g1)(0x24b6, 0, 0, (int16_t)word_at(size), (int16_t)word_at(size + 2), 0x880e,
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_ADDR(0x24b6, 0x1bb0), 0, 0, (int16_t)word_at(size), (int16_t)word_at(size + 2), W1C_SCREEN,
                                    (int16_t)(word_at(old_position) & 0xfff8u), (int16_t)word_at(old_position + 2));
-        W1C_CALL(w1c_pin_blit8_g1)(0x880e, (int16_t)(word_at(new_position) & 0xfff8u), (int16_t)word_at(new_position + 2),
-                                   (int16_t)word_at(size), (int16_t)word_at(size + 2), 0x24b6, 0, 0);
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_SCREEN, (int16_t)(word_at(new_position) & 0xfff8u), (int16_t)word_at(new_position + 2),
+                                   (int16_t)word_at(size), (int16_t)word_at(size + 2), W1C_ADDR(0x24b6, 0x1bb0), 0, 0);
         W1C_CALL(w1c_draw_pointer_g1)(word_at(new_position), word_at(new_position + 2));
         put_word(old_position, word_at(new_position));
         put_word(old_position + 2, word_at(new_position + 2));
@@ -79,8 +80,8 @@ void w1_restore_board_pointer_after_redraw(uint8_t *depth, const uint8_t *positi
 
     put_word(depth, value);
     if ((int16_t)value < 1) {
-        W1C_CALL(w1c_pin_blit8_g1)(0x880e, (int16_t)(word_at(position) & 0xfff8u), (int16_t)word_at(position + 2),
-                                   (int16_t)word_at(size), (int16_t)word_at(size + 2), 0x24b6, 0, 0);
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_SCREEN, (int16_t)(word_at(position) & 0xfff8u), (int16_t)word_at(position + 2),
+                                   (int16_t)word_at(size), (int16_t)word_at(size + 2), W1C_ADDR(0x24b6, 0x1bb0), 0, 0);
         W1C_CALL(w1c_draw_pointer_g1)(word_at(position), word_at(position + 2));
     }
 }
@@ -92,7 +93,7 @@ void w1_hide_board_pointer_for_redraw(uint8_t *depth, const uint8_t *position, c
 
     put_word(depth, (uint16_t)(old + 1u));
     if (old == 0) {
-        W1C_CALL(w1c_pin_blit8_g1)(0x24b6, 0, 0, (int16_t)word_at(size), (int16_t)word_at(size + 2), 0x880e,
+        W1C_CALL(w1c_pin_blit8_g1)(W1C_ADDR(0x24b6, 0x1bb0), 0, 0, (int16_t)word_at(size), (int16_t)word_at(size + 2), W1C_SCREEN,
                                    (int16_t)(word_at(position) & 0xfff8u), (int16_t)word_at(position + 2));
     }
 }
@@ -128,8 +129,8 @@ void w1_draw_board_pointer(uint16_t x, uint16_t y, const uint8_t *size, const ui
 {
     uint16_t strip = (uint16_t)((x & 7u) * (uint16_t)(word_at(image_width) + 8u));
 
-    W1C_CALL(w1c_pin_blit11_g1)(0x24d8, (int16_t)strip, 0, (int16_t)((word_at(size) + 0xfu) & 0xfff0u),
-                                (int16_t)word_at(size + 2), 0x880e, (int16_t)(x & 0xfff8u), (int16_t)y, 0x2514,
+    W1C_CALL(w1c_pin_blit11_g1)(W1C_ADDR(0x24d8, 0x1bd2), (int16_t)strip, 0, (int16_t)((word_at(size) + 0xfu) & 0xfff0u),
+                                (int16_t)word_at(size + 2), W1C_SCREEN, (int16_t)(x & 0xfff8u), (int16_t)y, W1C_ADDR(0x2514, 0x1c0e),
                                 (int16_t)strip, 0);
 }
 

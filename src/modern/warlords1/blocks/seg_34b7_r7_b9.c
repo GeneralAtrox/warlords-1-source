@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_io.h"
 #include "block_words.h"
@@ -62,7 +63,7 @@ uint16_t w1_initialize_drawing_context(uint8_t *storage, uint16_t storage_offset
     if (storage_offset == 0) {
         storage_offset = W1C_CALL(w1c_calloc_g3)(1, 0x40);
         if (storage_offset == 0) {
-            W1C_CALL(w1c_diagnostic_g3)(0x85eeu);
+            W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x85eeu, 0x7abcu));
             return 0;
         }
         context = (uint8_t *)w1_near_pointer(storage_offset);
@@ -94,7 +95,7 @@ uint16_t w1_initialize_drawing_context(uint8_t *storage, uint16_t storage_offset
                                                     get16(rectangle, 6));
         if (W1C_CALL(w1c_allocate_planar_picture_g2)(context + 0x14, get16(context, 0x36), get16(context, 0x38)) ==
             0) {
-            W1C_CALL(w1c_diagnostic_g3)(0x8606u);
+            W1C_CALL(w1c_diagnostic_g3)(W1C_ADDR(0x8606u, 0x7ad4u));
         } else {
             context[0x12] |= 1u;
             W1C_CALL(w1c_pin_blit8_g1)(get16(context, 0), get16(context, 0x32), get16(context, 0x34),

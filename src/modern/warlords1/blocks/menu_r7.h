@@ -25,6 +25,15 @@ typedef struct W1Menu {
 
 static inline uint8_t *w1m_at(const W1Menu *m, uint16_t a)
 {
+#ifdef W1C_DEMO_102
+    /* 1000:470c binds a six-heading, 22-action bar. The layout cases
+       also pass explicit caller-owned records at the addresses below. */
+    W1M_RANGE(m, a, nav, 0x933au, 0x80u);
+    W1M_RANGE(m, a, desc, 0x1688u, 10u);
+    W1M_RANGE(m, a, table, 0x14f4u, 0xe4u);
+    W1M_RANGE(m, a, actions, 0x15d8u, 0xb0u);
+    W1M_RANGE(m, a, text, 0x12b0u, 0x244u);
+#endif
     W1M_RANGE(m, a, ptrs, 0x9e78u, 6u);
     W1M_RANGE(m, a, nav, 0x9e7eu, 0x80u);
     W1M_RANGE(m, a, desc, 0x1f50u, 10u);

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "army_cycle.h"
@@ -18,8 +19,8 @@ static void put_far_p3c6(uint8_t *selection, uint16_t address, const W1Army *uni
 {
     uint16_t offset = unit ? (uint16_t)((unit - pool) * (int)sizeof(W1Army)) : 0;
 
-    w1b_put(selection, 0xb2b6, address, offset);
-    w1b_put(selection, 0xb2b6, (uint16_t)(address + 2), unit ? 0x38f4u : 0);
+    w1b_put(selection, W1C_ADDR(0xb2b6, 0xa546), address, offset);
+    w1b_put(selection, W1C_ADDR(0xb2b6, 0xa546), (uint16_t)(address + 2), unit ? W1C_ARMY_SEG : 0);
 }
 
 /* 1c8b:02c0. Selects the whole stack on the tile of the army at (offset, segment): live w1_select_cycle_group
@@ -47,9 +48,9 @@ uint16_t w1b_select_cycle_group(uint16_t offset, uint16_t segment, uint8_t *armi
     game.production.player = (int8_t)side[0];
     result = w1_select_cycle_group(&orders, &pool[offset / sizeof(W1Army)]);
     for (int i = 0; i < 8; ++i)
-        put_far_p3c6(selection, (uint16_t)(0xb2ba + 4 * i), chosen->slot[i], pool);
-    put_far_p3c6(selection, 0xb2e2, chosen->leader, pool);
-    put_far_p3c6(selection, 0xb2b6, orders.hero, pool);
+        put_far_p3c6(selection, (uint16_t)(W1C_ADDR(0xb2ba, 0xa54a) + 4 * i), chosen->slot[i], pool);
+    put_far_p3c6(selection, W1C_ADDR(0xb2e2, 0xa56a), chosen->leader, pool);
+    put_far_p3c6(selection, W1C_ADDR(0xb2b6, 0xa546), orders.hero, pool);
     w1b_put(group, 0, 0, (uint16_t)chosen->group_active);
     W1C_CALL(w1c_group_travel_p3c6)();
     W1C_CALL(w1c_clear_marker_r10a)();

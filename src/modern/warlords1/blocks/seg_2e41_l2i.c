@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 
 #include "block_words.h"
 #include "hooks_group2.h"
@@ -63,7 +64,7 @@ int16_t w1_draw_gold_report_l2i(const uint8_t *players)
 
     W1C_CALL(w1c_prepare_review_r10a)(1, 1);
     W1C_CALL(w1c_clear_caption_r10a)();
-    W1C_CALL(w1c_war_heading_l2i)(0x6c79);
+    W1C_CALL(w1c_war_heading_l2i)(W1C_ADDR(0x6c79, 0x60e3));
     for (side = 0; side < 8; ++side) {
         int16_t value = (int16_t)((int16_t)w1b_word(players, 0, (uint16_t)(side * 20)) / 20);
         if (value > 500) {
@@ -91,16 +92,16 @@ int16_t w1_draw_production_report_l2i(const uint8_t *turn)
     int16_t side;
 
     W1C_CALL(w1c_hide_pointer_r10a)();
-    W1C_CALL(w1c_blit_g2)(0x32a, 0, 0, 0xe0, 0xa0, 0x50a, 0, 0);
+    W1C_CALL(w1c_blit_g2)(W1C_STRATEGIC, 0, 0, 0xe0, 0xa0, W1C_TACTICAL, 0, 0);
     W1C_CALL(w1c_clear_caption_r10a)();
-    W1C_CALL(w1c_war_heading_l2i)(0x6c7e);
+    W1C_CALL(w1c_war_heading_l2i)(W1C_ADDR(0x6c7e, 0x60e8));
     for (side = 0; side < 8; ++side) {
         int16_t value = W1C_CALL(w1c_side_indicators_l2i)(side, side == (int16_t)w1b_word(turn, 0, 0));
         value = (int16_t)(uint16_t)(value << 2);
         bars[side] = value > 500 ? 500 : value;
     }
     W1C_CALL(w1c_erase_strategic_focus_marker_g7)();
-    W1C_CALL(w1c_blit_g2)(0x50a, 0, 0, 0xe0, 0xa0, 0x880e, 0x198, 5);
+    W1C_CALL(w1c_blit_g2)(W1C_TACTICAL, 0, 0, 0xe0, 0xa0, W1C_SCREEN, 0x198, 5);
     for (side = 0; side < 8; ++side) {
         W1C_CALL(w1c_war_bar_l2i)(side, bars[side]);
     }

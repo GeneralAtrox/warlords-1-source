@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "hooks_r10c.h"
@@ -46,7 +47,7 @@ int16_t w1_initialize_world_state_r10c(uint8_t *counters, uint8_t *ready, uint8_
     set_word(view + 2, 0);
     memset(rows, 0, 0x1380);
     set_word(pointer, 0);
-    set_word(pointer + 2, 0x38f4);
+    set_word(pointer + 2, W1C_ARMY_SEG);
     for (side = 0; side < 8; ++side) {
         const uint8_t *record = sides + 2 + side * 0x14;
         uint16_t at = (uint16_t)(word_at(record) * 2 + (int16_t)word_at(record + 2) * 0xda);

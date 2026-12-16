@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_words.h"
@@ -16,7 +17,7 @@ static W1Army item_pool[W1_ARMY_SLOTS];
 /* The army record a far pointer (offset, segment) names, or NULL when it is not a record of the army segment. */
 static const W1Army *pool_army(uint16_t offset, uint16_t segment)
 {
-    if (segment != 0x38f4u || offset % 24u != 0) {
+    if (segment != W1C_ARMY_SEG || offset % 24u != 0) {
         return NULL;
     }
     return &item_pool[offset / 24u];
@@ -43,9 +44,9 @@ int16_t w1b_build_object_list_l2h(int16_t query, int16_t x, int16_t y, uint16_t 
         uint16_t at = 0;
 
         if (name != NULL && query == W1_ALL_SITES) {
-            at = (uint16_t)(0x7eca + (uint16_t)(name - world.sites[0].name));
+            at = (uint16_t)(W1C_ADDR(0x7eca, 0x739c) + (uint16_t)(name - world.sites[0].name));
         } else if (name != NULL) {
-            at = (uint16_t)(0x217e + (uint16_t)(name - world.items[0].name));
+            at = (uint16_t)(W1C_ADDR(0x217e, 0x187a) + (uint16_t)(name - world.items[0].name));
         }
         w1b_put(ids, 0, (uint16_t)(2 * i), (uint16_t)world.list.ids[i]);
         w1b_put(names, 0, (uint16_t)(2 * i), at);
@@ -60,12 +61,12 @@ int16_t w1b_build_object_list_l2h(int16_t query, int16_t x, int16_t y, uint16_t 
 int16_t w1_open_take_menu_l2h(const uint8_t *view, int16_t present, const uint8_t *hero, uint8_t *mode)
 {
     if ((w1b_word(view, 0, 0) | w1b_word(view, 0, 2)) == 0 || !present) {
-        W1C_CALL(w1c_war_notice_r10a)(0x664c);
+        W1C_CALL(w1c_war_notice_r10a)(W1C_ADDR(0x664c, 0x5ab6));
         W1C_CALL(w1c_redraw_panel_r10a)();
         return 0;
     }
     W1C_CALL(w1c_open_item_dialog_r10a)(3, (int16_t)w1b_word(hero, 0, 0), (int16_t)w1b_word(hero, 0, 2), 0, 0);
-    W1C_CALL(w1c_status_word_r10a)(0x6672);
+    W1C_CALL(w1c_status_word_r10a)(W1C_ADDR(0x6672, 0x5adc));
     w1b_put(mode, 0, 0, 3);
     W1C_CALL(w1c_open_dialog_r10a)(5);
     return 1;
@@ -112,7 +113,7 @@ int16_t w1_offer_construction_l2h(int16_t present, const uint8_t *leader, uint8_
                              (uint16_t)(2 * (w1b_word(tiles, 0, (uint16_t)(0xda * y + 2 * x + 0x42)) & 0x7f)));
     w1b_put(quote, 0, 4, (uint16_t)kind);
     if (kind != 10 && kind != 7) {
-        notice = 0x4592;
+        notice = W1C_ADDR(0x4592, 0x39f0);
         goto refuse;
     }
     if (kind == 10) {
@@ -142,7 +143,7 @@ int16_t w1_offer_construction_l2h(int16_t present, const uint8_t *leader, uint8_
             return 0;
         }
         if (defense >= 10) {
-            notice = 0x45b2;
+            notice = W1C_ADDR(0x45b2, 0x3a10);
             goto refuse;
         }
     } else {
@@ -150,7 +151,7 @@ int16_t w1_offer_construction_l2h(int16_t present, const uint8_t *leader, uint8_
     }
     price = (int16_t)w1b_word(quote, 0, 0);
     if ((int16_t)w1b_word(players, 0, (uint16_t)(20 * (int16_t)w1b_word(side, 0, 0))) < price) {
-        notice = 0x45d7;
+        notice = W1C_ADDR(0x45d7, 0x3a35);
         goto refuse;
     }
     return W1C_CALL(w1c_confirm_build_l2h)(kind, (int16_t)w1b_word(quote, 0, 10), price);
@@ -172,13 +173,13 @@ void w1_build_fortification_l2h(const uint8_t *quote, uint8_t *cities, uint8_t *
 
     if (w1b_word(quote, 0, 4) == 10) {
         ++cities[(uint16_t)(100 * w1b_word(quote, 0, 2)) + 0x18];
-        notice = 0x45f8;
+        notice = W1C_ADDR(0x45f8, 0x3a56);
     } else {
         uint16_t at = (uint16_t)(0xda * w1b_word(quote, 0, 8) + 2 * w1b_word(quote, 0, 6) + 0x42);
 
         w1b_put(tiles, 0, at, (uint16_t)((w1b_word(tiles, 0, at) & 0xff80) | (uint16_t)(who + 2)));
         W1C_CALL(w1c_redraw_tactical_view_g5)();
-        notice = 0x4619;
+        notice = W1C_ADDR(0x4619, 0x3a77);
     }
     W1C_CALL(w1c_war_notice_r10a)(notice);
     w1b_put(players, 0, gold_at, (uint16_t)(w1b_word(players, 0, gold_at) - w1b_word(quote, 0, 0)));

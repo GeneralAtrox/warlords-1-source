@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include "block_hooks.h"
 #include "block_io.h"
 #include "hooks_r5_g2.h"
@@ -24,8 +25,8 @@ void w1_draw_masked_sprite_r9g(uint16_t destination, const uint8_t *rect, int16_
                                uint16_t mask, int16_t mask_x, int16_t mask_y, const uint8_t *context,
                                const uint8_t *graphics)
 {
-    uint8_t *sprite = (uint8_t *)w1_near_pointer(0x862e);
-    uint8_t *shade = (uint8_t *)w1_near_pointer(0x864c);
+    uint8_t *sprite = (uint8_t *)w1_near_pointer(W1C_ADDR(0x862e, 0x7afc));
+    uint8_t *shade = (uint8_t *)w1_near_pointer(W1C_ADDR(0x864c, 0x7b1a));
     const uint8_t *ctx;
     int16_t width, height, left;
     uint16_t mask_picture = 0;
@@ -38,18 +39,18 @@ void w1_draw_masked_sprite_r9g(uint16_t destination, const uint8_t *rect, int16_
     height = (int16_t)word_at(rect + 6);
     left = (int16_t)(x & 0xf);
     (void)W1C_CALL(w1c_allocate_planar_picture_g1)(sprite, width, (uint16_t)height);
-    W1C_CALL(w1c_prepare_picture_g8)(0x862e, 0);
+    W1C_CALL(w1c_prepare_picture_g8)(W1C_ADDR(0x862e, 0x7afc), 0);
     W1C_CALL(w1c_pin_blit8_g1)(destination, (int16_t)word_at(rect), (int16_t)word_at(rect + 2),
-                               (int16_t)word_at(rect + 4), height, 0x862e, left, 0);
+                               (int16_t)word_at(rect + 4), height, W1C_ADDR(0x862e, 0x7afc), left, 0);
     if (word_at(graphics) != 0) {
         (void)W1C_CALL(w1c_allocate_planar_picture_with_plane_count_g2)(shade, (uint16_t)width, (uint16_t)height,
                                                                          ((const uint8_t *)w1_near_pointer(mask))[0x18]);
-        W1C_CALL(w1c_prepare_picture_g8)(0x864c, 0xf);
+        W1C_CALL(w1c_prepare_picture_g8)(W1C_ADDR(0x864c, 0x7b1a), 0xf);
         W1C_CALL(w1c_pin_blit8_g1)(mask, mask_x, mask_y,
-                                   (int16_t)word_at(rect + 4), height, 0x864c, left, 0);
-        mask_picture = 0x864c;
+                                   (int16_t)word_at(rect + 4), height, W1C_ADDR(0x864c, 0x7b1a), left, 0);
+        mask_picture = W1C_ADDR(0x864c, 0x7b1a);
     }
-    W1C_CALL(w1c_pin_blit11_g1)(0x862e, 0, 0, width, height, word_at(ctx), (int16_t)(x & 0xfff0), y,
+    W1C_CALL(w1c_pin_blit11_g1)(W1C_ADDR(0x862e, 0x7afc), 0, 0, width, height, word_at(ctx), (int16_t)(x & 0xfff0), y,
                                 mask_picture, 0, 0);
     (void)W1C_CALL(w1c_release_picture_planes_g1)(sprite);
     if (mask_picture != 0)

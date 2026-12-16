@@ -1,7 +1,9 @@
 #include <stdint.h>
+#include "block_edition.h"
 #include <string.h>
 
 #include "block_hooks.h"
+#include "block_io.h"
 #include "block_words.h"
 #include "computer/city_strategy.h"
 #include "offensive_orders.h"
@@ -56,10 +58,15 @@ int16_t w1b_plan_city_defense(int16_t city, uint8_t *garrison, uint8_t *reserve,
     W1CityStrategyRules rules;
     int16_t place[W1_CITY_LINKS], quota = 0, spare = 0, result;
     int16_t who = (int16_t)w1b_word(side, 0, 0);
-    uint32_t unused_rng = 0;
+    uint32_t state = 0;
 
     memset(&rules, 0, sizeof rules);
     load_words_p3c5(rules.defense_price, prices, 11);
+#ifdef W1C_DEMO_102
+    (void)reserve;
+    load_words_p3c5(rules.fortify_threshold, w1_near_pointer(0x38ac), 11);
+    memcpy(&state, w1_near_pointer(0x8478), sizeof state);
+#endif
     load_words_p3c5(place, links + 12 * city, W1_CITY_LINKS);
     memcpy(b5_game.production.cities, cities, sizeof b5_game.production.cities);
     memcpy(b5_game.player_records, players, sizeof b5_game.player_records);
@@ -70,14 +77,18 @@ int16_t w1b_plan_city_defense(int16_t city, uint8_t *garrison, uint8_t *reserve,
     load_words_p3c5(&b5_game.diplomacy.hostility[0][0], hostility, 64);
     b5_game.production.player = who;
     b5_game.production.tiles = tiles;
-    result = w1_plan_city_defense(W1_RETAIL_210, &b5_game, who, city, place, &rules, &unused_rng, &quota, &spare);
+    result = w1_plan_city_defense(W1C_GAME_EDITION, &b5_game, who, city, place, &rules, &state, &quota, &spare);
     memcpy(cities, b5_game.production.cities, sizeof b5_game.production.cities);
     memcpy(players, b5_game.player_records, sizeof b5_game.player_records);
     store_words_p3c5(counts, b5_game.city_counts, 8);
     store_words_p3c5(income, b5_game.income, 8);
     store_words_p3c5(hostility, &b5_game.diplomacy.hostility[0][0], 64);
     w1b_put(garrison, 0, 0, (uint16_t)quota);
+#ifdef W1C_DEMO_102
+    memcpy(w1_near_pointer(0x8478), &state, sizeof state);
+#else
     w1b_put(reserve, 0, 0, (uint16_t)spare);
+#endif
     return result;
 }
 
@@ -115,15 +126,22 @@ void w1b_consider_ai_truce(const uint8_t *side, uint8_t *targets, const uint8_t 
     b5_game.production.player = who;
     b5_game.production.armies = (W1Army *)(void *)armies;
     b5_game.production.high_water = (int16_t)w1b_word(count, 0, 0);
-    if (w1_consider_ai_truce(W1_RETAIL_210, &b5_game, &rules, NULL, &state) > 0) {
+#ifdef W1C_DEMO_102
+    load_words_p3c5(b5_game.production.upkeep, w1_near_pointer(0x17ba), 8);
+    load_words_p3c5(rules.peace_hostility, w1_near_pointer(0x38dc), 9);
+#endif
+    if (w1_consider_ai_truce(W1C_GAME_EDITION, &b5_game, &rules, NULL, &state) > 0) {
         uint8_t text[35];
 
-        (void)W1C_CALL(w1c_sprintf_truce_p3c5)(text, 0x441e, w1b_word(labels, 0, (uint16_t)(2 * who)),
+        (void)W1C_CALL(w1c_sprintf_truce_p3c5)(text, W1C_ADDR(0x441e, 0x38c2), w1b_word(labels, 0, (uint16_t)(2 * who)),
                                                w1b_word(labels, 0, (uint16_t)(2 * rival)));
         W1C_CALL(w1c_show_truce_p3c5)(text, 100);
     }
     memcpy(cities, b5_game.production.cities, sizeof b5_game.production.cities);
     memcpy(players, b5_game.player_records, sizeof b5_game.player_records);
+#ifdef W1C_DEMO_102
+    store_words_p3c5(w1_near_pointer(0x17ba), b5_game.production.upkeep, 8);
+#endif
     store_words_p3c5(targets, b5_game.diplomacy.war_target, 8);
     store_words_p3c5(hostility, &b5_game.diplomacy.hostility[0][0], 64);
     w1b_put(rng, 0, 0, (uint16_t)state);
