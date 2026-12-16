@@ -35,7 +35,9 @@ W1C_CALLEE(void, w1c_draw_formations_p3c10, (int16_t neutral)); /* 1ae7:021c */
 W1C_CALLEE(void, w1c_animate_casualties_p3c10, (int16_t neutral, int16_t defenders_lost)); /* 1ae7:0084 */
 W1C_CALLEE(void, w1c_close_dialog_p3c10, (void)); /* 1888:0fca */
 
-enum { RULES_P3C20 = W1C_ADDR(0x3043, 0x2b12), TEXT_P3C20 = W1C_ADDR(0xa0ea, 0x3220) };
+/* Demo 1000:dff3 uses BP-50h for the loot notice, SS:df6a when called
+   from 1000:da47 in the one-argument comparison frame. */
+enum { RULES_P3C20 = W1C_ADDR(0x3043, 0x2b12), TEXT_P3C20 = W1C_ADDR(0xa0ea, 0xdf6a) };
 
 typedef struct {
     int16_t x, y;
@@ -66,7 +68,9 @@ static void battle_p3c20(void *display, const W1Battlefield *battle, int won)
 {
     (void)display;
     (void)battle;
+#ifndef W1C_DEMO_102
     W1C_CALL(w1c_erase_strategic_focus_marker_g7)();
+#endif
     W1C_CALL(w1c_battle_backdrop_p3c19)(0);
     W1C_CALL(w1c_draw_formations_p3c10)(0);
     W1C_CALL(w1c_animate_casualties_p3c10)(0, (int16_t)won);
@@ -78,6 +82,11 @@ static void battle_p3c20(void *display, const W1Battlefield *battle, int won)
    3d3dh. Then the strategic map is redrawn (16c7:0150(1, 1)). */
 static void notice_p3c20(void *display, const W1Battlefield *battle, int won)
 {
+#ifdef W1C_DEMO_102
+    /* 1000:d9ea..da2c uses three fixed messages, even for a hero. */
+    (void)display;
+    W1C_CALL(w1c_war_notice_r10a)(won ? (battle->casualties.empty_battle ? 0x31fe : 0x3220) : 0x3234);
+#else
     const W1Army *hero = w1b_army_p3c9(W1C_ADDR(0xb2b6, 0xa546));
 
     (void)display;
@@ -92,6 +101,7 @@ static void notice_p3c20(void *display, const W1Battlefield *battle, int won)
     } else {
         W1C_CALL(w1c_war_notice_r10a)(0x3d3d);
     }
+#endif
     W1C_CALL(w1c_prepare_review_r10a)(1, 1);
 }
 
@@ -130,7 +140,7 @@ static void panel_p3c20(void *display)
 static void loot_p3c20(void *display, int gold)
 {
     (void)display;
-    (void)W1C_CALL(w1c_sprintf1_g3)(TEXT_P3C20, 0x3d55, (uint16_t)gold);
+    (void)W1C_CALL(w1c_sprintf1_g3)(TEXT_P3C20, W1C_ADDR(0x3d55, 0x324c), (uint16_t)gold);
     W1C_CALL(w1c_war_notice_r10a)(TEXT_P3C20);
 }
 
