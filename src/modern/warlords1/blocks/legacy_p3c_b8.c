@@ -211,6 +211,13 @@ void w1b_send_selected_city_unit(int16_t x, int16_t y, uint8_t *cities, uint8_t 
         if (world->cities[origin].available[type]) orders.types[orders.count++] = (int16_t)type;
     result = w1_send_selected_city_unit(&orders, W1C_GAME_EDITION, &game_p3c8, x, y);
     if (result == W1_CITY_NO_CHANGE) return;
+#ifdef W1C_DEMO_102
+    /* 1fb6:88ce rejects slot five before displaying any notice. */
+    if (result == W1_CITY_INVALID_VECTOR) {
+        W1C_CALL(w1c_tone_r10a)();
+        return;
+    }
+#endif
     if (result == W1_CITY_SAME_DESTINATION) {
         order_notice_p3c8(600, 0xb5, tone);
     } else if (result == W1_CITY_VECTOR_LIMIT) {
