@@ -42,7 +42,7 @@ W1C_CALLEE_HOOK(void, w1c_demo_feedback_tone, (void))
 W1C_CALLEE_HOOK(void, w1c_demo_text_at_cell, (int16_t column, uint16_t row, uint16_t text, uint16_t ink,
                                               uint16_t paper))
 W1C_CALLEE_HOOK(void, w1c_demo_wait_setup_key, (void))
-W1C_CALLEE_HOOK(uint16_t, w1c_demo_select_write_plane, (uint16_t plane))
+W1C_CALLEE_HOOK(uint16_t, w1c_demo_select_write_plane_rc, (uint16_t plane))
 W1C_CALLEE_HOOK(void, w1c_demo_copy_to_scanlines, (uint16_t source_segment, uint16_t source_offset,
                                                    uint16_t source_words, uint16_t destination_words,
                                                    uint16_t destination_x, uint16_t first_row, uint16_t width,
@@ -92,7 +92,7 @@ void w1_demo_recolor_picture_rows_and_display(uint16_t color, uint8_t *current, 
     W1C_CALL(w1c_demo_wait_setup_key)();
     W1C_CALL(w1c_demo_text_at_cell)(0, 0x15, 0x66a, 3, 0);
     for (plane = picture[0x18]; plane-- != 0;) {
-        (void)W1C_CALL(w1c_demo_select_write_plane)(plane);
+        (void)W1C_CALL(w1c_demo_select_write_plane_rc)(plane);
         W1C_CALL(w1c_demo_copy_to_scanlines)(w1b_word(picture, 0, (uint16_t)(0x0a + 2u * plane)), 0, words,
                                              w1b_word(screen, 0, 0), 0, 0, words, 0xb4);
     }
