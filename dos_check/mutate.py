@@ -98,7 +98,8 @@ def definition(build, paths, name, *, allow_static_path=None):
 
 
 def resolve(build, symbol, entry):
-    paths = tuple(build.files)
+    # Link-only fallbacks are never proof targets, even when a lane is absent.
+    paths = tuple(p for p in build.files if p.name != "in_game_lanes_stub.c")
     path_set = set(paths)
     wrapper = definition(build, paths, symbol)
     audit = ROOT / "research" / ("integration-demo.tsv" if EDITION == "demo-1.02" else "integration.tsv")
