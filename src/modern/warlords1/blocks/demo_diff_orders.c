@@ -15,6 +15,14 @@ void w1_demo_order_status(void)
     W1C_CALL(w1c_demo_army_status)();
 }
 
+/* 1fb6:9b0c. The Demo has no interactive raze dialog. */
+int16_t w1_demo_offer_razing(void)
+{
+    W1C_CALL(w1c_war_notice_r10a)(0x698a);
+    W1C_CALL(w1c_redraw_panel_r10a)();
+    return 0;
+}
+
 /* 1000:8daa. The first turn introduces the demo. On turn 40 the
    second flag latches and all eight factions become human. */
 void w1_demo_turn_notices(uint8_t *flags, uint8_t *messages)
