@@ -69,6 +69,21 @@ exported 2,145 Retail and 2,146 Demo functions. The clean Release build had
 zero warnings, all 34 CTests passed, and the longest of 529 tracked C files
 and headers was 400 lines.
 
+### Retail regression check
+
+The [Retail audit](integration.tsv) retained all 157 Complete and 531
+previously Block-proven entries. The D2b countdown change at 1fe3:01fd
+raised Block-proven to 532. Deleting the decrement now times out. The
+immediate-resume model checks the port writes and final flag, without
+measuring elapsed hardware time. Two timing checks remain weak, four
+entries are named and 144 are skipped. There are no differences, ungated
+entries or low-coverage results.
+
+For the drawing-context copy at 34b7:02b8, the Retail fixture now includes
+DS offset zero so a faulty copy to a null destination stays inside the
+compared buffer. The Demo fixture at 1fb6:e2ce retains its relocated active
+pointer. Each edition hit all five blocks and detected all four mutants.
+
 ## Step D2b
 
 | Measure | After D2 | After D2b |

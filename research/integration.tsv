@@ -250,7 +250,7 @@ retail-2.10	1b90:0096	w1_seed_turn_random_generator	block-proven			0	matches	blo
 retail-2.10	1b90:00b6	w1_find_city_footprint	block-proven			0	matches	block-proven
 retail-2.10	1b90:0116	w1_finish_war_round	complete	w1_finish_war_round	src/modern/warlords1/endgame.c	0	matches	complete
 retail-2.10	1b90:03f0	w1_count_owned_cities	complete	w1_count_owned_cities	src/modern/warlords1/endgame.c	0	matches	complete
-retail-2.10	1b90:0434	offer_surrender	complete	w1_offer_surrender	src/modern/warlords1/turns.c	0	matches	complete
+retail-2.10	1b90:0434	w1_offer_surrender	complete	w1_offer_surrender	src/modern/warlords1/turns.c	0	matches	complete
 retail-2.10	1b90:0666	w1_answer_surrender	complete	w1_answer_surrender	src/modern/warlords1/turns.c	0	matches	complete
 retail-2.10	1b90:0730	w1_start_no_quarter_war_r9e	block-proven			0	matches	block-proven
 retail-2.10	1b90:0970	w1_clear_attack_selection_marker	block-proven			0	matches	block-proven
@@ -273,7 +273,7 @@ retail-2.10	1c8b:0076	w1_next_group	block-proven	w1_next_group	src/modern/warlor
 retail-2.10	1c8b:00c8	w1_quit_group	block-proven	w1_quit_group	src/modern/warlords1/army_cycle.c	0	matches	block-proven
 retail-2.10	1c8b:00d6	w1_defend_group	block-proven	w1_defend_group	src/modern/warlords1/army_cycle.c	0	matches	block-proven
 retail-2.10	1c8b:013e	find_next_group	complete	find_next_group	src/modern/warlords1/army_cycle.c	0	matches	complete
-retail-2.10	1c8b:02c0	select_cycle_group	complete	w1_select_cycle_group	src/modern/warlords1/army_cycle.c	0	matches	complete
+retail-2.10	1c8b:02c0	w1_select_cycle_group	complete	w1_select_cycle_group	src/modern/warlords1/army_cycle.c	0	matches	complete
 retail-2.10	1c8b:043a	w1_mark_group_done	complete	w1_mark_group_done	src/modern/warlords1/player_orders.c	0	matches	complete
 retail-2.10	1c8b:049c	w1_mark_player_selection	complete	w1_mark_player_selection	src/modern/warlords1/player_orders.c	0	matches	complete
 retail-2.10	1cdf:0000	w1_move_player_to	complete	w1_move_player_to	src/modern/warlords1/player_orders.c	0	matches	complete
@@ -309,7 +309,7 @@ retail-2.10	1fe3:0054	w1_restore_effect_timer_handler	block-proven			1	matches	b
 retail-2.10	1fe3:00f0	w1_play_effect_samples_r8c	block-proven			0	matches	block-proven
 retail-2.10	1fe3:0139	w1_play_effect_samples_slow_r8c	block-proven			0	matches	block-proven
 retail-2.10	1fe3:0186	w1_play_effect_samples_looped_r8c	block-proven			0	matches	block-proven
-retail-2.10	1fe3:01fd	w1_wait_effect_ticks_r9h	weak_spec			1	weak_spec	block-proven
+retail-2.10	1fe3:01fd	w1_wait_effect_ticks_r9h	block-proven			1	matches	block-proven
 retail-2.10	1fe3:0296		skipped			0		skipped
 retail-2.10	200c:000c	w1_collect_vector_review_routes	complete	w1_collect_vector_review_routes	src/modern/warlords1/city_orders.c	0	matches	complete
 retail-2.10	200c:0030		skipped			0		skipped
