@@ -8,6 +8,9 @@ W1C_CALLEE(void, w1c_move_selection_1cdf_0000_r9f, (int16_t x, int16_t y));
 W1C_CALLEE(void, w1c_attack_facing_2289_0004_r9f, (int16_t facing));
 W1C_CALLEE(void, w1c_deselect_p3c2, (int16_t tile, int16_t marker, int16_t panel));
 W1C_CALLEE_HOOK(int16_t, w1c_pixel_facing, (void))
+#ifdef W1C_DEMO_102
+W1C_CALLEE_HOOK(uint16_t, w1c_demo_group_click, (void))
+#endif
 
 static int16_t pixel_button(int16_t id)
 {
@@ -43,6 +46,11 @@ int16_t w1b_dispatch_player_pixel(int16_t event, const uint8_t *left, const uint
     p.side = *side;
     p.cities = (const W1ProductionCity *)(const void *)cities;
     p.action = W1_PIXEL_PICK; /* A stale order must be cleared even for inactive modes. */
+#ifdef W1C_DEMO_102
+    /* 1fb6:b8e8 uses event 2 for deselection in modes 0 and 3 only.
+       Mode 1 always attacks. Translate to the live dispatcher's event 3. */
+    event = event == 2 && p.selected && p.mode != 1 ? 3 : 1;
+#endif
     result = w1_dispatch_player_pixel(&p, event, &controls);
     switch (p.action) {
     case W1_PIXEL_REVIEW: {
@@ -56,7 +64,11 @@ int16_t w1b_dispatch_player_pixel(int16_t event, const uint8_t *left, const uint
         W1C_CALL(w1c_tone_r10a)();
         break;
     case W1_PIXEL_PICK:
+#ifdef W1C_DEMO_102
+        W1C_CALL(w1c_tile_command_g8)(W1C_CALL(w1c_demo_group_click)());
+#else
         W1C_CALL(w1c_tile_command_g8)(0);
+#endif
         break;
     case W1_PIXEL_MARCH:
         W1C_CALL(w1c_move_selection_1cdf_0000_r9f)(0, 0);
