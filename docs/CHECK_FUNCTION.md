@@ -1,8 +1,6 @@
-# Rebuilding one retail 2.10 function
+# Rebuilding and proving one Warlords I function
 
-`tools/check_function.py` runs [dos_check](../tools/dos_check/README.md). It compares the original
-function from `WARLORDS.mz.exe` in Unicorn with the kit's C baseline DLL on the same generated inputs,
-then tests planted faults. The comparisons cover return values, buffers, globals and event logs.
+`tools/check_function.py` runs [dos_check](../tools/dos_check/README.md) for both **Retail 2.10** (`WARLORDS.mz.exe`, `research/check-specs.tsv`) and **Demo 1.02** (`--edition demo-1.02`, `research/check-specs-demo.tsv` + `research/demo-spec-addresses.tsv`). It compares the original function in Unicorn with the kit's C baseline DLL on the same generated inputs, then tests planted faults (Gates 5a coverage, 5b junk fill, and 5c mutation). The comparisons cover return values, buffers, globals and event logs.
 
 ## Pick and read
 1. Take the first open row of `research/rebuild-queue.tsv` assigned to you. `leaf=yes` rows need no callee
@@ -110,8 +108,7 @@ both sides starts from them. Steps: `369d:0085(1)` (far call with word arguments
 port:, dosmem, files) join the spec's, which win per key. Reuse a row; add steps only in the order the game runs them.
 - Globals the C reads but the spec does not vary: `keep(N)`, the N bytes there before the case (the environment's,
   else the load image's), with overlays as usual: `ctx@ds:0xae2e=keep(0x4a) +0x3a:words(1,0..15)`.
-- `files` models INT 21h 0Eh 19h 3Bh-44h 47h 57h on the real game folder (`--install`, default `.work
-etail`, else the
+- `files` models INT 21h 0Eh 19h 3Bh-44h 47h 57h on the real game folder (`--install`, default `.work\retail`, else the
   GOG folder; read-only, writes stay in memory) plus seeded files `file:SAVE1.SAV=bytes(2048)` (drawn per case).
   Handles start at 5; 47h reports `\WARLORDS` (`files=DIR` changes it). Every call is logged with its inputs, and
   the files each side wrote are compared at the end. The C side calls `w1_interrupt(0x21, &regs)` with `regs.data`
@@ -150,7 +147,8 @@ function's call tree is outside what the checker runs (interrupts, port I/O): sa
 A build takes about 15 s; a 200-case check a second, rows on an environment 0.05-1 s a case.
 
 ## Done means
-- `check_function.py NAME` prints `matches` with at least 200 cases, and your notes say what the cases cover;
-- the spec row and the C are committed together (plain subject, the usual Co-Authored-By line);
-- `research/functions.tsv` gets your `compiled_name` on the retail row, then
-  `py -3.12 -I tools/make_rebuild_queue.py` is re-run and its output committed.
+- `check_function.py NAME` prints `matches` with at least 200 cases under Gates 5a/5b/5c, and your notes say what the cases cover (plus any justified `waive=` / `equivalent=` notes);
+- the spec row and the C are committed together (every `.c`/`.h` ≤ 400 lines, `/W4 /WX` clean);
+- `src/modern/warlords1/name-map.tsv` or `research/rebuilt-names.tsv` has the mapping, then
+  `py -3 tools/verify_maps.py "<ResearchFiles>" --write`, `py -3 tools/make_rebuild_queue.py`, and
+  `py -3 tools/audit_integration.py` (plus `--edition demo-1.02` for Demo) are re-run and committed.
