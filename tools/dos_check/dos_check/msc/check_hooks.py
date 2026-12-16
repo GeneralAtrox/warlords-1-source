@@ -228,7 +228,7 @@ class Callee:
                     and not ck.io.exited:
                 problem = problem or (f"original {self.symbol} used INT {ck.foreign_int:02x}h" if ck.foreign_int
                                       is not None else f"original {self.symbol} did not return (limit or stack)")
-        except UcError as error:
+        except (UcError, OSError) as error:
             # ctypes suppresses exceptions escaping a callback. Propagate this
             # one after C returns so it cannot certify a match or a mutant kill.
             ck.bridge_error = error, len(ck.io.log)
