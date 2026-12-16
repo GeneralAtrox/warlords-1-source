@@ -34,6 +34,15 @@ to global locations and the existing scratch ranges in `ignore=`. Prefix a pair 
 `NAME@` to limit it to one spec family (including its variants). This keeps buffers
 passed by explicit offset at their test addresses when only other callers use a
 global array at the same Retail address.
+Fixed pins also follow indirect targets named by `code()`. For a self-referential
+test table, `root:board@ds:0x9e74` mapped to `ds:0x9330+2` keeps the synthetic
+table at its explicit offsets and initializes the Demo pointer cell with
+`prefix(board,2)`. The two blocks are independently checked, with no copying
+after initialization. Use this only for input pointers. An exact
+`seed:NAME@ds:0xOOOO=GENERATOR` maps the named initializer to a replacement
+generator, for example a packed array of far pointers. A family-specific
+`FAMILY@input:NAME=pick(...)` maps a literal pointer argument to a new
+`NAME=pick(...)` list. Neither rule rewrites unrelated integer values.
 Retail coverage waivers do not apply to Demo. `research/check-specs-demo.tsv` adds rows
 already in Demo coordinates, using the same columns as `check-specs.tsv`.
 

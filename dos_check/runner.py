@@ -44,11 +44,25 @@ def demo_specs(specs):
     segments = [(key, value) for key, value in mapping.items() if re.fullmatch(r"abs:[\da-f]{4}", key)]
 
     def target(key):
-        return mapping.get("callee:" + key, mapping.get(key))
+        return mapping.get(f"{family}@{key}") or mapping.get("callee:" + key, mapping.get(key))
 
     def translate(match):
         key = match[2].lower()
-        return match[1] + (mapping.get(f"{family}@{key}") or target(key) or match[2])
+        return match[1] + (target(key) or match[2])
+
+    def fixture(match):
+        name, location, generator = match.groups()
+        # A synthetic near-pointer table can be self-referential. Keep its
+        # payload at the explicit test offsets and seed the relocated root
+        # separately. Both are ordinary, independently compared globals.
+        root = mapping.get(f"root:{name}@{location}")
+        if root:
+            place, count = root.split("+")
+            roots.append(f"{name}_root@{place}=prefix({name},{count})")
+            return match[0]
+        place = target(location.lower()) or location
+        value = mapping.get(f"seed:{name}@{location}={generator}", generator)
+        return f"{name}@{place}={value}"
 
     def absolute(match):
         # A saved vector can move within CS. A callee pin must move with
@@ -70,9 +84,16 @@ def demo_specs(specs):
         if entry:
             spec.update(entry=entry, edition=EDITION)
         callees = set(re.findall(r"@\s*([\da-f]{4}:[\da-f]{4})\b", spec["originals"].lower()))
+        for field in ("inputs", "globals", "setup"):
+            callees.update(re.findall(r"code\(([\da-f]{4}:[\da-f]{4})\)", spec[field].lower()))
+        roots = []
+        spec["globals"] = re.sub(r"(\w+)@(ds:0x[\da-f]+)=([^;]*?)(?=\s*(?:;|$))",
+                                 fixture, spec["globals"], flags=re.I)
+        if roots:
+            spec["globals"] += "; " + "; ".join(roots)
         spec["globals"] = re.sub(r"@abs:([\da-f]{4}):(0x[\da-f]+|\d+)\b",
                                  absolute, spec["globals"], flags=re.I)
-        spec["globals"] = re.sub(r"(@)(ds:0x[\da-f]+|abs:[\da-f]{4})\b", translate,
+        spec["globals"] = re.sub(r"(@)(abs:[\da-f]{4})\b", translate,
                                  spec["globals"], flags=re.I)
         spec["setup"] = re.sub(r"(ignore=|,)(ds:0x[\da-f]+)(?=\+)", translate,
                                spec["setup"], flags=re.I)
@@ -81,6 +102,8 @@ def demo_specs(specs):
             if "@" + key + ":" in original["globals"].lower():
                 old, new = [(int(s[4:], 16) - 0x1000).to_bytes(2, "little").hex() for s in (key, value)]
                 spec["globals"] = re.sub(rf"fixed\({old}\)", f"fixed({new})", spec["globals"], flags=re.I)
+        spec["inputs"] = re.sub(r"\w+=pick\([^)]+\)", lambda m: mapping.get(
+            f"{family}@input:{m[0]}", m[0]), spec["inputs"])
         spec["originals"] = re.sub(r"(@\s*)([\da-f]{4}:[\da-f]{4})\b", translate,
                                    spec["originals"], flags=re.I)
         for field in ("inputs", "globals", "setup"):

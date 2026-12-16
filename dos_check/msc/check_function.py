@@ -44,6 +44,7 @@ so is the return value (AL, AX or DX:AX by the C return type). Stack frames that
 arenas and the declared blocks is a difference: the spec must list that global. x87 code runs (check_dos.py).
 """
 import ctypes as ct
+import re
 import time
 from pathlib import Path
 
@@ -204,7 +205,14 @@ class Checker:
                 blocks.append(far.target)
                 values[name] = far.target
                 continue
-            data = generate(calls.codes(self, gen, name), rng, None, self.install)
+            prefix = re.fullmatch(r"prefix\((\w+),(\d+)\)", gen)
+            if prefix:
+                source, count = values.get(prefix[1]), int(prefix[2])
+                if not isinstance(source, Block) or source.guard or not 0 < count <= source.size:
+                    raise SpecError(f"invalid global prefix {gen}")
+                data = bytes(source.c[:count])
+            else:
+                data = generate(calls.codes(self, gen, name), rng, None, self.install)
             block = Block(name, *self.location(place), data, False)
             self.globals.append(block)
             values[name] = block
