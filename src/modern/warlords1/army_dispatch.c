@@ -76,7 +76,7 @@ int w1_redirect_demo_march(W1SavedGame *g, const W1DemoHeroAI *ai, W1ArmyMarch *
         else walk = 1;
     }
     int16_t target = -1;
-    w1_demo_select_ai_city(ai, g->production.player, 0, fly && !walk, city->x, city->y, &target);
+    select_march_city(W1_DEMO_102, ai, m, g->production.player, 0, fly && !walk, city->x, city->y, &target);
     for (int i = 0; i < m->count; ++i) {
         W1Army *a = m->selected.slot[i];
         if (target != -1 || a->type == 15) a->destination_x = target;
