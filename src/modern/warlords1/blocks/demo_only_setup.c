@@ -173,3 +173,107 @@ void w1_demo_initialize_campaign_display(int16_t index, const uint8_t *descripto
         break;
     }
 }
+
+W1C_CALLEE_HOOK(int16_t, w1c_d3b_mouse_available, (void))
+W1C_CALLEE_HOOK(int16_t, w1c_d3b_load_lbm_picture, (uint16_t picture, uint16_t name))
+W1C_CALLEE_HOOK(void, w1c_d3b_fill_picture, (uint16_t picture, uint16_t color))
+W1C_CALLEE_HOOK(void, w1c_d3b_copy_picture_to_window, (uint16_t picture, uint16_t rectangle, int16_t x, int16_t y))
+W1C_CALLEE_HOOK(void, w1c_d3b_apply_palette, (uint16_t palette))
+W1C_CALLEE_HOOK(void, w1c_d3b_blit, (uint16_t source, uint16_t sx, uint16_t sy, uint16_t width, uint16_t height,
+                                     uint16_t destination, uint16_t dx, uint16_t dy))
+W1C_CALLEE_HOOK(void, w1c_d3b_set_font, (uint16_t font))
+W1C_CALLEE_HOOK(int16_t, w1c_d3b_draw_text, (int16_t x, int16_t y, uint16_t text))
+W1C_CALLEE_HOOK(int16_t, w1c_d3b_dispatch_setup_input, (void))
+W1C_CALLEE_HOOK(void, w1c_d3b_draw_new_game_panel, (void))
+W1C_CALLEE_HOOK(void, w1c_d3b_toggle_observe, (uint16_t flag))
+W1C_CALLEE_HOOK(void, w1c_d3b_release_picture, (uint16_t picture))
+W1C_CALLEE_HOOK(void, w1c_d3b_play_effect, (int16_t effect))
+W1C_CALLEE_HOOK(void, w1c_d3b_draw_status_line, (uint16_t text))
+
+#define SETUP_PICTURE 0x3378u
+#define SETUP_SCREEN 0x7cd4u
+#define SETUP_RECTANGLE 0xdfe2u /* the 8-byte rectangle in the frame, on the checker's stack */
+
+/* A pressed button: the pointer hidden, the button's image at `sy` blitted to the screen at 30h or D8h, 89h. */
+static void press_button(uint16_t sy, uint16_t dx)
+{
+    W1C_CALL(w1c_d3b_hide_pointer)();
+    W1C_CALL(w1c_d3b_blit)(SETUP_PICTURE, 0x160, sy, 0x6c, 0x12, SETUP_SCREEN, dx, 0x89);
+    W1C_CALL(w1c_d3b_restore_pointer)();
+}
+
+/* Demo 1fb6:160e (692 bytes). The faction set-up menu. The pointer is hidden (twice without a mouse), SETUP LBM
+   ds:3378 loaded by the EGA flag ds:7bdc (3352h/335ch), the board picture ds:04ca filled with 0 and shown in two
+   rectangles of the frame (168h by A0h at 8, 5; E0h by A0h at 198h, 5), palette 0, the menu art blitted through
+   ds:99c0. ds:33ce becomes 1 when a slot is occupied (ds:99ca), which adds the Continue button. In the font
+   ds:1ce0 every faction becomes a computer (ds:7358 1) at level 0 (ds:7368) and its row is drawn with its name
+   (y ds:3398, text ds:33d8, x 144h). Input (1fb6:1a22) repeats until Start (0Fh: pressed image, new game panel
+   1fb6:1c48) or Continue (10h). Then observe ds:17a6 is cleared and toggled, the picture released, Start plays
+   effect 1, the status line ds:3367 is drawn and the pointer shown again without a mouse. Answers Start. */
+int16_t w1_demo_open_faction_setup_menu(const uint8_t *ega, const uint8_t *occupied, uint8_t *any_saved,
+                                        const uint8_t *font, uint8_t *control, uint8_t *level, const uint8_t *rows_y,
+                                        const uint8_t *rows_text, uint8_t *observe)
+{
+    int16_t started = 0;
+    int16_t key;
+    uint16_t any;
+    int i;
+
+    if (W1C_CALL(w1c_d3b_mouse_available)() == 0) {
+        W1C_CALL(w1c_d3b_hide_pointer)();
+    }
+    W1C_CALL(w1c_d3b_hide_pointer)();
+    (void)W1C_CALL(w1c_d3b_load_lbm_picture)(SETUP_PICTURE, word_at(ega) != 0 ? 0x3352 : 0x335c);
+    W1C_CALL(w1c_d3b_fill_picture)(0x04ca, 0);
+    (void)W1C_CALL(w1c_d3b_set_rectangle_bounds)(SETUP_RECTANGLE, 0, 0, 0x168, 0xa0);
+    W1C_CALL(w1c_d3b_copy_picture_to_window)(0x04ca, SETUP_RECTANGLE, 8, 5);
+    (void)W1C_CALL(w1c_d3b_set_rectangle_bounds)(SETUP_RECTANGLE, 0, 0, 0xe0, 0xa0);
+    W1C_CALL(w1c_d3b_copy_picture_to_window)(0x04ca, SETUP_RECTANGLE, 0x198, 5);
+    W1C_CALL(w1c_d3b_apply_palette)(0);
+    W1C_CALL(w1c_d3b_blit)(SETUP_PICTURE, 0, 0, 0x168, 0xa0, SETUP_SCREEN, 8, 5);
+    W1C_CALL(w1c_d3b_blit)(SETUP_PICTURE, 0x168, 0, 0xd8, 0x9d, SETUP_SCREEN, 0x19c, 7);
+    any = word_at(any_saved);
+    for (i = 7; i >= 0; --i) {
+        if (word_at(occupied + 2 * i) != 0) {
+            any = 1;
+        }
+    }
+    put_word(any_saved, any);
+    if (any != 0) {
+        W1C_CALL(w1c_d3b_blit)(SETUP_PICTURE, 0x210, 0xb2, 0x6d, 0x12, SETUP_SCREEN, 0x30, 0x89);
+    }
+    W1C_CALL(w1c_d3b_set_font)(word_at(font));
+    for (i = 0; i < 8; ++i) {
+        put_word(level + 2 * i, 0);
+        put_word(control + 2 * i, 1);
+        W1C_CALL(w1c_d3b_draw_setup_row)((int16_t)i);
+        W1C_CALL(w1c_d3b_draw_text)(0x144, (int16_t)word_at(rows_y + 2 * i), word_at(rows_text + 2 * i));
+    }
+    W1C_CALL(w1c_d3b_restore_pointer)();
+    for (;;) {
+        key = W1C_CALL(w1c_d3b_dispatch_setup_input)();
+        if (key == 0x0f) {
+            press_button(0xa0, 0xd8);
+            W1C_CALL(w1c_d3b_draw_new_game_panel)();
+            started = 1;
+            break;
+        }
+        if (key == 0x10) {
+            press_button(0xb2, 0x30);
+            break;
+        }
+    }
+    put_word(observe, 0);
+    W1C_CALL(w1c_d3b_toggle_observe)(0x17a6);
+    W1C_CALL(w1c_d3b_release_picture)(SETUP_PICTURE);
+    if (started != 0) {
+        W1C_CALL(w1c_d3b_hide_pointer)();
+        W1C_CALL(w1c_d3b_play_effect)(1);
+        W1C_CALL(w1c_d3b_restore_pointer)();
+    }
+    W1C_CALL(w1c_d3b_draw_status_line)(0x3367);
+    if (W1C_CALL(w1c_d3b_mouse_available)() == 0) {
+        W1C_CALL(w1c_d3b_restore_pointer)();
+    }
+    return key == 0x0f;
+}
