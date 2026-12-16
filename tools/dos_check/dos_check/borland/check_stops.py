@@ -20,8 +20,13 @@ answers original callees get (check_dos.py); what they write stays in memory as 
 each case from the N bytes the fixture left at its place, so a spec can declare the screen structure or a driver
 pointer as a compared global without making up its value. A fixture step that fails makes the spec uncheckable,
 naming the step.
-Not in the fixture yet: the mouse cursor (22bf:036f needs the cursor tables 22bf:002b loads), the fonts
-(78a8:0000) and the palette, which load files and allocate pictures through the 1d28 manager.
+`setup fixture=fonts` goes on, as main does, to the start-up steps text drawing needs: load_string_files 7ecb:03a0
+(DATA\STRING.DAT, ERROR.DAT, FILE.DAT, whose names the picture loaders read) and the font loader 78a8:0000
+(TEXT, Chance36 and Chance17 .fnt pictures and .fin tables, their masks, the glyph tables at 451b:0873/0852/0894
+and the headers at 4125:47b6-47f8 that the font picker 78a8:06ae reads). The files come from the install;
+the blocks they fill stay allocated for every case and use about 185 KB of the argument arena, so a case keeps
+about 70 KB (with a vga device) for its buffers and allocations. Plain `fixture` does not load them.
+Not in the fixture yet: the mouse cursor (22bf:036f needs the cursor tables 22bf:002b loads) and the palette.
 """
 import csv
 
@@ -32,6 +37,7 @@ from .check_values import LAYOUT, ROOT, SpecError
 
 HUBS = {"79de:0000": "the fatal-error handler 79de:0000", "2012:0b25": "the plane-handle error in 2012:09fb"}
 FIXTURE = (("1ea3:008c", "adapter choice", lambda ax: [4]), ("2012:0043", "screen setup", lambda ax: [ax]))
+FONTS = (("7ecb:03a0", "string files", lambda ax: []), ("78a8:0000", "fonts", lambda ax: []))
 
 
 def edition_place(ck, text):
@@ -77,6 +83,8 @@ def run_fixture(ck, rng):
         return
     if ck.edition not in ("1.02", "1.02a", "1.11"):
         raise SpecError("the start-up fixture is Classic only")
+    if ck.setup["fixture"] not in ("", "fonts"):
+        raise SpecError(f"setup fixture={ck.setup['fixture']}: only plain fixture or fixture=fonts")
     from . import check_editions as editions  # check_editions imports the checker's modules.
     devices = ck.devices
     for name, gen in devices.specs:
@@ -85,7 +93,7 @@ def run_fixture(ck, rng):
     memory, cpu, ax = ck.memory, ck.dos.cpu, 0
     memory.reset()
     memory.arena = LAYOUT.arena
-    for text, what, args in FIXTURE:
+    for text, what, args in FIXTURE + (FONTS if ck.setup["fixture"] == "fonts" else ()):
         place = edition_place(ck, text)
         if place is None:
             raise SpecError(f"the start-up fixture's {what} {text} has no {ck.edition} place")

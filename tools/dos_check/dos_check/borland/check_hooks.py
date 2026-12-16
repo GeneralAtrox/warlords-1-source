@@ -2,9 +2,9 @@
 src/modern/warlords2-classic/block_hooks.h; the spec syntax is in the check_function.py docstring.
 
 MemoryModel answers the 1d28 memory-manager calls game code makes, in the original and in the rebuilt C:
-  mem_alloc (1d28:011f in 1.02), its release (1d28:048e), mem_lock (1d28:069a) and mem_unlock (1d28:07a9). Each
+  mem_alloc (1d28:011f in 1.02), its release (048e), mem_lock (069a; 075d for resident blocks), mem_unlock (07a9). Each
   edition's entries are found from mem_lock (classic.py) at the same distances, and their sizes are
-  checked against research/functions.tsv. The four entries return at once (RETF); a code hook does the work:
+  checked against research/functions.tsv. The five entries return at once (RETF); a code hook does the work:
   - A handle is a made-up far value HSEG:off naming one block in the argument arena. A spec global
     `h@PLACE=handle(GEN)` holds a handle to a block made from GEN; `handle()` holds 0 (none yet).
   - mem_lock returns the block's far address; the C side has the block itself (ptr(h), or cell(h) for the
@@ -50,7 +50,7 @@ from .check_machine import run_far
 from .classic import START
 
 MEMORY, LOOSE = 1 << 20, 0xf000
-MANAGER = {"alloc": (-0x57b, 181), "free": (-0x20c, 123), "unlock": (0x10f, 91)}  # From mem_lock (193 bytes).
+MANAGER = {"alloc": (-0x57b, 181), "free": (-0x20c, 123), "unlock": (0x10f, 91), "fix": (0xc3, 27)}  # From mem_lock.
 
 
 @cache
@@ -118,10 +118,11 @@ class MemoryModel:
         self.entries = manager_entries(checker.edition, dos.lock)
         if self.entries["unlock"] != dos.unlock:
             raise SpecError("mem_unlock is not where classic.py found it")
-        for name in ("alloc", "free"):
+        for name in ("alloc", "free", "fix"):
             cpu.mem_write(self.entries[name], b"\xcb")  # Return at once; the hook below does the work.
         dos.lock_hook = self.on_lock
-        for name, handler in (("alloc", self.on_alloc), ("free", self.on_free), ("unlock", self.on_unlock)):
+        for name, handler in (("alloc", self.on_alloc), ("free", self.on_free), ("unlock", self.on_unlock),
+                              ("fix", lambda cpu, *_: self.on_lock(cpu))):
             cpu.hook_add(UC_HOOK_CODE, handler, begin=self.entries[name], end=self.entries[name])
         self.c_hooks(checker)
         self.reset()
@@ -194,7 +195,7 @@ class MemoryModel:
             block = Block(f"allocation {len(self.allocs)}", self.arena >> 4, GUARD, bytes(size), True)
             self.arena += (len(block.c) + 15) & ~15
             if self.arena > LAYOUT.arena_end:
-                return self.fail(cpu, "allocations do not fit in the arena")
+                return self.fail(cpu, f"allocations do not fit in the arena ({size} bytes; {len(self.allocs)} made)")
             if hasattr(self, "guard"):
                 self.guard(block)
             self.allocs.append(block)
