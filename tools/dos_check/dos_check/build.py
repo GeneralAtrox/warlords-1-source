@@ -31,18 +31,26 @@ def digest(paths):
     return h.hexdigest()
 
 
-def classic_lanes(source):
+def compare_lanes(source, family):
     """Read the literal compare sources and definitions used by both non-CMake builds."""
+    targets = ("warlords2_deluxe_(?:objects|compare)" if family == "warlords2-deluxe"
+               else "warlords2_classic_compare")
+    private = rf"\s*{targets}\s+PRIVATE\s+"
     fragments = sorted(source.glob("lane*.cmake"))
     names, definitions = [], []
     for path in fragments:
         text = re.sub(r"#.*", "", path.read_text(encoding="utf8")).replace('"', '')
-        for files in re.findall(r"target_sources\(\s*warlords2_classic_compare\s+PRIVATE\s+([^)]*)\)", text):
+        for files in re.findall(r"target_sources\(" + private + r"([^)]*)\)", text):
             names.extend(files.replace("${CMAKE_CURRENT_SOURCE_DIR}/", "").split())
-        for flags in re.findall(r"(?:add_compile_definitions\(|target_compile_definitions\(\s*"
-                                r"warlords2_classic_compare\s+PRIVATE\s+)([^)]*)\)", text):
+        for flags in re.findall(r"(?:add_compile_definitions\(|target_compile_definitions\("
+                                + private + r")([^)]*)\)", text):
             definitions.extend("/D" + flag for flag in flags.split())
-    return fragments, names, definitions
+    return fragments, list(dict.fromkeys(names)), list(dict.fromkeys(definitions))
+
+
+def classic_lanes(source):
+    # Also imported by Warlords II's standalone MSVC build.
+    return compare_lanes(source, "warlords2-classic")
 
 
 class Build:
@@ -61,8 +69,8 @@ class Build:
         for more in re.findall(r"target_sources\(" + target.split()[0] + r"\s+PRIVATE\s+([^)]*)\)", text):
             names.extend(more.split())
         fragments, flags = [], []
-        if family == "warlords2-classic":
-            fragments, extra, flags = classic_lanes(self.source)
+        if not self.msc:
+            fragments, extra, flags = compare_lanes(self.source, family)
             names.extend(extra)
         self.files = [(self.source / n).resolve() for n in names]
         dirs = [self.source]
@@ -114,7 +122,8 @@ class Build:
         if dll.exists() and all(obj.exists() for obj in self.objects.values()):
             return dll
         self.run("cl", [*self.flags, "/c", "/W4", "/WX", str(self.stack)])
-        self.run("cl", [*self.flags, "/c", "/W3", "/MP4", *map(str, self.files)])
+        warnings = ["/W4", "/WX"] if self.family == "warlords2-deluxe" else ["/W3"]
+        self.run("cl", [*self.flags, "/c", *warnings, "/MP4", *map(str, self.files)])
         objects = list(map(str, self.objects.values()))
         listing = self.run("dumpbin", ["/nologo", "/symbols", *objects])
         names = set(re.findall(rb"SECT\w+\s+notype \(\)\s+External\s+\|\s+([A-Za-z]\w*)", listing))

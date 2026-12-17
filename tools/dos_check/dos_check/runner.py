@@ -136,7 +136,7 @@ def groups(names, all_specs):
     if not MSC:
         tables = editions.SPECS[editions.family(EDITION)]
         if all_specs and editions.family(EDITION) == "deluxe":
-            tables = [tables[0]]
+            tables = editions.DELUXE_SPECS
     specs = [r for path in tables if path.exists() for r in rows(path)
              if r["name"] and not r["name"].startswith("#") and r.get("edition", EDITION) == EDITION]
     by_name = {}

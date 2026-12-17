@@ -211,8 +211,13 @@ def edits(fn):
                 chosen.setdefault("store", (ts[j].start(), end.start(), "(void)0"))
     body_ops = [t[0] for t in ts[body + 1:-1]]
     if body_ops not in ([], ["return", ";"], ["return", "0", ";"]):
-        void = re.search(r"\bvoid\s+" + fn.name + r"\s*\(", fn.text[:fn.brace])
-        chosen["return"] = (fn.brace + 1, fn.brace + 1, " return;" if void else " return 0;")
+        # The Borland point types supported by values.c_type return a struct,
+        # including when the outer block wrapper returns void.
+        result = re.search(r"\b(void|W2[cD]Point)\s+" + fn.name + r"\s*\(", fn.text[:fn.brace])
+        early = " return 0;"
+        if result:
+            early = " return;" if result[1] == "void" else f" return ({result[1]}){{0}};"
+        chosen["return"] = (fn.brace + 1, fn.brace + 1, early)
     return [(kind, *edit) for kind, edit in chosen.items()]
 
 
