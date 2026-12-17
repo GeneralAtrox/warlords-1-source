@@ -18,7 +18,8 @@ static int launch_without_arguments(void)
         w1_report_launch_failure("Warlords could not find or read your copy of the game.");
         return 1;
     }
-    if (!w1_open_board(&board, tables, pictures, NULL, (uint16_t)time(NULL))) {
+    uint16_t seed = w1_launch_switches.have_seed ? w1_launch_switches.seed : (uint16_t)time(NULL);
+    if (!w1_open_board(&board, tables, pictures, NULL, seed)) {
         if (board.finished) return 0;
         w1_report_launch_failure("Warlords could not start.");
         return 1;

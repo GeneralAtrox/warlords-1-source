@@ -72,6 +72,8 @@ typedef struct {
     int ai_only;      /* --ai-only: hands-free 8-AI spectator / auto-test mode */
     int ai_turns;     /* --ai-turns N: stop cleanly after N turns in --ai-only mode (0 = until victory) */
     int headless;     /* --headless: drive the live board loop without opening a window */
+    int have_seed;    /* --seed N: explicit session RNG seed */
+    uint16_t seed;
 } W1LaunchSwitches;
 extern W1LaunchSwitches w1_launch_switches;
 /* Read each argument as the original does: leading '-' and '/' skipped, only the first letter,

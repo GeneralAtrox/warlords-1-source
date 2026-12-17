@@ -36,6 +36,12 @@ int w1_parse_launch_switches(int argc, char **argv, W1LaunchSwitches *switches)
             ++matched;
             continue;
         }
+        if (strcmp(at, "--seed") == 0 && i + 1 < argc) {
+            switches->seed = (uint16_t)strtoul(argv[++i], NULL, 10);
+            switches->have_seed = 1;
+            ++matched;
+            continue;
+        }
         while (*at == '-' || *at == '/') ++at;
         switch (tolower((unsigned char)*at)) {
         case 'e': switches->ega = 1; break;
