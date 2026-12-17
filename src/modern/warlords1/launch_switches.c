@@ -1,6 +1,8 @@
 /* 1260:0053..013B: the original's command-line switch loop. */
 #include "game_board.h"
 #include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
 
 W1LaunchSwitches w1_launch_switches;
 
@@ -18,6 +20,22 @@ int w1_parse_launch_switches(int argc, char **argv, W1LaunchSwitches *switches)
     int matched = 0;
     for (int i = 1; i < argc; ++i) {
         const char *at = argv[i];
+        if (strcmp(at, "--ai-only") == 0) {
+            switches->ai_only = 1;
+            ++matched;
+            continue;
+        }
+        if (strcmp(at, "--headless") == 0) {
+            switches->headless = 1;
+            ++matched;
+            continue;
+        }
+        if (strcmp(at, "--ai-turns") == 0 && i + 1 < argc) {
+            int n = atoi(argv[++i]);
+            if (n > 0) switches->ai_turns = n;
+            ++matched;
+            continue;
+        }
         while (*at == '-' || *at == '/') ++at;
         switch (tolower((unsigned char)*at)) {
         case 'e': switches->ega = 1; break;

@@ -64,6 +64,13 @@ int open_front_end(W1GameBoard *board, W1Edition edition, const char *pictures,
     active_edition = edition;
     w1_apply_game_palette(&palettes, 3, 1, remember_color, board);
     set_board_sound_folder(pictures);
+    if (w1_launch_switches.ai_only) {
+        for (int i = 0; i < 8; ++i) {
+            front_end.human[i] = 0;
+            front_end.level[i] = 2;
+        }
+        return pending.pictures != NULL && start_campaign(board, W1_FRONT_END_START) && !board->finished;
+    }
     board_play_sound(W1_SOUND_HORN); /* 1260:02CE */
     return pending.pictures != NULL;
 }

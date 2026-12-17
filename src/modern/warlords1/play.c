@@ -23,7 +23,9 @@ static int launch_without_arguments(void)
         w1_report_launch_failure("Warlords could not start.");
         return 1;
     }
-    result = w1_run_board_window(&board);
+    result = (w1_launch_switches.ai_only && w1_launch_switches.headless)
+                 ? w1_run_board_ai_headless(&board)
+                 : w1_run_board_window(&board);
     w1_close_board(&board);
     return result ? 0 : 1;
 }

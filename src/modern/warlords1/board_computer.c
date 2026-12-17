@@ -131,12 +131,24 @@ int w1_board_observe_turn(W1GameBoard *board)
     if (front_end.stage)
         return front_end_action(board, w1_front_end_tick(&front_end, &board->frame, &font_sheet));
     if (war_notices.index<war_notices.count) {
+        if (w1_launch_switches.ai_only) return w1_board_answer(board, 13);
         if (war_notices.timed_pages & (1u<<war_notices.index)) {
             /* The two frontends call this once per four BIOS clock ticks. */
             notice_ticks+=4;
             if (notice_ticks>=100) return w1_board_answer(board,13);
         }
         return 0;
+    }
+    if (w1_launch_switches.ai_only) {
+        int alive = 0;
+        for (int s = 0; s < 8; ++s) alive += game.alive[s] ? 1 : 0;
+        if (alive <= 1 || turns.phase == W1_TURN_FINISHED ||
+            (w1_launch_switches.ai_turns > 0 && game.turn >= w1_launch_switches.ai_turns)) {
+            printf("Warlords I AI-only: turn=%d alive=%d phase=%d\n",
+                   (int)game.turn, alive, (int)turns.phase);
+            board->finished = 1;
+            return 0;
+        }
     }
     /* 1312:000E's computer loop, one side per tick: the banner of the side to move is already on
      * the panel. After the side, the original redraws the strategic map (16C7:0150) and polls keys;
@@ -153,6 +165,16 @@ int w1_board_observe_turn(W1GameBoard *board)
     if (turns.phase != W1_TURN_COMPUTER && turns.phase != W1_TURN_OBSERVER_CONFIRM) escape_pressed = 0;
     redraw_handoff(board);
     return 1;
+}
+
+int w1_run_board_ai_headless(W1GameBoard *board)
+{
+    int guard = 0;
+    while (!board->finished && guard < 200000) {
+        w1_board_observe_turn(board);
+        ++guard;
+    }
+    return board->finished ? 1 : 0;
 }
 
 int w1_board_end_turn(W1GameBoard *board)
