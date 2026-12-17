@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "launch_win32.h"
+#include "game_board.h"
 #include "scenario_import.h"
 
 static char program_folder[MAX_PATH];
@@ -246,6 +247,10 @@ void w1_report_launch_failure(const char *summary)
     size_t used;
     FILE *file;
     fflush(stderr);
+    if (w1_launch_switches.headless) {
+        fprintf(stderr, "%s\n", summary);
+        return;
+    }
     snprintf(text, sizeof text, "%s\n\n", summary);
     used = strlen(text);
     if (join(log, sizeof log, program_folder, "warlords.log") && (file = fopen(log, "r")) != NULL) {
@@ -274,9 +279,11 @@ int w1_prepare_launch(char *tables, char *pictures, size_t size)
         return 0;
     WritePrivateProfileStringA("Warlords", "GameFolder", game, settings);
     if (!join(tables, size, program_folder, "SCENARIO.DAT")) return 0;
-    if (!w1_import_scenario(exe, tables, message, sizeof message)) {
-        fprintf(stderr, "%s\n%s\n", exe, message);
-        return 0;
+    if (!(w1_launch_switches.headless && file_exists(tables))) {
+        if (!w1_import_scenario(exe, tables, message, sizeof message)) {
+            fprintf(stderr, "%s\n%s\n", exe, message);
+            return 0;
+        }
     }
     /* Retail keeps its pictures in PICTS; the demo keeps them beside its program. */
     if (!join(pictures, size, game, "PICTS") || !folder_exists(pictures))

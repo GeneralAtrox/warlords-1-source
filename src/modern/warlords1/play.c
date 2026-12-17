@@ -13,7 +13,7 @@ static int launch_without_arguments(void)
     static W1GameBoard board;
     static char tables[520], pictures[520];
     int result;
-    w1_open_launch_log();
+    if (!w1_launch_switches.headless) w1_open_launch_log();
     if (!w1_prepare_launch(tables, pictures, sizeof tables)) {
         w1_report_launch_failure("Warlords could not find or read your copy of the game.");
         return 1;
