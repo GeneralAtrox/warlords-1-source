@@ -6,6 +6,20 @@ Retail 2.10 and the 1.02 demo. On Windows, run `play game.bat` (or double-click 
 
 In city production, choose a roster entry twice to see its description. F5 through F8 select the first four entries. The description shows the city's movement and strength for that unit, and the retail edition displays its original portrait when the WLC picture is available. Press Enter or select OK to return to the same production selection.
 
+## Screenshots
+
+| Main Menu & Setup | Game Start (Illuria) |
+| :---: | :---: |
+| ![Main Menu & Setup](docs/screenshots/main-menu.png) | ![Game Start](docs/screenshots/start.png) |
+
+| Castle Siege Battle | Hero Blessing & Temple Search |
+| :---: | :---: |
+| ![Battle](docs/screenshots/battle.png) | ![Ability Use](docs/screenshots/ability.png) |
+
+| Victory (Offer of Peace) |
+| :---: |
+| ![Victory](docs/screenshots/win.png) |
+
 - [Build and run the tests](BUILD.md)
 - [Warlords I source](src/modern/warlords1/README.md) · [Function naming evidence](src/modern/warlords1/name-map.tsv)
 - [Original executables, functions and call maps](research/README.md)
