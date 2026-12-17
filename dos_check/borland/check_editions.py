@@ -30,7 +30,7 @@ compare DLL (tools/build_compare_dll.py --family deluxe: the Deluxe tree with pi
 give a turn-model function the original's arguments and globals). A Classic row runs on Deluxe as it is, against
 the Classic DLL: the Classic C is then the shared function. For a Deluxe edition NAME is looked up as w2d_NAME in
 the Deluxe file first, then as NAME or w2c_NAME in check-specs.tsv; pass the full w2c_ name to pick the Classic row
-when both exist. Classic reads check-specs.tsv followed by the lane tables in filename order.
+when both exist. Each family reads its base table followed by its lane tables in filename order.
 """
 import hashlib
 import json
@@ -48,7 +48,9 @@ from .classic import Original, VERSIONS, install_distance, load_overlay
 
 FUNCTIONS = ROOT / "research/functions.tsv"
 CLASSIC_SPECS = [ROOT / "research/check-specs.tsv", *sorted((ROOT / "research").glob("check-specs-lane*.tsv"))]
-SPECS = {"classic": CLASSIC_SPECS, "deluxe": [ROOT / "research/check-specs-deluxe.tsv", *CLASSIC_SPECS]}
+DELUXE_SPECS = [ROOT / "research/check-specs-deluxe.tsv",
+                *sorted((ROOT / "research").glob("check-specs-deluxe-lane*.tsv"))]
+SPECS = {"classic": CLASSIC_SPECS, "deluxe": [*DELUXE_SPECS, *CLASSIC_SPECS]}
 
 
 DELUXE = {r["edition"]: r for r in rows(ROOT / "research/editions.tsv") if r["family"] == "warlords2-deluxe"}
